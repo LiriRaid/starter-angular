@@ -225,6 +225,9 @@ describe('components profile', () => {
   it('brings the flags sprite that the phone country picker of the input draws', async () => {
     await apply('recommended');
     const sprite = await read('public/assets/flags-sprite.svg');
+    expect(sprite).toContain('Copyright (c) 2013 Panayiotis Lipiridis');
+    expect(sprite).toContain('this permission notice shall be included');
+    expect(sprite).toContain('THE SOFTWARE IS PROVIDED "AS IS"');
     expect(sprite).toContain('<symbol id="fi-us"');
     expect(await read(`${SHARED}/sa-input/sa-input.html`)).toContain('assets/flags-sprite.svg#fi-');
   });
