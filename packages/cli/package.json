@@ -10,7 +10,9 @@
   },
   "files": [
     "dist",
-    "blueprints"
+    "blueprints",
+    "LICENSE",
+    "THIRD_PARTY_NOTICES.md"
   ],
   "engines": {
     "node": "^22.22.3 || ^24.15.0 || >=26.0.0"
