@@ -3,6 +3,7 @@ import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, Injector, V
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { AbstractControl, ControlValueAccessor, FormControl, NG_VALUE_ACCESSOR, NgControl, ReactiveFormsModule } from '@angular/forms';
 
+import { injectComponentDefaults } from '@core/component-defaults/component-defaults';
 import { isAnchorOutOfView, visibleBounds } from '@shared/utils/panel-placement';
 import { NativeOverlayRuntime } from '../../utils/native-overlay-dismiss';
 import { SaButton } from '../sa-button/sa-button';
@@ -34,7 +35,10 @@ export class SaDatepicker implements ControlValueAccessor {
   readonly label = input<string | undefined>('Fecha');
   readonly placeholder = input<string>('Escriba o seleccione una fecha');
   readonly required = input(false);
-  readonly variant = input<SaDatepickerVariant>('over');
+  /** Sin valor, el del default de la aplicación (ADR-0030) y, sin default, `over`: lo que se aplica es `resolvedVariant`. */
+  readonly variant = input<SaDatepickerVariant | undefined>(undefined);
+  private readonly defaults = injectComponentDefaults<{ variant: SaDatepickerVariant }>('datepicker');
+  readonly resolvedVariant = computed<SaDatepickerVariant>(() => this.variant() ?? this.defaults().variant ?? 'over');
   readonly minDate = input<Date | undefined>(undefined);
   readonly maxDate = input<Date | undefined>(undefined);
   /** Habilita hora manual (input HH:MM + AM/PM) — sin consumidor todavía, se deja construido
@@ -96,7 +100,7 @@ export class SaDatepicker implements ControlValueAccessor {
     isDisabled: () => this.isDisabled(),
     isFocused: () => this.isFocused(),
     hasValue: () => this.hasValue(),
-    variant: this.variant,
+    variant: this.resolvedVariant,
   });
 
   readonly hasErrors = this.presentation.hasErrors;

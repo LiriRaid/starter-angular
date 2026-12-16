@@ -1,6 +1,7 @@
 import { TestBed, type ComponentFixture } from '@angular/core/testing';
 import { beforeEach, describe, expect, it } from 'vitest';
 
+import { ComponentDefaultsService } from '@core/component-defaults/component-defaults';
 import { SaTextarea } from './sa-textarea';
 
 describe('SaTextarea · label en reposo', () => {
@@ -102,5 +103,35 @@ describe('SaTextarea · espacio del label y de los iconos', () => {
       expect(label().classList.contains('rounded-md')).toBe(true);
       expect(label().classList.contains('rounded-bl-none')).toBe(false);
     }
+  });
+});
+
+describe('SaTextarea default of the application', () => {
+  let fixture: ComponentFixture<SaTextarea>;
+  let component: SaTextarea;
+  let defaults: ComponentDefaultsService;
+
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({ imports: [SaTextarea] }).compileComponents();
+    defaults = TestBed.inject(ComponentDefaultsService);
+    fixture = TestBed.createComponent(SaTextarea);
+    component = fixture.componentInstance;
+    fixture.componentRef.setInput('label', 'Mensaje');
+  });
+
+  it('is `on`, as always, while no default is set', () => {
+    fixture.detectChanges();
+    expect(component.resolvedVariant()).toBe('on');
+  });
+
+  it('takes the variant of the default, and the one the textarea says wins', () => {
+    defaults.set({ textarea: { variant: 'over' } });
+    fixture.detectChanges();
+    expect(component.resolvedVariant()).toBe('over');
+    expect(fixture.nativeElement.querySelector('.sa-textarea-over')).not.toBeNull();
+    fixture.componentRef.setInput('variant', 'in');
+    fixture.detectChanges();
+    expect(component.resolvedVariant()).toBe('in');
+    expect(fixture.nativeElement.querySelector('.sa-textarea-over')).toBeNull();
   });
 });

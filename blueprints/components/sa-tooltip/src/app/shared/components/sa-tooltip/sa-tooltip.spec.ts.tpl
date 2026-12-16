@@ -3,6 +3,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { beforeEach, describe, expect, it } from 'vitest';
 
+import { ComponentDefaultsService } from '@core/component-defaults/component-defaults';
 import { SaTooltip, anchorRectOf } from './sa-tooltip.directive';
 
 @Component({
@@ -93,5 +94,20 @@ describe('anchorRectOf', () => {
     expect(anchorRectOf(host).top).toBe(100);
     expect(anchorRectOf(host).bottom).toBe(140);
     host.remove();
+  });
+});
+
+describe('SaTooltip default of the application', () => {
+  it('shows on the right, as always, and takes the position of the default, which the tooltip can override', async () => {
+    @Component({ template: '<button saTooltip="Uno">Uno</button><button saTooltip="Dos" tooltipPosition="left">Dos</button>', imports: [SaTooltip] })
+    class TwoHost {}
+    await TestBed.configureTestingModule({ imports: [TwoHost] }).compileComponents();
+    const fixture = TestBed.createComponent(TwoHost);
+    fixture.detectChanges();
+    const [first, second] = fixture.debugElement.queryAll(By.directive(SaTooltip)).map((element) => element.injector.get(SaTooltip));
+    expect(first.resolvedPosition()).toBe('right');
+    TestBed.inject(ComponentDefaultsService).set({ tooltip: { tooltipPosition: 'bottom' } });
+    expect(first.resolvedPosition()).toBe('bottom');
+    expect(second.resolvedPosition()).toBe('left');
   });
 });

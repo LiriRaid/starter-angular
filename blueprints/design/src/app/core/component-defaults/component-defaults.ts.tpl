@@ -23,6 +23,13 @@ export const COMPONENT_DEFAULTS_SCHEMA: Readonly<Record<string, Readonly<Record<
   },
   input: { variant: ['on', 'in', 'over'] },
   select: { variant: ['on', 'in', 'over', 'compact'] },
+  textarea: { variant: ['on', 'in', 'over'] },
+  datepicker: { variant: ['on', 'in', 'over'] },
+  drawer: { position: ['left', 'right', 'top', 'bottom', 'full'], density: ['comfortable', 'compact'] },
+  tooltip: { tooltipPosition: ['top', 'bottom', 'left', 'right'] },
+  tabs: { variant: ['default', 'pills'], size: ['default', 'compact'] },
+  avatar: { shape: ['circle', 'rounded'] },
+  divider: { type: ['solid', 'dashed', 'dotted'] },
   popover: {
     position: ['top', 'right', 'left', 'bottom'],
     triggerSize: ['small', 'medium', 'high'],
