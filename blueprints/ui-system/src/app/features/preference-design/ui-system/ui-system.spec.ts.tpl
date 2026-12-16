@@ -17,6 +17,9 @@ import {
   SaToggle,
 } from '@shared/components';
 import { AlertService } from '@shared/services'; // uis(toast)
+import { COMPONENT_DEFAULTS_SCHEMA, ComponentDefaultsService } from '@core/component-defaults/component-defaults';
+import { DEFAULT_DESIGN_PREFERENCES, DesignPreferencesService } from '@core/design-preferences/design-preferences.service';
+import { DESIGN_PREFERENCES_STORE, MemoryDesignPreferencesStore } from '@core/design-preferences/design-preferences.store';
 import { UI_COMPONENTS, type UiComponentEntry } from './ui-system.catalog';
 import { UiSystem } from './ui-system';
 
@@ -400,6 +403,128 @@ describe('UiSystem', () => {
     });
   });
   // uis:end
+
+  describe('the default of each component', () => {
+    const chipsOf = (card: HTMLElement, key: string) => Array.from(card.querySelectorAll(`[data-default="${key}"] [data-default-chip]`)) as HTMLButtonElement[];
+    const pressed = (chips: HTMLButtonElement[]) => chips.filter((chip) => chip.getAttribute('aria-pressed') === 'true').map((chip) => chip.textContent?.trim());
+
+    it('is declared by the catalog only for what the schema of the defaults allows, and the schema is shown for every card it names', () => {
+      for (const entry of UI_COMPONENTS) {
+        for (const key of Object.keys(entry.defaults ?? {})) expect(COMPONENT_DEFAULTS_SCHEMA[entry.id], `${entry.id}.${key}`).toHaveProperty(key);
+      }
+      for (const [id, inputs] of Object.entries(COMPONENT_DEFAULTS_SCHEMA)) {
+        const entry = UI_COMPONENTS.find((candidate) => candidate.id === id);
+        if (entry) expect(Object.keys(entry.defaults ?? {}).sort(), id).toEqual(Object.keys(inputs).sort());
+      }
+    });
+
+    it('is a block of the card that has them, and the cards that do not read a default have none', async () => {
+      const { card } = await render();
+      expect(card('button').querySelector('[data-defaults]')).not.toBeNull();
+      expect(card('toggle').querySelector('[data-defaults]')).toBeNull();
+    });
+
+    it('offers, for each property, the component’s own value first and then every value the schema allows', async () => {
+      const { card } = await render();
+      expect(chipsOf(card('button'), 'size').map((chip) => chip.textContent?.trim())).toEqual(['Del componente', ...COMPONENT_DEFAULTS_SCHEMA['button']['size'].map(String)]);
+      expect(chipsOf(card('button'), 'severity')).toHaveLength(COMPONENT_DEFAULTS_SCHEMA['button']['severity'].length + 1);
+      expect(card('button').querySelector('[data-default="variant"]')?.textContent).toContain('Modo');
+    });
+
+    it('starts with no default chosen, and no pending change', async () => {
+      const { card } = await render();
+      expect(pressed(chipsOf(card('button'), 'size'))).toEqual(['Del componente']);
+      expect(TestBed.inject(DesignPreferencesService).hasChanges()).toBe(false);
+    });
+
+    it('applies the default that is chosen to the components at once, and marks its chip', async () => {
+      const { fixture, card } = await render();
+      const small = () => chipsOf(card('button'), 'size').find((chip) => chip.textContent?.trim() === 'small')!;
+      small().click();
+      await fixture.whenStable();
+      expect(TestBed.inject(DesignPreferencesService).preferences().componentDefaults).toEqual({ button: { size: 'small' } });
+      expect(TestBed.inject(ComponentDefaultsService).defaults()).toEqual({ button: { size: 'small' } });
+      expect(pressed(chipsOf(card('button'), 'size'))).toEqual(['small']);
+    });
+
+    it('changes the previews that do not say a value of their own, and keeps the ones that do', async () => {
+      const { fixture, card } = await render();
+      const button = (variantId: string) => card('button').querySelector(`[data-variant="${variantId}"] button`) as HTMLButtonElement;
+      expect(button('badge').className).toContain('sa-btn-medium');
+      chipsOf(card('button'), 'size')
+        .find((chip) => chip.textContent?.trim() === 'small')!
+        .click();
+      await fixture.whenStable();
+      expect(button('badge').className).toContain('sa-btn-small');
+      expect(button('badge').className).not.toContain('sa-btn-medium');
+      expect(button('size-large').className).toContain('sa-btn-large');
+      expect(button('size-large').className).not.toContain('sa-btn-small');
+    });
+
+    it('keeps one default per property, and the chip of the component’s own value takes it away', async () => {
+      const { fixture, card } = await render();
+      const service = TestBed.inject(DesignPreferencesService);
+      const chip = (key: string, value: string) => chipsOf(card('button'), key).find((candidate) => candidate.textContent?.trim() === value)!;
+      chip('size', 'small').click();
+      chip('severity', 'danger').click();
+      chip('size', 'large').click();
+      await fixture.whenStable();
+      expect(service.preferences().componentDefaults).toEqual({ button: { size: 'large', severity: 'danger' } });
+      chip('size', 'Del componente').click();
+      chip('severity', 'Del componente').click();
+      await fixture.whenStable();
+      expect(service.preferences().componentDefaults).toEqual({});
+      expect(pressed(chipsOf(card('button'), 'size'))).toEqual(['Del componente']);
+    });
+
+    it('is a change of the page, saved with “Guardar cambios” for everybody', async () => {
+      const { fixture, card } = await render();
+      const service = TestBed.inject(DesignPreferencesService);
+      chipsOf(card('button'), 'size')
+        .find((chip) => chip.textContent?.trim() === 'small')!
+        .click();
+      await fixture.whenStable();
+      expect(service.hasChanges()).toBe(true);
+      const store = TestBed.inject(DESIGN_PREFERENCES_STORE);
+      expect(await store.load()).toBeNull();
+      await service.save();
+      expect(service.hasChanges()).toBe(false);
+      expect((await store.load())?.preferences).toMatchObject({ componentDefaults: { button: { size: 'small' } } });
+    });
+
+    it('shows the default the platform saved when the page opens', async () => {
+      const store = new MemoryDesignPreferencesStore();
+      await store.save({ ...DEFAULT_DESIGN_PREFERENCES, componentDefaults: { button: { severity: 'success' } } });
+      TestBed.configureTestingModule({ providers: [{ provide: DESIGN_PREFERENCES_STORE, useValue: store }] });
+      const { fixture, card } = await render();
+      await TestBed.inject(DesignPreferencesService).initialize();
+      await fixture.whenStable();
+      expect(pressed(chipsOf(card('button'), 'severity'))).toEqual(['success']);
+      expect(pressed(chipsOf(card('button'), 'size'))).toEqual(['Del componente']);
+    });
+
+    // uis:begin(input)
+    it('gives the field the mode as its default, apart from the mode chips that only change the preview', async () => {
+      const { fixture, card } = await render();
+      chipsOf(card('input'), 'variant')
+        .find((chip) => chip.textContent?.trim() === 'in')!
+        .click();
+      await fixture.whenStable();
+      expect(TestBed.inject(DesignPreferencesService).preferences().componentDefaults).toEqual({ input: { variant: 'in' } });
+      const mode = Array.from(card('input').querySelectorAll('[data-mode-chip]')) as HTMLElement[];
+      expect(mode.map((chip) => chip.getAttribute('aria-pressed'))).toEqual(['true', 'false', 'false']);
+    });
+    // uis:end
+
+    // uis:begin(popover)
+    it('names the properties of the popover and of its trigger', async () => {
+      const { card } = await render();
+      expect(chipsOf(card('popover'), 'position').map((chip) => chip.textContent?.trim())).toEqual(['Del componente', 'top', 'right', 'left', 'bottom']);
+      expect(chipsOf(card('popover'), 'triggerSize')).toHaveLength(4);
+      expect(chipsOf(card('popover'), 'triggerVariant')).toHaveLength(3);
+    });
+    // uis:end
+  });
 
   describe('code', () => {
     it('follows the variant that is chosen', async () => {

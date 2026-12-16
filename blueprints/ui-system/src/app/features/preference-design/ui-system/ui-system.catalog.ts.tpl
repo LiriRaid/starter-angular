@@ -59,6 +59,11 @@ export interface UiComponentEntry {
    * elegido. El primero es el que el componente tiene por defecto y no se escribe en el código.
    */
   readonly modes?: readonly string[];
+  /**
+   * Las entradas del componente que aceptan un default de la aplicación (ADR-0030), con el nombre que lleva su fila. Son las que
+   * `COMPONENT_DEFAULTS_SCHEMA` permite para este componente; sin ellas, la tarjeta no muestra el bloque «Por defecto».
+   */
+  readonly defaults?: Readonly<Record<string, string>>;
   /** Las entradas del componente que el catálogo no muestra a propósito (plantillas, clases, nombres accesibles). */
   readonly notShown?: readonly string[];
   /** Verdadero cuando el componente aún no tiene vista previa en el catálogo: la tarjeta da su selector y cómo se usa. */
@@ -175,6 +180,7 @@ export const UI_COMPONENTS: readonly UiComponentEntry[] = [
     description: 'Acción principal, secundaria o de contorno, con icono, tamaños y estados.',
     affects: ['Tamaño de botones', 'Radio de bordes', 'Tamaño de fuente'],
     // `outlined` y `text` son la forma corta de `variant`; el resto son clases, nombres accesibles o atributos del enlace.
+    defaults: { size: 'Tamaño', severity: 'Severidad', variant: 'Modo' },
     notShown: ['outlined', 'text', 'type', 'target', 'rel', 'ariaControls', 'ariaExpanded', 'ariaPressed', 'styleClass', 'labelClass', 'badgeClass', 'iconExtraClass', 'trailingIconExtraClass', 'loadingIcon'],
     code: `<sa-button label="Guardar" icon="Check" size="medium" (onClick)="save()" />
 <sa-button label="Cancelar" variant="outlined" />`,
@@ -213,6 +219,7 @@ export const UI_COMPONENTS: readonly UiComponentEntry[] = [
     description: 'Un campo con etiqueta flotante, validación y tipos (texto, número, teléfono con banderas, precio, contraseña con ojo, etiquetas), en sus tres modos.',
     affects: ['Densidad', 'Tamaño de fuente'],
     modes: MODES,
+    defaults: { variant: 'Modo' },
     // `showErrorMessage` solo cambia con un control inválido; el `id` lo pone quien lo usa.
     notShown: ['inputId', 'showErrorMessage'],
     code: `<sa-input label="Nombre" placeholder="Escribe aquí" [formControl]="name" />`,
@@ -314,6 +321,7 @@ export const UI_COMPONENTS: readonly UiComponentEntry[] = [
     description: 'Una lista desplegable con búsqueda, selección múltiple y opciones con icono, color o avatar, en sus tres modos.',
     affects: ['Radio de bordes', 'Densidad', 'Tamaño de fuente'],
     modes: MODES,
+    defaults: { variant: 'Modo' },
     // El `id`, el mensaje de error y la clase del panel dependen de quien lo usa.
     notShown: ['inputId', 'showErrorMessage', 'panelStyleClass'],
     code: `<sa-select label="Plan" [options]="plans" optionLabel="label" optionValue="value" [formControl]="plan" />`,
@@ -557,6 +565,7 @@ this.alerts.showSuccess('Guardado', 'Los cambios se guardaron.');`,
     selector: 'sa-popover',
     description: 'Un panel anclado a un botón, en cada posición, tamaño y estilo, que se cierra al hacer clic fuera.',
     affects: ['Radio de bordes', 'Tamaño de fuente'],
+    defaults: { position: 'Posición', triggerSize: 'Tamaño del disparador', triggerVariant: 'Modo del disparador' },
     // Las clases del consumidor y el nombre accesible del botón.
     notShown: ['triggerStyleClass', 'triggerActiveClass', 'triggerAriaLabel', 'optionStyleClass', 'triggerTooltipStyleClass', 'popoverStyleClass'],
     code: `<sa-popover triggerIcon="Ellipsis">Contenido del popover</sa-popover>`,

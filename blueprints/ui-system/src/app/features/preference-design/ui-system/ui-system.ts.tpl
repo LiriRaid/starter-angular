@@ -23,6 +23,8 @@ import {
   type SaTab, // uis(tabs)
 } from '@shared/components';
 import { AlertService } from '@shared/services'; // uis(toast)
+import { COMPONENT_DEFAULTS_SCHEMA, type ComponentDefaultValue } from '@core/component-defaults/component-defaults';
+import { DesignPreferencesService } from '@core/design-preferences/design-preferences.service';
 import type { ToastPosition } from '@shared/components/sa-toast/sa-toast.types'; // uis(toast)
 import { ACTIONS, UI_COMPONENTS, codeOfVariant, groupsOf, type UiComponentEntry, type UiOption, type UiVariant } from './ui-system.catalog';
 import { inputsOf, type UiProps } from './ui-system.code';
@@ -57,6 +59,13 @@ interface DrawerInputs {
 }
 // uis:end
 
+/** Una propiedad de un componente que acepta un default de la aplicación, con lo que se puede elegir. */
+interface DefaultProp {
+  readonly key: string;
+  readonly label: string;
+  readonly values: readonly ComponentDefaultValue[];
+}
+
 const entryOf = (id: string): UiComponentEntry => {
   const entry = UI_COMPONENTS.find((candidate) => candidate.id === id);
   if (!entry) throw new Error(`The UI System catalog has no "${id}".`);
@@ -90,6 +99,7 @@ const entryOf = (id: string): UiComponentEntry => {
 })
 export class UiSystem {
   private readonly alertService = inject(AlertService); // uis(toast)
+  private readonly designPreferences = inject(DesignPreferencesService);
 
   readonly components = UI_COMPONENTS;
   readonly groupsOf = groupsOf;
@@ -107,6 +117,16 @@ export class UiSystem {
     popover: SaPopover, // uis(popover)
     'theme-color-picker': SaThemeColorPicker, // uis(theme-color-picker)
   };
+
+  /** Las propiedades con default de cada tarjeta que lo tiene: las del esquema que el catálogo nombra. */
+  readonly defaultProps: Readonly<Record<string, readonly DefaultProp[]>> = Object.fromEntries(
+    UI_COMPONENTS.filter((entry) => entry.defaults).map((entry) => [
+      entry.id,
+      Object.entries(entry.defaults ?? {})
+        .filter(([key]) => COMPONENT_DEFAULTS_SCHEMA[entry.id]?.[key])
+        .map(([key, label]) => ({ key, label, values: COMPONENT_DEFAULTS_SCHEMA[entry.id][key] })),
+    ]),
+  );
 
   /** Lo que se escribe en el buscador. */
   readonly query = signal('');
@@ -256,6 +276,19 @@ export class UiSystem {
   /** Un texto largo para ver la barra de desplazamiento en el borde del modal y del panel. */
   readonly longText = Array.from({ length: 24 }, (_, index) => `Línea ${index + 1} de un contenido largo que se desplaza.`);
   // uis:end
+
+  /** El default que la aplicación tiene ahora para una propiedad de un componente; `undefined` si es el del propio componente. */
+  defaultOf(entry: UiComponentEntry, key: string): ComponentDefaultValue | undefined {
+    return this.designPreferences.preferences().componentDefaults[entry.id]?.[key];
+  }
+
+  /** Cambia el default de una propiedad y lo aplica a la aplicación al instante; `undefined` lo quita. Se guarda con «Guardar cambios». */
+  setDefault(entry: UiComponentEntry, key: string, value: ComponentDefaultValue | undefined): void {
+    const { [entry.id]: current, ...others } = this.designPreferences.preferences().componentDefaults;
+    const { [key]: _removed, ...kept } = current ?? {};
+    const next = value === undefined ? kept : { ...kept, [key]: value };
+    this.designPreferences.set('componentDefaults', Object.keys(next).length > 0 ? { ...others, [entry.id]: next } : others);
+  }
 
   isShown(id: string): boolean {
     return !this.hidden().has(id);
