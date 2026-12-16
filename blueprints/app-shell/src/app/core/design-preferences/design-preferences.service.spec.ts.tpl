@@ -224,6 +224,7 @@ describe('DesignPreferencesService', () => {
       await start();
       service.set('componentDefaults', { button: { size: 'gigantic', severity: 'danger' }, ghost: { size: 'small' } });
       expect(TestBed.inject(ComponentDefaultsService).defaults()).toEqual({ button: { severity: 'danger' } });
+      expect(service.preferences().componentDefaults).toEqual({ button: { severity: 'danger' } });
     });
 
     it('are saved with the rest of the preferences, in the same document', async () => {
