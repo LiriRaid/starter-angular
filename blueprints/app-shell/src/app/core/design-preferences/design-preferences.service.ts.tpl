@@ -1,5 +1,6 @@
 import { DOCUMENT } from '@angular/common';
 import { DestroyRef, Injectable, computed, inject, signal } from '@angular/core';
+import { ComponentDefaultsService, sameComponentDefaults, sanitizeComponentDefaults, type ComponentDefaults } from '@core/component-defaults/component-defaults';
 import { DEFAULT_PRIMARY_COLOR_KEY, DEFAULT_SURFACE_COLOR_KEY } from '@core/theme/theme-palettes';
 import { ThemeService } from '@core/theme/theme.service';
 import { DESIGN_CHANGE_NOTIFIER, type DesignChange } from './design-change-notifier';
@@ -20,6 +21,8 @@ export interface DesignPreferences {
   readonly fontSize: UiFontSize;
   readonly showBreadcrumb: boolean;
   readonly animations: boolean;
+  /** The default of each component, by input (ADR-0030); empty means every component keeps its own. */
+  readonly componentDefaults: ComponentDefaults;
 }
 
 export const DEFAULT_DESIGN_PREFERENCES: DesignPreferences = {
@@ -30,6 +33,7 @@ export const DEFAULT_DESIGN_PREFERENCES: DesignPreferences = {
   fontSize: 'normal',
   showBreadcrumb: true,
   animations: true,
+  componentDefaults: {},
 };
 
 /** Cada token es un multiplicador de la variable CSS que lo aplica (ver `design-preferences-styles.css`). */
@@ -57,10 +61,11 @@ const sanitize = (document: unknown): DesignPreferences => {
     fontSize: oneOf(stored.fontSize, FONT_SCALE, DEFAULT_DESIGN_PREFERENCES.fontSize),
     showBreadcrumb: flag(stored.showBreadcrumb, DEFAULT_DESIGN_PREFERENCES.showBreadcrumb),
     animations: flag(stored.animations, DEFAULT_DESIGN_PREFERENCES.animations),
+    componentDefaults: sanitizeComponentDefaults(stored.componentDefaults),
   };
 };
 
-const sameAs = (a: DesignPreferences, b: DesignPreferences): boolean => (Object.keys(a) as (keyof DesignPreferences)[]).every((key) => a[key] === b[key]);
+const sameAs = (a: DesignPreferences, b: DesignPreferences): boolean => (Object.keys(a) as (keyof DesignPreferences)[]).every((key) => (key === 'componentDefaults' ? sameComponentDefaults(a.componentDefaults, b.componentDefaults) : a[key] === b[key]));
 
 /**
  * El diseño de la plataforma (ADR-0029). Lo que ve cada usuario es el documento que guarda `DESIGN_PREFERENCES_STORE`;
@@ -71,6 +76,7 @@ const sameAs = (a: DesignPreferences, b: DesignPreferences): boolean => (Object.
 export class DesignPreferencesService {
   private readonly document = inject(DOCUMENT);
   private readonly themeService = inject(ThemeService);
+  private readonly componentDefaults = inject(ComponentDefaultsService);
   private readonly store = inject(DESIGN_PREFERENCES_STORE);
   private readonly notifier = inject(DESIGN_CHANGE_NOTIFIER);
 
@@ -186,6 +192,8 @@ export class DesignPreferencesService {
     // The stylesheets of the shell read these: `html[data-layout-traits~='compact']`.
     const traits = layoutTraits(preferences.layout);
     root.setAttribute('data-layout', preferences.layout);
+    // The components read the defaults from this service (`SA_COMPONENT_DEFAULTS`), so they follow it at once.
+    this.componentDefaults.set(preferences.componentDefaults);
     root.setAttribute('data-layout-traits', (Object.keys(traits) as (keyof LayoutTraits)[]).filter((trait) => traits[trait]).join(' '));
   }
 }

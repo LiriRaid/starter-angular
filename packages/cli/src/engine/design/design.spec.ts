@@ -194,6 +194,22 @@ describe('design base', () => {
     );
   });
 
+  it('writes the defaults of the components with their spec in core/component-defaults, where every component can read them', async () => {
+    await apply();
+    for (const file of [
+      'src/app/core/component-defaults/component-defaults.ts',
+      'src/app/core/component-defaults/component-defaults.spec.ts',
+    ]) {
+      await expect(read(file), file).resolves.toBeTypeOf('string');
+    }
+    expect(designProfile.requiredFiles).toContain(
+      'src/app/core/component-defaults/component-defaults.ts',
+    );
+    expect(await read('src/app/core/component-defaults/component-defaults.ts')).toContain(
+      'SA_COMPONENT_DEFAULTS',
+    );
+  });
+
   it('keeps the theme service usable while the server renders (no dataset on the root element)', async () => {
     await apply();
     const service = await read('src/app/core/theme/theme.service.ts');
