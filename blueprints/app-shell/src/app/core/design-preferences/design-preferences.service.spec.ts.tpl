@@ -1,5 +1,6 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { ComponentDefaultsService } from '@core/component-defaults/component-defaults';
 import { ThemeService } from '@core/theme/theme.service';
 import { DESIGN_CHANGE_NOTIFIER, type DesignChange, type DesignChangeNotifier } from './design-change-notifier';
 import { DEFAULT_DESIGN_PREFERENCES, DesignPreferencesService, LOAD_TIMEOUT_MS, type DesignPreferences } from './design-preferences.service';
@@ -199,6 +200,77 @@ describe('DesignPreferencesService', () => {
         expect(document.documentElement.getAttribute('data-layout')).toBe(layout);
         expect(document.documentElement.getAttribute('data-layout-traits')).toBe(traits);
       }
+    });
+  });
+
+  describe('component defaults', () => {
+    const defaults = { button: { size: 'small', severity: 'danger' }, input: { variant: 'in' } };
+
+    it('start empty: every component keeps its own', async () => {
+      await start();
+      expect(DEFAULT_DESIGN_PREFERENCES.componentDefaults).toEqual({});
+      expect(TestBed.inject(ComponentDefaultsService).defaults()).toEqual({});
+    });
+
+    it('are applied to the components at once, with no save', async () => {
+      await start();
+      service.set('componentDefaults', defaults);
+      expect(TestBed.inject(ComponentDefaultsService).defaults()).toEqual(defaults);
+      expect(service.hasChanges()).toBe(true);
+      expect(store.save).not.toHaveBeenCalled();
+    });
+
+    it('keep only the valid ones when they are set from the page', async () => {
+      await start();
+      service.set('componentDefaults', { button: { size: 'gigantic', severity: 'danger' }, ghost: { size: 'small' } });
+      expect(TestBed.inject(ComponentDefaultsService).defaults()).toEqual({ button: { severity: 'danger' } });
+    });
+
+    it('are saved with the rest of the preferences, in the same document', async () => {
+      await start();
+      service.set('componentDefaults', defaults);
+      await service.save();
+      expect(store.saves[0].componentDefaults).toEqual(defaults);
+      expect(service.hasChanges()).toBe(false);
+    });
+
+    it('count as a change only when their value differs from the saved one, not their reference', async () => {
+      await start({ version: 'v1', preferences: { ...DEFAULT_DESIGN_PREFERENCES, componentDefaults: defaults } });
+      service.set('componentDefaults', { input: { variant: 'in' }, button: { severity: 'danger', size: 'small' } });
+      expect(service.hasChanges()).toBe(false);
+      service.set('componentDefaults', { ...defaults, button: { size: 'large' } });
+      expect(service.hasChanges()).toBe(true);
+    });
+
+    it('are brought back from the store when the application starts', async () => {
+      await start({ version: 'v7', preferences: { ...DEFAULT_DESIGN_PREFERENCES, componentDefaults: defaults } });
+      expect(service.preferences().componentDefaults).toEqual(defaults);
+      expect(service.hasChanges()).toBe(false);
+      expect(TestBed.inject(ComponentDefaultsService).defaults()).toEqual(defaults);
+    });
+
+    it('are empty in a document that was saved before they existed', async () => {
+      await start({ version: 'v1', preferences: { radius: 'sharp' } });
+      expect(service.preferences().componentDefaults).toEqual({});
+    });
+
+    it('drop what a document that is not valid says about them', async () => {
+      await start({ version: 'v1', preferences: { componentDefaults: { button: { size: 'gigantic', severity: 'danger' }, constructor: { size: 'small' }, input: 'in' } } });
+      expect(service.preferences().componentDefaults).toEqual({ button: { severity: 'danger' } });
+      await start({ version: 'v1', preferences: { componentDefaults: 'button' } });
+      expect(service.preferences().componentDefaults).toEqual({});
+      await start({ version: 'v1', preferences: { componentDefaults: ['button'] } });
+      expect(service.preferences().componentDefaults).toEqual({});
+    });
+
+    it('go back to the component when the preferences are reset', async () => {
+      await start();
+      service.set('componentDefaults', defaults);
+      await service.save();
+      await service.reset();
+      expect(service.preferences().componentDefaults).toEqual({});
+      expect(TestBed.inject(ComponentDefaultsService).defaults()).toEqual({});
+      expect(store.saves.at(-1)?.componentDefaults).toEqual({});
     });
   });
 

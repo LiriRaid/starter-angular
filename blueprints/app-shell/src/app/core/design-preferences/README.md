@@ -4,15 +4,16 @@ The design of the platform: one document for every user, changed in real time fr
 `features/preference-design` (the "Preferencias de Diseño" button of the user menu) and loaded before the first
 render by `provideDesignPreferences()` in `app.config.ts`.
 
-| Preference       | What it changes                                            | How                                                              |
-| ---------------- | ---------------------------------------------------------- | ---------------------------------------------------------------- |
-| `layout`         | the look of the shell: sidebar, header and content         | `data-layout` and `data-layout-traits` on `html`, and the traits |
-| `radius`         | every `rounded-*`, buttons, selects, popovers and tooltips | `--sa-ui-radius-scale` × `--radius-*`                            |
-| `buttonSize`     | the height of the `sa-button` sizes                        | `--sa-ui-button-scale`                                           |
-| `density`        | every spacing utility (padding, gaps, sizes)               | `--sa-ui-density-scale` × `--spacing`                            |
-| `fontSize`       | everything sized in `rem`                                  | `--sa-ui-font-scale` on `html`                                   |
-| `showBreadcrumb` | the breadcrumb of the header                               | read by the header                                               |
-| `animations`     | transitions and animations                                 | `data-animations` attribute on `html`                            |
+| Preference          | What it changes                                                | How                                                              |
+| ------------------- | -------------------------------------------------------------- | ---------------------------------------------------------------- |
+| `layout`            | the look of the shell: sidebar, header and content             | `data-layout` and `data-layout-traits` on `html`, and the traits |
+| `radius`            | every `rounded-*`, buttons, selects, popovers and tooltips     | `--sa-ui-radius-scale` × `--radius-*`                            |
+| `buttonSize`        | the height of the `sa-button` sizes                            | `--sa-ui-button-scale`                                           |
+| `density`           | every spacing utility (padding, gaps, sizes)                   | `--sa-ui-density-scale` × `--spacing`                            |
+| `fontSize`          | everything sized in `rem`                                      | `--sa-ui-font-scale` on `html`                                   |
+| `showBreadcrumb`    | the breadcrumb of the header                                   | read by the header                                               |
+| `animations`        | transitions and animations                                     | `data-animations` attribute on `html`                            |
+| `componentDefaults` | the default of each `sa-` component (size, severity, variant…) | `ComponentDefaultsService` (`core/component-defaults`)           |
 
 The variables are consumed by `src/styles/features/design-preferences-styles.css`.
 

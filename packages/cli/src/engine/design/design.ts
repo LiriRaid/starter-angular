@@ -37,6 +37,7 @@ export const designProfile = {
     'src/styles/typography/typography-styles.css',
     'src/app/shared/animations/animations.css',
     'src/app/core/theme/theme.service.ts',
+    'src/app/core/component-defaults/component-defaults.ts',
     'src/app/core/common/icons/sa-icons.ts',
     'src/app/shared/utils/slugify.ts',
   ],
