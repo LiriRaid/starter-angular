@@ -1,5 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
+import { ComponentDefaultsService } from '@core/component-defaults/component-defaults';
 import { SaSelect } from './sa-select';
 
 const OPTIONS = [
@@ -232,5 +233,44 @@ describe('SaSelect · seguimiento del scroll', () => {
     scroller.dispatchEvent(new Event('scroll'));
     vi.runAllTimers();
     expect(panel.style.top).toBe('382px');
+  });
+});
+
+describe('SaSelect default of the application', () => {
+  let fixture: ComponentFixture<SaSelect>;
+  let component: SaSelect;
+  let defaults: ComponentDefaultsService;
+
+  beforeEach(async () => {
+    TestBed.overrideComponent(SaSelect, { set: { imports: [], template: '' } });
+    await TestBed.configureTestingModule({ imports: [SaSelect] }).compileComponents();
+    defaults = TestBed.inject(ComponentDefaultsService);
+    fixture = TestBed.createComponent(SaSelect);
+    component = fixture.componentInstance;
+    fixture.componentRef.setInput('options', OPTIONS);
+    fixture.detectChanges();
+  });
+
+  it('is `on`, as always, while no default is set', () => {
+    expect(component.resolvedVariant()).toBe('on');
+  });
+
+  it('takes the variant of the default when the select does not say one', () => {
+    defaults.set({ select: { variant: 'compact' } });
+    expect(component.resolvedVariant()).toBe('compact');
+  });
+
+  it('keeps the variant the select says over the default', () => {
+    defaults.set({ select: { variant: 'compact' } });
+    fixture.componentRef.setInput('variant', 'over');
+    fixture.detectChanges();
+    expect(component.resolvedVariant()).toBe('over');
+  });
+
+  it('gives the resolved variant to the rest of the select, not the raw input', () => {
+    defaults.set({ select: { variant: 'compact' } });
+    expect(component.isCompactSingleSelect()).toBe(true);
+    defaults.set({});
+    expect(component.isCompactSingleSelect()).toBe(false);
   });
 });

@@ -1,9 +1,9 @@
 <div
   [ngClass]="{
-    'sa-select-on': variant() === 'on' && !isCompactMultiSelect(),
-    'sa-select-in': variant() === 'in' && !isCompactMultiSelect(),
-    'sa-select-over': variant() === 'over' && !isCompactMultiSelect(),
-    'sa-select-over-float': variant() === 'over' && !!label() && !isCompactMultiSelect(),
+    'sa-select-on': resolvedVariant() === 'on' && !isCompactMultiSelect(),
+    'sa-select-in': resolvedVariant() === 'in' && !isCompactMultiSelect(),
+    'sa-select-over': resolvedVariant() === 'over' && !isCompactMultiSelect(),
+    'sa-select-over-float': resolvedVariant() === 'over' && !!label() && !isCompactMultiSelect(),
     'sa-select-compact': isCompactMultiSelect() || isCompactSingleSelect(),
     'sa-select-has-left-icon': hasLeftIcon(),
     'sa-select-interaction-disabled': isInteractionDisabled(),
@@ -68,7 +68,7 @@
   </ng-template>
 
   <fieldset class="relative w-full rounded-lg border-0 transition-all duration-180" style="padding: 0; margin: 0; min-inline-size: 0" [ngClass]="fieldsetClasses()" [style.box-shadow]="fieldsetBoxShadow()" [style.background]="fieldsetBackground()">
-    @if (label() && variant() === 'on' && !isCompactMultiSelect() && !isCompactSingleSelect()) {
+    @if (label() && resolvedVariant() === 'on' && !isCompactMultiSelect() && !isCompactSingleSelect()) {
       <legend class="h-0 invisible overflow-hidden whitespace-nowrap block leading-none" style="padding: 0" [style.margin-left]="legendOffset()" [style.max-width]="legendMaxWidth()" [style.transition]="legendTransition()">
         <span class="px-2 text-caption-2-bold">{{ label() }}</span>
       </legend>
@@ -134,7 +134,7 @@
     } @else {
       <div #triggerRef class="sa-select-field" [class.sa-select-field--disabled]="isDisabled() || readonly()" [class.sa-select-field--open]="isOpen()">
         @if (searchable()) {
-          <input type="text" class="sa-select-field-label" role="combobox" aria-haspopup="listbox" [attr.id]="resolvedInputId()" [attr.aria-expanded]="isOpen()" [attr.aria-controls]="resolvedInputId() + '-panel'" [attr.aria-describedby]="describedBy()" [value]="editableValue()" [placeholder]="!label() || variant() === 'over' ? placeholder() : isFocused() && !hasValue() ? placeholder() : ' '" [disabled]="isDisabled() || readonly()" (input)="onSelectChange($any($event.target).value)" (click)="onEditableTriggerPointer($event)" (focus)="onEditableFocus()" (blur)="onBlur()" (keydown)="onTriggerKeydown($event)" />
+          <input type="text" class="sa-select-field-label" role="combobox" aria-haspopup="listbox" [attr.id]="resolvedInputId()" [attr.aria-expanded]="isOpen()" [attr.aria-controls]="resolvedInputId() + '-panel'" [attr.aria-describedby]="describedBy()" [value]="editableValue()" [placeholder]="!label() || resolvedVariant() === 'over' ? placeholder() : isFocused() && !hasValue() ? placeholder() : ' '" [disabled]="isDisabled() || readonly()" (input)="onSelectChange($any($event.target).value)" (click)="onEditableTriggerPointer($event)" (focus)="onEditableFocus()" (blur)="onBlur()" (keydown)="onTriggerKeydown($event)" />
         } @else {
           <!-- No searchable: nada de <input> — un <span> plano, igual que PrimeNG cuando
                `editable="false"` (ver primeng-select.mjs, rama `*ngIf="!editable"`). Un <input>

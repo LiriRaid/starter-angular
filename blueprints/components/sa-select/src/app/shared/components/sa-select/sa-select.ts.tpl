@@ -3,6 +3,7 @@ import { afterNextRender, ChangeDetectionStrategy, Component, computed, DestroyR
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { AbstractControl, ControlValueAccessor, FormsModule, NG_VALUE_ACCESSOR, NgControl } from '@angular/forms';
 
+import { injectComponentDefaults } from '@core/component-defaults/component-defaults';
 import { LucideIconName } from '@core/common/icons/lucide-icons';
 import { deriveInitials } from '@shared/utils/derive-initials';
 import { accentFor } from '@shared/utils/avatar-accent';
@@ -66,7 +67,10 @@ export class SaSelect implements ControlValueAccessor {
   readonly required = input<boolean>(false);
   readonly inputId = input<string>('');
 
-  readonly variant = input<SaSelectVariant>('on');
+  /** Sin valor, el del default de la aplicación (ADR-0030) y, sin default, `on`: lo que se aplica es `resolvedVariant`. */
+  readonly variant = input<SaSelectVariant | undefined>(undefined);
+  private readonly defaults = injectComponentDefaults<{ variant: SaSelectVariant }>('select');
+  readonly resolvedVariant = computed<SaSelectVariant>(() => this.variant() ?? this.defaults().variant ?? 'on');
   readonly lucideIcon = input<LucideIconName | ''>('');
   readonly iconPosition = input<SaIconPosition>('left');
   readonly searchable = input<boolean>(true);
@@ -125,7 +129,7 @@ export class SaSelect implements ControlValueAccessor {
     iconPosition: this.iconPosition,
     isFocused: this.isFocused,
     isDisabled: this.isDisabled,
-    variant: this.variant,
+    variant: this.resolvedVariant,
     currentValues: () => this.currentValues(),
     optionValueOf: (option) => this.optionValueOf(option),
     labelForOption: (option) => this.labelForOption(option),
