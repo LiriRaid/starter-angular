@@ -2,7 +2,7 @@
   <header class="flex flex-wrap items-end justify-between gap-3">
     <div>
       <h3 class="text-body-2-bold text-(--app-text-color)">UI System</h3>
-      <p class="text-caption-2-regular text-(--app-text-subtle)">Los componentes instalados con todas sus variantes, su código y los tokens que los cambian. Pulsa el nombre de una variante para ver su código; mueve los tokens arriba y mira cómo responden.</p>
+      <p class="text-caption-2-regular text-(--app-text-subtle)">Los componentes instalados con todas sus variantes, su código y los tokens que los cambian. Pulsa el nombre de una variante para ver su código; mueve los tokens arriba y mira cómo responden. En «Por defecto» eliges cómo se comporta cada componente en toda la aplicación.</p>
     </div>
     <input type="search" class="w-56 rounded-lg border border-(--app-border-color) bg-(--app-panel-bg) px-3 py-1.5 text-caption-1-medium text-(--app-text-color)" placeholder="Buscar componente" aria-label="Buscar componente" [value]="query()" (input)="query.set($any($event.target).value)" />
   </header>
@@ -27,6 +27,24 @@
           <span>ningún token</span>
         }
       </p>
+
+      @if (defaultProps[entry.id]; as props) {
+        <div class="flex flex-col gap-2 rounded-lg border border-(--app-border-color) bg-(--app-control-surface-bg) p-3" data-defaults role="group" aria-label="Por defecto en la aplicación">
+          <div>
+            <h5 class="text-caption-2-semibold text-(--app-text-color)">Por defecto en la aplicación</h5>
+            <p class="text-caption-2-regular text-(--app-text-subtle)">Lo que hace {{ entry.selector }} cuando no se le dice otra cosa. Cambia al instante y se guarda con «Guardar cambios».</p>
+          </div>
+          @for (prop of props; track prop.key) {
+            <div class="flex flex-wrap items-center gap-2" role="group" [attr.data-default]="prop.key" [attr.aria-label]="prop.label">
+              <span class="text-caption-2-semibold text-(--app-text-subtle)">{{ prop.label }}</span>
+              <button type="button" data-default-chip class="rounded-full border bg-(--app-control-surface-bg) px-2 py-0.5 text-caption-2-semibold transition-colors" [class]="defaultOf(entry, prop.key) === undefined ? 'border-(--app-badge-soft-text) text-(--app-badge-soft-text)' : 'border-(--app-border-color) text-(--app-text-subtle) hover:text-(--app-text-color)'" [attr.aria-pressed]="defaultOf(entry, prop.key) === undefined" (click)="setDefault(entry, prop.key, undefined)">Del componente</button>
+              @for (value of prop.values; track value) {
+                <button type="button" data-default-chip class="rounded-full border bg-(--app-control-surface-bg) px-2 py-0.5 text-caption-2-semibold transition-colors" [class]="defaultOf(entry, prop.key) === value ? 'border-(--app-badge-soft-text) text-(--app-badge-soft-text)' : 'border-(--app-border-color) text-(--app-text-subtle) hover:text-(--app-text-color)'" [attr.aria-pressed]="defaultOf(entry, prop.key) === value" (click)="setDefault(entry, prop.key, value)">{{ value }}</button>
+              }
+            </div>
+          }
+        </div>
+      }
 
       <div class="sa-collapse-grid" data-preview [class.is-collapsed]="!isShown(entry.id)" [attr.inert]="isShown(entry.id) ? null : ''">
         <div class="flex flex-col gap-3">
