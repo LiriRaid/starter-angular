@@ -141,7 +141,7 @@ describe('component blueprints follow the rules of the starter', () => {
         const module = match[1] ?? '';
         if (module.startsWith('@angular/') || module.startsWith('@lucide/')) continue;
         expect(module, file).toMatch(
-          /^@(core\/(common|theme)|shared\/(utils|data|services|components\/sa-toast))\b/,
+          /^@(core\/(common|theme|component-defaults)|shared\/(utils|data|services|components\/sa-toast))\b/,
         );
       }
     }

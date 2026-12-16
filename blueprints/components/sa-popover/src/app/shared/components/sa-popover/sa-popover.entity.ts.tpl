@@ -1,4 +1,5 @@
 export type SaPopoverButtonVariant = 'outlined' | 'text' | undefined;
+export type SaPopoverTriggerSize = 'small' | 'medium' | 'high';
 export type SaPopoverPosition = 'top' | 'right' | 'left' | 'bottom';
 
 export type SaPopoverActionItem = {
