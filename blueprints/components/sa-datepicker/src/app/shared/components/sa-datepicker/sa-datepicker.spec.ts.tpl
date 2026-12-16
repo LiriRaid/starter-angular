@@ -1,5 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
+import { ComponentDefaultsService } from '@core/component-defaults/component-defaults';
 import { SaDatepicker } from './sa-datepicker';
 
 describe('SaDatepicker', () => {
@@ -172,5 +173,32 @@ describe('SaDatepicker', () => {
       expect(closeSpy).toHaveBeenCalled();
       expect(panel.dataset['positioned']).toBeUndefined();
     });
+  });
+});
+
+describe('SaDatepicker default of the application', () => {
+  let fixture: ComponentFixture<SaDatepicker>;
+  let component: SaDatepicker;
+  let defaults: ComponentDefaultsService;
+
+  beforeEach(async () => {
+    TestBed.overrideComponent(SaDatepicker, { set: { imports: [], template: '' } });
+    await TestBed.configureTestingModule({ imports: [SaDatepicker] }).compileComponents();
+    defaults = TestBed.inject(ComponentDefaultsService);
+    fixture = TestBed.createComponent(SaDatepicker);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+  });
+
+  it('is `over`, as always, while no default is set', () => {
+    expect(component.resolvedVariant()).toBe('over');
+  });
+
+  it('takes the variant of the default, and the one the datepicker says wins', () => {
+    defaults.set({ datepicker: { variant: 'in' } });
+    expect(component.resolvedVariant()).toBe('in');
+    fixture.componentRef.setInput('variant', 'on');
+    fixture.detectChanges();
+    expect(component.resolvedVariant()).toBe('on');
   });
 });

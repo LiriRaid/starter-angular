@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
+import { injectComponentDefaults } from '@core/component-defaults/component-defaults';
 
 import { SaIcon } from '../sa-icon/sa-icon';
 
@@ -64,7 +65,10 @@ export class SaAvatar {
   readonly color = input<string>('#ffffff');
   readonly size = input<number>(40);
   readonly cssSize = input<string | null>(null);
-  readonly shape = input<'circle' | 'rounded'>('circle');
+  /** Sin valor, el del default de la aplicación (ADR-0030) y, sin default, `circle`: lo que se aplica es `resolvedShape`. */
+  readonly shape = input<'circle' | 'rounded' | undefined>(undefined);
+  private readonly defaults = injectComponentDefaults<{ shape: 'circle' | 'rounded' }>('avatar');
+  readonly resolvedShape = computed<'circle' | 'rounded'>(() => this.shape() ?? this.defaults().shape ?? 'circle');
   /** Extra classes for the initials (a weight, a spacing). Their size comes from `size` unless a class here sets one. */
   readonly textClass = input<string>('');
   readonly alt = input<string>('');
@@ -83,7 +87,7 @@ export class SaAvatar {
   protected readonly sizeValue = computed(() => this.cssSize() ?? `${this.size()}px`);
 
   protected readonly radius = computed(() => {
-    if (this.shape() === 'circle') return '9999px';
+    if (this.resolvedShape() === 'circle') return '9999px';
     return this.cssSize() ? '28%' : `${Math.round(this.size() * 0.28)}px`;
   });
   /** The Tailwind size of the initials, by the size of the avatar; none when the consumer chose one or the size is in CSS. */
