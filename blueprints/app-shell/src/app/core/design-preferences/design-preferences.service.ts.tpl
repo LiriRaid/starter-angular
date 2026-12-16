@@ -123,7 +123,7 @@ export class DesignPreferencesService {
   }
 
   set<K extends keyof DesignPreferences>(key: K, value: DesignPreferences[K]): void {
-    const next = { ...this.preferences(), [key]: value };
+    const next = { ...this.preferences(), [key]: key === 'componentDefaults' ? sanitizeComponentDefaults(value) : value };
     this.preferences.set(next);
     this.apply(next);
   }
