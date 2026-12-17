@@ -17,10 +17,9 @@ import {
   SaToggle,
 } from '@shared/components';
 import { AlertService } from '@shared/services'; // uis(toast)
-import { COMPONENT_DEFAULTS_SCHEMA, ComponentDefaultsService } from '@core/component-defaults/component-defaults';
-import { DEFAULT_DESIGN_PREFERENCES, DesignPreferencesService } from '@core/design-preferences/design-preferences.service';
-import { DESIGN_PREFERENCES_STORE, MemoryDesignPreferencesStore } from '@core/design-preferences/design-preferences.store';
-import { UI_COMPONENTS, type UiComponentEntry } from './ui-system.catalog';
+import { SA_COMPONENT_DEFAULTS } from '@core/component-defaults/component-defaults';
+import { DesignPreferencesService } from '@core/design-preferences/design-preferences.service';
+import { UI_COMPONENTS, groupsOf, type UiComponentEntry } from './ui-system.catalog';
 import { UiSystem } from './ui-system';
 
 const entryOf = (id: string): UiComponentEntry => {
@@ -52,7 +51,14 @@ describe('UiSystem', () => {
     await fixture.whenStable();
     const root = fixture.nativeElement as HTMLElement;
     const card = (id: string) => root.querySelector(`[data-component="${id}"]`) as HTMLElement;
-    return { fixture, component: fixture.componentInstance, root, card };
+    const component = fixture.componentInstance;
+    /** Pone a la vista la sección de la variante: las tarjetas por secciones solo pintan la elegida. */
+    const reveal = async (id: string, variantId: string) => {
+      const entry = entryOf(id);
+      component.setSection(entry, entry.variants.find((candidate) => candidate.id === variantId)!.group);
+      await fixture.whenStable();
+    };
+    return { fixture, component, root, card, reveal };
   };
   const overlay = () => document.querySelector('.cdk-overlay-container') as HTMLElement;
 
@@ -126,8 +132,8 @@ describe('UiSystem', () => {
       }
     });
 
-    it('shows every button size and every severity at once', async () => {
-      const { card } = await render();
+    it('shows every button size and every severity, each in its section', async () => {
+      const { fixture, component, card } = await render();
       expect(idsOf('button')).toEqual(
         expect.arrayContaining([
           'size-xsmall',
@@ -146,16 +152,24 @@ describe('UiSystem', () => {
           'disabled',
         ]),
       );
-      for (const id of idsOf('button')) {
-        expect(card('button').querySelector(`[data-variant="${id}"] sa-button`), id).not.toBeNull();
+      for (const variant of entryOf('button').variants) {
+        component.setSection(entryOf('button'), variant.group);
+        await fixture.whenStable();
+        expect(card('button').querySelector(`[data-variant="${variant.id}"] sa-button`), variant.id).not.toBeNull();
       }
     });
 
     // uis:begin(input)
     it('shows the modes and the types of the text field', async () => {
-      const { card } = await render();
+      const { fixture, component, card } = await render();
       expect(idsOf('input')).toEqual(expect.arrayContaining(['mode-in', 'mode-on', 'mode-over', 'type-text', 'type-number', 'type-tel', 'type-price', 'type-tags', 'required', 'readonly', 'icon-left', 'icon-right']));
-      expect(card('input').querySelectorAll('sa-input').length).toBe(entryOf('input').variants.length);
+      let shown = 0;
+      for (const group of groupsOf(entryOf('input'))) {
+        component.setSection(entryOf('input'), group.name);
+        await fixture.whenStable();
+        shown += card('input').querySelectorAll('sa-input').length;
+      }
+      expect(shown).toBe(entryOf('input').variants.length);
     });
     // uis:end
 
@@ -169,15 +183,20 @@ describe('UiSystem', () => {
       expect(idsOf('skeleton')).toEqual(expect.arrayContaining(['layout-line', 'layout-stat', 'layout-row', 'layout-circles'])); // uis(skeleton)
       expect(idsOf('tooltip')).toEqual(['host-top', 'host-bottom', 'host-left', 'host-right', 'text-top', 'text-bottom', 'text-left', 'text-right', 'host-delay']); // uis(tooltip)
       expect(idsOf('popover')).toEqual(expect.arrayContaining(['top', 'bottom', 'left', 'right', 'actions'])); // uis(popover)
+      expect(idsOf('theme-color-picker')).toEqual(expect.arrayContaining(['size-small', 'tooltip-top', 'panel-top', 'panel-bottom', 'panel-left', 'panel-right'])); // uis(theme-color-picker)
       expect(idsOf('toggle')).toEqual(expect.arrayContaining(['off', 'on', 'disabled-off', 'disabled-on'])); // uis(toggle)
       expect(idsOf('checkbox')).toEqual(expect.arrayContaining(['unchecked', 'checked', 'indeterminate', 'disabled'])); // uis(checkbox)
       expect(idsOf('toast')).toEqual(expect.arrayContaining(['success', 'info', 'warning', 'error', 'secondary', 'contrast', 'loading', 'position-top-center'])); // uis(toast)
     });
 
     it('renders a preview for every variant of every component that has one', async () => {
-      const { card } = await render();
+      const { fixture, component, card } = await render();
       for (const entry of UI_COMPONENTS.filter((candidate) => !candidate.noPreview)) {
         for (const variant of entry.variants) {
+          if (entry.bySection) {
+            component.setSection(entry, variant.group);
+            await fixture.whenStable();
+          }
           expect(card(entry.id).querySelector(`[data-variant="${variant.id}"]`), `${entry.id}/${variant.id}`).not.toBeNull();
         }
       }
@@ -235,71 +254,35 @@ describe('UiSystem', () => {
       { id: 'select', tag: 'sa-select', hostClass: 'sa-select' }, // uis(select)
     ];
 
-    it('is a setting of the whole card: the variants do not multiply by mode', () => {
+    it('are a section of their own, first in the card, and no card has a selector of the mode', async () => {
+      const { root } = await render();
+      expect(root.querySelector('[data-mode-chip]')).toBeNull();
       for (const { id } of FIELDS) {
-        expect(entryOf(id).modes, id).toEqual(['on', 'in', 'over']);
-        const perMode = idsOf(id).filter((variantId) => /-(on|in|over)$/.test(variantId));
-        expect(perMode, id).toEqual(['mode-on', 'mode-in', 'mode-over']);
+        expect('modes' in entryOf(id), id).toBe(false);
+        expect(groupsOf(entryOf(id))[0].name, id).toBe('Modos');
+        expect(
+          idsOf(id).filter((variantId) => /-(on|in|over)$/.test(variantId)),
+          id,
+        ).toEqual(['mode-on', 'mode-in', 'mode-over']);
       }
     });
 
-    it('gives each of those cards a selector of the mode, with the first mode chosen', async () => {
+    it('show the three modes side by side in that section, each in its own', async () => {
       const { card } = await render();
-      for (const { id } of FIELDS) {
-        const chips = Array.from(card(id).querySelectorAll('[data-mode-chip]')) as HTMLElement[];
-        expect(chips.map((chip) => chip.textContent?.trim()), id).toEqual(['on', 'in', 'over']);
-        expect(chips.map((chip) => chip.getAttribute('aria-pressed')), id).toEqual(['true', 'false', 'false']);
-      }
-    });
-
-    it('gives no selector of the mode to a component that has no modes', async () => {
-      const { card } = await render();
-      expect(card('button').querySelector('[data-mode-chip]')).toBeNull();
-    });
-
-    it('shows every variant in the mode that is chosen, and keeps the three modes side by side', async () => {
-      const { fixture, component, card } = await render();
       for (const { id, tag, hostClass } of FIELDS) {
-        component.setMode(entryOf(id), 'over');
-        await fixture.whenStable();
         // Cada campo marca el modo `over` con una clase de su caja; `on` e `in` solo se distinguen por dónde va la etiqueta.
         const isOver = (variantId: string) => card(id).querySelector(`[data-variant="${variantId}"] ${tag} [class*="${hostClass}-over"]`) !== null;
-        expect(isOver('required'), id).toBe(true);
         expect(isOver('mode-on'), `${id} on`).toBe(false);
         expect(isOver('mode-in'), `${id} in`).toBe(false);
         expect(isOver('mode-over'), `${id} over`).toBe(true);
       }
     });
 
-    // uis:begin(select)
-    it('changes the mode by clicking its chip', async () => {
-      const { fixture, card } = await render();
-      const chips = () => Array.from(card('select').querySelectorAll('[data-mode-chip]')) as HTMLButtonElement[];
-      chips()[1].click();
-      await fixture.whenStable();
-      expect(chips().map((chip) => chip.getAttribute('aria-pressed'))).toEqual(['false', 'true', 'false']);
-      expect(card('select').querySelector('[data-variant="required"] sa-select .sa-select-in')).not.toBeNull();
-    });
-    // uis:end
-
-    // uis:begin(textarea)
-    it('writes the mode in the code only when it is not the one the component has', async () => {
-      const { component } = await render();
-      const entry = entryOf('textarea');
-      component.choose(entry, entry.variants.find((variant) => variant.id === 'required')!);
-      expect(component.codeOf(entry)).not.toContain('variant=');
-      component.setMode(entry, 'in');
-      expect(component.codeOf(entry)).toContain('variant="in"');
-      expect(component.allCodeOf(entry)).toContain('variant="in"');
-      component.setMode(entry, 'on');
-      expect(component.codeOf(entry)).not.toContain('variant=');
-    });
-    // uis:end
-
     // uis:begin(input)
-    it('lets the password be shown and hidden with the eye, in the mode that is chosen', async () => {
-      const { fixture, component, card } = await render();
+    it('lets the password be shown and hidden with the eye', async () => {
+      const { fixture, component, card, reveal } = await render();
       const input = entryOf('input');
+      await reveal('input', 'type-password');
       const figure = () => card('input').querySelector('[data-variant="type-password"]') as HTMLElement;
       expect(figure().querySelector('input')?.getAttribute('type')).toBe('password');
       expect(figure().querySelector('svg.lucide-eye')).not.toBeNull();
@@ -309,34 +292,47 @@ describe('UiSystem', () => {
       expect(figure().querySelector('input')?.getAttribute('type')).toBe('text');
       expect(figure().querySelector('svg.lucide-eye-off')).not.toBeNull();
 
-      component.setMode(input, 'in');
-      await fixture.whenStable();
-      expect(figure().querySelector('sa-input .sa-input-in')).not.toBeNull();
       component.choose(input, input.variants.find((variant) => variant.id === 'type-password')!);
-      expect(component.codeOf(input)).toContain('variant="in"');
+      expect(component.codeOf(input)).toContain('iconClickable');
     });
     // uis:end
   });
 
   // uis:begin(tabs)
   describe('tabs', () => {
+    it('shows each size next to the other in the section of the sizes, so the difference can be seen', () => {
+      const sizes = entryOf('tabs').variants.filter((variant) => variant.group === 'Tamaños');
+      const compact = sizes.filter((variant) => variant.props['size'] === 'compact');
+      const normal = sizes.filter((variant) => variant.props['size'] === 'default');
+      expect(compact.length).toBe(4);
+      expect(normal.length).toBe(compact.length);
+      for (const variant of compact) {
+        const twin = normal.find((candidate) => candidate.props['variant'] === variant.props['variant'] && candidate.props['[tabs]'] === variant.props['[tabs]']);
+        expect(twin, variant.id).toBeDefined();
+      }
+    });
+
     it('keep each example independent: choosing a tab in one does not change the others', async () => {
-      const { fixture, card } = await render();
+      const { reveal, card } = await render();
       const active = (id: string) => card('tabs').querySelector(`[data-variant="${id}"] .sa-tab--active`)?.textContent?.trim();
       const second = (id: string) => card('tabs').querySelectorAll(`[data-variant="${id}"] .sa-tab`)[1] as HTMLElement;
+      const activeOf = async (id: string) => {
+        await reveal('tabs', id);
+        return active(id);
+      };
 
+      await reveal('tabs', 'pills');
       second('pills').click();
-      await fixture.whenStable();
-      expect(active('pills')).toContain('Dos');
+      expect(await activeOf('pills')).toContain('Dos');
       for (const id of ['default', 'default-icons', 'compact', 'pills-compact', 'compact-icons', 'overflow-icons', 'fit-icons']) {
-        expect(active(id), id).not.toContain('Dos');
+        expect(await activeOf(id), id).not.toContain('Dos');
       }
 
+      await reveal('tabs', 'compact');
       second('compact').click();
-      await fixture.whenStable();
-      expect(active('compact')).toContain('Dos');
-      expect(active('default')).not.toContain('Dos');
-      expect(active('pills')).toContain('Dos');
+      expect(await activeOf('compact')).toContain('Dos');
+      expect(await activeOf('default')).not.toContain('Dos');
+      expect(await activeOf('pills')).toContain('Dos');
     });
 
     it('has no state shared between variants', () => {
@@ -348,13 +344,15 @@ describe('UiSystem', () => {
   // uis:begin(tooltip)
   describe('the tooltip', () => {
     it('is shown on the whole button and on its text, in each position', async () => {
-      const { card } = await render();
+      const { card, reveal } = await render();
       for (const position of ['top', 'bottom', 'left', 'right']) {
+        await reveal('tooltip', `host-${position}`);
         const host = card('tooltip').querySelector(`[data-variant="host-${position}"]`) as HTMLElement;
-        const text = card('tooltip').querySelector(`[data-variant="text-${position}"]`) as HTMLElement;
         expect(host.querySelector('sa-button')?.hasAttribute('satooltip'), position).toBe(true);
-        expect(text.querySelector('sa-button span[satooltip]'), position).not.toBeNull();
         expect(host.querySelector('[data-chip]')?.textContent).toContain('host');
+        await reveal('tooltip', `text-${position}`);
+        const text = card('tooltip').querySelector(`[data-variant="text-${position}"]`) as HTMLElement;
+        expect(text.querySelector('sa-button span[satooltip]'), position).not.toBeNull();
         expect(text.querySelector('[data-chip]')?.textContent).toContain('texto');
       }
     });
@@ -365,7 +363,7 @@ describe('UiSystem', () => {
     it('paint the variant names and the tokens with the dark surface of the fields, in both themes', async () => {
       const { root } = await render();
       const chips = Array.from(root.querySelectorAll('[data-chip], [data-token]'));
-      expect(chips.length).toBeGreaterThan(100);
+      expect(chips.length).toBeGreaterThan(50);
       for (const chip of chips) {
         expect(chip.className).toContain('bg-(--app-control-surface-bg)');
         expect(chip.className).not.toContain('badge-soft-bg');
@@ -382,14 +380,12 @@ describe('UiSystem', () => {
 
   // uis:begin(select)
   describe('the readonly select', () => {
-    it('shows a chosen value, in the mode that is chosen, so the readonly look can be judged', async () => {
-      const { fixture, component, card } = await render();
+    it('shows a chosen value so the readonly look can be judged', async () => {
+      const { card, reveal } = await render();
+      await reveal('select', 'readonly');
       const field = () => card('select').querySelector('[data-variant="readonly"] input') as HTMLInputElement;
       expect(field().value).toBe('Pro');
-      component.setMode(entryOf('select'), 'over');
-      await fixture.whenStable();
-      expect(field().value).toBe('Pro');
-      expect(card('select').querySelector('[data-variant="readonly"] sa-select .sa-select-over')).not.toBeNull();
+      expect(card('select').querySelector('[data-variant="readonly"] sa-select')).not.toBeNull();
     });
   });
   // uis:end
@@ -404,124 +400,130 @@ describe('UiSystem', () => {
   });
   // uis:end
 
-  describe('the default of each component', () => {
-    const chipsOf = (card: HTMLElement, key: string) => Array.from(card.querySelectorAll(`[data-default="${key}"] [data-default-chip]`)) as HTMLButtonElement[];
-    const pressed = (chips: HTMLButtonElement[]) => chips.filter((chip) => chip.getAttribute('aria-pressed') === 'true').map((chip) => chip.textContent?.trim());
+  describe('the cards shown by section', () => {
+    it('shows no default of the application to choose, in any card', async () => {
+      const { root } = await render();
+      expect(root.querySelector('[data-defaults], [data-default], [data-default-chip]')).toBeNull();
+      expect(root.textContent).not.toContain('Por defecto en la aplicación');
+    });
 
-    it('is declared by the catalog only for what the schema of the defaults allows, and the schema is shown for every card it names', () => {
+    it('is every card that has a preview, even the one with a single group, and no other', () => {
       for (const entry of UI_COMPONENTS) {
-        for (const key of Object.keys(entry.defaults ?? {})) expect(COMPONENT_DEFAULTS_SCHEMA[entry.id], `${entry.id}.${key}`).toHaveProperty(key);
-      }
-      for (const [id, inputs] of Object.entries(COMPONENT_DEFAULTS_SCHEMA)) {
-        const entry = UI_COMPONENTS.find((candidate) => candidate.id === id);
-        if (entry) expect(Object.keys(entry.defaults ?? {}).sort(), id).toEqual(Object.keys(inputs).sort());
+        expect(entry.bySection === true, entry.id).toBe(!entry.noPreview);
       }
     });
 
-    it('is a block of the card that has them, and the cards that do not read a default have none', async () => {
+    it('keeps the width of the card whatever the code is: the preview and the code have one column that can shrink', async () => {
       const { card } = await render();
-      expect(card('button').querySelector('[data-defaults]')).not.toBeNull();
-      expect(card('toggle').querySelector('[data-defaults]')).toBeNull();
+      for (const entry of UI_COMPONENTS) {
+        expect(card(entry.id).querySelector('[data-preview]')?.className, entry.id).toContain('grid-cols-[minmax(0,1fr)]');
+        expect(card(entry.id).querySelector('[data-all-code]')?.className, entry.id).toContain('grid-cols-[minmax(0,1fr)]');
+      }
     });
 
-    it('offers, for each property, the component’s own value first and then every value the schema allows', async () => {
+    it('gives a taller box to the cards whose sections are taller, and the same one to the rest', async () => {
       const { card } = await render();
-      expect(chipsOf(card('button'), 'size').map((chip) => chip.textContent?.trim())).toEqual(['Del componente', ...COMPONENT_DEFAULTS_SCHEMA['button']['size'].map(String)]);
-      expect(chipsOf(card('button'), 'severity')).toHaveLength(COMPONENT_DEFAULTS_SCHEMA['button']['severity'].length + 1);
-      expect(card('button').querySelector('[data-default="variant"]')?.textContent).toContain('Modo');
+      expect(UI_COMPONENTS.filter((entry) => entry.boxMinHeight).length).toBeGreaterThan(0);
+      for (const entry of UI_COMPONENTS.filter((candidate) => candidate.bySection)) {
+        const box = card(entry.id).querySelector('[data-preview] .border-dashed') as HTMLElement;
+        expect(box.className, entry.id).toContain(entry.boxMinHeight ?? 'min-h-48');
+      }
     });
 
-    it('starts with no default chosen, and no pending change', async () => {
-      const { card } = await render();
-      expect(pressed(chipsOf(card('button'), 'size'))).toEqual(['Del componente']);
-      expect(TestBed.inject(DesignPreferencesService).hasChanges()).toBe(false);
+    it('draws no gap with an axis of its own in the cards: it is gap-N and nothing else', async () => {
+      const { root } = await render();
+      const own = (element: Element) => {
+        for (let parent = element.parentElement; parent && parent !== root; parent = parent.parentElement) if (parent.tagName.includes('-')) return false;
+        return true;
+      };
+      const withAxis = Array.from(root.querySelectorAll('[class*="gap-x-"], [class*="gap-y-"]')).filter(own);
+      expect(withAxis.map((element) => element.className)).toEqual([]);
     });
 
-    it('applies the default that is chosen to the components at once, and marks its chip', async () => {
-      const { fixture, card } = await render();
-      const small = () => chipsOf(card('button'), 'size').find((chip) => chip.textContent?.trim() === 'small')!;
-      small().click();
+    it('gives the previews of the card the defaults the project has without those of the component', async () => {
+      const { fixture, component, card } = await render();
+      TestBed.inject(DesignPreferencesService).set('componentDefaults', { button: { size: 'small', severity: 'danger', variant: 'dashed' } });
       await fixture.whenStable();
-      expect(TestBed.inject(DesignPreferencesService).preferences().componentDefaults).toEqual({ button: { size: 'small' } });
-      expect(TestBed.inject(ComponentDefaultsService).defaults()).toEqual({ button: { size: 'small' } });
-      expect(pressed(chipsOf(card('button'), 'size'))).toEqual(['small']);
-    });
-
-    it('changes the previews that do not say a value of their own, and keeps the ones that do', async () => {
-      const { fixture, card } = await render();
+      expect(component.defaultsInjectorOf(entryOf('button'))?.get(SA_COMPONENT_DEFAULTS)()).toEqual({});
       const button = (variantId: string) => card('button').querySelector(`[data-variant="${variantId}"] button`) as HTMLButtonElement;
-      expect(button('badge').className).toContain('sa-btn-medium');
-      chipsOf(card('button'), 'size')
-        .find((chip) => chip.textContent?.trim() === 'small')!
-        .click();
-      await fixture.whenStable();
-      expect(button('badge').className).toContain('sa-btn-small');
-      expect(button('badge').className).not.toContain('sa-btn-medium');
-      expect(button('size-large').className).toContain('sa-btn-large');
-      expect(button('size-large').className).not.toContain('sa-btn-small');
+      for (const [section, id] of [
+        ['Tamaños', 'size-small'],
+        ['Variantes', 'raised'],
+        ['Iconos', 'badge'],
+        ['Estados', 'loading'],
+      ]) {
+        component.setSection(entryOf('button'), section);
+        await fixture.whenStable();
+        expect(button(id).className, id).not.toMatch(/sa-btn-(danger|dashed)\b/);
+      }
+      expect(button('loading').className).toContain('sa-btn-medium');
     });
 
-    it('keeps one default per property, and the chip of the component’s own value takes it away', async () => {
+    it('leaves the defaults of the project alone when a variant is chosen or touched in the preview', async () => {
       const { fixture, card } = await render();
       const service = TestBed.inject(DesignPreferencesService);
-      const chip = (key: string, value: string) => chipsOf(card('button'), key).find((candidate) => candidate.textContent?.trim() === value)!;
-      chip('size', 'small').click();
-      chip('severity', 'danger').click();
-      chip('size', 'large').click();
-      await fixture.whenStable();
-      expect(service.preferences().componentDefaults).toEqual({ button: { size: 'large', severity: 'danger' } });
-      chip('size', 'Del componente').click();
-      chip('severity', 'Del componente').click();
+      (card('button').querySelector('[data-variant="size-large"] [data-chip]') as HTMLButtonElement).click();
+      (card('button').querySelector('[data-variant="size-small"] button') as HTMLButtonElement).click();
       await fixture.whenStable();
       expect(service.preferences().componentDefaults).toEqual({});
-      expect(pressed(chipsOf(card('button'), 'size'))).toEqual(['Del componente']);
-    });
-
-    it('is a change of the page, saved with “Guardar cambios” for everybody', async () => {
-      const { fixture, card } = await render();
-      const service = TestBed.inject(DesignPreferencesService);
-      chipsOf(card('button'), 'size')
-        .find((chip) => chip.textContent?.trim() === 'small')!
-        .click();
-      await fixture.whenStable();
-      expect(service.hasChanges()).toBe(true);
-      const store = TestBed.inject(DESIGN_PREFERENCES_STORE);
-      expect(await store.load()).toBeNull();
-      await service.save();
       expect(service.hasChanges()).toBe(false);
-      expect((await store.load())?.preferences).toMatchObject({ componentDefaults: { button: { size: 'small' } } });
     });
 
-    it('shows the default the platform saved when the page opens', async () => {
-      const store = new MemoryDesignPreferencesStore();
-      await store.save({ ...DEFAULT_DESIGN_PREFERENCES, componentDefaults: { button: { severity: 'success' } } });
-      TestBed.configureTestingModule({ providers: [{ provide: DESIGN_PREFERENCES_STORE, useValue: store }] });
-      const { fixture, card } = await render();
-      await TestBed.inject(DesignPreferencesService).initialize();
-      await fixture.whenStable();
-      expect(pressed(chipsOf(card('button'), 'severity'))).toEqual(['success']);
-      expect(pressed(chipsOf(card('button'), 'size'))).toEqual(['Del componente']);
-    });
+    const sections = (card: HTMLElement) => Array.from(card.querySelectorAll('[data-section-chip]')) as HTMLButtonElement[];
+    const shown = (card: HTMLElement) => Array.from(card.querySelectorAll('[data-preview] section')).map((section) => section.getAttribute('aria-label'));
 
-    // uis:begin(input)
-    it('gives the field the mode as its default, apart from the mode chips that only change the preview', async () => {
-      const { fixture, card } = await render();
-      chipsOf(card('input'), 'variant')
-        .find((chip) => chip.textContent?.trim() === 'in')!
-        .click();
-      await fixture.whenStable();
-      expect(TestBed.inject(DesignPreferencesService).preferences().componentDefaults).toEqual({ input: { variant: 'in' } });
-      const mode = Array.from(card('input').querySelectorAll('[data-mode-chip]')) as HTMLElement[];
-      expect(mode.map((chip) => chip.getAttribute('aria-pressed'))).toEqual(['true', 'false', 'false']);
-    });
-    // uis:end
-
-    // uis:begin(popover)
-    it('names the properties of the popover and of its trigger', async () => {
+    it('offers every group of the card as a section, the first one chosen, and no other card has them', async () => {
       const { card } = await render();
-      expect(chipsOf(card('popover'), 'position').map((chip) => chip.textContent?.trim())).toEqual(['Del componente', 'top', 'right', 'left', 'bottom']);
-      expect(chipsOf(card('popover'), 'triggerSize')).toHaveLength(4);
-      expect(chipsOf(card('popover'), 'triggerVariant')).toHaveLength(3);
+      for (const entry of UI_COMPONENTS.filter((candidate) => !candidate.noPreview)) {
+        const names = groupsOf(entry).map((group) => group.name);
+        if (entry.bySection) {
+          expect(sections(card(entry.id)).map((chip) => chip.textContent?.trim()), entry.id).toEqual(names);
+          expect(sections(card(entry.id)).map((chip) => chip.getAttribute('aria-pressed')), entry.id).toEqual(['true', ...names.slice(1).map(() => 'false')]);
+          expect(shown(card(entry.id)), entry.id).toEqual([names[0]]);
+        } else {
+          expect(sections(card(entry.id)), entry.id).toHaveLength(0);
+          expect(shown(card(entry.id)), entry.id).toEqual(names);
+        }
+      }
+      expect(sections(card('button'))).toHaveLength(9);
+    });
+
+    it('shows only the previews of the section that is chosen, and writes in the code its first variant', async () => {
+      const { fixture, card } = await render();
+      expect(card('button').querySelector('[data-variant="size-xsmall"]')).not.toBeNull();
+      expect(card('button').querySelector('[data-variant="severity-primary"]')).toBeNull();
+      sections(card('button'))[1].click();
+      await fixture.whenStable();
+      expect(shown(card('button'))).toEqual(['Severidades']);
+      expect(card('button').querySelector('[data-variant="severity-primary"]')).not.toBeNull();
+      expect(card('button').querySelector('[data-variant="size-xsmall"]')).toBeNull();
+      expect(sections(card('button')).map((chip) => chip.getAttribute('aria-pressed'))).toEqual(['false', 'true', ...Array(7).fill('false')]);
+      expect(card('button').querySelector('[data-selected-code]')?.textContent).toContain('severity="primary"');
+    });
+
+    it('keeps the box of the preview at the same height for every section, with the variants centred in it and a gap-N between them', async () => {
+      const { fixture, card } = await render();
+      for (const index of [0, 5, 8]) {
+        sections(card('button'))[index].click();
+        await fixture.whenStable();
+        const box = card('button').querySelector('[data-preview] .border-dashed') as HTMLElement;
+        const row = box.querySelector('section > div')?.className;
+        expect(box.className, String(index)).toContain('min-h-48');
+        expect(box.className, String(index)).toContain('justify-center');
+        expect(row, String(index)).toContain('justify-center');
+        expect(row, String(index)).toContain('gap-8');
+        expect(row, String(index)).not.toMatch(/gap-[xy]-/);
+      }
+    });
+
+    // uis:begin(icon)
+    it('is the same in the icon: its groups are sections, one at a time', async () => {
+      const { fixture, card } = await render();
+      expect(shown(card('icon'))).toEqual(['Tamaños']);
+      sections(card('icon'))[1].click();
+      await fixture.whenStable();
+      expect(shown(card('icon'))).toEqual(['Colores']);
+      expect(card('icon').querySelector('[data-selected-code]')?.textContent).toContain('color=');
     });
     // uis:end
   });
@@ -655,7 +657,8 @@ describe('UiSystem', () => {
       const modal = entryOf('modal');
       const press = (header: HTMLElement) => header.dispatchEvent(new MouseEvent('mousedown', { bubbles: true, clientX: 10, clientY: 10 }));
 
-      component.openOverlay(modal, modal.variants[0]);
+      const close = modal.variants.find((variant) => variant.id === 'variant-default')!;
+      component.openOverlay(modal, close);
       await fixture.whenStable();
       expect(component.codeOf(modal)).not.toContain('draggable');
       press(overlay().querySelector('.sa-modal-header') as HTMLElement);
@@ -665,12 +668,90 @@ describe('UiSystem', () => {
       component.modalOpen.set(false);
       await new Promise((resolve) => setTimeout(resolve, 400));
       component.setOption(modal, modal.options!.find((option) => option.id === 'draggable')!, false);
-      component.openOverlay(modal, modal.variants[0]);
+      component.openOverlay(modal, close);
       await fixture.whenStable();
 
       expect(component.codeOf(modal)).toContain('[draggable]="false"');
       press(overlay().querySelector('.sa-modal-header') as HTMLElement);
       expect((overlay().querySelector('.sa-modal') as HTMLElement).style.position).toBe('');
+    });
+    // uis:end
+  });
+  // uis:end
+
+  // uis:begin(drawer|modal)
+  describe('the options of the overlays', () => {
+    const toggles = (card: HTMLElement) => Array.from(card.querySelectorAll('[data-preview] label')).map((label) => label.textContent?.trim());
+    const sectionChip = (card: HTMLElement, name: string) => Array.from(card.querySelectorAll('[data-section-chip]')).find((chip) => chip.textContent?.trim() === name) as HTMLButtonElement;
+
+    it('belong to one section each: every option names the section it is shown in', () => {
+      for (const id of ['modal', 'drawer']) {
+        const entry = entryOf(id);
+        const names = groupsOf(entry).map((group) => group.name);
+        for (const option of entry.options ?? []) expect(names, `${id}/${option.id}`).toContain(option.section);
+      }
+    });
+
+    // uis:begin(modal)
+    it('show, in each section of the modal, only the toggles that change what is shown there', async () => {
+      const { fixture, card } = await render();
+      const modal = entryOf('modal');
+      expect(groupsOf(modal).map((group) => group.name)).toEqual(['Tamaño', 'Variante']);
+      sectionChip(card('modal'), 'Tamaño').click();
+      await fixture.whenStable();
+      expect(toggles(card('modal'))).toEqual(['Con pie', 'Contenido largo']);
+
+      sectionChip(card('modal'), 'Variante').click();
+      await fixture.whenStable();
+      expect(toggles(card('modal'))).toEqual(['Botón de cerrar', 'Cierra al hacer clic fuera', 'Se puede mover', 'Icono en el título', 'Punto de color en el título']);
+    });
+
+    it('hide the toggles of the title when the variant without a title is chosen', async () => {
+      const { fixture, card } = await render();
+      sectionChip(card('modal'), 'Variante').click();
+      await fixture.whenStable();
+      (card('modal').querySelector('[data-variant="preview"] [data-chip]') as HTMLButtonElement).click();
+      await fixture.whenStable();
+      expect(toggles(card('modal'))).toEqual(['Botón de cerrar', 'Cierra al hacer clic fuera', 'Se puede mover']);
+      (card('modal').querySelector('[data-variant="variant-default"] [data-chip]') as HTMLButtonElement).click();
+      await fixture.whenStable();
+      expect(toggles(card('modal'))).toContain('Icono en el título');
+    });
+
+    it('shows both variants of the modal, the one with its title and the one without it, and has no section of closing', () => {
+      const modal = entryOf('modal');
+      const variants = modal.variants.filter((variant) => variant.group === 'Variante');
+      expect(variants.map((variant) => variant.props['variant'])).toEqual(['default', 'preview']);
+      expect(modal.variants.some((variant) => variant.group === 'Cierre')).toBe(false);
+    });
+
+    it('leaves what a toggle of another section set out of the modal that is opened', async () => {
+      const { fixture, component } = await render();
+      const modal = entryOf('modal');
+      component.setOption(modal, modal.options!.find((option) => option.id === 'footer')!, true);
+      component.openOverlay(modal, modal.variants.find((variant) => variant.id === 'preview')!);
+      await fixture.whenStable();
+      expect(overlay().querySelector('.sa-modal .sa-modal-footer')).toBeNull();
+      expect(component.codeOf(modal)).not.toContain('showFooter');
+
+      component.modalOpen.set(false);
+      await new Promise((resolve) => setTimeout(resolve, 400));
+      component.openOverlay(modal, modal.variants[0]);
+      await fixture.whenStable();
+      expect(overlay().querySelector('.sa-modal .sa-modal-footer')).not.toBeNull();
+    });
+    // uis:end
+
+    // uis:begin(drawer)
+    it('show, in each section of the drawer, only the toggles that change what is shown there', async () => {
+      const { fixture, card } = await render();
+      const drawer = entryOf('drawer');
+      expect(groupsOf(drawer).map((group) => group.name)).toEqual(['Posición', 'Ancho']);
+      expect(drawer.variants.some((variant) => variant.group === 'Cierre')).toBe(false);
+      expect(toggles(card('drawer'))).toEqual(['Con pie', 'Botón de cerrar', 'Cierra al hacer clic fuera', 'Cierra con Escape', 'Icono de cierre propio', 'Nombre del cierre propio']);
+      sectionChip(card('drawer'), 'Ancho').click();
+      await fixture.whenStable();
+      expect(toggles(card('drawer'))).toEqual(['Contenido largo', 'Densidad compacta']);
     });
     // uis:end
   });

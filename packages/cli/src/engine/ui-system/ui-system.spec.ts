@@ -80,15 +80,13 @@ describe('UI System profile (ADR-0010)', () => {
     }
     // Every tabs example keeps its own active tab (ADR-0015).
     expect(catalog).not.toContain('sharedGroups');
-    // The variants are for the catalog only: they never touch the design preferences service. The card
-    // reaches it for one thing, the default of its component (ADR-0030), and for nothing else.
+    // The variants are for the catalog only: they never touch the design preferences service, and the card does not
+    // choose any default of the application (ADR-0030): it only paints its previews without the ones the project has.
     expect(catalog).not.toContain('DesignPreferences');
     const system = await read(`${SYSTEM}/ui-system.ts`);
-    expect(system).toContain("set('componentDefaults'");
-    expect(system.match(/designPreferences\.(\w+)/g)?.map((use) => use.split('.')[1])).toEqual(
-      expect.arrayContaining(['preferences', 'set']),
-    );
-    expect(system).not.toMatch(/designPreferences\.(save|reset|apply)\b/);
+    expect(system).not.toMatch(/designPreferences|DesignPreferences/i);
+    expect(system).not.toContain('componentDefaults');
+    expect(system).toContain('SA_COMPONENT_DEFAULTS');
   });
 
   it('puts the catalog in the UI tab, in place of its marker', async () => {

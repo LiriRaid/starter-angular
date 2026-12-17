@@ -35,6 +35,10 @@ export interface UiOption {
   readonly on?: string | number | boolean;
   readonly off?: string | number | boolean;
   readonly startsOn?: boolean;
+  /** El grupo de variantes en el que se ve el interruptor, y el único al que le cuenta; sin él, se ve en todos. */
+  readonly section?: string;
+  /** Las variantes (por id) a las que les cambia algo; con otra elegida, el interruptor no se ve ni cuenta. Sin él, vale para todas las del grupo. */
+  readonly appliesTo?: readonly string[];
 }
 
 export interface UiComponentEntry {
@@ -55,15 +59,13 @@ export interface UiComponentEntry {
   readonly baseProps?: UiProps;
   readonly options?: readonly UiOption[];
   /**
-   * Los modos del componente (`variant`), como ajuste general de la tarjeta: todas las variantes que no fijan el suyo se ven en el modo
-   * elegido. El primero es el que el componente tiene por defecto y no se escribe en el código.
+   * Verdadero cuando la tarjeta muestra una sección a la vez, como la documentación de PrimeNG: un selector con los grupos de variantes y,
+   * debajo, solo la vista previa del que se elige. Esas vistas previas no llevan los defaults de la aplicación (cada una muestra solo lo suyo,
+   * y tocarlas no cambia nada del proyecto).
    */
-  readonly modes?: readonly string[];
-  /**
-   * Las entradas del componente que aceptan un default de la aplicación (ADR-0030), con el nombre que lleva su fila. Son las que
-   * `COMPONENT_DEFAULTS_SCHEMA` permite para este componente; sin ellas, la tarjeta no muestra el bloque «Por defecto».
-   */
-  readonly defaults?: Readonly<Record<string, string>>;
+  readonly bySection?: boolean;
+  /** La altura mínima de la caja del vista previa de esta tarjeta cuando sus secciones son más altas que las de las demás (`min-h-48`). */
+  readonly boxMinHeight?: string;
   /** Las entradas del componente que el catálogo no muestra a propósito (plantillas, clases, nombres accesibles). */
   readonly notShown?: readonly string[];
   /** Verdadero cuando el componente aún no tiene vista previa en el catálogo: la tarjeta da su selector y cómo se usa. */
@@ -156,6 +158,7 @@ export const UI_COMPONENTS: readonly UiComponentEntry[] = [
     selector: 'sa-icon',
     description: 'Un icono de Lucide por su nombre; hereda el color del texto.',
     affects: ['Tamaño de fuente'],
+    bySection: true,
     code: `<sa-icon name="Palette" size="24" />`,
     variants: [
       ...[16, 24, 32, 48].map((size) => named(`size-${size}`, `${size}`, 'Tamaños', { name: 'Palette', size })),
@@ -180,7 +183,7 @@ export const UI_COMPONENTS: readonly UiComponentEntry[] = [
     description: 'Acción principal, secundaria o de contorno, con icono, tamaños y estados.',
     affects: ['Tamaño de botones', 'Radio de bordes', 'Tamaño de fuente'],
     // `outlined` y `text` son la forma corta de `variant`; el resto son clases, nombres accesibles o atributos del enlace.
-    defaults: { size: 'Tamaño', severity: 'Severidad', variant: 'Modo' },
+    bySection: true,
     notShown: ['outlined', 'text', 'type', 'target', 'rel', 'ariaControls', 'ariaExpanded', 'ariaPressed', 'styleClass', 'labelClass', 'badgeClass', 'iconExtraClass', 'trailingIconExtraClass', 'loadingIcon'],
     code: `<sa-button label="Guardar" icon="Check" size="medium" (onClick)="save()" />
 <sa-button label="Cancelar" variant="outlined" />`,
@@ -218,8 +221,8 @@ export const UI_COMPONENTS: readonly UiComponentEntry[] = [
     selector: 'sa-input',
     description: 'Un campo con etiqueta flotante, validación y tipos (texto, número, teléfono con banderas, precio, contraseña con ojo, etiquetas), en sus tres modos.',
     affects: ['Densidad', 'Tamaño de fuente'],
-    modes: MODES,
-    defaults: { variant: 'Modo' },
+    bySection: true,
+    boxMinHeight: 'min-h-64',
     // `showErrorMessage` solo cambia con un control inválido; el `id` lo pone quien lo usa.
     notShown: ['inputId', 'showErrorMessage'],
     code: `<sa-input label="Nombre" placeholder="Escribe aquí" [formControl]="name" />`,
@@ -257,10 +260,10 @@ export const UI_COMPONENTS: readonly UiComponentEntry[] = [
     id: 'textarea',
     label: 'Área de texto',
     selector: 'sa-textarea',
-    defaults: { variant: 'Modo' },
     description: 'Un campo de varias líneas que crece con el contenido, en sus tres modos.',
     affects: ['Densidad', 'Tamaño de fuente'],
-    modes: MODES,
+    bySection: true,
+    boxMinHeight: 'min-h-64',
     notShown: ['inputId', 'showErrorMessage'],
     code: `<sa-textarea label="Comentario" [rows]="2" [formControl]="comment" />`,
     previewClass: 'w-64',
@@ -286,6 +289,7 @@ export const UI_COMPONENTS: readonly UiComponentEntry[] = [
     selector: 'sa-checkbox',
     description: 'Una casilla de verificación que funciona con formularios.',
     affects: ['Tamaño de fuente'],
+    bySection: true,
     // El `id` y la etiqueta externa dependen de quien la usa.
     notShown: ['inputId', 'ariaLabelledBy'],
     code: `<sa-checkbox ariaLabel="Acepto los términos" [formControl]="accepted" />`,
@@ -305,6 +309,7 @@ export const UI_COMPONENTS: readonly UiComponentEntry[] = [
     selector: 'sa-toggle',
     description: 'Un interruptor de encendido y apagado.',
     affects: ['Tamaño de fuente'],
+    bySection: true,
     code: `<sa-toggle [checked]="enabled()" (changed)="enabled.set($event)" ariaLabel="Activar" />`,
     variants: [
       variant('off', 'Estados', { checked: false, ariaLabel: 'Apagado' }),
@@ -321,8 +326,8 @@ export const UI_COMPONENTS: readonly UiComponentEntry[] = [
     selector: 'sa-select',
     description: 'Una lista desplegable con búsqueda, selección múltiple y opciones con icono, color o avatar, en sus tres modos.',
     affects: ['Radio de bordes', 'Densidad', 'Tamaño de fuente'],
-    modes: MODES,
-    defaults: { variant: 'Modo' },
+    bySection: true,
+    boxMinHeight: 'min-h-64',
     // El `id`, el mensaje de error y la clase del panel dependen de quien lo usa.
     notShown: ['inputId', 'showErrorMessage', 'panelStyleClass'],
     code: `<sa-select label="Plan" [options]="plans" optionLabel="label" optionValue="value" [formControl]="plan" />`,
@@ -359,9 +364,9 @@ export const UI_COMPONENTS: readonly UiComponentEntry[] = [
     id: 'avatar',
     label: 'Avatar',
     selector: 'sa-avatar',
-    defaults: { shape: 'Forma' },
     description: 'Una imagen o las iniciales de una persona, circular o con esquinas redondeadas, con su estado de presencia.',
     affects: [],
+    bySection: true,
     // El texto alternativo y el icono y el fondo del punto de presencia salen del estado.
     notShown: ['alt', 'dotIconSize', 'dotBackground'],
     code: `<sa-avatar label="AB" [size]="40" />`,
@@ -385,9 +390,10 @@ export const UI_COMPONENTS: readonly UiComponentEntry[] = [
     id: 'divider',
     label: 'Separador',
     selector: 'sa-divider',
-    defaults: { type: 'Línea' },
     description: 'Una línea horizontal o vertical, sólida, punteada o de puntos, con texto opcional.',
     affects: [],
+    bySection: true,
+    boxMinHeight: 'min-h-64',
     code: `<sa-divider />`,
     variants: [
       ...(['solid', 'dashed', 'dotted'] as const).map((type) => named(`horizontal-${type}`, `${type}`, 'Horizontal', { layout: 'horizontal', type }, { boxClass: 'w-48' })),
@@ -406,6 +412,8 @@ export const UI_COMPONENTS: readonly UiComponentEntry[] = [
     selector: 'sa-skeleton',
     description: 'El marcador de un contenido que todavía se está cargando.',
     affects: [],
+    bySection: true,
+    boxMinHeight: 'min-h-64',
     // Las clases de texto de cada zona y el interruptor `loading` (con él apagado se ve el contenido) no tienen vista propia.
     notShown: ['valueClass', 'metaClass', 'titleClass', 'subtitleClass', 'loading'],
     code: `<sa-skeleton layout="line" [lines]="2" />`,
@@ -438,10 +446,10 @@ export const UI_COMPONENTS: readonly UiComponentEntry[] = [
     id: 'tooltip',
     label: 'Tooltip',
     selector: '[saTooltip]',
-    defaults: { tooltipPosition: 'Posición' },
     tag: 'sa-button',
     description: 'Un texto flotante que aparece al pasar el cursor por cualquier elemento: sobre todo el botón (host) o solo sobre su texto.',
     affects: ['Radio de bordes', 'Tamaño de fuente'],
+    bySection: true,
     code: `<sa-button label="Ayuda" saTooltip="Texto de ayuda" tooltipPosition="top" />`,
     variants: [...(['host', 'text'] as const).flatMap((anchor) =>
       (['top', 'bottom', 'left', 'right'] as const).map((position) =>
@@ -461,6 +469,7 @@ export const UI_COMPONENTS: readonly UiComponentEntry[] = [
     selector: 'sa-modal',
     description: 'Un diálogo sobre toda la página, con título, pie y cierre con Escape o al hacer clic fuera. El contenido pone su propio relleno, así la barra de desplazamiento queda en el borde.',
     affects: ['Densidad', 'Tamaño de fuente'],
+    bySection: true,
     // La clase del consumidor.
     notShown: ['styleClass'],
     code: `<sa-modal [(visible)]="open" title="Título" flush>\n  <div class="p-5">Contenido</div>\n</sa-modal>`,
@@ -469,16 +478,18 @@ export const UI_COMPONENTS: readonly UiComponentEntry[] = [
       named('width-24', 'width="24rem"', 'Tamaño', { width: '24rem' }),
       named('width-34', 'width="34rem"', 'Tamaño', { width: '34rem' }),
       named('width-48', 'width="48rem"', 'Tamaño', { width: '48rem' }),
-      named('preview', 'variant="preview"', 'Forma', { variant: 'preview' }),
+      named('variant-default', 'variant="default"', 'Variante', { variant: 'default' }),
+      named('preview', 'variant="preview"', 'Variante', { variant: 'preview' }),
     ],
     options: [
-      { id: 'footer', label: 'Con pie', prop: 'showFooter', on: true },
-      { id: 'long', label: 'Contenido largo' },
-      { id: 'closable', label: 'Botón de cerrar', prop: 'closable', on: true, off: false, startsOn: true },
-      { id: 'dismissableMask', label: 'Cierra al hacer clic fuera', prop: 'dismissableMask', on: true, off: false, startsOn: true },
-      { id: 'draggable', label: 'Se puede mover', prop: 'draggable', on: true, off: false, startsOn: true },
-      { id: 'icon', label: 'Icono en el título', prop: 'titleIcon', on: 'User' },
-      { id: 'dot', label: 'Punto de color en el título', prop: 'titleDotColor', on: '#10b981' },
+      { id: 'footer', label: 'Con pie', prop: 'showFooter', on: true, section: 'Tamaño' },
+      { id: 'long', label: 'Contenido largo', section: 'Tamaño' },
+      { id: 'closable', label: 'Botón de cerrar', prop: 'closable', on: true, off: false, startsOn: true, section: 'Variante' },
+      { id: 'dismissableMask', label: 'Cierra al hacer clic fuera', prop: 'dismissableMask', on: true, off: false, startsOn: true, section: 'Variante' },
+      { id: 'draggable', label: 'Se puede mover', prop: 'draggable', on: true, off: false, startsOn: true, section: 'Variante' },
+      // El título solo lo tiene la variante `default`: con `preview` no hay dónde ponerles icono ni punto.
+      { id: 'icon', label: 'Icono en el título', prop: 'titleIcon', on: 'User', section: 'Variante', appliesTo: ['variant-default'] },
+      { id: 'dot', label: 'Punto de color en el título', prop: 'titleDotColor', on: '#10b981', section: 'Variante', appliesTo: ['variant-default'] },
     ],
     content: (zones) => [`<div class="p-5">${previewContent(zones)}</div>`, ...(zones.has('footer') ? ['<div modal-footer>…</div>'] : [])].join('\n'),
   },
@@ -488,9 +499,9 @@ export const UI_COMPONENTS: readonly UiComponentEntry[] = [
     id: 'drawer',
     label: 'Panel lateral',
     selector: 'sa-drawer',
-    defaults: { position: 'Posición', density: 'Densidad' },
     description: 'Un panel que entra por un lado y se pinta sobre toda la página, con cabecera, contenido y pie. El contenido pone su propio relleno, así la barra de desplazamiento queda en el borde.',
     affects: ['Tamaño de fuente'],
+    bySection: true,
     // Las plantillas de la cabecera y del ícono de cierre, y la clase del consumidor.
     notShown: ['headerTemplate', 'closeIconTemplate', 'styleClass'],
     code: `<sa-drawer [(visible)]="open" position="right" flush>\n  <div class="p-5">Contenido</div>\n</sa-drawer>`,
@@ -501,14 +512,14 @@ export const UI_COMPONENTS: readonly UiComponentEntry[] = [
       named('width-45', 'width="45rem"', 'Ancho', { position: 'right', width: '45rem' }),
     ],
     options: [
-      { id: 'footer', label: 'Con pie' },
-      { id: 'long', label: 'Contenido largo' },
-      { id: 'closable', label: 'Botón de cerrar', prop: 'closable', on: true, off: false, startsOn: true },
-      { id: 'dismissible', label: 'Cierra al hacer clic fuera', prop: 'dismissible', on: true, off: false, startsOn: true },
-      { id: 'closeOnEscape', label: 'Cierra con Escape', prop: 'closeOnEscape', on: true, off: false, startsOn: true },
-      { id: 'compact', label: 'Densidad compacta', prop: 'density', on: 'compact' },
-      { id: 'closeIcon', label: 'Icono de cierre propio', prop: 'closeIcon', on: 'ChevronRight' },
-      { id: 'closeLabel', label: 'Nombre del cierre propio', prop: 'closeLabel', on: 'Volver' },
+      { id: 'footer', label: 'Con pie', section: 'Posición' },
+      { id: 'closable', label: 'Botón de cerrar', prop: 'closable', on: true, off: false, startsOn: true, section: 'Posición' },
+      { id: 'dismissible', label: 'Cierra al hacer clic fuera', prop: 'dismissible', on: true, off: false, startsOn: true, section: 'Posición' },
+      { id: 'closeOnEscape', label: 'Cierra con Escape', prop: 'closeOnEscape', on: true, off: false, startsOn: true, section: 'Posición' },
+      { id: 'closeIcon', label: 'Icono de cierre propio', prop: 'closeIcon', on: 'ChevronRight', section: 'Posición' },
+      { id: 'closeLabel', label: 'Nombre del cierre propio', prop: 'closeLabel', on: 'Volver', section: 'Posición' },
+      { id: 'long', label: 'Contenido largo', section: 'Ancho' },
+      { id: 'compact', label: 'Densidad compacta', prop: 'density', on: 'compact', section: 'Ancho' },
     ],
     content: (zones) => ['<h3 drawer-header>Título</h3>', `<div class="p-5">${previewContent(zones)}</div>`, ...(zones.has('footer') ? ['<sa-button drawer-footer label="Guardar" />'] : [])].join('\n'),
   },
@@ -520,6 +531,7 @@ export const UI_COMPONENTS: readonly UiComponentEntry[] = [
     selector: 'sa-toast',
     description: 'Avisos breves de cada tipo y en cada posición; se muestran con AlertService y se alojan en el layout.',
     affects: ['Tamaño de fuente'],
+    bySection: true,
     language: 'ts',
     code: `private readonly alerts = inject(AlertService);
 
@@ -541,9 +553,10 @@ this.alerts.showSuccess('Guardado', 'Los cambios se guardaron.');`,
     id: 'tabs',
     label: 'Pestañas',
     selector: 'sa-tabs',
-    defaults: { variant: 'Estilo', size: 'Tamaño' },
     description: 'Pestañas con desplazamiento y flechas cuando no caben, en dos estilos y dos tamaños, con iconos y contadores.',
     affects: ['Tamaño de fuente'],
+    bySection: true,
+    boxMinHeight: 'min-h-64',
     // El nombre accesible y la clase del texto de cada pestaña.
     notShown: ['ariaLabel', 'tabLabelClass'],
     code: `<sa-tabs [tabs]="tabs" [(active)]="active" ariaLabel="Secciones" />`,
@@ -553,9 +566,13 @@ this.alerts.showSuccess('Guardado', 'Los cambios se guardaron.');`,
       named('pills', 'variant="pills"', 'Estilos', { variant: 'pills', '[tabs]': 'tabs', '[(active)]': 'active' }, { boxClass: 'w-72' }),
       named('default-icons', 'default con iconos', 'Estilos', { variant: 'default', '[tabs]': 'iconTabs', '[(active)]': 'active' }, { boxClass: 'w-72' }),
       named('pills-icons', 'pills con iconos', 'Estilos', { variant: 'pills', '[tabs]': 'iconTabs', '[(active)]': 'active' }, { boxClass: 'w-72' }),
+      named('size-default', 'size="default"', 'Tamaños', { size: 'default', '[tabs]': 'tabs', '[(active)]': 'active' }, { boxClass: 'w-72' }),
       named('compact', 'size="compact"', 'Tamaños', { size: 'compact', '[tabs]': 'tabs', '[(active)]': 'active' }, { boxClass: 'w-72' }),
+      named('pills-default', 'pills + default', 'Tamaños', { variant: 'pills', size: 'default', '[tabs]': 'tabs', '[(active)]': 'active' }, { boxClass: 'w-72' }),
       named('pills-compact', 'pills + compact', 'Tamaños', { variant: 'pills', size: 'compact', '[tabs]': 'tabs', '[(active)]': 'active' }, { boxClass: 'w-72' }),
+      named('size-default-icons', 'default con iconos', 'Tamaños', { size: 'default', '[tabs]': 'iconTabs', '[(active)]': 'active' }, { boxClass: 'w-72' }),
       named('compact-icons', 'compact con iconos', 'Tamaños', { size: 'compact', '[tabs]': 'iconTabs', '[(active)]': 'active' }, { boxClass: 'w-72' }),
+      named('pills-default-icons', 'pills + default con iconos', 'Tamaños', { variant: 'pills', size: 'default', '[tabs]': 'iconTabs', '[(active)]': 'active' }, { boxClass: 'w-72' }),
       named('pills-compact-icons', 'pills + compact con iconos', 'Tamaños', { variant: 'pills', size: 'compact', '[tabs]': 'iconTabs', '[(active)]': 'active' }, { boxClass: 'w-72' }),
       named('overflow-icons', 'no caben · con iconos (flechas)', 'Contenido', { '[tabs]': 'manyIconTabs', '[(active)]': 'active' }, { boxClass: 'w-72' }),
       named('overflow-counts', 'no caben · con contador (flechas)', 'Contenido', { '[tabs]': 'manyCountTabs', '[(active)]': 'active' }, { boxClass: 'w-72' }),
@@ -571,7 +588,7 @@ this.alerts.showSuccess('Guardado', 'Los cambios se guardaron.');`,
     selector: 'sa-popover',
     description: 'Un panel anclado a un botón, en cada posición, tamaño y estilo, que se cierra al hacer clic fuera.',
     affects: ['Radio de bordes', 'Tamaño de fuente'],
-    defaults: { position: 'Posición', triggerSize: 'Tamaño del disparador', triggerVariant: 'Modo del disparador' },
+    bySection: true,
     // Las clases del consumidor y el nombre accesible del botón.
     notShown: ['triggerStyleClass', 'triggerActiveClass', 'triggerAriaLabel', 'optionStyleClass', 'triggerTooltipStyleClass', 'popoverStyleClass'],
     code: `<sa-popover triggerIcon="Ellipsis">Contenido del popover</sa-popover>`,
@@ -596,6 +613,7 @@ this.alerts.showSuccess('Guardado', 'Los cambios se guardaron.');`,
     selector: 'sa-search',
     description: 'Un campo de búsqueda que se puede colapsar a un botón, en tres modos.',
     affects: ['Tamaño de botones', 'Densidad', 'Tamaño de fuente'],
+    bySection: true,
     // Las clases del campo interno.
     notShown: ['inputClass'],
     code: `<sa-search [control]="query" placeholder="Buscar..." (searchEnter)="search($event)" />`,
@@ -612,11 +630,13 @@ this.alerts.showSuccess('Guardado', 'Los cambios se guardaron.');`,
     selector: 'sa-theme-color-picker',
     description: 'Un botón que abre el panel para elegir el color primario y el de la superficie del tema.',
     affects: ['Tamaño de botones'],
+    bySection: true,
     // Las clases del consumidor y las del tooltip.
     notShown: ['triggerClass', 'triggerTooltipStyleClass'],
     code: `<sa-theme-color-picker triggerTooltip="Colores del tema" />`,
     variants: [
       ...(['small', 'medium', 'high'] as const).map((size) => named(`size-${size}`, `size="${size}"`, 'Tamaños', { size })),
+      ...(['top', 'bottom', 'left', 'right'] as const).map((position) => named(`panel-${position}`, `panelPosition="${position}"`, 'Posición del panel', { panelPosition: position })),
       ...(['top', 'bottom', 'left', 'right'] as const).map((position) => named(`tooltip-${position}`, `tooltip ${position}`, 'Tooltip', { triggerTooltip: 'Colores del tema', triggerTooltipPosition: position })),
     ],
   },
@@ -643,7 +663,6 @@ this.alerts.showSuccess('Guardado', 'Los cambios se guardaron.');`,
     id: 'datepicker',
     label: 'Selector de fecha',
     selector: 'sa-datepicker',
-    defaults: { variant: 'Modo' },
     description: 'Un campo de fecha con calendario, límites de rango y hora opcional.',
     affects: [],
     noPreview: true,
