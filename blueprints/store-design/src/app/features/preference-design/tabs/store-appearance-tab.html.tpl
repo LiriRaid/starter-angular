@@ -5,7 +5,7 @@
         <h2 class="text-body-2-bold text-(--app-text-color)">Secciones de la portada</h2>
         <p class="text-caption-1-regular text-(--app-text-muted)">Agrega secciones, arrástralas por su asa para ordenarlas y ábrelas para cambiar sus ajustes.</p>
       </div>
-      <sa-button label="Agregar sección" icon="Plus" iconSize="16" variant="text" size="xsmall" (onClick)="openCatalog()" />
+      <sa-button label="Agregar sección" icon="Plus" iconSize="14" variant="outlined" size="xsmall" (onClick)="openCatalog()" />
     </header>
 
     <div class="store-pane-scroll">
@@ -53,9 +53,6 @@
                 </div>
 
                 <div class="store-section-actions flex items-center gap-1">
-                  <button type="button" class="store-section-action" [attr.aria-label]="section.visible ? 'Ocultar sección' : 'Mostrar sección'" (click)="design.toggleVisible(section.id)">
-                    <sa-icon [name]="section.visible ? 'Eye' : 'EyeOff'" size="14" />
-                  </button>
                   @if (!pinned) {
                     <button type="button" class="store-section-action" aria-label="Duplicar sección" [disabled]="design.isFull()" (click)="design.duplicate(section.id)">
                       <sa-icon name="Copy" size="14" />
@@ -65,6 +62,8 @@
                     <sa-icon name="Trash2" size="14" />
                   </button>
                 </div>
+
+                <sa-toggle class="flex shrink-0" [checked]="section.visible" [ariaLabel]="'Mostrar ' + summary(section) + ' en la tienda'" (changed)="design.toggleVisible(section.id)" />
 
                 <sa-button
                   variant="text"
@@ -116,7 +115,7 @@
   </aside>
 </div>
 
-<sa-modal [(visible)]="catalogOpen" title="Agregar sección" titleIcon="Plus" width="min(94vw, 92rem)">
+<sa-modal [(visible)]="catalogOpen" title="Agregar sección" titleIcon="Plus" width="min(94vw, 120rem)">
   <div class="store-catalog grid min-w-0 grid-cols-1 gap-5 md:grid-cols-[minmax(0,24rem)_minmax(0,1fr)]">
     <div class="store-catalog-list flex min-w-0 flex-col gap-5" (mouseleave)="pointed.set(null)" (focusout)="pointed.set(null)">
       @for (group of catalog; track group.id) {
