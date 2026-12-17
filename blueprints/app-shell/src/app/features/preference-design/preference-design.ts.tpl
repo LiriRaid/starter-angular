@@ -16,6 +16,7 @@ import { UiTab } from './tabs/ui-tab';
   imports: [SaButton, SaTabs, AppearanceTab, ThemeTab, UiTab, OtherTab],
   templateUrl: './preference-design.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  host: { class: 'absolute inset-0 flex min-h-128 flex-col' },
 })
 export class PreferenceDesign {
   readonly designPreferences = inject(DesignPreferencesService);
