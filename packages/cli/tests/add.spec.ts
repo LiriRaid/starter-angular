@@ -663,7 +663,7 @@ describe('sa add', () => {
     const TAB = 'src/app/features/preference-design/tabs/ui-tab.html';
 
     it('adds the catalog to the UI tab of the design preferences and records it', async () => {
-      const project = await createStarterProject(cwd);
+      const project = await createStarterProject(cwd, ['--ui-system', 'none']);
       const result = await add(project, ['ui-system']);
       expect(result.code, result.err).toBe(0);
       expect(result.out).toContain('✓ Adding the UI System');
@@ -676,7 +676,7 @@ describe('sa add', () => {
     });
 
     it('works on a project whose configuration was written before the UI System existed', async () => {
-      const project = await createStarterProject(cwd);
+      const project = await createStarterProject(cwd, ['--ui-system', 'none']);
       const file = join(project, 'starter-angular.config.json');
       const config = JSON.parse(await readFile(file, 'utf8'));
       for (const key of ['uiSystem', 'layout', 'ssrPurpose']) delete config.options[key];
@@ -706,7 +706,7 @@ describe('sa add', () => {
     });
 
     it('leaves the project as it was when the UI tab does not have the expected shape', async () => {
-      const project = await createStarterProject(cwd);
+      const project = await createStarterProject(cwd, ['--ui-system', 'none']);
       await writeFile(join(project, TAB), '<p>my own tab</p>\n');
       const result = await add(project, ['ui-system']);
       expect(result.code).not.toBe(0);
@@ -716,7 +716,7 @@ describe('sa add', () => {
     });
 
     it('shows the steps with --dry-run and changes nothing', async () => {
-      const project = await createStarterProject(cwd);
+      const project = await createStarterProject(cwd, ['--ui-system', 'none']);
       const result = await add(project, ['ui-system', '--dry-run']);
       expect(result.code).toBe(0);
       expect(result.out).toContain('Adding the UI System');
@@ -1029,7 +1029,7 @@ describe('sa add with no value, in a terminal', () => {
   });
 
   it('lists every component, blocking the ones the project has and marking the recommended ones', async () => {
-    const project = await createStarterProject(cwd);
+    const project = await createStarterProject(cwd, ['--components', 'recommended']);
     // A custom selection can have the UI System: it is offered, and declined here.
     const result = await ask(project, ['components'], [['table'], false]);
     expect(result.code, result.err).toBe(0);
@@ -1052,7 +1052,7 @@ describe('sa add with no value, in a terminal', () => {
   });
 
   it('adds only what is not blocked, even when the answer holds a component the project has', async () => {
-    const project = await createStarterProject(cwd);
+    const project = await createStarterProject(cwd, ['--components', 'recommended']);
     const result = await ask(project, ['components'], [['button', 'table'], false]);
     expect(result.code, result.err).toBe(0);
     expect(await exists(join(project, 'src/app/shared/components/sa-table/sa-table.ts'))).toBe(

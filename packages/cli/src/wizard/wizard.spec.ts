@@ -6,7 +6,7 @@ import {
   ESSENTIAL_COMPONENT_IDS,
   EXTRA_COMPONENT_IDS,
 } from '../config/components.js';
-import { detectPackageManager, runWizard } from './wizard.js';
+import { describeComponent, detectPackageManager, runWizard } from './wizard.js';
 
 const NO_ENV = {};
 const SETTLED = { packageManager: 'npm', git: true, install: true } as const;
@@ -21,9 +21,6 @@ describe('runWizard', () => {
       'starter',
       'backoffice',
       'floating-wide',
-      'none',
-      'recommended',
-      [...ESSENTIAL_COMPONENT_IDS],
       'none',
       'npm',
       true,
@@ -40,16 +37,14 @@ describe('runWizard', () => {
       'backofficeKind',
       'layout',
       'presence',
-      'components',
-      'componentList',
-      'uiSystem',
       'packageManager',
       'git',
       'install',
     ]);
-    // The architecture, the routing, the shell, presence, the components and the UI System are the
-    // user's call: nothing is preselected. The layout starts on the one that exists.
-    expect(asked.slice(0, 11).map((question) => question.default)).toEqual([
+    // The architecture, the routing, the shell and presence are the user's call: nothing is
+    // preselected. The layout starts on the one that exists. The components and the UI System come
+    // with the backoffice.
+    expect(asked.slice(0, 8).map((question) => question.default)).toEqual([
       undefined,
       undefined,
       'tailwind',
@@ -57,9 +52,6 @@ describe('runWizard', () => {
       undefined,
       'backoffice',
       'floating-wide',
-      undefined,
-      undefined,
-      undefined,
       undefined,
     ]);
     expect(answers).toEqual({
@@ -72,8 +64,8 @@ describe('runWizard', () => {
       backofficeKind: 'backoffice',
       layout: 'floating-wide',
       presence: 'none',
-      components: 'recommended',
-      uiSystem: 'none',
+      components: 'backoffice',
+      uiSystem: 'starter',
       icons: 'lucide',
       packageManager: 'npm',
       git: true,
@@ -218,7 +210,6 @@ describe('runWizard', () => {
       'backoffice',
       'floating-wide',
       'none',
-      'none',
     ]);
     const answers = await runWizard(
       {
@@ -238,7 +229,6 @@ describe('runWizard', () => {
       'backofficeKind',
       'layout',
       'presence',
-      'components',
     ]);
     expect(asked[0]?.choices).toEqual(['none', 'starter']);
     expect(asked[0]?.names?.[1]).toMatch(
@@ -249,7 +239,8 @@ describe('runWizard', () => {
       backofficeKind: 'backoffice',
       layout: 'floating-wide',
       presence: 'none',
-      components: 'none',
+      components: 'backoffice',
+      uiSystem: 'starter',
       icons: 'lucide',
     });
   });
@@ -394,9 +385,6 @@ describe('runWizard', () => {
       'backoffice',
       'floating-wide',
       'none',
-      'recommended',
-      [...ESSENTIAL_COMPONENT_IDS],
-      'none',
       'npm',
       true,
       true,
@@ -409,7 +397,7 @@ describe('runWizard', () => {
     expect(everyChoice).not.toContain('modular');
     expect(everyChoice).not.toContain('heroicons');
     expect(everyChoice).toEqual(
-      expect.arrayContaining(['screaming', 'starter', 'tailwind', 'starter-ssr', 'all']),
+      expect.arrayContaining(['screaming', 'starter', 'tailwind', 'starter-ssr', 'ecommerce']),
     );
   });
 
@@ -848,25 +836,10 @@ describe('runWizard', () => {
       expect(answers).toMatchObject({ components: 'none', icons: 'lucide' });
     });
 
-    it('says which components the app shell brings anyway', async () => {
-      const { prompter, asked } = createFakePrompter(['recommended', [...ESSENTIAL_COMPONENT_IDS]]);
-      await runWizard(
-        {
-          ...KNOWN,
-          appShell: 'starter',
-          backofficeKind: 'backoffice',
-          layout: 'floating-wide',
-          presence: 'none',
-          uiSystem: 'none',
-        },
-        prompter,
-        NO_ENV,
-        FULL,
-      );
-      const list = asked.find((question) => question.name === 'componentList');
-      const text = (id: string) => list?.descriptions?.[list.choices?.indexOf(id) ?? -1] ?? '';
-      expect(text('tabs')).toContain('The app shell brings it anyway.');
-      expect(text('textarea')).not.toContain('app shell');
+    it('says which components the app shell brings anyway', () => {
+      expect(describeComponent('tabs', true)).toContain('The app shell brings it anyway.');
+      expect(describeComponent('textarea', true)).not.toContain('app shell');
+      expect(describeComponent('tabs', false)).not.toContain('app shell');
     });
 
     it('never offers the custom selection as an answer of its own', async () => {

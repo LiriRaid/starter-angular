@@ -1,14 +1,14 @@
 import { describe, expect, it, vi } from 'vitest';
 import { BACK, createFakePrompter } from '../../tests/helpers/fake-prompter.js';
 import { FULL } from '../../tests/helpers/full-registry.js';
-import { ALL_COMPONENT_IDS, ESSENTIAL_COMPONENT_IDS } from '../config/components.js';
+import { ALL_COMPONENT_IDS } from '../config/components.js';
 import { CancelledError } from '../errors.js';
 import { runWizard, type WizardReview } from './wizard.js';
 
 const NO_ENV = {};
 const SETTLED = { packageManager: 'npm', git: true, install: true } as const;
 
-/** Every question of the longest flow, answered: the Screaming Architecture with the shell. */
+/** Every question of a backoffice, answered: its components and its UI System are not asked. */
 const FULL_FLOW = [
   'screaming',
   'starter',
@@ -17,9 +17,6 @@ const FULL_FLOW = [
   'starter',
   'backoffice',
   'floating-wide',
-  'none',
-  'recommended',
-  [...ESSENTIAL_COMPONENT_IDS],
   'none',
   'npm',
   true,
@@ -44,36 +41,31 @@ describe('runWizard going back', () => {
       'starter',
       'tailwind',
       'csr',
-      'starter',
-      'backoffice',
-      'floating-wide',
       'none',
       'recommended',
       BACK,
       'all',
       [...ALL_COMPONENT_IDS],
-      'none',
       'npm',
       true,
       true,
     ]);
     const answers = await runWizard({}, prompter, NO_ENV, FULL);
 
-    expect(names(asked).slice(8)).toEqual([
+    expect(names(asked).slice(5)).toEqual([
       'components',
       'componentList',
       'components',
       'componentList',
-      'uiSystem',
       'packageManager',
       'git',
       'install',
     ]);
-    const again = asked[10];
+    const again = asked[7];
     expect(again?.default).toBe('recommended');
     // The list that follows the new collection starts from that collection, not from the old ticks.
-    expect(asked[11]?.checked).toEqual([...ALL_COMPONENT_IDS]);
-    expect(answers).toMatchObject({ components: 'all', uiSystem: 'none', icons: 'lucide' });
+    expect(asked[8]?.checked).toEqual([...ALL_COMPONENT_IDS]);
+    expect(answers).toMatchObject({ components: 'all', icons: 'lucide' });
   });
 
   it('asks again with the earlier answers replayed, not asked twice', async () => {
@@ -189,8 +181,8 @@ describe('runWizard going back', () => {
       const { prompter, asked } = createFakePrompter([
         ...FULL_FLOW,
         'change',
-        'components',
-        'none',
+        'presence',
+        'starter',
         'npm',
         true,
         false,
@@ -210,9 +202,6 @@ describe('runWizard going back', () => {
         'backofficeKind',
         'layout',
         'presence',
-        'components',
-        'componentList',
-        'uiSystem',
         'packageManager',
         'git',
         'install',
@@ -222,11 +211,10 @@ describe('runWizard going back', () => {
 
       // The question changed comes back with its answer; the ones after it are asked again.
       const after = names(asked).slice(names(asked).indexOf('changeAnswer') + 1);
-      expect(after).toEqual(['components', 'packageManager', 'git', 'install', 'confirm']);
-      const components = asked.filter((question) => question.name === 'components');
-      expect(components[1]?.default).toBe('recommended');
-      expect(answers).toMatchObject({ components: 'none', install: false, icons: 'lucide' });
-      expect(answers).not.toHaveProperty('componentList');
+      expect(after).toEqual(['presence', 'packageManager', 'git', 'install', 'confirm']);
+      const presence = asked.filter((question) => question.name === 'presence');
+      expect(presence[1]?.default).toBe('none');
+      expect(answers).toMatchObject({ presence: 'starter', install: false, icons: 'lucide' });
       expect(shown.show).toHaveBeenCalledTimes(2);
     });
 

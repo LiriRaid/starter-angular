@@ -23,7 +23,7 @@ export const ESSENTIAL_COMPONENT_IDS: readonly string[] = [
   'popover',
 ];
 
-/** What "all the components" adds to the essential collection (13 more). */
+/** What "all the components" adds to the essential collection (14 more). */
 export const EXTRA_COMPONENT_IDS: readonly string[] = [
   'table',
   'search',
@@ -32,6 +32,7 @@ export const EXTRA_COMPONENT_IDS: readonly string[] = [
   'selectable-item',
   'reorder-list',
   'preview',
+  'image-upload',
   'media-preview',
   'theme-color-picker',
   'weekly-schedule',
@@ -47,14 +48,25 @@ export const EXTRA_COMPONENT_IDS: readonly string[] = [
  */
 export const UI_SYSTEM_COMPONENT_IDS: readonly string[] = ['button', 'toggle'];
 
-/** Every component (29), in the order of the list the wizard shows. */
+/** Every component (30), in the order of the list the wizard shows. */
 export const ALL_COMPONENT_IDS: readonly string[] = [
   ...ESSENTIAL_COMPONENT_IDS,
   ...EXTRA_COMPONENT_IDS,
 ];
 
+/** The components that only make sense as sections of a store or a public site. */
+export const STORE_COMPONENT_IDS: readonly string[] = ['timeline', 'site-header'];
+
+/** What a backoffice brings (28): every component but the ones of a store (ADR-0030). */
+export const BACKOFFICE_COMPONENT_IDS: readonly string[] = ALL_COMPONENT_IDS.filter(
+  (id) => !STORE_COMPONENT_IDS.includes(id),
+);
+
+/** The collection each kind of backoffice brings, with the UI System, when none is asked for. */
+export const COMPONENTS_OF_BACKOFFICE = { backoffice: 'backoffice', ecommerce: 'all' } as const;
+
 export interface ComponentsChoice {
-  components: 'none' | 'recommended' | 'all' | 'custom';
+  components: 'none' | 'recommended' | 'backoffice' | 'all' | 'custom';
   /** Only with `custom`. */
   componentList?: string[];
 }
@@ -64,12 +76,14 @@ const sameSet = (a: readonly string[], b: readonly string[]): boolean =>
 
 /**
  * How the ids ticked in a list are recorded: nothing is none, exactly the 16 essential ones (in any
- * order) the essential collection, all 29 all of them, and anything else a custom selection.
+ * order) the essential collection, all but the ones of a store the backoffice collection, all 30 all
+ * of them, and anything else a custom selection.
  */
 export function normalizeComponents(ids: readonly string[]): ComponentsChoice {
   const unique = [...new Set(ids)];
   if (unique.length === 0) return { components: 'none' };
   if (sameSet(unique, ESSENTIAL_COMPONENT_IDS)) return { components: 'recommended' };
+  if (sameSet(unique, BACKOFFICE_COMPONENT_IDS)) return { components: 'backoffice' };
   if (sameSet(unique, ALL_COMPONENT_IDS)) return { components: 'all' };
   return { components: 'custom', componentList: unique };
 }
@@ -82,6 +96,8 @@ export function componentIdsOf(choice: {
   switch (choice.components) {
     case 'recommended':
       return ESSENTIAL_COMPONENT_IDS;
+    case 'backoffice':
+      return BACKOFFICE_COMPONENT_IDS;
     case 'all':
       return ALL_COMPONENT_IDS;
     case 'custom':
@@ -97,6 +113,6 @@ export function componentSetOf(choice: {
   componentList?: readonly string[] | undefined;
 }): 'recommended' | 'all' | readonly string[] {
   if (choice.components === 'all') return 'all';
-  if (choice.components === 'custom') return choice.componentList ?? [];
-  return 'recommended';
+  if (choice.components === 'recommended') return 'recommended';
+  return componentIdsOf(choice);
 }

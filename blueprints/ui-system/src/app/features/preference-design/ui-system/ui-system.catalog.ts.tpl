@@ -813,6 +813,25 @@ this.alerts.showSuccess('Guardado', 'Los cambios se guardaron.');`,
     ],
   },
   // uis:end
+  // uis:begin(image-upload)
+  {
+    id: 'image-upload',
+    label: 'Subir imagen',
+    selector: 'sa-image-upload',
+    description: 'Un cuadro que es la miniatura de una imagen y el botón para subirla o cambiarla, para formularios y listas.',
+    affects: [],
+    bySection: true,
+    notShown: ['accept'],
+    code: `<sa-image-upload label="logo" [imageUrl]="url" [loading]="uploading()" (fileSelected)="upload($event)" />`,
+    variants: [
+      named('empty', 'sin imagen', 'Estados', { label: 'logo' }),
+      named('image', 'imageUrl', 'Estados', { label: 'logo', imageUrl: asRef('url', AVATAR_IMAGE) }),
+      named('loading', 'loading', 'Estados', { label: 'logo', loading: true }),
+      named('disabled', 'disabled', 'Estados', { label: 'logo', disabled: true }),
+      ...(['small', 'medium', 'large'] as const).map((size) => named(`size-${size}`, size, 'Tamaños', { label: 'foto', size, imageUrl: asRef('url', AVATAR_IMAGE) })),
+    ],
+  },
+  // uis:end
   // uis:begin(media-preview)
   {
     id: 'media-preview',

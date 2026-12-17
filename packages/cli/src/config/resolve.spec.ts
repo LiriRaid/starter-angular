@@ -9,7 +9,7 @@ describe('resolveOptions', () => {
     expect(resolveOptions({})).toEqual(DEFAULT_OPTIONS);
   });
 
-  it('defaults to Screaming, Starter routing, Tailwind CSS, CSR, Lucide and the recommended components', () => {
+  it('defaults to Screaming, Starter routing, Tailwind CSS, CSR, Lucide and the components of a backoffice', () => {
     expect(DEFAULT_OPTIONS).toMatchObject({
       architecture: 'screaming',
       routing: 'starter',
@@ -17,7 +17,7 @@ describe('resolveOptions', () => {
       tailwind: true,
       rendering: 'csr',
       icons: 'lucide',
-      components: 'recommended',
+      components: 'backoffice',
     });
   });
 
@@ -141,7 +141,7 @@ describe('resolveOptions', () => {
     expect(DEFAULT_OPTIONS).toMatchObject({
       ssrPurpose: 'none',
       layout: 'floating-wide',
-      uiSystem: 'none',
+      uiSystem: 'starter',
     });
     expect(resolveOptions({ flags: { rendering: 'starter-ssr' } }).ssrPurpose).toBe('backoffice');
     expect(resolveOptions({ flags: { rendering: 'ssr' } }).ssrPurpose).toBe('none');
@@ -157,6 +157,21 @@ describe('resolveOptions', () => {
     expect(() => resolveOptions({ flags: { backofficeKind: 'none' } })).toThrow(
       /backofficeKind: "none" requires the app shell: none/,
     );
+  });
+
+  it('brings its components and the UI System to a backoffice, unless it asks for others', () => {
+    expect(resolveOptions({ flags: { components: 'recommended' } })).toMatchObject({
+      components: 'recommended',
+      uiSystem: 'none',
+    });
+    expect(resolveOptions({ flags: { uiSystem: 'none' } })).toMatchObject({
+      components: 'backoffice',
+      uiSystem: 'none',
+    });
+    expect(resolveOptions({ flags: { appShell: 'none' } })).toMatchObject({
+      components: 'recommended',
+      uiSystem: 'none',
+    });
   });
 
   it('brings every component and the UI System to a backoffice for ecommerce', () => {
@@ -212,7 +227,7 @@ describe('resolveOptions', () => {
       /uiSystem: "starter" requires/,
     );
     expect(() => resolveOptions({ flags: { uiSystem: 'starter', components: 'none' } })).toThrow(
-      /the components: recommended, all/,
+      /the components: recommended, backoffice, all/,
     );
   });
 
@@ -270,7 +285,7 @@ describe('resolveOptions', () => {
       }).uiSystem,
     ).toBe('starter');
     expect(() => resolveOptions({ flags: { components: 'none', uiSystem: 'starter' } })).toThrow(
-      /uiSystem: "starter" requires the components: recommended, all, custom/,
+      /uiSystem: "starter" requires the components: recommended, backoffice, all, custom/,
     );
   });
 

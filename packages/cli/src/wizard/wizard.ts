@@ -11,6 +11,7 @@ import {
 } from '../config/capabilities.js';
 import {
   ALL_COMPONENT_IDS,
+  COMPONENTS_OF_BACKOFFICE,
   ESSENTIAL_COMPONENT_IDS,
   normalizeComponents,
 } from '../config/components.js';
@@ -332,11 +333,14 @@ async function runFlow(
   };
   const shell = await ask('appShell');
   impliedIcons('appShell', shell ?? known.appShell);
-  // A backoffice for ecommerce brings every component and the UI System (ADR-0030): neither is asked.
+  // A backoffice brings its components and the UI System (ADR-0030): neither is asked, unless the
+  // components were given.
   const kind = (await ask('backofficeKind')) ?? known.backofficeKind;
-  if (kind === 'ecommerce') {
-    if (known.components === undefined) answers.components = 'all';
-    if (known.uiSystem === undefined) answers.uiSystem = 'starter';
+  if (kind === 'backoffice' || kind === 'ecommerce') {
+    if (known.components === undefined) answers.components = COMPONENTS_OF_BACKOFFICE[kind];
+    if (known.uiSystem === undefined && (kind === 'ecommerce' || known.components === undefined)) {
+      answers.uiSystem = 'starter';
+    }
   }
   await ask('layout');
   await ask('presence');

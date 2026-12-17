@@ -16,7 +16,7 @@ export const STYLES = ['css', 'scss', 'sass', 'less'] as const;
 export const RENDERING = ['csr', 'ssr', 'starter-ssr'] as const;
 /** What the Starter SSR is for; `none` for every other rendering (ADR-0010). */
 export const SSR_PURPOSES = ['none', 'landing', 'ecommerce', 'backoffice'] as const;
-export const COMPONENTS = ['none', 'recommended', 'all', 'custom'] as const;
+export const COMPONENTS = ['none', 'recommended', 'backoffice', 'all', 'custom'] as const;
 export const ICONS = [
   'none',
   'lucide',

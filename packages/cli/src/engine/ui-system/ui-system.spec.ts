@@ -3,6 +3,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { writeGeneratedWorkspace } from '../../../tests/helpers/generated-workspace.js';
+import { BACKOFFICE_COMPONENT_IDS } from '../../config/components.js';
 import { appShellProfile } from '../app-shell/app-shell.js';
 import { screamingProfile } from '../architectures/screaming.js';
 import { BLUEPRINTS_ROOT, listBlueprintFiles } from '../blueprint.js';
@@ -217,13 +218,26 @@ describe('UI System catalog by installed components', () => {
     expect(await read(`${SYSTEM}/ui-system.catalog.ts`)).not.toContain("id: 'datepicker'");
   });
 
-  it('shows the 29 components of the collection "all", every one with its preview', async () => {
+  it('shows the 30 components of the collection "all", every one with its preview', async () => {
     await build('all');
     await apply();
     const ids = await catalogIds();
-    expect(ids).toHaveLength(29);
+    expect(ids).toHaveLength(30);
     const catalog = await read(`${SYSTEM}/ui-system.catalog.ts`);
     expect(catalog).not.toMatch(/noPreview: true/);
+  });
+
+  it('shows the 28 components of a backoffice, without the ones of a store', async () => {
+    await build(BACKOFFICE_COMPONENT_IDS);
+    await apply();
+    const ids = await catalogIds();
+    expect([...ids].sort()).toEqual([...BACKOFFICE_COMPONENT_IDS].sort());
+    const files = ['ui-system.ts', 'ui-system.html', 'ui-system.catalog.ts'];
+    for (const file of files) {
+      expect(await read(`${SYSTEM}/${file}`), file).not.toMatch(
+        /SaTimeline|SaSiteHeader|sa-site-header/,
+      );
+    }
   });
 
   it('brings sa-button and sa-toggle, which it draws its own interface with, when they are missing', async () => {
