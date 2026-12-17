@@ -26,4 +26,6 @@ export const COMPONENT_DESCRIPTIONS: Readonly<Record<string, string>> = {
   'media-preview': 'Viewer for images, video, audio and documents in a modal.',
   'theme-color-picker': 'Picker for the primary and the surface colour of the theme.',
   'weekly-schedule': 'Editor of the opening hours of each day of the week.',
+  carousel:
+    'Carousel of images or cards, with autoplay and its progress, dragging and a full screen view.',
 };

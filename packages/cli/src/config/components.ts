@@ -23,7 +23,7 @@ export const ESSENTIAL_COMPONENT_IDS: readonly string[] = [
   'popover',
 ];
 
-/** What "all the components" adds to the essential collection (10 more). */
+/** What "all the components" adds to the essential collection (11 more). */
 export const EXTRA_COMPONENT_IDS: readonly string[] = [
   'table',
   'search',
@@ -35,6 +35,7 @@ export const EXTRA_COMPONENT_IDS: readonly string[] = [
   'media-preview',
   'theme-color-picker',
   'weekly-schedule',
+  'carousel',
 ];
 
 /**
@@ -44,7 +45,7 @@ export const EXTRA_COMPONENT_IDS: readonly string[] = [
  */
 export const UI_SYSTEM_COMPONENT_IDS: readonly string[] = ['button', 'toggle'];
 
-/** Every component (26), in the order of the list the wizard shows. */
+/** Every component (27), in the order of the list the wizard shows. */
 export const ALL_COMPONENT_IDS: readonly string[] = [
   ...ESSENTIAL_COMPONENT_IDS,
   ...EXTRA_COMPONENT_IDS,

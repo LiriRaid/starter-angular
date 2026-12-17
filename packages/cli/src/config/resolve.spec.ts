@@ -232,8 +232,8 @@ describe('resolveOptions', () => {
 
   it('names the components of the list that do not exist', () => {
     expect(() =>
-      resolveOptions({ flags: { components: 'custom', componentList: ['button', 'carousel'] } }),
-    ).toThrow(/componentList: .*"carousel"/);
+      resolveOptions({ flags: { components: 'custom', componentList: ['button', 'slider'] } }),
+    ).toThrow(/componentList: .*"slider"/);
   });
 
   it('asks a custom selection for what the collections ask for', () => {
