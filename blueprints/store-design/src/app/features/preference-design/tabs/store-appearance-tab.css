@@ -79,6 +79,8 @@
   width: min(100%, 390px);
   height: min(100%, 844px);
   border-radius: 1.75rem;
+
+  --sa-scroll-inset-end: 0.6875rem;
 }
 
 /* El catálogo: la lista y la vista previa hacen scroll cada una, dentro del alto del modal. */
