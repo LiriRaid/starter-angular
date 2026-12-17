@@ -62,7 +62,11 @@ describe('the items of a section', () => {
       await fixture.whenStable();
       const squares = fixture.debugElement.queryAll(By.directive(SaImageUpload));
       expect(squares).toHaveLength(4);
-      expect(squares[1]?.nativeElement.querySelector('button').getAttribute('aria-label')).toBe('Cambiar imagen de Categoría 2');
+      const row = (fixture.nativeElement as HTMLElement).querySelectorAll('li')[1] as HTMLElement;
+      expect(row.querySelector('[data-item-thumbnail] img')?.getAttribute('src')).toBe((design.sections()[0]?.settings['items'] as readonly SectionItem[])[1]?.['imageUrl']);
+      expect(Array.from(row.querySelectorAll('button')).map((button) => button.getAttribute('aria-label'))).toEqual(['Subir imagen de Categoría 2']);
+      expect(row.lastElementChild?.contains(row.querySelector('button'))).toBe(true);
+      expect(row.querySelector('button img')).toBeNull();
 
       (squares[1]?.componentInstance as SaImageUpload).fileSelected.emit(new File(['x'], 'foto', { type: 'image/jpeg' }));
       const images = (): (string | undefined)[] => (design.sections()[0]?.settings['items'] as readonly SectionItem[]).map((item) => item['imageUrl']);
@@ -78,7 +82,7 @@ describe('the items of a section', () => {
       const fixture = TestBed.createComponent(SectionFields);
       fixture.componentRef.setInput('section', createSection('header', 'h'));
       await fixture.whenStable();
-      expect((fixture.nativeElement as HTMLElement).querySelector('li sa-image-upload')).toBeNull();
+      expect((fixture.nativeElement as HTMLElement).querySelector('li :is(sa-image-upload, [data-item-thumbnail])')).toBeNull();
     });
   });
 
@@ -90,7 +94,7 @@ describe('the items of a section', () => {
     const field = (fixture.nativeElement as HTMLElement).querySelector('[data-image-field]') as HTMLElement;
     expect(field.querySelector('label')?.textContent).toContain('Logo');
     expect(field.querySelector('sa-image-upload button')?.getAttribute('aria-label')).toBe('Subir logo');
-    expect(field.textContent).toContain('su texto alternativo');
+    expect(field.textContent).toContain('solo el logo');
   });
 
   describe('SectionItemsEditor', () => {

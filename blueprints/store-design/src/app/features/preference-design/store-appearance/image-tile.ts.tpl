@@ -9,15 +9,16 @@ import { SaImageUpload, type SaImageUploadSize } from '@shared/components';
 export const TEMPORARY_IMAGE_NOTICE = 'La foto se ve aquí hasta que recargues la página. Para guardarla hay que conectar un almacenamiento.';
 
 /**
- * El cuadro de una imagen de la tienda: su miniatura, que es también el botón para subir otra. La foto se reduce antes de
- * subirla y `valueChange` da la dirección que responde `MEDIA_UPLOADER`. Si mientras sube la imagen cambia por otro lado, o
+ * El cuadro de una imagen de la tienda: su miniatura, que es también el botón para subir otra, o solo el botón cuando la
+ * miniatura ya se ve al lado (`showImage` en `false`). La foto se reduce antes de subirla y `valueChange` da la dirección que responde `MEDIA_UPLOADER`. Si mientras sube la imagen cambia por otro lado, o
  * el cuadro desaparece, la foto se descarta.
  */
 @Component({
   selector: '__PREFIX__-image-tile',
   imports: [SaImageUpload],
-  template: `<sa-image-upload [imageUrl]="value()" [label]="label()" [size]="size()" [accept]="accept" [loading]="uploading()" (fileSelected)="upload($event)" />`,
+  template: `<sa-image-upload [imageUrl]="showImage() ? value() : null" [label]="label()" [size]="size()" [accept]="accept" [loading]="uploading()" (fileSelected)="upload($event)" />`,
   changeDetection: ChangeDetectionStrategy.OnPush,
+  host: { class: 'flex shrink-0' },
 })
 export class ImageTile {
   private readonly uploader = inject(MEDIA_UPLOADER);
@@ -25,6 +26,7 @@ export class ImageTile {
   readonly value = input('');
   readonly label = input('imagen');
   readonly size = input<SaImageUploadSize>('medium');
+  readonly showImage = input(true);
 
   readonly valueChange = output<string>();
   /** Empezó o terminó de subir una foto. */

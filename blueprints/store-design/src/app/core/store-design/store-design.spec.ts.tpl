@@ -108,6 +108,12 @@ describe('store design contract', () => {
     expect(alignment('justify')).toBe('center');
   });
 
+  it('keeps the name of the store empty when it is left empty, and gives the usual one only when it is missing', () => {
+    const brand = (settings: Record<string, unknown>): unknown => sanitizeStoreDesign({ sections: [{ id: 'h', type: 'header', settings }] }).sections[0]?.settings['brand'];
+    expect(brand({ brand: '', logoUrl: '/logo.svg' })).toBe('');
+    expect(brand({})).toBe('Tu tienda');
+  });
+
   it('accepts only safe addresses for images and links', () => {
     const design = sanitizeStoreDesign({
       sections: [

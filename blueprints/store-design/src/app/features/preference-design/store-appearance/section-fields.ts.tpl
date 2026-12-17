@@ -3,19 +3,19 @@ import { FormsModule } from '@angular/forms';
 
 import { isTemporaryImage, sectionType, type ItemsField, type SectionItem, type SettingValue, type StoreSection } from '@core/store-design/store-design';
 import { StoreDesignService } from '@core/store-design/store-design.service';
-import { SaButton, SaInput, SaSelect, SaTextarea, SaToggle } from '@shared/components';
+import { SaButton, SaIcon, SaInput, SaSelect, SaTextarea, SaToggle } from '@shared/components';
 import { ImageField } from './image-field';
 import { ImageTile, TEMPORARY_IMAGE_NOTICE } from './image-tile';
 import { SectionItemsEditor } from './section-items-editor';
 
 /**
  * El formulario de una sección: un control por campo de su tipo. Cada cambio pasa por el contrato y se ve al instante en
- * la vista previa. Una lista (diapositivas, imágenes) se resume aquí, donde se cambia la foto de cada elemento desde su
- * cuadro, y se edita entera en su modal, donde se reordena.
+ * la vista previa. Una lista (diapositivas, imágenes) se resume aquí: cada elemento con su miniatura y, al otro lado, el
+ * botón para cambiar su foto. Entera se edita en su modal, donde se reordena.
  */
 @Component({
   selector: '__PREFIX__-section-fields',
-  imports: [FormsModule, ImageField, ImageTile, SaButton, SaInput, SaSelect, SaTextarea, SaToggle, SectionItemsEditor],
+  imports: [FormsModule, ImageField, ImageTile, SaButton, SaIcon, SaInput, SaSelect, SaTextarea, SaToggle, SectionItemsEditor],
   templateUrl: './section-fields.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
