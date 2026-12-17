@@ -1,0 +1,187 @@
+/* La tienda tiene su propio aspecto: un lienzo claro, como el de una portada, sin los colores del backoffice. */
+.store-preview {
+  display: flex;
+  flex-direction: column;
+  gap: 2.5rem;
+  padding: 1.5rem;
+  color: #1f1d1a;
+  background: #fbfaf8;
+  font-size: 0.875rem;
+}
+
+.store-preview.is-mobile {
+  gap: 1.75rem;
+  padding: 1rem;
+}
+
+.store-preview-section {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.store-preview-text {
+  display: flex;
+  max-width: 36rem;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.store-preview-text.is-centered {
+  align-items: center;
+  margin-inline: auto;
+  text-align: center;
+}
+
+.store-preview-eyebrow {
+  font-size: 0.75rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #8a8174;
+}
+
+.store-preview-heading {
+  font-size: 1.75rem;
+  font-weight: 700;
+  line-height: 1.15;
+}
+
+.is-mobile .store-preview-heading {
+  font-size: 1.375rem;
+}
+
+.store-preview-title {
+  font-size: 1.125rem;
+  font-weight: 700;
+}
+
+.store-preview-body {
+  line-height: 1.5;
+  color: #57514a;
+}
+
+.store-preview-button {
+  margin-top: 0.5rem;
+  border-radius: 999px;
+  padding: 0.625rem 1.25rem;
+  font-weight: 600;
+  color: #fff;
+  background: #1f1d1a;
+}
+
+.store-preview-carousel {
+  position: relative;
+  --carousel-aspect: 16 / 9;
+}
+
+.store-preview-carousel[data-height='small'] {
+  --carousel-aspect: 21 / 9;
+}
+
+.store-preview-carousel[data-height='large'] {
+  --carousel-aspect: 4 / 3;
+}
+
+/* El texto de la primera diapositiva, encima de la imagen y sin tapar los controles del carrusel. */
+.store-preview-overlay {
+  position: absolute;
+  inset: auto 0 0;
+  z-index: 46;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  padding: 1.5rem 1.5rem 2rem;
+  border-radius: 0 0 1rem 1rem;
+  color: #fff;
+  background: linear-gradient(transparent, rgb(0 0 0 / 0.55));
+  pointer-events: none;
+}
+
+.store-preview-overlay .store-preview-body {
+  color: rgb(255 255 255 / 0.85);
+}
+
+.store-preview-grid {
+  display: grid;
+  grid-template-columns: repeat(var(--columns, 3), minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+.store-preview-tile,
+.store-preview-banner {
+  position: relative;
+  overflow: hidden;
+  border-radius: 0.75rem;
+}
+
+.store-preview-tile img,
+.store-preview-photo,
+.store-preview-product img {
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  border-radius: 0.75rem;
+  object-fit: cover;
+}
+
+.store-preview-tile figcaption {
+  padding-top: 0.5rem;
+  font-weight: 600;
+}
+
+.store-preview-banner img {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+}
+
+.store-preview-banner figcaption {
+  position: absolute;
+  inset: auto 1rem 1rem;
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: #fff;
+}
+
+.store-preview-photo {
+  aspect-ratio: 1;
+}
+
+.store-preview-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.store-preview-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  font-weight: 600;
+  text-decoration: underline;
+}
+
+.store-preview-product {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.store-preview-product-name {
+  font-weight: 600;
+}
+
+.store-preview-product-price {
+  color: #57514a;
+}
+
+.store-preview-empty {
+  display: flex;
+  min-height: 16rem;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  text-align: center;
+  color: #8a8174;
+}
