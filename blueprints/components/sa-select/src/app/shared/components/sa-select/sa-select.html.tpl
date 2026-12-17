@@ -49,6 +49,11 @@
             <span class="truncate" [style.color]="dotColor">{{ labelForOption(option) }}</span>
           }
         </span>
+      } @else if (optionShape() === 'swatch') {
+        <span class="sa-mselect-swatch" [style.background]="dotColor"></span>
+        @if (!hideLabel) {
+          <span class="truncate">{{ labelForOption(option) }}</span>
+        }
       } @else if (optionShape() === 'bar') {
         <span class="sa-mselect-bar" [style.background]="dotColor"></span>
         @if (!hideLabel) {

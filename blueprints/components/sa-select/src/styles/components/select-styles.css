@@ -366,6 +366,15 @@
     border-radius: 999px;
   }
 
+  /* `optionShape="swatch"` — la muestra de un color; el contorno la separa de un fondo igual a ella. */
+  .sa-mselect-swatch {
+    width: 1rem;
+    height: 1rem;
+    flex-shrink: 0;
+    border: 1px solid color-mix(in srgb, var(--app-text-color) 30%, transparent);
+    border-radius: 999px;
+  }
+
   /* `[optionShape]="'chip'"` — píldora con fondo tintado, color e ícono/punto propios de la opción. */
   .sa-mselect-chip {
     display: inline-flex;

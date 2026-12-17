@@ -405,6 +405,7 @@ export const UI_COMPONENTS: readonly UiComponentEntry[] = [
         named('shape-dot', 'optionShape="dot"', 'Opciones con color', { label: 'Estado', optionShape: 'dot', ...statuses }),
         named('shape-chip', 'optionShape="chip"', 'Opciones con color', { label: 'Estado', optionShape: 'chip', ...statuses }),
         named('shape-bar', 'optionShape="bar"', 'Opciones con color', { label: 'Estado', optionShape: 'bar', ...statuses }),
+        named('shape-swatch', 'optionShape="swatch"', 'Opciones con color', { label: 'Estado', optionShape: 'swatch', options: statuses.options, optionLabel: 'label', optionValue: 'value', optionColor: 'color', searchable: false }),
         named('shape-box', 'optionShape="box"', 'Opciones con color', { label: 'Estado', optionShape: 'box', ...statuses }),
         named('icon-only', 'hideOptionLabel', 'Opciones con color', { label: 'Estado', hideOptionLabel: true, optionIconSize: 18, accentColor: '#6366f1', ...statuses }),
         named('avatar', 'optionAvatar', 'Opciones con avatar', { label: 'Agente', ...agents }),
