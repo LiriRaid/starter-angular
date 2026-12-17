@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, input } from '@angular/co
 
 import { sampleImage, type SectionItem, type StoreSection } from '@core/store-design/store-design';
 import { SaCarousel, SaIcon, SaTimeline, type SaTimelineItem } from '@shared/components';
+import { StripScroller } from './strip-scroller';
 
 /** Un producto de muestra: la vista previa no tiene catálogo, así que dibuja tarjetas de ejemplo con la cantidad pedida. */
 interface SampleProduct {
@@ -21,9 +22,9 @@ const SAMPLE_NAMES = ['Bolso de cuero', 'Cinturón trenzado', 'Cartera mini', 'L
  */
 @Component({
   selector: '__PREFIX__-store-preview',
-  imports: [SaCarousel, SaIcon, SaTimeline],
+  imports: [SaCarousel, SaIcon, SaTimeline, StripScroller],
   templateUrl: './store-preview.html',
-  styleUrls: ['./store-preview.css', './store-preview-sections.css'],
+  styleUrls: ['./store-preview.css', './store-preview-sections.css', './store-preview-products.css'],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class StorePreview {
