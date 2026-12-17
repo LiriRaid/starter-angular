@@ -5,7 +5,9 @@
         <h2 class="text-body-2-bold text-(--app-text-color)">Secciones de la portada</h2>
         <p class="text-caption-1-regular text-(--app-text-muted)">Agrega secciones, arrástralas por su asa para ordenarlas y ábrelas para cambiar sus ajustes.</p>
       </div>
-      <sa-button label="Agregar sección" icon="Plus" iconSize="14" variant="outlined" size="xsmall" (onClick)="openCatalog()" />
+      @if (design.sections().length > 0) {
+        <sa-button label="Agregar sección" icon="Plus" iconSize="16" variant="outlined" size="small" (onClick)="openCatalog()" />
+      }
     </header>
 
     <div class="store-pane-scroll">
@@ -52,7 +54,9 @@
                   <span class="truncate text-caption-2-regular text-(--app-text-subtle)">{{ pinned ? 'Siempre arriba' : type?.label }}{{ section.visible ? '' : ' · Oculta' }}</span>
                 </div>
 
-                <div class="store-section-actions flex items-center gap-1">
+                <sa-toggle class="flex shrink-0" [checked]="section.visible" [ariaLabel]="'Mostrar ' + summary(section) + ' en la tienda'" (changed)="design.toggleVisible(section.id)" />
+
+                <div class="store-section-actions flex min-w-15 items-center justify-end gap-1">
                   @if (!pinned) {
                     <button type="button" class="store-section-action" aria-label="Duplicar sección" [disabled]="design.isFull()" (click)="design.duplicate(section.id)">
                       <sa-icon name="Copy" size="14" />
@@ -62,8 +66,6 @@
                     <sa-icon name="Trash2" size="14" />
                   </button>
                 </div>
-
-                <sa-toggle class="flex shrink-0" [checked]="section.visible" [ariaLabel]="'Mostrar ' + summary(section) + ' en la tienda'" (changed)="design.toggleVisible(section.id)" />
 
                 <sa-button
                   variant="text"

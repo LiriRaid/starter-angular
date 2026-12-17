@@ -39,7 +39,15 @@ describe('StoreAppearanceTab', () => {
   it('shows an empty state with the way to add the first section', async () => {
     await render([]);
     expect(element().textContent).toContain('La portada aún no tiene secciones');
-    expect(button('Agregar sección')?.classList.contains('sa-btn-outlined')).toBe(true);
+    expect(button('Agregar la primera')).toBeDefined();
+    expect(button('Agregar sección')).toBeUndefined();
+  });
+
+  it('offers to add another section, with the same button, once there is one', async () => {
+    await render();
+    expect(button('Agregar la primera')).toBeUndefined();
+    const classes = button('Agregar sección')?.classList;
+    expect(['sa-btn-outlined', 'sa-btn-small'].every((name) => classes?.contains(name))).toBe(true);
   });
 
   it('lists every section in order, each with its drag handle and its chevron', async () => {
@@ -228,7 +236,7 @@ describe('StoreAppearanceTab', () => {
     const toggle = (): HTMLButtonElement => cards()[0]?.querySelector('sa-toggle button') as HTMLButtonElement;
     expect(toggle().getAttribute('aria-checked')).toBe('true');
     expect(toggle().getAttribute('aria-label')).toContain('Hecho para durar');
-    expect(toggle().closest('.store-section-actions')).toBeNull();
+    expect(cards()[0]?.querySelector('.store-section-actions')?.previousElementSibling?.tagName).toBe('SA-TOGGLE');
 
     toggle().click();
     await fixture.whenStable();
