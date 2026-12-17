@@ -9,9 +9,9 @@ import {
 } from './components.js';
 
 describe('component ids', () => {
-  it('has the 16 essential components and the 12 more of the full collection', () => {
+  it('has the 16 essential components and the 13 more of the full collection', () => {
     expect(ESSENTIAL_COMPONENT_IDS).toHaveLength(16);
-    expect(EXTRA_COMPONENT_IDS).toHaveLength(12);
+    expect(EXTRA_COMPONENT_IDS).toHaveLength(13);
     expect(ALL_COMPONENT_IDS).toEqual([...ESSENTIAL_COMPONENT_IDS, ...EXTRA_COMPONENT_IDS]);
   });
 

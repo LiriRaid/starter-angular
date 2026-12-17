@@ -119,6 +119,19 @@
                               <sa-media-preview [visible]="openMedia() === item.id" (visibleChange)="$event || openMedia.set(null)" [kind]="$any(item.inputs['kind'])" [url]="$any(item.inputs['url'])" [fileName]="$any(item.inputs['fileName'] ?? null)" />
                             }
                             <!-- uis:end -->
+                            <!-- uis:begin(site-header) -->
+                            @case ('site-header') {
+                              <div class="sa-scroll-inset h-72 overflow-y-auto rounded-xl border border-(--app-border-color) bg-(--app-panel-bg)" tabindex="0" role="group" [attr.aria-label]="'Página de ejemplo, ' + item.label">
+                                <sa-site-header [brand]="$any(item.inputs['brand'])" [links]="$any(item.inputs['links'])" [actions]="$any(item.inputs['actions'])" [mode]="$any(item.inputs['mode'] ?? 'pill')" [ariaLabel]="'Navegación de ejemplo, ' + item.label" (navigate)="$event.event.preventDefault()" />
+                                <div class="flex flex-col gap-4 p-6">
+                                  <p class="text-caption-1-regular text-(--app-text-subtle)">Baja dentro de este recuadro para ver cómo cambia el header.</p>
+                                  @for (block of siteHeaderBlocks; track block) {
+                                    <div class="h-32 shrink-0 rounded-xl bg-(--app-panel-muted-bg)"></div>
+                                  }
+                                </div>
+                              </div>
+                            }
+                            <!-- uis:end -->
                             <!-- uis:begin(carousel) -->
                             @case ('carousel') {
                               @if (item.inputs['mode'] === 'card') {

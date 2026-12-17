@@ -151,6 +151,19 @@ const TIMELINE_ITEMS = [
 ];
 // uis:end
 
+// uis:begin(site-header)
+const SITE_LINKS = [
+  { label: 'Novedades', href: '/novedades', active: true },
+  { label: 'Tienda', href: '/tienda' },
+  { label: 'Nosotros', href: '/nosotros' },
+];
+const SITE_ACTIONS = [
+  { id: 'search', icon: 'Search', label: 'Buscar' },
+  { id: 'account', icon: 'User', label: 'Tu cuenta' },
+  { id: 'cart', icon: 'ShoppingCart', label: 'Carrito', count: 2 },
+];
+// uis:end
+
 const TOAST_TEXTS: Readonly<Record<string, readonly [string, string]>> = {
   showSuccess: ['Guardado', 'Los cambios se guardaron.'],
   showInfo: ['Novedad', 'Hay una versión nueva disponible.'],
@@ -878,6 +891,25 @@ this.alerts.showSuccess('Guardado', 'Los cambios se guardaron.');`,
       named('stacked', 'stacked', 'En columna', { items: asRef('items', TIMELINE_ITEMS) }),
       named('stacked-image', 'con imagen', 'En columna', { items: asRef('items', TIMELINE_ITEMS.slice(0, 2).map((item, index) => ({ ...item, imageUrl: sampleImage(40 + index * 160, item.label) }))) }),
       named('alternating', 'alternating', 'Alternada', { items: asRef('items', TIMELINE_ITEMS), layout: 'alternating' }),
+    ],
+  },
+  // uis:end
+  // uis:begin(site-header)
+  {
+    id: 'site-header',
+    label: 'Header de sitio',
+    selector: 'sa-site-header',
+    description: 'El header de una tienda o una página pública: al bajar se convierte en una pastilla a lo ancho, o se queda fijo arriba con el fondo translúcido. En un contenedor estrecho, los enlaces pasan a un menú.',
+    affects: [],
+    bySection: true,
+    boxMinHeight: 'min-h-80',
+    previewClass: 'w-[56rem] max-w-full',
+    notShown: ['logoUrl', 'homeHref', 'ariaLabel'],
+    code: `<sa-site-header brand="Tu tienda" [links]="links" [actions]="actions" (navigate)="go($event)" (actionClick)="open($event)" />`,
+    variants: [
+      named('pill', 'pill', 'Pastilla', { brand: 'Tu tienda', links: asRef('links', SITE_LINKS), actions: asRef('actions', SITE_ACTIONS), mode: 'pill' }),
+      named('fixed', 'fixed', 'Fijo', { brand: 'Tu tienda', links: asRef('links', SITE_LINKS), actions: asRef('actions', SITE_ACTIONS), mode: 'fixed' }),
+      named('narrow', 'en móvil', 'Móvil', { brand: 'Tu tienda', links: asRef('links', SITE_LINKS), actions: asRef('actions', SITE_ACTIONS), mode: 'pill' }, { boxClass: 'w-[22rem] max-w-full' }),
     ],
   },
   // uis:end

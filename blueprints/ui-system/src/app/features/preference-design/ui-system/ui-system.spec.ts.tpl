@@ -197,6 +197,7 @@ describe('UiSystem', () => {
       expect(idsOf('weekly-schedule')).toEqual(expect.arrayContaining(['empty', 'workweek', 'all-day'])); // uis(weekly-schedule)
       expect(idsOf('carousel')).toEqual(expect.arrayContaining(['autoplay', 'manual', 'single', 'cards'])); // uis(carousel)
       expect(idsOf('timeline')).toEqual(expect.arrayContaining(['stacked', 'stacked-image', 'alternating'])); // uis(timeline)
+      expect(idsOf('site-header')).toEqual(expect.arrayContaining(['pill', 'fixed', 'narrow'])); // uis(site-header)
     });
 
     it('gives a preview to every component, none is left with only its code', () => {

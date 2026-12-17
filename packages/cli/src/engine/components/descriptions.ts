@@ -29,4 +29,6 @@ export const COMPONENT_DESCRIPTIONS: Readonly<Record<string, string>> = {
   carousel:
     'Carousel of images or cards, with autoplay and its progress, dragging and a full screen view.',
   timeline: 'Milestones in order on a line, stacked or alternating on both sides of it.',
+  'site-header':
+    'Header of a public site: brand, links and actions, fixed or turning into a pill on scroll.',
 };
