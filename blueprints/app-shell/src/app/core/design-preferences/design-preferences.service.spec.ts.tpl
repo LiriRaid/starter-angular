@@ -3,7 +3,7 @@ import { TestBed } from '@angular/core/testing';
 import { ComponentDefaultsService } from '@core/component-defaults/component-defaults';
 import { ThemeService } from '@core/theme/theme.service';
 import { DESIGN_CHANGE_NOTIFIER, type DesignChange, type DesignChangeNotifier } from './design-change-notifier';
-import { DEFAULT_DESIGN_PREFERENCES, DesignPreferencesService, LOAD_TIMEOUT_MS, type DesignPreferences } from './design-preferences.service';
+import { DEFAULT_DESIGN_PREFERENCES, DESIGN_SCOPES, DesignPreferencesService, LOAD_TIMEOUT_MS, type DesignPreferences } from './design-preferences.service';
 import { DESIGN_PREFERENCES_STORE, type DesignPreferencesDocument, type DesignPreferencesStore } from './design-preferences.store';
 import { DEFAULT_LAYOUT_MODE, ENABLED_LAYOUT_MODES, layoutTraits } from './layout-modes';
 
@@ -321,6 +321,22 @@ describe('DesignPreferencesService', () => {
       expect(service.hasChanges()).toBe(false);
     });
 
+    it('resets a part only from its own scope, and the reset of another one saves nothing of it', async () => {
+      await start();
+      const sections = { ...part(), scope: 'store-appearance' };
+      service.register(sections);
+      sections.change({ sections: ['b'] });
+      await service.reset('ui');
+      expect(sections.reset).not.toHaveBeenCalled();
+      expect(store.saves.at(-1)).not.toHaveProperty('storeDesign');
+      expect(service.hasChanges()).toBe(true);
+
+      await service.reset('store-appearance');
+      expect(sections.reset).toHaveBeenCalled();
+      expect(store.saves.at(-1)).toMatchObject({ storeDesign: { sections: [] } });
+      expect(service.hasChanges()).toBe(false);
+    });
+
     it('resets every part with the rest of the preferences', async () => {
       await start();
       const sections = part();
@@ -370,6 +386,46 @@ describe('DesignPreferencesService', () => {
       expect(theme.applyColor).toHaveBeenCalled();
       expect(theme.applySurface).toHaveBeenCalled();
       expect(document.documentElement.style.getPropertyValue('--sa-ui-radius-scale')).toBe('1');
+    });
+
+    it('resets only what its scope covers, saves only that and leaves the rest of the changes on screen', async () => {
+      await start();
+      service.set('radius', 'sharp');
+      service.set('animations', false);
+      await service.save();
+      service.set('density', 'compact');
+      service.set('showBreadcrumb', false);
+
+      await service.reset('other');
+      expect(service.preferences()).toMatchObject({ animations: true, showBreadcrumb: true, radius: 'sharp', density: 'compact' });
+      expect(store.saves.at(-1)).toMatchObject({ animations: true, showBreadcrumb: true, radius: 'sharp', density: 'normal' });
+      expect(service.hasChanges()).toBe(true);
+      expect(theme.setMode).not.toHaveBeenCalled();
+      expect(theme.applyColor).not.toHaveBeenCalled();
+    });
+
+    it('waits for a save in flight, so a reset never brings back what it was saving', async () => {
+      await start();
+      service.set('radius', 'sharp');
+      const saving = service.save();
+      await service.reset('other');
+      await saving;
+      expect(store.saves.at(-1)).toMatchObject({ radius: 'sharp', animations: true });
+      expect(service.hasChanges()).toBe(false);
+    });
+
+    it('resets the theme only from its own scope, without touching nor saving the document', async () => {
+      await start();
+      service.set('radius', 'sharp');
+      await service.reset('theme');
+      expect(theme.setMode).toHaveBeenCalledWith('light');
+      expect(theme.applyColor).toHaveBeenCalled();
+      expect(service.preferences().radius).toBe('sharp');
+      expect(store.save).not.toHaveBeenCalled();
+    });
+
+    it('covers every preference with one scope and only one', () => {
+      expect(Object.values(DESIGN_SCOPES).flat().sort()).toEqual(Object.keys(DEFAULT_DESIGN_PREFERENCES).sort());
     });
 
     it('resets only what is on screen when the store does not allow saving', async () => {

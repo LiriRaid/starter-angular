@@ -156,11 +156,25 @@ describe('PreferenceDesign', () => {
     expect((fixture.nativeElement as HTMLElement).textContent).toContain('No se pudo guardar');
   });
 
-  it('resets to the defaults and saves them', async () => {
+  it('resets and saves only what the open tab covers', async () => {
     const fixture = await render();
     service.set('fontSize', 'large');
+    service.set('animations', false);
+    fixture.componentInstance.activeTab.set('ui');
     await fixture.componentInstance.reset();
-    expect(service.preferences().fontSize).toBe('normal');
-    expect(store.saves.at(-1)?.fontSize).toBe('normal');
+    expect(service.preferences()).toMatchObject({ fontSize: 'normal', animations: false });
+    expect(store.saves.at(-1)).toMatchObject({ fontSize: 'normal', animations: true });
+    expect(service.hasChanges()).toBe(true);
+  }, SLOW_RENDER_MS);
+
+  it('says which tab the reset button is for, and keeps the buttons out of what scrolls', async () => {
+    const fixture = await render();
+    fixture.componentInstance.activeTab.set('theme');
+    await fixture.whenStable();
+    const element = fixture.nativeElement as HTMLElement;
+    const reset = Array.from(element.querySelectorAll('button')).find((button) => button.textContent?.trim() === 'Restablecer');
+    expect(reset?.getAttribute('aria-label')).toBe('Restablecer Tema');
+    expect(element.querySelector('[data-tab-content] footer')).toBeNull();
+    expect(element.querySelector('footer')).not.toBeNull();
   });
 });
