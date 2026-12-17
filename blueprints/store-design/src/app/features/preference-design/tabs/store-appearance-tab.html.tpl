@@ -1,0 +1,120 @@
+<div class="grid min-w-0 grid-cols-1 gap-6 xl:grid-cols-[minmax(22rem,28rem)_minmax(0,1fr)]">
+  <div class="flex min-w-0 flex-col gap-4">
+    <header class="flex flex-wrap items-start justify-between gap-3">
+      <div class="flex min-w-0 flex-col gap-1">
+        <h2 class="text-body-2-bold text-(--app-text-color)">Secciones de la portada</h2>
+        <p class="text-caption-1-regular text-(--app-text-muted)">Agrega secciones, arrástralas por su asa para ordenarlas y ábrelas para cambiar sus ajustes.</p>
+      </div>
+      <sa-button label="Agregar sección" icon="Plus" iconSize="16" variant="text" size="xsmall" (onClick)="catalogOpen.set(true)" />
+    </header>
+
+    @if (design.sections().length === 0) {
+      <div class="flex flex-col items-center justify-center gap-3 rounded-2xl border border-dashed border-(--app-border-color) bg-(--app-panel-muted-bg) px-6 py-14 text-center">
+        <sa-icon name="LayoutGrid" size="40" color="var(--app-text-subtle)" />
+        <p class="text-body-2-regular text-(--app-text-muted)">La portada aún no tiene secciones.</p>
+        <sa-button label="Agregar la primera" icon="Plus" iconSize="16" variant="outlined" size="small" (onClick)="catalogOpen.set(true)" />
+      </div>
+    } @else {
+      <div class="flex flex-col gap-4">
+        @for (section of design.sections(); track section.id) {
+          @let open = design.openId() === section.id;
+          @let type = typeOf(section);
+          <div
+            class="store-section-slot relative flex min-w-0"
+            [attr.data-section-id]="section.id"
+            [class.is-dragging]="drag.draggingId() === section.id"
+            [draggable]="drag.armedId() === section.id"
+            (dragstart)="onDragStart(section.id, $event)"
+            (dragover)="drag.onDragOver(section.id, $event)"
+            (dragleave)="drag.onDragLeave(section.id)"
+            (drop)="onDrop(section.id, $event)"
+            (dragend)="drag.onDragEnd()"
+          >
+            @if (drag.dragOverId() === section.id && drag.draggingId() !== section.id) {
+              <div class="store-section-drop-line" [class.store-section-drop-line--after]="drag.dragOverPosition() === 'after'"></div>
+            }
+
+            <article class="store-section-card group relative flex w-full flex-col rounded-2xl border border-(--app-border-color) bg-(--app-panel-bg) py-3 pr-3 pl-5" [class.is-hidden]="!section.visible">
+              <button type="button" class="store-section-grip" (mousedown)="drag.armHandle(section.id)" (mouseup)="drag.armedId.set(null)" [attr.aria-label]="'Reordenar sección ' + summary(section)">
+                <sa-icon name="GripVertical" size="14" />
+              </button>
+
+              <div class="flex min-w-0 items-center gap-3">
+                <span class="flex size-9 shrink-0 items-center justify-center rounded-xl bg-(--app-panel-muted-bg) text-(--app-text-primary)">
+                  <sa-icon [name]="type?.icon ?? 'LayoutGrid'" size="18" />
+                </span>
+                <div class="flex min-w-0 flex-1 flex-col">
+                  <h3 class="truncate text-caption-1-bold text-(--app-text-color)">{{ summary(section) }}</h3>
+                  <span class="truncate text-caption-2-regular text-(--app-text-subtle)">{{ type?.label }}{{ section.visible ? '' : ' · Oculta' }}</span>
+                </div>
+
+                <div class="store-section-actions flex items-center gap-1">
+                  <button type="button" class="store-section-action" [attr.aria-label]="section.visible ? 'Ocultar sección' : 'Mostrar sección'" (click)="design.toggleVisible(section.id)">
+                    <sa-icon [name]="section.visible ? 'Eye' : 'EyeOff'" size="14" />
+                  </button>
+                  <button type="button" class="store-section-action" aria-label="Duplicar sección" (click)="design.duplicate(section.id)">
+                    <sa-icon name="Copy" size="14" />
+                  </button>
+                  <button type="button" class="store-section-action store-section-action--danger" aria-label="Eliminar sección" (click)="design.remove(section.id)">
+                    <sa-icon name="Trash2" size="14" />
+                  </button>
+                </div>
+
+                <sa-button
+                  variant="text"
+                  size="xsmall"
+                  [icon]="open ? 'ChevronUp' : 'ChevronDown'"
+                  iconSize="18"
+                  [ariaLabel]="(open ? 'Cerrar ' : 'Abrir ') + summary(section)"
+                  [ariaExpanded]="open"
+                  [ariaControls]="'section-body-' + section.id"
+                  (onClick)="design.toggleOpen(section.id)"
+                />
+              </div>
+
+              <div class="sa-collapse-grid" [class.is-collapsed]="!open" [attr.inert]="open ? null : ''">
+                <div>
+                  <div [id]="'section-body-' + section.id" class="mt-3 border-t border-(--app-border-color) pt-4">
+                    <__PREFIX__-section-fields [section]="section" />
+                  </div>
+                </div>
+              </div>
+            </article>
+          </div>
+        }
+      </div>
+    }
+  </div>
+
+  <aside class="flex min-w-0 flex-col gap-3 xl:sticky xl:top-4 xl:self-start">
+    <div class="flex flex-wrap items-center justify-between gap-2">
+      <span class="flex items-center gap-1.5 text-caption-1-bold text-(--app-text-color)">
+        <sa-icon name="Eye" size="14" color="var(--app-text-subtle)" />
+        Vista previa de la tienda
+      </span>
+      <div class="flex items-center gap-1" role="group" aria-label="Tamaño de la vista previa">
+        <sa-button label="Escritorio" icon="Monitor" iconSize="14" size="xsmall" [variant]="device() === 'desktop' ? undefined : 'text'" [ariaPressed]="device() === 'desktop'" (onClick)="device.set('desktop')" />
+        <sa-button label="Móvil" icon="Smartphone" iconSize="14" size="xsmall" [variant]="device() === 'mobile' ? undefined : 'text'" [ariaPressed]="device() === 'mobile'" (onClick)="device.set('mobile')" />
+      </div>
+    </div>
+    <div class="store-preview-frame" [class.is-mobile]="device() === 'mobile'">
+      <__PREFIX__-store-preview [sections]="design.sections()" [mobile]="device() === 'mobile'" />
+    </div>
+  </aside>
+</div>
+
+<sa-modal [(visible)]="catalogOpen" title="Agregar sección" titleIcon="Plus" width="40rem">
+  <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+    @for (type of types; track type.id) {
+      <button type="button" class="store-section-type flex items-start gap-3 rounded-xl border border-(--app-border-color) bg-(--app-panel-bg) p-3 text-left" [attr.data-section-type]="type.id" (click)="add(type.id)">
+        <span class="flex size-9 shrink-0 items-center justify-center rounded-xl bg-(--app-panel-muted-bg) text-(--app-text-primary)">
+          <sa-icon [name]="type.icon" size="18" />
+        </span>
+        <span class="flex min-w-0 flex-col gap-0.5">
+          <span class="text-caption-1-bold text-(--app-text-color)">{{ type.label }}</span>
+          <span class="text-caption-2-regular text-(--app-text-muted)">{{ type.description }}</span>
+        </span>
+      </button>
+    }
+  </div>
+</sa-modal>

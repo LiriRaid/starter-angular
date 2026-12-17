@@ -1,0 +1,97 @@
+import { MAX_SECTIONS, SECTION_TYPES, STORE_DESIGN_VERSION, createSection, sanitizeStoreDesign, sectionSummary, sectionType, type StoreSection } from './store-design';
+
+describe('store design contract', () => {
+  it('has a closed registry of section types, each with a label, an icon and its fields', () => {
+    expect(SECTION_TYPES.map((type) => type.id)).toEqual(['text', 'carousel', 'four-images', 'two-images', 'gallery', 'catalog']);
+    for (const type of SECTION_TYPES) {
+      expect(type.label.length, type.id).toBeGreaterThan(0);
+      expect(type.icon.length, type.id).toBeGreaterThan(0);
+      expect(type.fields.length, type.id).toBeGreaterThan(0);
+      const keys = type.fields.map((field) => field.key);
+      expect(new Set(keys).size, type.id).toBe(keys.length);
+    }
+  });
+
+  it('creates a section with the defaults of its type, visible and with the id it is given', () => {
+    const section = createSection('text', 'a1');
+    expect(section).toMatchObject({ id: 'a1', type: 'text', visible: true });
+    expect(section.settings['heading']).toBe(sectionType('text')?.defaults()['heading']);
+  });
+
+  it('keeps a valid document as it is', () => {
+    const sections = [createSection('text', 'a'), createSection('carousel', 'b'), createSection('catalog', 'c')];
+    const design = sanitizeStoreDesign({ version: STORE_DESIGN_VERSION, sections });
+    expect(design).toEqual({ version: STORE_DESIGN_VERSION, sections });
+  });
+
+  it('starts empty from nothing, or from what is not a document', () => {
+    for (const stored of [undefined, null, 'x', 3, { sections: 'no' }]) {
+      expect(sanitizeStoreDesign(stored)).toEqual({ version: STORE_DESIGN_VERSION, sections: [] });
+    }
+  });
+
+  it('skips the sections of a type it does not know, so the store and the backoffice can be updated apart', () => {
+    const design = sanitizeStoreDesign({ sections: [{ id: 'x', type: 'video-wall', visible: true, settings: {} }, createSection('text', 'a')] });
+    expect(design.sections.map((section) => section.id)).toEqual(['a']);
+  });
+
+  it('drops the keys a type does not have and fills the missing ones with its defaults', () => {
+    const design = sanitizeStoreDesign({ sections: [{ id: 'a', type: 'text', visible: true, settings: { heading: 'Hola', script: '<b>x</b>' } }] });
+    const settings = design.sections[0]?.settings ?? {};
+    expect(settings['heading']).toBe('Hola');
+    expect(settings).not.toHaveProperty('script');
+    expect(settings['body']).toBe(sectionType('text')?.defaults()['body']);
+  });
+
+  it('cuts texts, clamps numbers and keeps only the options of a select', () => {
+    const design = sanitizeStoreDesign({
+      sections: [{ id: 'a', type: 'catalog', visible: true, settings: { heading: 'x'.repeat(500), limit: 999, source: 'secret' } }],
+    });
+    const settings = design.sections[0]?.settings ?? {};
+    expect(String(settings['heading'])).toHaveLength(200);
+    expect(settings['limit']).toBe(24);
+    expect(settings['source']).toBe(sectionType('catalog')?.defaults()['source']);
+  });
+
+  it('accepts only safe addresses for images and links', () => {
+    const design = sanitizeStoreDesign({
+      sections: [
+        {
+          id: 'a',
+          type: 'two-images',
+          visible: true,
+          settings: {
+            items: [
+              { imageUrl: 'javascript:alert(1)', heading: 'A', href: '//evil.example' },
+              { imageUrl: 'https://cdn.example/b.webp', heading: 'B', href: '/coleccion/b' },
+            ],
+          },
+        },
+      ],
+    });
+    const items = design.sections[0]?.settings['items'] as readonly Record<string, string>[];
+    expect(items[0]).toEqual({ imageUrl: '', heading: 'A', href: '' });
+    expect(items[1]).toEqual({ imageUrl: 'https://cdn.example/b.webp', heading: 'B', href: '/coleccion/b' });
+  });
+
+  it('keeps the number of items of a list between its limits', () => {
+    const many = Array.from({ length: 20 }, () => ({ imageUrl: '/a.webp', heading: '', body: '' }));
+    const design = sanitizeStoreDesign({ sections: [{ id: 'a', type: 'carousel', visible: true, settings: { slides: many } }] });
+    expect((design.sections[0]?.settings['slides'] as unknown[]).length).toBe(6);
+    const none = sanitizeStoreDesign({ sections: [{ id: 'b', type: 'carousel', visible: true, settings: { slides: [] } }] });
+    expect((none.sections[0]?.settings['slides'] as unknown[]).length).toBe(1);
+  });
+
+  it('drops sections with an id that is not valid or repeated, and keeps at most the limit', () => {
+    const repeated = sanitizeStoreDesign({ sections: [createSection('text', 'a'), createSection('text', 'a'), createSection('text', 'bad id!')] });
+    expect(repeated.sections.map((section) => section.id)).toEqual(['a']);
+    const sections: StoreSection[] = Array.from({ length: MAX_SECTIONS + 5 }, (_, index) => createSection('text', `s${index}`));
+    expect(sanitizeStoreDesign({ sections }).sections).toHaveLength(MAX_SECTIONS);
+  });
+
+  it('summarises a section by its heading, or by its type when it has none', () => {
+    expect(sectionSummary(createSection('text', 'a'))).toBe(String(sectionType('text')?.defaults()['heading']));
+    const empty = { ...createSection('gallery', 'b'), settings: { ...createSection('gallery', 'b').settings, heading: '' } };
+    expect(sectionSummary(empty)).toBe('Galería');
+  });
+});

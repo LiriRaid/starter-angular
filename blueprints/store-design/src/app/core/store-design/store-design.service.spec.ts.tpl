@@ -1,0 +1,87 @@
+import { signal } from '@angular/core';
+import { TestBed } from '@angular/core/testing';
+import { DesignPreferencesService, type DesignPreferences } from '@core/design-preferences/design-preferences.service';
+import { DESIGN_PREFERENCES_STORE, type DesignPreferencesDocument, type DesignPreferencesStore } from '@core/design-preferences/design-preferences.store';
+import { createSection } from './store-design';
+import { StoreDesignService } from './store-design.service';
+
+class FakeStore implements DesignPreferencesStore {
+  readonly canSave = signal(true);
+  document: DesignPreferencesDocument | null = null;
+  readonly saves: DesignPreferences[] = [];
+  load = vi.fn(async () => this.document);
+  save = vi.fn(async (preferences: DesignPreferences) => {
+    this.saves.push(preferences);
+    return { version: `v${this.saves.length}`, preferences };
+  });
+}
+
+describe('StoreDesignService', () => {
+  let store: FakeStore;
+  let preferences: DesignPreferencesService;
+
+  const start = async (document: DesignPreferencesDocument | null = null): Promise<StoreDesignService> => {
+    store = new FakeStore();
+    store.document = document;
+    TestBed.configureTestingModule({ providers: [{ provide: DESIGN_PREFERENCES_STORE, useValue: store }] });
+    preferences = TestBed.inject(DesignPreferencesService);
+    await preferences.initialize();
+    return TestBed.inject(StoreDesignService);
+  };
+
+  const ids = (service: StoreDesignService): string[] => service.sections().map((section) => section.id);
+
+  it('starts empty when the platform has no design of the store', async () => {
+    const service = await start();
+    expect(service.sections()).toEqual([]);
+    expect(preferences.hasChanges()).toBe(false);
+  });
+
+  it('reads the sections saved in the document of the design preferences, cleaned', async () => {
+    const service = await start({ version: 'v0', preferences: { storeDesign: { sections: [createSection('text', 'a'), { id: 'b', type: 'unknown' }] } } });
+    expect(ids(service)).toEqual(['a']);
+  });
+
+  it('adds a section of a type at the end and opens it', async () => {
+    const service = await start();
+    const added = service.add('carousel');
+    expect(service.sections().at(-1)?.id).toBe(added.id);
+    expect(service.sections().at(-1)?.type).toBe('carousel');
+    expect(service.openId()).toBe(added.id);
+    expect(preferences.hasChanges()).toBe(true);
+  });
+
+  it('moves, duplicates, hides and removes sections', async () => {
+    const service = await start({ version: 'v0', preferences: { storeDesign: { sections: ['a', 'b', 'c'].map((id) => createSection('text', id)) } } });
+    service.reorder(['c', 'a', 'b']);
+    expect(ids(service)).toEqual(['c', 'a', 'b']);
+    const copy = service.duplicate('a');
+    expect(ids(service)).toEqual(['c', 'a', copy.id, 'b']);
+    service.toggleVisible('b');
+    expect(service.sections().find((section) => section.id === 'b')?.visible).toBe(false);
+    service.remove('c');
+    expect(ids(service)).toEqual(['a', copy.id, 'b']);
+  });
+
+  it('ignores an order that does not have the same sections', async () => {
+    const service = await start({ version: 'v0', preferences: { storeDesign: { sections: ['a', 'b'].map((id) => createSection('text', id)) } } });
+    service.reorder(['b']);
+    expect(ids(service)).toEqual(['a', 'b']);
+  });
+
+  it('updates a setting of a section and keeps it valid', async () => {
+    const service = await start({ version: 'v0', preferences: { storeDesign: { sections: [createSection('catalog', 'a')] } } });
+    service.update('a', { heading: 'Nuevos', limit: 500 });
+    expect(service.sections()[0]?.settings).toMatchObject({ heading: 'Nuevos', limit: 24 });
+  });
+
+  it('saves the sections with the design preferences and resets them to none', async () => {
+    const service = await start();
+    service.add('text');
+    await preferences.save();
+    expect(store.saves[0]).toMatchObject({ storeDesign: { version: 1, sections: [{ type: 'text' }] } });
+    expect(preferences.hasChanges()).toBe(false);
+    await preferences.reset();
+    expect(service.sections()).toEqual([]);
+  });
+});
