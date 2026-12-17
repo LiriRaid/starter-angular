@@ -6,10 +6,54 @@ export type CardDragPosition = 'before' | 'after';
 export type CardDragAxis = 'x' | 'y';
 
 /**
+ * El fantasma que sigue al cursor: un clon de la tarjeta (`[data-drag-ghost]` dentro del slot que se arrastra), del
+ * mismo ancho y tomado desde el punto donde se agarró. Sin él, el navegador fotografía la caja del slot tal como se ve
+ * en pantalla y se lleva también lo que se pinta encima o alrededor (las tarjetas vecinas, la línea de dónde cae). El
+ * clon vive fuera de la vista solo hasta que el navegador toma la imagen.
+ */
+function setCardGhost(event: DragEvent): void {
+  const slot = event.currentTarget instanceof HTMLElement ? event.currentTarget : null;
+  const card = slot?.matches('[data-drag-ghost]') ? slot : slot?.querySelector<HTMLElement>('[data-drag-ghost]');
+  if (!card || !event.dataTransfer || typeof event.dataTransfer.setDragImage !== 'function') return;
+
+  const rect = card.getBoundingClientRect();
+  const ghost = card.cloneNode(true) as HTMLElement;
+  // El clon no debe repetir los id de la tarjeta (ni las etiquetas que apuntan a ellos) mientras vive en el documento.
+  for (const element of [ghost, ...Array.from(ghost.querySelectorAll('[id], [for]'))]) {
+    element.removeAttribute('id');
+    element.removeAttribute('for');
+  }
+  ghost.style.position = 'fixed';
+  ghost.style.top = '-10000px';
+  ghost.style.left = '0';
+  ghost.style.width = `${rect.width}px`;
+  ghost.style.transform = 'none';
+  ghost.style.pointerEvents = 'none';
+  document.body.appendChild(ghost);
+  event.dataTransfer.setDragImage(ghost, event.clientX - rect.left, event.clientY - rect.top);
+  setTimeout(() => ghost.remove());
+}
+
+/** Devuelve el foco al asa (`.store-section-grip`) de un slot cuando ya se pintó en su lugar nuevo. */
+export function focusGrip(root: HTMLElement, slot: string): void {
+  setTimeout(() => root.ownerDocument.querySelector<HTMLElement>(`${slot} .store-section-grip`)?.focus());
+}
+
+function slotOf(event: Event | undefined): HTMLElement | null {
+  const target = event?.currentTarget;
+  return target instanceof Element ? target.closest<HTMLElement>('[draggable]') : null;
+}
+
+function setSlotDraggable(event: Event | undefined, value: boolean): void {
+  const slot = slotOf(event);
+  if (slot) slot.draggable = value;
+}
+
+/**
  * Reordena tarjetas con el arrastre nativo del navegador. No es un servicio: el orden es estado de cada pantalla, así
  * que se crea una por componente (`new CardDragReorder(ids)`) y la plantilla usa sus señales y los eventos nativos
  * (`dragstart`, `dragover`, `dragleave`, `drop`, `dragend`). La tarjeta arrastrada nunca sale del DOM: el consumidor la
- * atenúa con `draggingId()`, y el navegador pinta el fantasma semitransparente que sigue al cursor. El asa arma
+ * atenúa con `draggingId()`, y el fantasma que sigue al cursor es un clon de la tarjeta (`data-drag-ghost`). El asa arma
  * `draggable` solo mientras se mantiene presionada (`armHandle`), para que arrastrar un campo o un botón de la tarjeta
  * no la mueva por accidente.
  */
@@ -39,8 +83,30 @@ export class CardDragReorder {
     this.order.set([...this.defaultOrder]);
   }
 
-  armHandle(cardId: string): void {
+  /**
+   * Con el evento del asa, el slot (el ancestro con `draggable`) queda arrastrable en el acto: si el ratón se mueve antes
+   * de que Angular pinte el `[draggable]`, el gesto igual arranca. El binding llega después al mismo valor.
+   */
+  armHandle(cardId: string, event?: Event): void {
     this.armedId.set(cardId);
+    setSlotDraggable(event, true);
+    // Soltar el ratón fuera del asa, sin arrastrar, también desarma (durante un arrastre no llega: lo hace `dragend`).
+    const slot = slotOf(event);
+    if (typeof document !== 'undefined') {
+      document.addEventListener(
+        'mouseup',
+        () => {
+          if (this.armedId() === cardId) this.armedId.set(null);
+          if (slot) slot.draggable = false;
+        },
+        { once: true },
+      );
+    }
+  }
+
+  disarm(event?: Event): void {
+    this.armedId.set(null);
+    setSlotDraggable(event, false);
   }
 
   onDragStart(cardId: string, event: DragEvent): void {
@@ -48,7 +114,20 @@ export class CardDragReorder {
     if (event.dataTransfer) {
       event.dataTransfer.effectAllowed = 'move';
       event.dataTransfer.setData('text/plain', cardId);
+      setCardGhost(event);
     }
+  }
+
+  /** Mueve una tarjeta un lugar (el teclado del asa); `false` si ya está en el extremo. */
+  move(cardId: string, delta: -1 | 1): boolean {
+    const order = [...this.order()];
+    const from = order.indexOf(cardId);
+    const to = from + delta;
+    if (from === -1 || to < 0 || to >= order.length) return false;
+    order.splice(from, 1);
+    order.splice(to, 0, cardId);
+    this.order.set(order);
+    return true;
   }
 
   onDragOver(cardId: string, event: DragEvent): void {
@@ -86,9 +165,9 @@ export class CardDragReorder {
   }
 
   /** Llega siempre al terminar el gesto, se haya soltado o no: limpia todo el estado visual. */
-  onDragEnd(): void {
+  onDragEnd(event?: Event): void {
     this.draggingId.set(null);
     this.dragOverId.set(null);
-    this.armedId.set(null);
+    this.disarm(event);
   }
 }

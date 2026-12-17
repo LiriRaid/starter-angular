@@ -63,6 +63,17 @@ describe('StoreAppearanceTab', () => {
     expect(fixture.componentInstance.catalogOpen()).toBe(false);
   });
 
+  it('moves a section one place with the arrow keys on its handle', async () => {
+    await render();
+    const grip = cards()[0]?.querySelector('.store-section-grip') as HTMLButtonElement;
+    grip.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true }));
+    await fixture.whenStable();
+    expect(design.sections().map((section) => section.id)).toEqual(['b', 'a', 'c']);
+    grip.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowUp', bubbles: true }));
+    await fixture.whenStable();
+    expect(design.sections().map((section) => section.id)).toEqual(['a', 'b', 'c']);
+  });
+
   it('draws every type of section in the preview of the store', async () => {
     await render(SECTION_TYPES.map((type, index) => createSection(type.id, `s${index}`)));
     for (const [index, type] of SECTION_TYPES.entries()) {
@@ -108,6 +119,19 @@ describe('StoreAppearanceTab', () => {
     await fixture.whenStable();
     expect(design.sections().map((section) => section.id)).toEqual(['b', 'c', 'a']);
     expect(cards().map((card) => card.dataset['sectionId'])).toEqual(['b', 'c', 'a']);
+  });
+
+  it('drags a single card: the ghost is a clone of the dragged card, not the list around it', async () => {
+    await render();
+    const setDragImage = vi.fn();
+    const slot = cards()[1] as HTMLElement;
+    fixture.componentInstance.onDragStart('b', { clientX: 0, clientY: 0, currentTarget: slot, dataTransfer: { setData: vi.fn(), setDragImage } } as unknown as DragEvent);
+
+    const ghost = setDragImage.mock.calls[0]?.[0] as HTMLElement;
+    expect(ghost.tagName).toBe('ARTICLE');
+    expect(ghost.querySelectorAll('h3')).toHaveLength(1);
+    expect(ghost.textContent).toContain(fixture.componentInstance.summary(design.sections()[1]!));
+    expect(ghost.querySelector('[data-section-id]')).toBeNull();
   });
 
   it('hides, duplicates and removes a section from its card', async () => {
