@@ -94,7 +94,7 @@ export const COMPONENTS: readonly ComponentDefinition[] = [
   component('datepicker', ['button', 'icon', 'input', 'popover', 'select'], ['SaDatepicker']),
   component('section-nav', ['icon'], ['SaSectionNav', 'type SaSectionNavItem']),
   component('selectable-item', ['icon'], ['SaSelectableItem']),
-  component('reorder-list', [], ['SaReorderList']),
+  component('reorder-list', ['icon'], ['SaReorderList']),
   component('preview', ['button', 'icon', 'modal'], ['SaPreview']),
   component('media-preview', ['button', 'modal'], ['SaMediaPreview', 'type MediaPreviewKind']),
   component('theme-color-picker', ['popover', 'tooltip'], ['SaThemeColorPicker']),

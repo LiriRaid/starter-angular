@@ -28,6 +28,38 @@ sa-reorder-list {
   width: 100%;
 }
 
+/* El asa: los seis puntos a la izquierda de la fila, centrados en su alto; la fila les deja el espacio. */
+.sa-reorder-item.has-handle {
+  position: relative;
+}
+
+.sa-reorder-item.has-handle > :not(.sa-reorder-handle) {
+  padding-left: 1.625rem;
+}
+
+.sa-reorder-item > .sa-reorder-handle {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0.25rem;
+  z-index: 1;
+  display: flex;
+  width: 1.125rem;
+  cursor: grab;
+  align-items: center;
+  justify-content: center;
+  border-radius: 0.375rem;
+  color: var(--app-text-subtle);
+}
+
+.sa-reorder-item > .sa-reorder-handle:hover {
+  color: var(--app-text-color);
+}
+
+.sa-reorder-item > .sa-reorder-handle:active {
+  cursor: grabbing;
+}
+
 /* Durante el arrastre, CDK saca el preview (el que sigue al cursor) y el
    placeholder (el hueco que deja) del árbol del componente y los cuelga
    directo del <body> — por eso este bloque no puede ir anclado con el tag del

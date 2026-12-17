@@ -191,7 +191,7 @@ describe('UiSystem', () => {
       expect(idsOf('datepicker')).toEqual(expect.arrayContaining(['mode-on', 'mode-in', 'mode-over', 'min-date', 'manual-time'])); // uis(datepicker)
       expect(idsOf('section-nav')).toEqual(expect.arrayContaining(['basic', 'description', 'summary'])); // uis(section-nav)
       expect(idsOf('selectable-item')).toEqual(expect.arrayContaining(['default', 'selected', 'dimmed'])); // uis(selectable-item)
-      expect(idsOf('reorder-list')).toEqual(expect.arrayContaining(['basic'])); // uis(reorder-list)
+      expect(idsOf('reorder-list')).toEqual(expect.arrayContaining(['basic', 'handle'])); // uis(reorder-list)
       expect(idsOf('preview')).toEqual(expect.arrayContaining(['empty', 'image', 'disabled', 'hint'])); // uis(preview)
       expect(idsOf('media-preview')).toEqual(expect.arrayContaining(['image', 'file-name'])); // uis(media-preview)
       expect(idsOf('weekly-schedule')).toEqual(expect.arrayContaining(['empty', 'workweek', 'all-day'])); // uis(weekly-schedule)
