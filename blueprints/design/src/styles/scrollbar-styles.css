@@ -40,10 +40,9 @@
   background: transparent;
 }
 
-/* En un contenedor con esquinas redondeadas la barra va por dentro y llega hasta donde empieza la curva de cada esquina:
-   `--sa-scroll-inset-end` es lo que se separa del extremo, y vale para radios de hasta 1rem; uno mayor pide más. El riel
-   mide más, pero lo que se ve conserva el ancho de siempre. La máscara no tapa nada: obliga al navegador a recortar el
-   contenido de una vez, porque un hijo con `backdrop-filter` (un header translúcido) se salía de las esquinas al bajar. */
+/* En un contenedor con esquinas redondeadas la barra va pegada al borde, como las demás, y la curva de cada esquina la
+   recorta. La máscara no tapa nada: obliga al navegador a recortar el contenido de una vez, porque un hijo con
+   `backdrop-filter` (un header translúcido) se salía de las esquinas al bajar. */
 .sa-scroll-inset {
   mask: linear-gradient(#000 0 0);
 }
@@ -51,20 +50,6 @@
 /* El contorno va por dentro: fuera lo quitaría la máscara. */
 .sa-scroll-inset:focus-visible {
   outline-offset: -2px;
-}
-
-.sa-scroll-inset::-webkit-scrollbar {
-  width: 12px;
-  height: 12px;
-}
-
-.sa-scroll-inset::-webkit-scrollbar-track {
-  margin: var(--sa-scroll-inset-end, 0.125rem);
-}
-
-.sa-scroll-inset::-webkit-scrollbar-thumb {
-  border: 3px solid transparent;
-  border-radius: 999px;
 }
 
 @media (max-width: 640px) {
