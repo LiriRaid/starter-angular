@@ -1,16 +1,18 @@
-import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 
-import { sectionType, type ItemField, type SectionField, type SectionItem, type SettingValue, type StoreSection } from '@core/store-design/store-design';
+import { sectionType, type ItemsField, type SectionItem, type SettingValue, type StoreSection } from '@core/store-design/store-design';
 import { StoreDesignService } from '@core/store-design/store-design.service';
 import { SaButton, SaIcon, SaInput, SaSelect, SaTextarea, SaToggle } from '@shared/components';
+import { SectionItemsEditor } from './section-items-editor';
 
-type ItemsField = Extract<SectionField, { kind: 'items' }>;
-
-/** El formulario de una sección: un control por campo de su tipo. Cada cambio pasa por el contrato y se ve al instante en la vista previa. */
+/**
+ * El formulario de una sección: un control por campo de su tipo. Cada cambio pasa por el contrato y se ve al instante en
+ * la vista previa. Una lista (diapositivas, imágenes) se resume aquí y se edita en su modal, donde se reordena.
+ */
 @Component({
   selector: '__PREFIX__-section-fields',
-  imports: [FormsModule, SaButton, SaIcon, SaInput, SaSelect, SaTextarea, SaToggle],
+  imports: [FormsModule, SaButton, SaIcon, SaInput, SaSelect, SaTextarea, SaToggle, SectionItemsEditor],
   templateUrl: './section-fields.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -19,6 +21,8 @@ export class SectionFields {
 
   readonly section = input.required<StoreSection>();
   readonly fields = computed(() => sectionType(this.section().type)?.fields ?? []);
+  /** La lista cuyo modal está abierto, por su clave. */
+  readonly editing = signal<string | null>(null);
 
   text(key: string): string {
     const value = this.section().settings[key];
@@ -34,8 +38,8 @@ export class SectionFields {
     return Array.isArray(value) ? value : [];
   }
 
-  inputId(key: string, index?: number, itemKey?: string): string {
-    return ['section', this.section().id, key, index, itemKey].filter((part) => part !== undefined).join('-');
+  inputId(key: string): string {
+    return `section-${this.section().id}-${key}`;
   }
 
   set(key: string, value: SettingValue): void {
@@ -47,22 +51,14 @@ export class SectionFields {
     if (value !== '' && Number.isFinite(number)) this.set(key, number);
   }
 
-  setItem(field: ItemsField, index: number, itemField: ItemField, value: string): void {
-    this.set(
-      field.key,
-      this.items(field.key).map((item, position) => (position === index ? { ...item, [itemField.key]: value } : item)),
-    );
+  /** Lo que se lee de un elemento en el resumen: su primer texto, o su nombre y su número. */
+  itemSummary(field: ItemsField, item: SectionItem, index: number): string {
+    const text = field.fields.find((itemField) => itemField.kind === 'text' && item[itemField.key]?.trim());
+    return text ? (item[text.key] ?? '').trim() : `${field.itemLabel} ${index + 1}`;
   }
 
-  addItem(field: ItemsField): void {
-    const blank = Object.fromEntries(field.fields.map((itemField) => [itemField.key, '']));
-    this.set(field.key, [...this.items(field.key), blank]);
-  }
-
-  removeItem(field: ItemsField, index: number): void {
-    this.set(
-      field.key,
-      this.items(field.key).filter((_, position) => position !== index),
-    );
+  itemImage(field: ItemsField, item: SectionItem): string {
+    const image = field.fields.find((itemField) => itemField.kind === 'image');
+    return image ? (item[image.key] ?? '') : '';
   }
 }
