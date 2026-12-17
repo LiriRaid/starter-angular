@@ -40,6 +40,22 @@
   background: transparent;
 }
 
+/* En un contenedor con esquinas redondeadas la barra va por dentro: separada del borde y sin llegar a las esquinas, que la
+   recortarían. El riel mide más, pero lo que se ve conserva el ancho de siempre. */
+.sa-scroll-inset::-webkit-scrollbar {
+  width: 12px;
+  height: 12px;
+}
+
+.sa-scroll-inset::-webkit-scrollbar-track {
+  margin: 0.75rem;
+}
+
+.sa-scroll-inset::-webkit-scrollbar-thumb {
+  border: 3px solid transparent;
+  border-radius: 999px;
+}
+
 @media (max-width: 640px) {
   ::-webkit-scrollbar {
     width: 5px;
