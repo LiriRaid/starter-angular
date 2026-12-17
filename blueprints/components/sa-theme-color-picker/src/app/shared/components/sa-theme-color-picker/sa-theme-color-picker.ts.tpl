@@ -25,6 +25,8 @@ export class SaThemeColorPicker {
 
   readonly triggerClass = input<string>('');
   readonly size = input<'small' | 'medium' | 'high'>('small');
+  /** El lado del disparador por el que se abre el panel; si ahí no hay lugar, se abre por el lado contrario. */
+  readonly panelPosition = input<'top' | 'bottom' | 'left' | 'right'>('bottom');
 
   /** Se aplica sobre el botón interno (no sobre el host) para que el mouseenter/mouseleave de
    *  los swatches del panel — descendientes del host en el DOM aunque se vean en otro lugar por
@@ -169,14 +171,15 @@ export class SaThemeColorPicker {
     const config = { viewportMargin: this.viewportMargin, panelGap: this.panelGap, arrowMinOffset: this.arrowMinOffset, arrowOffsetX: 0, offsetX: 0, offsetY: 0 };
 
     // Centrado en el disparador y solo se corre lo justo para verse: la flecha siempre apunta a su centro, sin correcciones a mano por layout.
-    const placement = resolvePopoverPlacement('bottom', triggerRect, panelWidth, panelHeight, viewportWidth, viewportHeight, config, bounds);
+    const placement = resolvePopoverPlacement(this.panelPosition(), triggerRect, panelWidth, panelHeight, viewportWidth, viewportHeight, config, bounds);
     const layout = getPopoverPanelLayout({ placement, triggerRect, panelWidth, panelHeight, viewportWidth, viewportHeight }, config);
 
     panel.dataset['placement'] = placement;
-    this.applyPanelPosition(panel, layout.left, layout.top, layout.arrowX ?? panelWidth / 2);
+    this.applyPanelPosition(panel, layout.left, layout.top, layout.arrowX, layout.arrowY);
   }
 
-  private applyPanelPosition(panel: HTMLElement, left: number, top: number, arrowX: number): void {
+  /** La flecha va en el eje por el que el panel mira al disparador: `arrowX` si abre arriba o abajo, `arrowY` si abre a un lado. */
+  private applyPanelPosition(panel: HTMLElement, left: number, top: number, arrowX: number | null, arrowY: number | null): void {
     panel.style.setProperty('position', 'fixed', 'important');
     panel.style.setProperty('top', `${top}px`, 'important');
     panel.style.setProperty('left', `${left}px`, 'important');
@@ -184,7 +187,12 @@ export class SaThemeColorPicker {
     panel.style.setProperty('bottom', 'auto', 'important');
     panel.style.setProperty('transform', 'none', 'important');
     panel.style.setProperty('margin-top', '0', 'important');
-    panel.style.setProperty('--color-picker-arrow-x', `${arrowX}px`);
+    panel.style.setProperty('--color-picker-arrow-x', `${arrowX ?? 0}px`);
+    if (arrowY === null) {
+      panel.style.removeProperty('--color-picker-arrow-y');
+    } else {
+      panel.style.setProperty('--color-picker-arrow-y', `${arrowY}px`);
+    }
 
     panel.dataset['positioned'] = 'true';
   }
@@ -196,7 +204,7 @@ export class SaThemeColorPicker {
       return;
     }
 
-    for (const property of ['position', 'top', 'left', 'right', 'bottom', 'transform', 'margin-top', '--color-picker-arrow-x']) {
+    for (const property of ['position', 'top', 'left', 'right', 'bottom', 'transform', 'margin-top', '--color-picker-arrow-x', '--color-picker-arrow-y']) {
       panel.style.removeProperty(property);
     }
 

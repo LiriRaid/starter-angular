@@ -103,6 +103,43 @@ sa-theme-color-picker .theme-picker-trigger.sa-btn sa-icon * {
   border-color: var(--app-overlay-bg) transparent transparent transparent;
 }
 
+/* Flecha a los costados: sube o baja con `--color-picker-arrow-y` en lugar de correrse en horizontal. */
+.sa-color-picker-panel[data-placement='left']::before,
+.sa-color-picker-panel[data-placement='left']::after,
+.sa-color-picker-panel[data-placement='right']::before,
+.sa-color-picker-panel[data-placement='right']::after {
+  top: var(--color-picker-arrow-y, 50%);
+  bottom: auto;
+  margin: 0;
+  transform: translateY(-50%);
+}
+
+.sa-color-picker-panel[data-placement='left']::before {
+  left: auto;
+  right: -9px;
+  border-width: 9px 0 9px 9px;
+  border-color: transparent transparent transparent var(--app-overlay-border);
+}
+
+.sa-color-picker-panel[data-placement='left']::after {
+  left: auto;
+  right: -8px;
+  border-width: 8px 0 8px 8px;
+  border-color: transparent transparent transparent var(--app-overlay-bg);
+}
+
+.sa-color-picker-panel[data-placement='right']::before {
+  left: -9px;
+  border-width: 9px 9px 9px 0;
+  border-color: transparent var(--app-overlay-border) transparent transparent;
+}
+
+.sa-color-picker-panel[data-placement='right']::after {
+  left: -8px;
+  border-width: 8px 8px 8px 0;
+  border-color: transparent var(--app-overlay-bg) transparent transparent;
+}
+
 .color-picker-content,
 .color-picker-section {
   display: flex;
