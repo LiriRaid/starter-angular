@@ -42,8 +42,7 @@ sa-theme-color-picker .theme-picker-trigger.sa-btn sa-icon * {
   margin: 0;
   overflow: visible;
   padding: 0.75rem;
-  min-width: 242px;
-  max-width: 242px;
+  width: 242px;
   background: var(--app-overlay-bg);
   border: 1px solid var(--app-overlay-border);
   border-radius: 6px;
@@ -104,10 +103,8 @@ sa-theme-color-picker .theme-picker-trigger.sa-btn sa-icon * {
 }
 
 /* Flecha a los costados: sube o baja con `--color-picker-arrow-y` en lugar de correrse en horizontal. */
-.sa-color-picker-panel[data-placement='left']::before,
-.sa-color-picker-panel[data-placement='left']::after,
-.sa-color-picker-panel[data-placement='right']::before,
-.sa-color-picker-panel[data-placement='right']::after {
+.sa-color-picker-panel:is([data-placement='left'], [data-placement='right'])::before,
+.sa-color-picker-panel:is([data-placement='left'], [data-placement='right'])::after {
   top: var(--color-picker-arrow-y, 50%);
   bottom: auto;
   margin: 0;
@@ -147,7 +144,6 @@ sa-theme-color-picker .theme-picker-trigger.sa-btn sa-icon * {
 }
 .color-picker-content {
   gap: 10px;
-  padding: 0;
 }
 .color-picker-section {
   gap: 6px;
