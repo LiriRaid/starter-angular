@@ -110,7 +110,7 @@
                             <!-- uis:end -->
                             <!-- uis:begin(reorder-list) -->
                             @case ('reorder-list') {
-                              <sa-reorder-list [items]="reorderItemsOf(item)" [itemTemplate]="reorderRow" [trackBy]="byText" [styleClass]="$any(item.inputs['styleClass'] ?? '')" (reordered)="setReorderItems(item, $event)" />
+                              <sa-reorder-list [items]="reorderItemsOf(item)" [itemTemplate]="reorderRow" [trackBy]="byText" [styleClass]="$any(item.inputs['styleClass'] ?? '')" [handle]="item.inputs['handle'] === true" (reordered)="setReorderItems(item, $event)" />
                             }
                             <!-- uis:end -->
                             <!-- uis:begin(media-preview) -->
