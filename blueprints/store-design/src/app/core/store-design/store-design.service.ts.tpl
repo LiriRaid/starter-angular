@@ -1,13 +1,15 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { DesignPreferencesService, type DesignDocumentPart } from '@core/design-preferences/design-preferences.service';
+import { ThemeService } from '@core/theme/theme.service';
 import { MAX_SECTIONS, createSection, sanitizeStoreDesign, sectionType, isTemporaryImage, withoutTemporaryImages, type SectionItem, type SectionSettings, type SectionTypeId, type StoreDesign, type StoreSection } from './store-design';
+import type { SectionColors, StoreColorRef, StoreLook, StoreMode, StorePart, StoreTheme } from './store-theme';
 
 const EMPTY: StoreDesign = sanitizeStoreDesign(undefined);
 
 const newId = (): string => (globalThis.crypto?.randomUUID?.() ?? `s${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}`).replaceAll('.', '');
 
 /**
- * Las secciones de la portada de la tienda mientras se editan. Viven en el mismo documento que las preferencias de
+ * Las secciones de la portada de la tienda y sus colores mientras se editan. Viven en el mismo documento que las preferencias de
  * diseño, bajo `storeDesign`: "Guardar cambios" las guarda con todo lo demás y el "Restablecer" de su pestaña las vacía.
  */
 @Injectable({ providedIn: 'root' })
@@ -15,12 +17,19 @@ export class StoreDesignService implements DesignDocumentPart {
   readonly key = 'storeDesign';
   readonly scope = 'store-appearance';
 
+  private readonly themeService = inject(ThemeService);
   private readonly draft = signal<StoreDesign>(EMPTY);
   private readonly saved = signal<StoreDesign>(EMPTY);
   /** La imagen que había donde se puso cada foto temporal, por la dirección de la foto: es la que se guarda en su lugar. */
   private readonly replaced = new Map<string, string>();
 
   readonly sections = () => this.draft().sections;
+  readonly theme = () => this.draft().theme;
+  /** El modo que se elige ver; sin elegir, el modo con el que abre la tienda. */
+  private readonly chosenMode = signal<StoreMode | null>(null);
+  readonly mode = computed<StoreMode>(() => this.chosenMode() ?? this.theme().defaultMode);
+  /** Con qué se pinta la vista previa: los colores elegidos, el modo que se mira y la paleta de ahora. */
+  readonly look = computed<StoreLook>(() => ({ theme: this.theme(), mode: this.mode(), palette: this.themeService.paletteColors() }));
   /** La portada llegó a su límite: no se agrega ni se duplica nada, para no perder la última sección. */
   readonly isFull = computed(() => this.sections().length >= MAX_SECTIONS);
   /** La sección abierta en su tarjeta; una a la vez. */
@@ -51,6 +60,7 @@ export class StoreDesignService implements DesignDocumentPart {
   reset(): void {
     this.draft.set(EMPTY);
     this.openId.set(null);
+    this.chosenMode.set(null);
   }
 
   /** La sección que ya hay de un tipo que solo admite una (`pinned`), o ninguna. */
@@ -113,6 +123,24 @@ export class StoreDesignService implements DesignDocumentPart {
     this.write(this.sections().map((section) => (section.id === id ? { ...section, settings: { ...section.settings, ...patch } } : section)));
   }
 
+  showMode(mode: StoreMode): void {
+    this.chosenMode.set(mode);
+  }
+
+  setTheme(patch: Partial<Pick<StoreTheme, 'defaultMode' | 'visitorSwitch'>>): void {
+    this.writeTheme({ ...this.theme(), ...patch });
+  }
+
+  /** El color de una parte de la tienda en un modo; sin color, el de fábrica. */
+  setPartColor(mode: StoreMode, part: StorePart, color: StoreColorRef | undefined): void {
+    this.writeTheme({ ...this.theme(), [mode]: { ...this.theme()[mode], [part]: color } });
+  }
+
+  /** El color propio de una sección; sin color, el de la tienda. */
+  setSectionColor(id: string, key: keyof SectionColors, color: StoreColorRef | undefined): void {
+    this.write(this.sections().map((section) => (section.id === id ? { ...section, colors: { ...section.colors, [key]: color } } : section)));
+  }
+
   toggleOpen(id: string): void {
     this.openId.update((open) => (open === id ? null : id));
   }
@@ -126,6 +154,10 @@ export class StoreDesignService implements DesignDocumentPart {
 
   /** Todo lo que entra pasa por el contrato: lo que se ve es lo que se guarda y lo que dibuja la tienda. */
   private write(sections: readonly StoreSection[]): void {
-    this.draft.set(sanitizeStoreDesign({ sections }));
+    this.draft.set(sanitizeStoreDesign({ sections, theme: this.theme() }));
+  }
+
+  private writeTheme(theme: StoreTheme): void {
+    this.draft.set(sanitizeStoreDesign({ sections: this.sections(), theme }));
   }
 }

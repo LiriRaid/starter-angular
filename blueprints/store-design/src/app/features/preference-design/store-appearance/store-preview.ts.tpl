@@ -1,6 +1,7 @@
-import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
 
 import { sampleImage, type SectionItem, type StoreSection } from '@core/store-design/store-design';
+import { DEFAULT_STORE_THEME, sectionVariables, storeVariables, type StoreLook, type StoreMode } from '@core/store-design/store-theme';
 import { SaCarousel, SaIcon, SaSiteHeader, SaTimeline, type SaSiteHeaderAction, type SaSiteHeaderLink, type SaTimelineItem } from '@shared/components';
 import { StripScroller } from './strip-scroller';
 
@@ -17,6 +18,10 @@ const HEADER_ACTIONS: readonly (SaSiteHeaderAction & { readonly setting: string 
   { setting: 'showAccount', id: 'account', icon: 'User', label: 'Tu cuenta' },
   { setting: 'showCart', id: 'cart', icon: 'ShoppingCart', label: 'Carrito', count: 2 },
 ];
+
+const MODE_ACTION = 'mode';
+
+const FACTORY_LOOK: StoreLook = { theme: DEFAULT_STORE_THEME, mode: 'light', palette: { primary: [], surface: [] } };
 
 const SAMPLE_COLLECTIONS = ['Bolsos', 'Accesorios', 'Papelería', 'Viaje', 'Regalos', 'Hogar'];
 const SAMPLE_CATEGORIES = ['Mujer', 'Hombre', 'Niños', 'Ofertas', 'Nuevos', 'Básicos'];
@@ -37,8 +42,18 @@ const SAMPLE_NAMES = ['Bolso de cuero', 'Cinturón trenzado', 'Cartera mini', 'L
 export class StorePreview {
   readonly sections = input.required<readonly StoreSection[]>();
   readonly mobile = input(false);
+  /** Los colores con los que se pinta; sin ellos, los de fábrica. */
+  readonly look = input<StoreLook>(FACTORY_LOOK);
 
-  readonly visible = computed(() => this.sections().filter((section) => section.visible));
+  /** Se pulsó el botón del header que cambia entre claro y oscuro. */
+  readonly modeChange = output<StoreMode>();
+
+  readonly pageStyle = computed(() => storeVariables(this.look()));
+  readonly visible = computed(() =>
+    this.sections()
+      .filter((section) => section.visible)
+      .map((section) => ({ ...section, paint: sectionVariables(this.look(), section) })),
+  );
 
   readonly featuredImage = sampleImage(20, '');
 
@@ -91,7 +106,14 @@ export class StorePreview {
   }
 
   headerActions(section: StoreSection): SaSiteHeaderAction[] {
-    return HEADER_ACTIONS.filter((action) => section.settings[action.setting] === true);
+    const { theme, mode } = this.look();
+    const actions: readonly SaSiteHeaderAction[] = HEADER_ACTIONS.filter((action) => section.settings[action.setting] === true);
+    if (!theme.visitorSwitch) return [...actions];
+    return [{ id: MODE_ACTION, icon: mode === 'dark' ? 'Sun' : 'Moon', label: mode === 'dark' ? 'Ver en claro' : 'Ver en oscuro' }, ...actions];
+  }
+
+  onHeaderAction(action: SaSiteHeaderAction): void {
+    if (action.id === MODE_ACTION) this.modeChange.emit(this.look().mode === 'dark' ? 'light' : 'dark');
   }
 
   /** El velo sobre la imagen de un banner, de 0 a 0.8. */

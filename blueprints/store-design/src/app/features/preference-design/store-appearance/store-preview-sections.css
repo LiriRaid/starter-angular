@@ -5,8 +5,8 @@
 }
 
 .store-preview-button.is-light {
-  color: #1f1d1a;
-  background: #fff;
+  color: var(--store-on-photo-button);
+  background: var(--store-photo-button);
 }
 
 .store-preview-column {
@@ -17,9 +17,9 @@
 
 .store-preview-column.is-card {
   padding: 1rem;
-  border: 1px solid #ebe6df;
+  border: 1px solid var(--store-border);
   border-radius: 1rem;
-  background: #fff;
+  background: var(--store-card);
 }
 
 .store-preview-column img {
@@ -35,10 +35,10 @@
 
 /* La línea de tiempo con los colores de la tienda, no con los del backoffice. */
 .store-preview-timeline {
-  --sa-timeline-line: #e2dcd3;
-  --sa-timeline-dot: #1f1d1a;
-  --sa-timeline-text: #1f1d1a;
-  --sa-timeline-muted: #6b645b;
+  --sa-timeline-line: var(--store-border);
+  --sa-timeline-dot: var(--store-primary);
+  --sa-timeline-text: var(--store-text);
+  --sa-timeline-muted: var(--store-muted);
 }
 
 .store-preview-image-banner {
@@ -139,7 +139,7 @@
   grid-template-columns: repeat(2, minmax(0, 1fr));
   overflow: hidden;
   border-radius: 1rem;
-  background: #efe9e1;
+  background: var(--store-soft);
 }
 
 .store-preview-split-banner > img {
@@ -171,19 +171,15 @@
   position: sticky;
   top: 0;
   z-index: 60;
-  margin: -1.5rem -1.5rem 0;
-}
-
-.is-mobile .store-preview-section.is-header {
-  margin: -1rem -1rem 0;
+  margin: calc(var(--preview-edge) * -1) calc(var(--preview-edge) * -1) 0;
 }
 
 .store-preview-header {
-  --sa-site-header-bg: #fbfaf8;
-  --sa-site-header-text: #1f1d1a;
-  --sa-site-header-muted: #6b645b;
-  --sa-site-header-border: #e2dcd3;
-  --sa-site-header-accent: #1f1d1a;
+  --sa-site-header-bg: var(--store-bg);
+  --sa-site-header-text: var(--store-text);
+  --sa-site-header-muted: var(--store-muted);
+  --sa-site-header-border: var(--store-border);
+  --sa-site-header-accent: var(--store-primary);
 }
 
 .store-preview-newsletter {
@@ -194,7 +190,7 @@
   padding: 2.5rem 1.5rem;
   border-radius: 1rem;
   text-align: center;
-  background: #efe9e1;
+  background: var(--store-soft);
 }
 
 .store-preview-newsletter-form {
@@ -212,12 +208,12 @@
 
 .store-preview-newsletter-field {
   flex: 1;
-  border: 1px solid #d9d2c8;
+  border: 1px solid var(--store-border);
   border-radius: 999px;
   padding: 0.625rem 1rem;
   text-align: left;
-  color: #8a8174;
-  background: #fff;
+  color: var(--store-subtle);
+  background: var(--store-card);
 }
 
 .store-preview-newsletter-form .store-preview-button {

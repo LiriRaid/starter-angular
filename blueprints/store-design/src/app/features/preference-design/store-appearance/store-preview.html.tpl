@@ -1,6 +1,6 @@
-<div class="store-preview" [class.is-mobile]="mobile()">
+<div class="store-preview" [class.is-mobile]="mobile()" [style]="pageStyle()">
   @for (section of visible(); track section.id) {
-    <section class="store-preview-section" [class.is-header]="section.type === 'header'" [attr.data-preview-section]="section.id">
+    <section class="store-preview-section" [class.is-header]="section.type === 'header'" [class.is-filled]="section.paint.filled" [style]="section.paint.variables" [attr.data-preview-section]="section.id">
       @switch (section.type) {
         @case ('header') {
           <sa-site-header
@@ -12,6 +12,7 @@
             [mode]="text(section, 'mode') === 'fixed' ? 'fixed' : 'pill'"
             ariaLabel="Navegación de la tienda"
             (navigate)="$event.event.preventDefault()"
+            (actionClick)="onHeaderAction($event)"
           />
         }
         @case ('text') {

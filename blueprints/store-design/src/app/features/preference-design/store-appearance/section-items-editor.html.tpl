@@ -51,7 +51,7 @@
         Vista previa de la sección
       </span>
       <div class="store-items-frame sa-scroll-inset">
-        <__PREFIX__-store-preview [sections]="previewSections()" />
+        <__PREFIX__-store-preview [sections]="previewSections()" [look]="look()" (modeChange)="showMode($event)" />
       </div>
     </div>
   </div>

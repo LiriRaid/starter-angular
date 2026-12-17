@@ -1,23 +1,54 @@
-/* La tienda tiene su propio aspecto: un lienzo claro, como el de una portada, sin los colores del backoffice. */
-.store-preview {
+/* La tienda tiene sus propios colores, no los del backoffice: las variables `--store-*` las calcula el componente con
+   `store-theme.ts`, para la página y para cada sección. El lienzo llena el marco, que es una columna flexible. */
+:host {
   display: flex;
+  flex: 1 0 auto;
   flex-direction: column;
-  gap: 2.5rem;
-  padding: 1.5rem;
-  color: #1f1d1a;
-  background: #fbfaf8;
+}
+
+.store-preview {
+  --preview-gap: 2.5rem;
+  --preview-edge: 1.5rem;
+
+  display: flex;
+  flex: 1 0 auto;
+  flex-direction: column;
+  gap: var(--preview-gap);
+  padding: var(--preview-edge);
+  color: var(--store-text);
+  background: var(--store-bg);
   font-size: 0.875rem;
 }
 
 .store-preview.is-mobile {
-  gap: 1.75rem;
-  padding: 1rem;
+  --preview-gap: 1.75rem;
+  --preview-edge: 1rem;
 }
 
 .store-preview-section {
   display: flex;
   flex-direction: column;
   gap: 1rem;
+  color: var(--store-text);
+}
+
+/* Una sección con fondo propio es una franja de borde a borde; dos seguidas se tocan, y la que va tras el header también. */
+.store-preview-section.is-filled:not(.is-header) {
+  margin-inline: calc(var(--preview-edge) * -1);
+  padding: var(--preview-gap) var(--preview-edge);
+  background: var(--store-bg);
+}
+
+:is(.is-filled, .is-header) + .store-preview-section.is-filled {
+  margin-top: calc(var(--preview-gap) * -1);
+}
+
+.store-preview-section.is-filled:not(.is-header):first-child {
+  margin-top: calc(var(--preview-edge) * -1);
+}
+
+.store-preview-section.is-filled:not(.is-header):last-child {
+  margin-bottom: calc(var(--preview-edge) * -1);
 }
 
 /* Nada se estira a lo ancho: el botón mide lo que su texto en las tres alineaciones. */
@@ -45,7 +76,7 @@
   font-size: 0.75rem;
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: #8a8174;
+  color: var(--store-subtle);
 }
 
 .store-preview-heading {
@@ -65,7 +96,7 @@
 
 .store-preview-body {
   line-height: 1.5;
-  color: #57514a;
+  color: var(--store-muted);
 }
 
 .store-preview-button {
@@ -73,8 +104,8 @@
   border-radius: 999px;
   padding: 0.625rem 1.25rem;
   font-weight: 600;
-  color: #fff;
-  background: #1f1d1a;
+  color: var(--store-on-primary);
+  background: var(--store-primary);
 }
 
 .store-preview-carousel {
@@ -180,7 +211,7 @@
 }
 
 .store-preview-product-price {
-  color: #57514a;
+  color: var(--store-muted);
 }
 
 .store-preview-empty {
@@ -191,5 +222,5 @@
   justify-content: center;
   gap: 0.75rem;
   text-align: center;
-  color: #8a8174;
+  color: var(--store-subtle);
 }

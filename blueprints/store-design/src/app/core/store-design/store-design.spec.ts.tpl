@@ -1,5 +1,6 @@
 import { LucideIcons } from '@core/common/icons/lucide-icons';
 import { MAX_SECTIONS, SECTION_GROUPS, SECTION_TYPES, STORE_DESIGN_VERSION, createSection, sanitizeStoreDesign, sectionSummary, sectionType, type StoreSection } from './store-design';
+import { DEFAULT_STORE_THEME } from './store-theme';
 
 describe('store design contract', () => {
   it('has a closed registry of section types, each with a label, an icon and its fields', () => {
@@ -70,12 +71,12 @@ describe('store design contract', () => {
   it('keeps a valid document as it is', () => {
     const sections = [createSection('text', 'a'), createSection('carousel', 'b'), createSection('catalog', 'c')];
     const design = sanitizeStoreDesign({ version: STORE_DESIGN_VERSION, sections });
-    expect(design).toEqual({ version: STORE_DESIGN_VERSION, sections });
+    expect(design).toEqual({ version: STORE_DESIGN_VERSION, theme: DEFAULT_STORE_THEME, sections });
   });
 
   it('starts empty from nothing, or from what is not a document', () => {
     for (const stored of [undefined, null, 'x', 3, { sections: 'no' }]) {
-      expect(sanitizeStoreDesign(stored)).toEqual({ version: STORE_DESIGN_VERSION, sections: [] });
+      expect(sanitizeStoreDesign(stored)).toEqual({ version: STORE_DESIGN_VERSION, theme: DEFAULT_STORE_THEME, sections: [] });
     }
   });
 

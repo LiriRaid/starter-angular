@@ -123,6 +123,50 @@ describe('StoreAppearanceTab', () => {
     expect(button('Tu cuenta', drawn)).toBeUndefined();
   });
 
+  describe('the colours of the store', () => {
+    const openPanel = async (name: string): Promise<void> => {
+      (Array.from(element().querySelectorAll('[role="tab"]')).find((tab) => tab.textContent?.trim() === name) as HTMLButtonElement).click();
+      await fixture.whenStable();
+    };
+    const variable = (selector: string, name: string): string => (element().querySelector(selector) as HTMLElement).style.getPropertyValue(name);
+
+    // jsdom no tiene `scrollTo` en los elementos, y las pestañas lo usan para dejar la elegida a la vista.
+    beforeEach(() => (Element.prototype.scrollTo ??= () => undefined));
+
+    it('are edited in their own panel, for light and for dark, and are seen at once', async () => {
+      await render([createSection('text', 'a')]);
+      await openPanel('Colores');
+      expect(cards()).toHaveLength(0);
+      design.setPartColor('light', 'background', 'surface:slate');
+      design.setPartColor('dark', 'background', 'surface:zinc');
+      await fixture.whenStable();
+      expect(variable('.store-preview', '--store-bg')).toBe('#f8fafc');
+      await openPanel('Oscuro');
+      expect(variable('.store-preview', '--store-bg')).toBe('#09090b');
+    });
+
+    it('paints a section from edge to edge with its own colour, and the others stay on the page', async () => {
+      await render([createSection('text', 'a'), createSection('text', 'b')]);
+      design.setSectionColor('a', 'background', 'primary:blue');
+      await fixture.whenStable();
+      expect(variable('[data-preview-section="a"]', '--store-bg')).toBe('#3b82f6');
+      expect(element().querySelector('[data-preview-section="a"]')?.classList).toContain('is-filled');
+      expect(element().querySelector('[data-preview-section="b"]')?.classList).not.toContain('is-filled');
+    });
+
+    it('gives the visitor the button of the mode only when it is allowed', async () => {
+      await render([createSection('header', 'h')]);
+      const header = element().querySelector('[data-preview-section="h"]') as HTMLElement;
+      expect(button('Ver en oscuro', header)).toBeUndefined();
+      design.setTheme({ visitorSwitch: true });
+      await fixture.whenStable();
+      button('Ver en oscuro', header)?.click();
+      await fixture.whenStable();
+      expect(design.mode()).toBe('dark');
+      expect(button('Ver en claro', header)).toBeDefined();
+    });
+  });
+
   it('moves the row of products with an arrow at each side', async () => {
     await render([createSection('product-carousel', 'p')]);
     const row = element().querySelector('[data-preview-section="p"]') as HTMLElement;
