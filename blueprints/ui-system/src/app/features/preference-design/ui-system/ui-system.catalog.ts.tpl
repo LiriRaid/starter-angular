@@ -212,7 +212,7 @@ export const UI_COMPONENTS: readonly UiComponentEntry[] = [
       named('fill-color', 'fillColor', 'Relleno', { name: 'Star', size: 24, color: '#b45309', fillColor: '#fde68a' }),
       variant('spin', 'Animado', { name: 'Loader', size: 24, spin: true }),
       named('extra-class', 'extraClass', 'Animado', { name: 'Bell', size: 24, extraClass: 'opacity-40' }),
-      ...['Check', 'Search', 'User', 'Bell'].map((name) => named(`name-${name.toLowerCase()}`, name, 'Nombres', { name, size: 24 })),
+      ...['CheckCircle', 'Search', 'User', 'Bell'].map((name) => named(`name-${name.toLowerCase()}`, name, 'Nombres', { name, size: 24 })),
     ],
   },
   // uis:end
@@ -226,7 +226,7 @@ export const UI_COMPONENTS: readonly UiComponentEntry[] = [
     // `outlined` y `text` son la forma corta de `variant`; el resto son clases, nombres accesibles o atributos del enlace.
     bySection: true,
     notShown: ['outlined', 'text', 'type', 'target', 'rel', 'ariaControls', 'ariaExpanded', 'ariaPressed', 'styleClass', 'labelClass', 'badgeClass', 'iconExtraClass', 'trailingIconExtraClass', 'loadingIcon'],
-    code: `<sa-button label="Guardar" icon="Check" size="medium" (onClick)="save()" />
+    code: `<sa-button label="Guardar" icon="CheckCircle" size="medium" (onClick)="save()" />
 <sa-button label="Cancelar" variant="outlined" />`,
     variants: [
       ...BUTTON_SIZES.map((size) => named(`size-${size}`, size, 'Tamaños', { label: size, size })),
@@ -237,7 +237,7 @@ export const UI_COMPONENTS: readonly UiComponentEntry[] = [
       variant('raised', 'Variantes', { label: 'Elevado', raised: true }),
       ...BUTTON_SEVERITIES.map((severity) => named(`outlined-${severity}`, `outlined ${severity}`, 'Contorno por severidad', { label: severity, severity, variant: 'outlined' })),
       ...BUTTON_SEVERITIES.map((severity) => named(`text-${severity}`, `text ${severity}`, 'Texto por severidad', { label: severity, severity, variant: 'text' })),
-      named('icon-left', 'icono a la izquierda', 'Iconos', { label: 'Guardar', icon: 'Check' }),
+      named('icon-left', 'icono a la izquierda', 'Iconos', { label: 'Guardar', icon: 'CheckCircle' }),
       named('icon-right', 'icono a la derecha', 'Iconos', { label: 'Siguiente', icon: 'ChevronRight', iconPos: 'right' }),
       named('icon-top', 'icono arriba', 'Iconos', { label: 'Inicio', icon: 'Home', iconPos: 'top' }),
       named('icon-bottom', 'icono abajo', 'Iconos', { label: 'Inicio', icon: 'Home', iconPos: 'bottom' }),
