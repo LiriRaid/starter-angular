@@ -653,9 +653,9 @@ describe('sa add', () => {
         '--app-shell',
         'none',
       ]);
-      const result = await add(project, ['components', 'carousel']);
+      const result = await add(project, ['components', 'hologram']);
       expect(result.code).toBe(2);
-      expect(result.err).toContain('"carousel"');
+      expect(result.err).toContain('"hologram"');
     });
   });
 
