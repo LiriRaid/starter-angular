@@ -29,20 +29,20 @@
   color: var(--app-text-color);
 }
 
-/* Las acciones aparecen al pasar por la tarjeta o al llegar con el teclado. */
+/* Las acciones se ven siempre en la tarjeta abierta; en la cerrada, al pasar el puntero o al llegar con el teclado. Un clic
+   deja el foco dentro sin `:focus-visible`, así que no las retiene. */
 .store-section-actions {
   opacity: 0;
   transition: opacity 0.15s ease;
 }
 
-.store-section-card:hover .store-section-actions,
-.store-section-card:focus-within .store-section-actions {
+.store-section-card:is(:hover, :has(:focus-visible), :has(> .sa-collapse-grid:not(.is-collapsed))) .store-section-actions {
   opacity: 1;
 }
 
-/* En una pantalla estrecha no guardan su sitio: el nombre de la tarjeta lo necesita. */
+/* En una pantalla estrecha, mientras no se ven no guardan su sitio: el nombre de la tarjeta lo necesita. */
 @media (max-width: 39.99rem) {
-  .store-section-card:not(:hover, :focus-within) .store-section-actions {
+  .store-section-card:not(:hover, :has(:focus-visible), :has(> .sa-collapse-grid:not(.is-collapsed))) .store-section-actions {
     display: none;
   }
 }

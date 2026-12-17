@@ -1,12 +1,11 @@
 <div class="flex flex-col gap-2" data-image-field>
-  <div class="flex items-end gap-3">
+  <div class="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-3 gap-y-2">
     <__PREFIX__-image-tile [value]="value()" [label]="label().toLowerCase()" (valueChange)="write($event)" (uploadingChange)="onUploading($event)" (failed)="error.set($event)" />
-    <sa-input class="min-w-0 flex-1" [inputId]="inputId()" [label]="label()" variant="on" [value]="isTemporary() ? '' : value()" (valueChange)="write($event)" />
+    <sa-input class="min-w-0" [inputId]="inputId()" [label]="label()" variant="on" [value]="isTemporary() ? '' : value()" (valueChange)="write($event)" />
+    @if (value()) {
+      <sa-button class="col-start-2 -ml-3.25 justify-self-start" variant="text" severity="danger" size="xsmall" label="Quitar" [ariaLabel]="'Quitar ' + label().toLowerCase()" [disabled]="uploading()" (onClick)="clear()" />
+    }
   </div>
-
-  @if (value()) {
-    <sa-button class="self-start" variant="text" severity="danger" size="xsmall" label="Quitar" [ariaLabel]="'Quitar ' + label().toLowerCase()" [disabled]="uploading()" (onClick)="clear()" />
-  }
 
   @if (isTemporary() && showNotice()) {
     <p class="text-caption-2-regular text-(--app-text-subtle)" data-upload-notice>{{ notice }}</p>

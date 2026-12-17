@@ -30,10 +30,20 @@
           <ul class="flex flex-col gap-1.5">
             @for (item of items(field.key); track $index; let index = $index) {
               <li class="flex min-w-0 items-center gap-2.5 rounded-lg border border-(--app-border-color) bg-(--app-panel-muted-bg) p-1.5">
-                @if (imageKey(field); as key) {
-                  <__PREFIX__-image-tile size="small" [label]="'imagen de ' + itemSummary(field, item, index)" [value]="item[key] ?? ''" (valueChange)="setItem(field.key, index, key, $event)" (uploadingChange)="onUploading($event)" (failed)="setItemError(field.key, $event)" />
+                @let key = imageKey(field);
+                @if (key) {
+                  <span class="flex size-8 shrink-0 items-center justify-center overflow-hidden rounded-md border border-(--app-border-color) text-(--app-text-subtle)" data-item-thumbnail>
+                    @if (item[key]; as url) {
+                      <img class="size-full object-cover" [src]="url" alt="" />
+                    } @else {
+                      <sa-icon name="Image" size="14" />
+                    }
+                  </span>
                 }
-                <span class="truncate text-caption-1-regular text-(--app-text-color)" data-item-summary>{{ itemSummary(field, item, index) }}</span>
+                <span class="min-w-0 flex-1 truncate text-caption-1-regular text-(--app-text-color)" data-item-summary>{{ itemSummary(field, item, index) }}</span>
+                @if (key) {
+                  <__PREFIX__-image-tile size="small" [showImage]="false" [label]="'imagen de ' + itemSummary(field, item, index)" [value]="item[key] ?? ''" (valueChange)="setItem(field.key, index, key, $event)" (uploadingChange)="onUploading($event)" (failed)="setItemError(field.key, $event)" />
+                }
               </li>
             }
           </ul>

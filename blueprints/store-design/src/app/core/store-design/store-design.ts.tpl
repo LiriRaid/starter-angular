@@ -156,7 +156,7 @@ export const SECTION_TYPES: readonly SectionType[] = [
         ],
       },
       { kind: 'text', key: 'brand', label: 'Nombre de la tienda' },
-      { kind: 'image', key: 'logoUrl', label: 'Logo', hint: 'Con un logo, el nombre pasa a ser su texto alternativo.' },
+      { kind: 'image', key: 'logoUrl', label: 'Logo', hint: 'El nombre sale al lado del logo. Déjalo vacío para mostrar solo el logo.' },
       { kind: 'items', key: 'links', label: 'Enlaces', itemLabel: 'Enlace', min: 0, max: 8, fields: [{ kind: 'text', key: 'label', label: 'Texto' }, { kind: 'link', key: 'href', label: 'Enlace' }] },
       { kind: 'toggle', key: 'showSearch', label: 'Mostrar el buscador' },
       { kind: 'toggle', key: 'showAccount', label: 'Mostrar la cuenta' },
