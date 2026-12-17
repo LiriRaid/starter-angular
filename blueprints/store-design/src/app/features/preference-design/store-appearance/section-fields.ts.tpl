@@ -7,20 +7,22 @@ import { SaButton, SaIcon, SaInput, SaSelect, SaTextarea, SaToggle } from '@shar
 import { ImageField } from './image-field';
 import { ImageTile, TEMPORARY_IMAGE_NOTICE } from './image-tile';
 import { SectionItemsEditor } from './section-items-editor';
+import { StoreColorSelect } from './store-color-select';
 
 /**
  * El formulario de una sección: un control por campo de su tipo. Cada cambio pasa por el contrato y se ve al instante en
  * la vista previa. Una lista (diapositivas, imágenes) se resume aquí: cada elemento con su miniatura y, al otro lado, el
- * botón para cambiar su foto. Entera se edita en su modal, donde se reordena.
+ * botón para cambiar su foto. Entera se edita en su modal, donde se reordena. Al final, los
+ * colores de la sección, si no lleva los de la tienda.
  */
 @Component({
   selector: '__PREFIX__-section-fields',
-  imports: [FormsModule, ImageField, ImageTile, SaButton, SaIcon, SaInput, SaSelect, SaTextarea, SaToggle, SectionItemsEditor],
+  imports: [FormsModule, ImageField, ImageTile, SaButton, SaIcon, SaInput, SaSelect, SaTextarea, SaToggle, SectionItemsEditor, StoreColorSelect],
   templateUrl: './section-fields.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class SectionFields {
-  private readonly design = inject(StoreDesignService);
+  protected readonly design = inject(StoreDesignService);
 
   readonly section = input.required<StoreSection>();
   readonly fields = computed(() => sectionType(this.section().type)?.fields ?? []);

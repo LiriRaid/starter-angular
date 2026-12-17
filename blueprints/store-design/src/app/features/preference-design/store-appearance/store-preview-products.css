@@ -13,10 +13,10 @@
   cursor: pointer;
   align-items: center;
   justify-content: center;
-  border: 1px solid #e2dcd3;
+  border: 1px solid var(--store-border);
   border-radius: 999px;
-  color: #1f1d1a;
-  background: #fff;
+  color: var(--store-text);
+  background: var(--store-card);
   box-shadow: 0 6px 18px -8px rgb(0 0 0 / 0.35);
   transition:
     opacity 0.2s ease,
@@ -29,11 +29,11 @@
 }
 
 .store-preview-arrow:hover {
-  background: #f1ece4;
+  background: var(--store-soft);
 }
 
 .store-preview-arrow:focus-visible {
-  outline: 2px solid #1f1d1a;
+  outline: 2px solid var(--store-text);
   outline-offset: 2px;
 }
 

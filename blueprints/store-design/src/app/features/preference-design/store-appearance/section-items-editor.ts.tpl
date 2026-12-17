@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, ElementRef, computed, inject, input
 
 import { isTemporaryImage, sectionSummary, type ItemsField, type SectionItem, type StoreSection } from '@core/store-design/store-design';
 import { StoreDesignService } from '@core/store-design/store-design.service';
+import type { StoreMode } from '@core/store-design/store-theme';
 import { SaButton, SaIcon, SaInput, SaModal } from '@shared/components';
 import { CardDragReorder, focusGrip } from '@shared/utils/card-drag-reorder';
 import { ImageField } from './image-field';
@@ -44,6 +45,11 @@ export class SectionItemsEditor {
   readonly title = computed(() => `${this.field().label} · ${sectionSummary(this.current())}`);
   /** La sección sola, visible aunque esté oculta en la portada, para ver lo que se edita. */
   readonly previewSections = computed(() => [{ ...this.current(), visible: true }]);
+  readonly look = this.design.look;
+
+  showMode(mode: StoreMode): void {
+    this.design.showMode(mode);
+  }
 
   inputId(index: number, key: string): string {
     return ['item', this.section().id, this.field().key, index, key].join('-');

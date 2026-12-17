@@ -15,12 +15,13 @@
 }
 
 .store-items-frame {
+  display: flex;
+  flex-direction: column;
   flex: 1;
   min-height: 0;
   overflow-y: auto;
   border: 1px solid var(--app-border-color);
   border-radius: 1rem;
-  background: #fbfaf8;
 }
 
 @media (max-width: 47.99rem) {

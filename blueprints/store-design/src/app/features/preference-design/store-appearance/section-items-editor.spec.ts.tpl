@@ -1,5 +1,6 @@
 import { signal } from '@angular/core';
 import { TestBed, type ComponentFixture } from '@angular/core/testing';
+import { ThemePaletteService } from '@core/design-preferences/theme-palette.service';
 import { DesignPreferencesService } from '@core/design-preferences/design-preferences.service';
 import { DESIGN_PREFERENCES_STORE, type DesignPreferencesDocument, type DesignPreferencesStore } from '@core/design-preferences/design-preferences.store';
 import { MEDIA_UPLOADER } from '@core/media/media-uploader';
@@ -9,6 +10,7 @@ import { SaImageUpload } from '@shared/components';
 import { By } from '@angular/platform-browser';
 import { SectionFields } from './section-fields';
 import { SectionItemsEditor } from './section-items-editor';
+import { StoreColorSelect } from './store-color-select';
 
 class FakeStore implements DesignPreferencesStore {
   readonly canSave = signal(true);
@@ -95,6 +97,26 @@ describe('the items of a section', () => {
     expect(field.querySelector('label')?.textContent).toContain('Logo');
     expect(field.querySelector('sa-image-upload button')?.getAttribute('aria-label')).toBe('Subir logo');
     expect(field.textContent).toContain('solo el logo');
+  });
+
+  it('offers the colours of the palette for a section, the ones of the store first', async () => {
+    await setUp();
+    const fixture = TestBed.createComponent(SectionFields);
+    fixture.componentRef.setInput('section', design.sections()[0]);
+    await fixture.whenStable();
+    const [background] = fixture.debugElement.queryAll(By.directive(StoreColorSelect)).map((node) => node.componentInstance as StoreColorSelect);
+    expect(background?.options()[0]?.label).toBe('El de la tienda');
+    background?.choose('surface:slate');
+    expect(design.sections()[0]?.colors).toEqual({ background: 'surface:slate' });
+    fixture.componentRef.setInput('section', design.sections()[0]);
+    await fixture.whenStable();
+    expect(background?.selected()).toBe('surface:slate');
+    TestBed.inject(ThemePaletteService).toggle('surface', 'slate');
+    await fixture.whenStable();
+    expect(background?.options().find((option) => option.value === 'surface:slate')?.label).toContain('(apagado)');
+    expect(design.look().palette.surface.some((color) => color.key === 'slate')).toBe(true);
+    background?.choose('auto');
+    expect(design.sections()[0]?.colors).toBeUndefined();
   });
 
   describe('SectionItemsEditor', () => {

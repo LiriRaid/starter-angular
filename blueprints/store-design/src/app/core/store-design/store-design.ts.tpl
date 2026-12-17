@@ -1,3 +1,5 @@
+import { sanitizeSectionColors, sanitizeStoreTheme, type SectionColors, type StoreTheme } from './store-theme';
+
 /**
  * El contrato del diseño de la tienda (ADR-0030): la portada es una lista ordenada de secciones de un registro cerrado de
  * tipos, cada una con sus ajustes. Lo usan el backoffice, que lo edita, y la tienda, que lo dibuja: los dos limpian el
@@ -50,10 +52,13 @@ export interface StoreSection {
   readonly type: SectionTypeId;
   readonly visible: boolean;
   readonly settings: SectionSettings;
+  /** Sus colores, si no lleva los de la tienda. */
+  readonly colors?: SectionColors;
 }
 
 export interface StoreDesign {
   readonly version: number;
+  readonly theme: StoreTheme;
   readonly sections: readonly StoreSection[];
 }
 
@@ -540,7 +545,7 @@ function fieldValue(field: SectionField, value: unknown, fallback: SettingValue 
 
 function sanitizeSection(stored: unknown): StoreSection | undefined {
   if (typeof stored !== 'object' || stored === null) return undefined;
-  const { id, type, visible, settings } = stored as Record<string, unknown>;
+  const { id, type, visible, settings, colors } = stored as Record<string, unknown>;
   const definition = typeof type === 'string' ? sectionType(type) : undefined;
   if (!definition || typeof id !== 'string' || !SECTION_ID.test(id)) return undefined;
   const given = (typeof settings === 'object' && settings !== null ? settings : {}) as Record<string, unknown>;
@@ -550,7 +555,8 @@ function sanitizeSection(stored: unknown): StoreSection | undefined {
     const value = fieldValue(field, given[field.key], defaults[field.key]);
     if (value !== undefined) clean[field.key] = value;
   }
-  return { id, type: definition.id, visible: typeof visible === 'boolean' ? visible : true, settings: clean };
+  const own = sanitizeSectionColors(colors);
+  return { id, type: definition.id, visible: typeof visible === 'boolean' ? visible : true, settings: clean, ...(own ? { colors: own } : {}) };
 }
 
 /**
@@ -571,9 +577,9 @@ export function withoutTemporaryImages(design: StoreDesign, replaced: ReadonlyMa
   return { ...design, sections };
 }
 
-/** Deja solo lo válido: tipos conocidos, ids únicos, campos de su tipo con valores en sus límites, y los tipos `pinned` una sola vez y primero. */
+/** Deja solo lo válido: tipos conocidos, ids únicos, campos de su tipo con valores en sus límites, colores de la paleta, y los tipos `pinned` una sola vez y primero. */
 export function sanitizeStoreDesign(stored: unknown): StoreDesign {
-  const sections = typeof stored === 'object' && stored !== null ? (stored as Record<string, unknown>)['sections'] : undefined;
+  const { sections, theme } = (typeof stored === 'object' && stored !== null ? stored : {}) as Record<string, unknown>;
   const seen = new Set<string>();
   const pinned: StoreSection[] = [];
   const clean: StoreSection[] = [];
@@ -585,5 +591,5 @@ export function sanitizeStoreDesign(stored: unknown): StoreDesign {
     seen.add(section.id);
     target.push(section);
   }
-  return { version: STORE_DESIGN_VERSION, sections: [...pinned, ...clean].slice(0, MAX_SECTIONS) };
+  return { version: STORE_DESIGN_VERSION, theme: sanitizeStoreTheme(theme), sections: [...pinned, ...clean].slice(0, MAX_SECTIONS) };
 }

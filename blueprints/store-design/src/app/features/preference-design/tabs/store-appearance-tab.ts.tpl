@@ -2,9 +2,10 @@ import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, afterNextRe
 
 import { MAX_SECTIONS, SECTION_GROUPS, SECTION_TYPES, createSection, sectionSummary, sectionType, type SectionType, type SectionTypeId, type StoreSection } from '@core/store-design/store-design';
 import { StoreDesignService } from '@core/store-design/store-design.service';
-import { SaButton, SaDivider, SaIcon, SaModal, SaToggle } from '@shared/components';
+import { SaButton, SaDivider, SaIcon, SaModal, SaTabs, SaToggle, type SaTab } from '@shared/components';
 import { CardDragReorder, focusGrip } from '@shared/utils/card-drag-reorder';
 import { SectionFields } from '../store-appearance/section-fields';
+import { StoreColors } from '../store-appearance/store-colors';
 import { StorePreview } from '../store-appearance/store-preview';
 
 /** Debajo de esto las columnas ya no se encogen: la página hace scroll. */
@@ -52,7 +53,7 @@ function contentBelow(host: HTMLElement, scroller: HTMLElement): number {
 }
 
 /**
- * Apariencia para Ecommerce (ADR-0030): las secciones de la portada de la tienda. Se agregan desde el catálogo de
+ * Apariencia para Ecommerce (ADR-0030): las secciones de la portada de la tienda y sus colores. Las secciones se agregan desde el catálogo de
  * tipos, se reordenan arrastrando la tarjeta por su asa, se abren con su chevron para editar sus ajustes y se ven al
  * instante en la vista previa. Se guardan con "Guardar cambios", en el mismo documento que el resto del diseño.
  *
@@ -61,7 +62,7 @@ function contentBelow(host: HTMLElement, scroller: HTMLElement): number {
  */
 @Component({
   selector: '__PREFIX__-store-appearance-tab',
-  imports: [SaButton, SaDivider, SaIcon, SaModal, SaToggle, SectionFields, StorePreview],
+  imports: [SaButton, SaDivider, SaIcon, SaModal, SaTabs, SaToggle, SectionFields, StoreColors, StorePreview],
   templateUrl: './store-appearance-tab.html',
   styleUrls: ['./store-appearance-tab.css', '../store-appearance/drag-cards.css'],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -69,6 +70,13 @@ function contentBelow(host: HTMLElement, scroller: HTMLElement): number {
 export class StoreAppearanceTab {
   readonly design = inject(StoreDesignService);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+
+  readonly panels: readonly SaTab[] = [
+    { id: 'sections', label: 'Secciones', icon: 'LayoutGrid' },
+    { id: 'colors', label: 'Colores', icon: 'Palette' },
+  ];
+  /** Lo que se edita en la columna de la izquierda. */
+  readonly panel = signal<'sections' | 'colors'>('sections');
 
   /** El catálogo «Agregar sección»: los tipos bajo su grupo. */
   readonly catalog = SECTION_GROUPS.map((group) => ({ ...group, types: SECTION_TYPES.filter((type) => type.group === group.id) }));
@@ -108,6 +116,10 @@ export class StoreAppearanceTab {
       for (let element: HTMLElement | null = host.parentElement; element; element = element === scroller ? null : element.parentElement) observer.observe(element);
       destroyRef.onDestroy(() => observer.disconnect());
     });
+  }
+
+  showPanel(id: string): void {
+    this.panel.set(id === 'colors' ? 'colors' : 'sections');
   }
 
   typeOf(section: StoreSection): SectionType | undefined {

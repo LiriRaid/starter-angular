@@ -30,6 +30,7 @@ export const storeDesignProfile = {
   requiredFiles: [
     'src/app/core/store-design/store-design.ts',
     'src/app/core/store-design/store-design.service.ts',
+    'src/app/core/store-design/store-theme.ts',
     'src/app/core/media/media-uploader.ts',
     'src/app/core/media/prepare-image.ts',
     'src/app/shared/utils/card-drag-reorder.ts',
@@ -40,6 +41,8 @@ export const storeDesignProfile = {
     `${PAGE}/store-appearance/section-items-editor.ts`,
     `${PAGE}/store-appearance/image-field.ts`,
     `${PAGE}/store-appearance/image-tile.ts`,
+    `${PAGE}/store-appearance/store-colors.ts`,
+    `${PAGE}/store-appearance/store-color-select.ts`,
   ],
 
   async apply({ targetDir, name, prefix }: StoreDesignProject): Promise<void> {

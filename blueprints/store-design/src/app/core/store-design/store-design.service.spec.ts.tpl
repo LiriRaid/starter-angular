@@ -116,6 +116,34 @@ describe('StoreDesignService', () => {
     expect(preferences.hasChanges()).toBe(false);
   });
 
+  it('keeps the colours of the store and of a section, saves them and resets them', async () => {
+    const service = await start({ version: 'v0', preferences: { storeDesign: { sections: [createSection('text', 'a'), createSection('text', 'b')] } } });
+    service.setPartColor('light', 'background', 'surface:slate');
+    service.setPartColor('dark', 'primary', 'primary:blue');
+    service.setTheme({ defaultMode: 'dark', visitorSwitch: true });
+    service.setSectionColor('a', 'background', 'surface:zinc');
+    service.toggleVisible('b');
+    expect(service.theme()).toEqual({ defaultMode: 'dark', visitorSwitch: true, light: { background: 'surface:slate' }, dark: { primary: 'primary:blue' } });
+    expect(service.sections().map((section) => section.colors)).toEqual([{ background: 'surface:zinc' }, undefined]);
+    await preferences.save();
+    expect(store.saves[0]).toMatchObject({ storeDesign: { theme: { defaultMode: 'dark' }, sections: [{ colors: { background: 'surface:zinc' } }, {}] } });
+    service.setSectionColor('a', 'background', undefined);
+    service.setPartColor('light', 'background', undefined);
+    expect(service.sections()[0]?.colors).toBeUndefined();
+    expect(service.theme().light).toEqual({});
+    await preferences.reset('store-appearance');
+    expect(service.theme()).toEqual({ defaultMode: 'light', visitorSwitch: false, light: {}, dark: {} });
+  });
+
+  it('shows the mode the store opens with until another one is looked at', async () => {
+    const service = await start();
+    service.setTheme({ defaultMode: 'dark' });
+    expect(service.look().mode).toBe('dark');
+    service.showMode('light');
+    expect(service.look().mode).toBe('light');
+    expect(service.theme().defaultMode).toBe('dark');
+  });
+
   describe('a photo that is not in a storage yet', () => {
     const slide = (imageUrl: string, heading: string) => ({ imageUrl, heading, body: '' });
     const savedSettings = (save: number, section: number): Record<string, unknown> | undefined =>
