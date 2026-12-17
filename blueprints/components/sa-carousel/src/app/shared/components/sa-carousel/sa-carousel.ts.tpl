@@ -1265,7 +1265,8 @@ export class SaCarousel implements AfterViewInit, DoCheck {
     this.isDragging = false;
     this.hideScreenshotPreview();
 
-    deltaX > 0 ? this.prev() : this.next();
+    if (deltaX > 0) this.prev();
+    else this.next();
   }
 
   protected onMouseUp(event?: MouseEvent): void {
@@ -1321,7 +1322,8 @@ export class SaCarousel implements AfterViewInit, DoCheck {
     this.wasDragging = true;
     this.hideScreenshotPreview();
 
-    delta > 0 ? this.prev() : this.next();
+    if (delta > 0) this.prev();
+    else this.next();
   }
 
   protected openFullscreen(index: number): void {
