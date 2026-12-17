@@ -1,9 +1,10 @@
-import { ChangeDetectionStrategy, Component, ElementRef, computed, inject, input, model } from '@angular/core';
+import { ChangeDetectionStrategy, Component, ElementRef, computed, inject, input, model, signal } from '@angular/core';
 
 import { sectionSummary, type ItemsField, type SectionItem, type StoreSection } from '@core/store-design/store-design';
 import { StoreDesignService } from '@core/store-design/store-design.service';
 import { SaButton, SaIcon, SaInput, SaModal } from '@shared/components';
 import { CardDragReorder, focusGrip } from '@shared/utils/card-drag-reorder';
+import { ImageField } from './image-field';
 import { StorePreview } from './store-preview';
 
 /**
@@ -14,7 +15,7 @@ import { StorePreview } from './store-preview';
  */
 @Component({
   selector: '__PREFIX__-section-items-editor',
-  imports: [SaButton, SaIcon, SaInput, SaModal, StorePreview],
+  imports: [ImageField, SaButton, SaIcon, SaInput, SaModal, StorePreview],
   templateUrl: './section-items-editor.html',
   styleUrls: ['./section-items-editor.css', './drag-cards.css'],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -28,6 +29,8 @@ export class SectionItemsEditor {
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
 
   readonly drag = new CardDragReorder([]);
+  /** Las fotos que se están subiendo: mientras haya una, ningún elemento cambia de lugar ni se quita y el modal no se cierra, para que caiga en el suyo. */
+  readonly uploads = signal(0);
 
   /** La sección tal como está en el borrador: dos cambios seguidos se encadenan aunque el input aún no se haya actualizado. */
   private readonly current = computed(() => this.design.sections().find((section) => section.id === this.section().id) ?? this.section());
@@ -46,6 +49,10 @@ export class SectionItemsEditor {
 
   setItem(index: number, key: string, value: string): void {
     this.write(this.items().map((item, position) => (position === index ? { ...item, [key]: value } : item)));
+  }
+
+  onUploading(uploading: boolean): void {
+    this.uploads.update((count) => count + (uploading ? 1 : -1));
   }
 
   addItem(): void {

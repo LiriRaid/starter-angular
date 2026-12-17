@@ -4,6 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { sectionType, type ItemsField, type SectionItem, type SettingValue, type StoreSection } from '@core/store-design/store-design';
 import { StoreDesignService } from '@core/store-design/store-design.service';
 import { SaButton, SaIcon, SaInput, SaSelect, SaTextarea, SaToggle } from '@shared/components';
+import { ImageField } from './image-field';
 import { SectionItemsEditor } from './section-items-editor';
 
 /**
@@ -12,7 +13,7 @@ import { SectionItemsEditor } from './section-items-editor';
  */
 @Component({
   selector: '__PREFIX__-section-fields',
-  imports: [FormsModule, SaButton, SaIcon, SaInput, SaSelect, SaTextarea, SaToggle, SectionItemsEditor],
+  imports: [FormsModule, ImageField, SaButton, SaIcon, SaInput, SaSelect, SaTextarea, SaToggle, SectionItemsEditor],
   templateUrl: './section-fields.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
