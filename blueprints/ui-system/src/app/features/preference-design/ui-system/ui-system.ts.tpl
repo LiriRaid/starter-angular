@@ -5,21 +5,31 @@ import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import {
   SaAvatar, // uis(avatar)
   SaButton,
+  SaCarousel, // uis(carousel)
+  SaCarouselItem, // uis(carousel)
   SaCheckbox, // uis(checkbox)
+  SaDatepicker, // uis(datepicker)
   SaDivider, // uis(divider)
   SaDrawer, // uis(drawer)
   SaIcon, // uis(icon)
   SaInput, // uis(input)
+  SaMediaPreview, // uis(media-preview)
   SaModal, // uis(modal)
   SaPopover, // uis(popover)
+  SaPreview, // uis(preview)
+  SaReorderList, // uis(reorder-list)
   SaSearch, // uis(search)
+  SaSectionNav, // uis(section-nav)
   SaSelect, // uis(select)
+  SaSelectableItem, // uis(selectable-item)
   SaSkeleton, // uis(skeleton)
+  SaTable, // uis(table)
   SaTabs, // uis(tabs)
   SaTextarea, // uis(textarea)
   SaThemeColorPicker, // uis(theme-color-picker)
   SaToggle,
   SaTooltip, // uis(tooltip)
+  SaWeeklySchedule, // uis(weekly-schedule)
   type SaTab, // uis(tabs)
 } from '@shared/components';
 import { AlertService } from '@shared/services'; // uis(toast)
@@ -58,6 +68,8 @@ interface DrawerInputs {
 }
 // uis:end
 
+const REORDER_ITEMS: string[] = ['Recibido', 'En preparación', 'Enviado', 'Entregado']; // uis(reorder-list)
+
 const entryOf = (id: string): UiComponentEntry => {
   const entry = UI_COMPONENTS.find((candidate) => candidate.id === id);
   if (!entry) throw new Error(`The UI System catalog has no "${id}".`);
@@ -76,10 +88,14 @@ const entryOf = (id: string): UiComponentEntry => {
     NgComponentOutlet,
     ReactiveFormsModule,
     SaButton,
+    SaCarousel, // uis(carousel)
+    SaCarouselItem, // uis(carousel)
     SaCheckbox, // uis(checkbox)
     SaDrawer, // uis(drawer)
     SaInput, // uis(input)
+    SaMediaPreview, // uis(media-preview)
     SaModal, // uis(modal)
+    SaReorderList, // uis(reorder-list)
     SaSearch, // uis(search)
     SaSelect, // uis(select)
     SaTabs, // uis(tabs)
@@ -107,6 +123,13 @@ export class UiSystem {
     divider: SaDivider, // uis(divider)
     popover: SaPopover, // uis(popover)
     'theme-color-picker': SaThemeColorPicker, // uis(theme-color-picker)
+    table: SaTable, // uis(table)
+    datepicker: SaDatepicker, // uis(datepicker)
+    'section-nav': SaSectionNav, // uis(section-nav)
+    'selectable-item': SaSelectableItem, // uis(selectable-item)
+    preview: SaPreview, // uis(preview)
+    'weekly-schedule': SaWeeklySchedule, // uis(weekly-schedule)
+    carousel: SaCarousel, // uis(carousel)
   };
 
   private readonly injector = inject(Injector);
@@ -175,6 +198,26 @@ export class UiSystem {
   onSearchFocusOut(item: UiVariant, event: FocusEvent): void {
     if ((event.target as Element | null)?.tagName === 'INPUT') this.collapseSearch(item);
   }
+  // uis:end
+  // uis:begin(reorder-list)
+  /** Los elementos de cada lista reordenable de ejemplo, por variante: arrastrar en una no mueve la otra. */
+  private readonly reorderItems = signal<Readonly<Record<string, string[]>>>({});
+  readonly byText = (item: string): string => item;
+
+  reorderItemsOf(item: UiVariant): string[] {
+    return this.reorderItems()[item.id] ?? REORDER_ITEMS;
+  }
+
+  setReorderItems(item: UiVariant, items: string[]): void {
+    this.reorderItems.update((current) => ({ ...current, [item.id]: items }));
+  }
+  // uis:end
+  // uis:begin(media-preview)
+  /** La variante del visor de medios que está abierta. */
+  readonly openMedia = signal<string | null>(null);
+  // uis:end
+  // uis:begin(carousel)
+  readonly carouselCards = ['Bolso de cuero', 'Cinturón trenzado', 'Cartera mini', 'Libreta A5'];
   // uis:end
   /** Los componentes cuya vista previa está oculta. */
   private readonly hidden = signal<ReadonlySet<string>>(new Set());

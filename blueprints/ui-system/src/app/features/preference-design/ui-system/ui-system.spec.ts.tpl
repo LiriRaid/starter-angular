@@ -187,6 +187,19 @@ describe('UiSystem', () => {
       expect(idsOf('toggle')).toEqual(expect.arrayContaining(['off', 'on', 'disabled-off', 'disabled-on'])); // uis(toggle)
       expect(idsOf('checkbox')).toEqual(expect.arrayContaining(['unchecked', 'checked', 'indeterminate', 'disabled'])); // uis(checkbox)
       expect(idsOf('toast')).toEqual(expect.arrayContaining(['success', 'info', 'warning', 'error', 'secondary', 'contrast', 'loading', 'position-top-center'])); // uis(toast)
+      expect(idsOf('table')).toEqual(expect.arrayContaining(['basic', 'empty', 'loading', 'no-paginator', 'selectable'])); // uis(table)
+      expect(idsOf('datepicker')).toEqual(expect.arrayContaining(['mode-on', 'mode-in', 'mode-over', 'min-date', 'manual-time'])); // uis(datepicker)
+      expect(idsOf('section-nav')).toEqual(expect.arrayContaining(['basic', 'description', 'summary'])); // uis(section-nav)
+      expect(idsOf('selectable-item')).toEqual(expect.arrayContaining(['default', 'selected', 'dimmed'])); // uis(selectable-item)
+      expect(idsOf('reorder-list')).toEqual(expect.arrayContaining(['basic'])); // uis(reorder-list)
+      expect(idsOf('preview')).toEqual(expect.arrayContaining(['empty', 'image', 'disabled', 'hint'])); // uis(preview)
+      expect(idsOf('media-preview')).toEqual(expect.arrayContaining(['image', 'file-name'])); // uis(media-preview)
+      expect(idsOf('weekly-schedule')).toEqual(expect.arrayContaining(['empty', 'workweek', 'all-day'])); // uis(weekly-schedule)
+      expect(idsOf('carousel')).toEqual(expect.arrayContaining(['autoplay', 'manual', 'single', 'cards'])); // uis(carousel)
+    });
+
+    it('gives a preview to every component, none is left with only its code', () => {
+      expect(UI_COMPONENTS.filter((entry) => entry.noPreview).map((entry) => entry.id)).toEqual([]);
     });
 
     it('renders a preview for every variant of every component that has one', async () => {
@@ -470,7 +483,7 @@ describe('UiSystem', () => {
     });
 
     const sections = (card: HTMLElement) => Array.from(card.querySelectorAll('[data-section-chip]')) as HTMLButtonElement[];
-    const shown = (card: HTMLElement) => Array.from(card.querySelectorAll('[data-preview] section')).map((section) => section.getAttribute('aria-label'));
+    const shown = (card: HTMLElement) => Array.from(card.querySelectorAll('[data-preview] section[data-group]')).map((section) => section.getAttribute('aria-label'));
 
     it('offers every group of the card as a section, the first one chosen, and no other card has them', async () => {
       const { card } = await render();
