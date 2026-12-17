@@ -1,6 +1,6 @@
-import { ChangeDetectionStrategy, Component, ElementRef, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, ElementRef, computed, inject, signal } from '@angular/core';
 
-import { SECTION_TYPES, sectionSummary, sectionType, type SectionType, type SectionTypeId, type StoreSection } from '@core/store-design/store-design';
+import { SECTION_GROUPS, SECTION_TYPES, createSection, sectionSummary, sectionType, type SectionType, type SectionTypeId, type StoreSection } from '@core/store-design/store-design';
 import { StoreDesignService } from '@core/store-design/store-design.service';
 import { SaButton, SaIcon, SaModal } from '@shared/components';
 import { CardDragReorder, focusGrip } from '@shared/utils/card-drag-reorder';
@@ -23,7 +23,13 @@ export class StoreAppearanceTab {
   readonly design = inject(StoreDesignService);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
 
-  readonly types = SECTION_TYPES;
+  /** El catálogo «Agregar sección»: los tipos bajo su grupo. */
+  readonly catalog = SECTION_GROUPS.map((group) => ({ ...group, types: SECTION_TYPES.filter((type) => type.group === group.id) }));
+  /** El tipo que se ve en la vista previa del catálogo: el último que se señaló con el ratón o con el teclado. */
+  readonly previewType = signal<SectionTypeId>(SECTION_TYPES[0]?.id ?? 'text');
+  readonly previewed = computed(() => sectionType(this.previewType()));
+  /** La sección tal como se agregaría: con los valores de fábrica de su tipo. */
+  readonly previewSections = computed(() => [createSection(this.previewType(), 'catalog-preview')]);
   readonly drag = new CardDragReorder([]);
   readonly catalogOpen = signal(false);
   readonly device = signal<'desktop' | 'mobile'>('desktop');
@@ -34,6 +40,19 @@ export class StoreAppearanceTab {
 
   summary(section: StoreSection): string {
     return sectionSummary(section);
+  }
+
+  /** Con qué se señaló la última opción del catálogo: en una pantalla táctil, el primer toque solo la muestra. */
+  private pointerType = '';
+
+  notePointer(event: PointerEvent): void {
+    this.pointerType = event.pointerType;
+  }
+
+  choose(type: SectionTypeId): void {
+    if (this.pointerType === 'touch' && this.previewType() !== type) this.previewType.set(type);
+    else this.add(type);
+    this.pointerType = '';
   }
 
   /** Flecha arriba o abajo en el asa: mueve la sección un lugar y deja el foco en su asa. */

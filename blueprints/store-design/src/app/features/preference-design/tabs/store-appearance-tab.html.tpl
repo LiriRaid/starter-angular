@@ -103,18 +103,50 @@
   </aside>
 </div>
 
-<sa-modal [(visible)]="catalogOpen" title="Agregar sección" titleIcon="Plus" width="40rem">
-  <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
-    @for (type of types; track type.id) {
-      <button type="button" class="store-section-type flex items-start gap-3 rounded-xl border border-(--app-border-color) bg-(--app-panel-bg) p-3 text-left" [attr.data-section-type]="type.id" (click)="add(type.id)">
-        <span class="flex size-9 shrink-0 items-center justify-center rounded-xl bg-(--app-panel-muted-bg) text-(--app-text-primary)">
-          <sa-icon [name]="type.icon" size="18" />
-        </span>
-        <span class="flex min-w-0 flex-col gap-0.5">
-          <span class="text-caption-1-bold text-(--app-text-color)">{{ type.label }}</span>
-          <span class="text-caption-2-regular text-(--app-text-muted)">{{ type.description }}</span>
-        </span>
-      </button>
-    }
+<sa-modal [(visible)]="catalogOpen" title="Agregar sección" titleIcon="Plus" width="68rem">
+  <div class="store-catalog grid min-w-0 grid-cols-1 gap-5 md:grid-cols-[minmax(0,20rem)_minmax(0,1fr)]">
+    <div class="store-catalog-list flex min-w-0 flex-col gap-5">
+      @for (group of catalog; track group.id) {
+        <section class="flex flex-col gap-2" [attr.data-section-group]="group.id" [attr.aria-labelledby]="'catalog-group-' + group.id">
+          <h3 [id]="'catalog-group-' + group.id" class="text-caption-2-bold tracking-wide text-(--app-text-subtle) uppercase">{{ group.label }}</h3>
+          @for (type of group.types; track type.id) {
+            <button
+              type="button"
+              class="store-section-type flex items-start gap-3 rounded-xl border border-(--app-border-color) bg-(--app-panel-bg) p-3 text-left"
+              [class.is-previewed]="previewType() === type.id"
+              [attr.data-section-type]="type.id"
+              [attr.aria-current]="previewType() === type.id ? 'true' : null"
+              (mouseenter)="previewType.set(type.id)"
+              (focus)="previewType.set(type.id)"
+              (pointerdown)="notePointer($event)"
+              (click)="choose(type.id)"
+            >
+              <span class="flex size-9 shrink-0 items-center justify-center rounded-xl bg-(--app-panel-muted-bg) text-(--app-text-primary)">
+                <sa-icon [name]="type.icon" size="18" />
+              </span>
+              <span class="flex min-w-0 flex-col gap-0.5">
+                <span class="text-caption-1-bold text-(--app-text-color)">{{ type.label }}</span>
+                <span class="text-caption-2-regular text-(--app-text-muted)">{{ type.description }}</span>
+              </span>
+            </button>
+          }
+        </section>
+      }
+    </div>
+
+    <div class="store-catalog-preview flex min-w-0 flex-col gap-3" data-catalog-preview aria-live="polite">
+      @if (previewed(); as type) {
+        <div class="flex items-center justify-between gap-3">
+          <span class="flex items-center gap-1.5 text-caption-1-bold text-(--app-text-color)">
+            <sa-icon name="Eye" size="14" color="var(--app-text-subtle)" />
+            {{ type.label }}
+          </span>
+          <sa-button label="Agregar" icon="Plus" iconSize="14" size="xsmall" (onClick)="add(type.id)" />
+        </div>
+      }
+      <div class="store-catalog-frame">
+        <__PREFIX__-store-preview [sections]="previewSections()" />
+      </div>
+    </div>
   </div>
 </sa-modal>
