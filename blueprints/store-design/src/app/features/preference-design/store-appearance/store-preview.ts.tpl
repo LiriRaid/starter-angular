@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 
 import { sampleImage, type SectionItem, type StoreSection } from '@core/store-design/store-design';
-import { SaCarousel, SaIcon } from '@shared/components';
+import { SaCarousel, SaIcon, SaTimeline, type SaTimelineItem } from '@shared/components';
 
 /** Un producto de muestra: la vista previa no tiene catálogo, así que dibuja tarjetas de ejemplo con la cantidad pedida. */
 interface SampleProduct {
@@ -9,6 +9,9 @@ interface SampleProduct {
   readonly price: string;
   readonly image: string;
 }
+
+const SAMPLE_COLLECTIONS = ['Bolsos', 'Accesorios', 'Papelería', 'Viaje', 'Regalos', 'Hogar'];
+const SAMPLE_CATEGORIES = ['Mujer', 'Hombre', 'Niños', 'Ofertas', 'Nuevos', 'Básicos'];
 
 const SAMPLE_NAMES = ['Bolso de cuero', 'Cinturón trenzado', 'Cartera mini', 'Libreta A5', 'Llavero', 'Mochila', 'Tarjetero', 'Agenda'];
 
@@ -18,9 +21,9 @@ const SAMPLE_NAMES = ['Bolso de cuero', 'Cinturón trenzado', 'Cartera mini', 'L
  */
 @Component({
   selector: '__PREFIX__-store-preview',
-  imports: [SaCarousel, SaIcon],
+  imports: [SaCarousel, SaIcon, SaTimeline],
   templateUrl: './store-preview.html',
-  styleUrl: './store-preview.css',
+  styleUrls: ['./store-preview.css', './store-preview-sections.css'],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class StorePreview {
@@ -28,6 +31,11 @@ export class StorePreview {
   readonly mobile = input(false);
 
   readonly visible = computed(() => this.sections().filter((section) => section.visible));
+
+  readonly featuredImage = sampleImage(20, '');
+
+  /** Los hitos de una línea de tiempo, la misma lista mientras no cambian (la línea de tiempo compara por referencia). */
+  private readonly timelineItems = new WeakMap<readonly SectionItem[], SaTimelineItem[]>();
 
   /** Las imágenes de las diapositivas, la misma lista mientras las diapositivas no cambian (el carrusel compara por referencia). */
   private readonly slideImages = new WeakMap<readonly SectionItem[], string[]>();
@@ -56,6 +64,27 @@ export class StorePreview {
       this.slideImages.set(slides, images);
     }
     return images;
+  }
+
+  milestones(section: StoreSection): SaTimelineItem[] {
+    const items = this.items(section, 'items');
+    let milestones = this.timelineItems.get(items);
+    if (!milestones) {
+      milestones = items.map((item) => ({ label: item['label'], title: item['title'] ?? '', body: item['body'], imageUrl: item['imageUrl'] }));
+      this.timelineItems.set(items, milestones);
+    }
+    return milestones;
+  }
+
+  /** El velo sobre la imagen de un banner, de 0 a 0.8. */
+  overlay(section: StoreSection): number {
+    return (Number(section.settings['overlay']) || 0) / 100;
+  }
+
+  collections(section: StoreSection): { name: string; image: string }[] {
+    const names = section.settings['source'] === 'categories' ? SAMPLE_CATEGORIES : SAMPLE_COLLECTIONS;
+    const limit = Number(section.settings['limit']) || 0;
+    return Array.from({ length: limit }, (_, index) => ({ name: names[index % names.length] ?? '', image: sampleImage(60 + index * 50, '') }));
   }
 
   intervalMs(section: StoreSection): number {

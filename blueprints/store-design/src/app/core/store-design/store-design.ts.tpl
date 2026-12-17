@@ -14,7 +14,30 @@ const MAX_BODY = 2000;
 const MAX_URL = 2048;
 const MAX_INLINE_IMAGE = 4000;
 
-export type SectionTypeId = 'text' | 'carousel' | 'four-images' | 'two-images' | 'gallery' | 'catalog';
+export type SectionTypeId =
+  | 'text'
+  | 'multicolumn'
+  | 'timeline'
+  | 'carousel'
+  | 'image-banner'
+  | 'image-with-text'
+  | 'split-banner'
+  | 'two-images'
+  | 'four-images'
+  | 'gallery'
+  | 'catalog'
+  | 'product-carousel'
+  | 'collection-list'
+  | 'featured-product'
+  | 'newsletter';
+
+/** El grupo bajo el que se ofrece un tipo en el catálogo «Agregar sección». */
+export type SectionGroupId = 'text' | 'media' | 'products' | 'other';
+
+export interface SectionGroup {
+  readonly id: SectionGroupId;
+  readonly label: string;
+}
 
 /** Un elemento de una lista (una diapositiva, una imagen de la galería): solo textos. */
 export type SectionItem = Readonly<Record<string, string>>;
@@ -43,7 +66,7 @@ export type ItemField = { readonly kind: 'text' | 'image' | 'link'; readonly key
 
 /** Un campo del formulario de una sección: cómo se edita y cómo se valida. */
 export type SectionField =
-  | { readonly kind: 'text' | 'textarea' | 'link' | 'image'; readonly key: string; readonly label: string; readonly hint?: string }
+  | { readonly kind: 'text' | 'textarea' | 'link' | 'image' | 'id'; readonly key: string; readonly label: string; readonly hint?: string }
   | { readonly kind: 'select'; readonly key: string; readonly label: string; readonly options: SelectOption[] }
   | { readonly kind: 'toggle'; readonly key: string; readonly label: string }
   | { readonly kind: 'number'; readonly key: string; readonly label: string; readonly min: number; readonly max: number }
@@ -57,8 +80,12 @@ export type SectionField =
       readonly fields: readonly ItemField[];
     };
 
+/** Un campo de lista: diapositivas, imágenes, columnas, hitos. */
+export type ItemsField = Extract<SectionField, { kind: 'items' }>;
+
 export interface SectionType {
   readonly id: SectionTypeId;
+  readonly group: SectionGroupId;
   readonly label: string;
   readonly description: string;
   /** Un icono de `sa-icon`. */
@@ -84,9 +111,31 @@ const HEIGHTS: SelectOption[] = [
   { label: 'Alta', value: 'large' },
 ];
 
+const POSITIONS: SelectOption[] = [
+  { label: 'Izquierda', value: 'left' },
+  { label: 'Derecha', value: 'right' },
+];
+
+const PRODUCT_SOURCES: SelectOption[] = [
+  { label: 'Destacados', value: 'featured' },
+  { label: 'Novedades', value: 'new' },
+  { label: 'Todos', value: 'all' },
+];
+
+const COLUMNS = (values: string[]): SelectOption[] => values.map((value) => ({ label: value, value }));
+
+/** Los grupos del catálogo «Agregar sección», en su orden. */
+export const SECTION_GROUPS: readonly SectionGroup[] = [
+  { id: 'text', label: 'Texto' },
+  { id: 'media', label: 'Medios' },
+  { id: 'products', label: 'Productos' },
+  { id: 'other', label: 'Otros' },
+];
+
 export const SECTION_TYPES: readonly SectionType[] = [
   {
     id: 'text',
+    group: 'text',
     label: 'Texto',
     description: 'Un antetítulo, un título, un párrafo y un botón.',
     icon: 'Type',
@@ -101,7 +150,70 @@ export const SECTION_TYPES: readonly SectionType[] = [
     defaults: () => ({ eyebrow: 'Nueva colección', heading: 'Hecho para durar', body: 'Piezas pensadas para el día a día, con materiales que mejoran con el uso.', alignment: 'center', buttonLabel: 'Ver colección', buttonHref: '/tienda' }),
   },
   {
+    id: 'multicolumn',
+    group: 'text',
+    label: 'Columnas',
+    description: 'De dos a cuatro columnas, cada una con su imagen, su título, su texto y su enlace.',
+    icon: 'Columns3',
+    fields: [
+      { kind: 'text', key: 'heading', label: 'Título' },
+      { kind: 'textarea', key: 'body', label: 'Texto', hint: 'Cada línea es un párrafo.' },
+      { kind: 'select', key: 'columns', label: 'Columnas', options: COLUMNS(['2', '3', '4']) },
+      {
+        kind: 'select',
+        key: 'style',
+        label: 'Estilo',
+        options: [
+          { label: 'Simple', value: 'plain' },
+          { label: 'Tarjeta', value: 'card' },
+        ],
+      },
+      { kind: 'items', key: 'blocks', label: 'Columnas', itemLabel: 'Columna', min: 1, max: 12, fields: [{ kind: 'image', key: 'imageUrl', label: 'Imagen' }, { kind: 'text', key: 'title', label: 'Título' }, { kind: 'text', key: 'body', label: 'Texto' }, { kind: 'link', key: 'href', label: 'Enlace' }] },
+    ],
+    defaults: () => ({
+      heading: 'Por qué comprar aquí',
+      body: '',
+      columns: '3',
+      style: 'card',
+      blocks: [
+        { imageUrl: sampleImage(180, 'Envío'), title: 'Envío en 48 h', body: 'A todo el país, con seguimiento.', href: '' },
+        { imageUrl: sampleImage(40, 'Cambios'), title: 'Cambios fáciles', body: 'Tienes 30 días para cambiarlo.', href: '' },
+        { imageUrl: sampleImage(280, 'Pago'), title: 'Pago seguro', body: 'Tarjeta, transferencia o contra entrega.', href: '' },
+      ],
+    }),
+  },
+  {
+    id: 'timeline',
+    group: 'text',
+    label: 'Línea de tiempo',
+    description: 'Hitos en orden, con su etiqueta, su título, su texto y una imagen, alternados o en columna.',
+    icon: 'Milestone',
+    fields: [
+      { kind: 'text', key: 'heading', label: 'Título' },
+      {
+        kind: 'select',
+        key: 'layout',
+        label: 'Disposición',
+        options: [
+          { label: 'Alternada', value: 'alternating' },
+          { label: 'En columna', value: 'stacked' },
+        ],
+      },
+      { kind: 'items', key: 'items', label: 'Hitos', itemLabel: 'Hito', min: 1, max: 12, fields: [{ kind: 'text', key: 'label', label: 'Etiqueta' }, { kind: 'text', key: 'title', label: 'Título' }, { kind: 'text', key: 'body', label: 'Texto' }, { kind: 'image', key: 'imageUrl', label: 'Imagen' }] },
+    ],
+    defaults: () => ({
+      heading: 'Nuestra historia',
+      layout: 'alternating',
+      items: [
+        { label: '2018', title: 'El primer taller', body: 'Empezamos con una mesa y dos herramientas.', imageUrl: sampleImage(25, '') },
+        { label: '2021', title: 'La primera tienda', body: 'Abrimos las puertas en el centro.', imageUrl: sampleImage(200, '') },
+        { label: '2024', title: 'En línea', body: 'Ahora llegamos a todo el país.', imageUrl: sampleImage(300, '') },
+      ],
+    }),
+  },
+  {
     id: 'carousel',
+    group: 'media',
     label: 'Carrusel',
     description: 'Diapositivas con imagen, título y texto, que pasan solas o con las flechas.',
     icon: 'SquarePlay',
@@ -122,7 +234,79 @@ export const SECTION_TYPES: readonly SectionType[] = [
     }),
   },
   {
+    id: 'image-banner',
+    group: 'media',
+    label: 'Banner con imagen',
+    description: 'Una imagen a lo ancho con un velo, un título, un texto y un botón encima.',
+    icon: 'GalleryHorizontal',
+    fields: [
+      { kind: 'image', key: 'imageUrl', label: 'Imagen' },
+      { kind: 'text', key: 'heading', label: 'Título' },
+      { kind: 'textarea', key: 'body', label: 'Texto', hint: 'Cada línea es un párrafo.' },
+      { kind: 'text', key: 'buttonLabel', label: 'Texto del botón' },
+      { kind: 'link', key: 'buttonHref', label: 'Enlace del botón', hint: '/ruta, #ancla, https://… o mailto:…' },
+      { kind: 'select', key: 'height', label: 'Altura', options: HEIGHTS },
+      { kind: 'number', key: 'overlay', label: 'Oscurecer la imagen (%)', min: 0, max: 80 },
+      {
+        kind: 'select',
+        key: 'contentPosition',
+        label: 'Posición del texto',
+        options: [
+          { label: 'Centro', value: 'center' },
+          { label: 'Abajo a la izquierda', value: 'bottom-left' },
+          { label: 'Abajo al centro', value: 'bottom-center' },
+        ],
+      },
+    ],
+    defaults: () => ({ imageUrl: sampleImage(250, ''), heading: 'La colección de invierno', body: 'Abrigo, textura y color para los días fríos.', buttonLabel: 'Comprar ahora', buttonHref: '/tienda', height: 'medium', overlay: 30, contentPosition: 'center' }),
+  },
+  {
+    id: 'image-with-text',
+    group: 'media',
+    label: 'Imagen con texto',
+    description: 'Una imagen a un lado y, al otro, un antetítulo, un título, un texto y un botón.',
+    icon: 'PanelLeft',
+    fields: [
+      { kind: 'image', key: 'imageUrl', label: 'Imagen' },
+      { kind: 'text', key: 'imageAlt', label: 'Descripción de la imagen' },
+      { kind: 'select', key: 'imagePosition', label: 'Imagen a la', options: POSITIONS },
+      { kind: 'text', key: 'eyebrow', label: 'Antetítulo' },
+      { kind: 'text', key: 'heading', label: 'Título' },
+      { kind: 'textarea', key: 'body', label: 'Texto', hint: 'Cada línea es un párrafo.' },
+      { kind: 'text', key: 'buttonLabel', label: 'Texto del botón' },
+      { kind: 'link', key: 'buttonHref', label: 'Enlace del botón', hint: '/ruta, #ancla, https://… o mailto:…' },
+    ],
+    defaults: () => ({ imageUrl: sampleImage(30, 'Taller'), imageAlt: 'El taller', imagePosition: 'left', eyebrow: 'Hecho a mano', heading: 'Del taller a tu casa', body: 'Cada pieza pasa por las mismas manos de principio a fin.', buttonLabel: 'Conócenos', buttonHref: '/nosotros' }),
+  },
+  {
+    id: 'split-banner',
+    group: 'media',
+    label: 'Banner dividido',
+    description: 'Una imagen y una frase grande, mitad y mitad.',
+    icon: 'Columns2',
+    fields: [
+      { kind: 'image', key: 'imageUrl', label: 'Imagen' },
+      { kind: 'text', key: 'text', label: 'Frase' },
+    ],
+    defaults: () => ({ imageUrl: sampleImage(150, ''), text: 'Menos cosas, mejor hechas.' }),
+  },
+  {
+    id: 'two-images',
+    group: 'media',
+    label: 'Dos imágenes grandes',
+    description: 'Dos imágenes a lo ancho, con un título y un enlace sobre cada una.',
+    icon: 'Image',
+    fields: [{ kind: 'items', key: 'items', label: 'Imágenes', itemLabel: 'Imagen', min: 2, max: 2, fields: [{ kind: 'image', key: 'imageUrl', label: 'Imagen' }, { kind: 'text', key: 'heading', label: 'Título' }, { kind: 'link', key: 'href', label: 'Enlace' }] }],
+    defaults: () => ({
+      items: [
+        { imageUrl: sampleImage(160, 'Mujer'), heading: 'Mujer', href: '/mujer' },
+        { imageUrl: sampleImage(260, 'Hombre'), heading: 'Hombre', href: '/hombre' },
+      ],
+    }),
+  },
+  {
     id: 'four-images',
+    group: 'media',
     label: 'Cuatro imágenes',
     description: 'Cuatro imágenes en fila, cada una con su texto y su enlace.',
     icon: 'LayoutGrid',
@@ -136,26 +320,14 @@ export const SECTION_TYPES: readonly SectionType[] = [
     }),
   },
   {
-    id: 'two-images',
-    label: 'Dos imágenes grandes',
-    description: 'Dos imágenes a lo ancho, con un título y un enlace sobre cada una.',
-    icon: 'Image',
-    fields: [{ kind: 'items', key: 'items', label: 'Imágenes', itemLabel: 'Imagen', min: 2, max: 2, fields: [{ kind: 'image', key: 'imageUrl', label: 'Imagen' }, { kind: 'text', key: 'heading', label: 'Título' }, { kind: 'link', key: 'href', label: 'Enlace' }] }],
-    defaults: () => ({
-      items: [
-        { imageUrl: sampleImage(160, 'Mujer'), heading: 'Mujer', href: '/mujer' },
-        { imageUrl: sampleImage(260, 'Hombre'), heading: 'Hombre', href: '/hombre' },
-      ],
-    }),
-  },
-  {
     id: 'gallery',
+    group: 'media',
     label: 'Galería',
     description: 'Una rejilla de imágenes de dos a doce, en dos, tres o cuatro columnas.',
-    icon: 'LayoutGrid',
+    icon: 'Images',
     fields: [
       { kind: 'text', key: 'heading', label: 'Título' },
-      { kind: 'select', key: 'columns', label: 'Columnas', options: ['2', '3', '4'].map((value) => ({ label: value, value })) },
+      { kind: 'select', key: 'columns', label: 'Columnas', options: COLUMNS(['2', '3', '4']) },
       { kind: 'items', key: 'images', label: 'Imágenes', itemLabel: 'Imagen', min: 2, max: 12, fields: [{ kind: 'image', key: 'imageUrl', label: 'Imagen' }, { kind: 'text', key: 'alt', label: 'Descripción' }] },
     ],
     defaults: () => ({
@@ -166,26 +338,80 @@ export const SECTION_TYPES: readonly SectionType[] = [
   },
   {
     id: 'catalog',
+    group: 'products',
     label: 'Catálogo de productos',
     description: 'Una rejilla de productos del catálogo, con un botón para ver todos.',
     icon: 'Tag',
     fields: [
       { kind: 'text', key: 'heading', label: 'Título' },
-      {
-        kind: 'select',
-        key: 'source',
-        label: 'Productos',
-        options: [
-          { label: 'Destacados', value: 'featured' },
-          { label: 'Novedades', value: 'new' },
-          { label: 'Todos', value: 'all' },
-        ],
-      },
+      { kind: 'select', key: 'source', label: 'Productos', options: PRODUCT_SOURCES },
       { kind: 'number', key: 'limit', label: 'Cantidad', min: 1, max: 24 },
       { kind: 'text', key: 'buttonLabel', label: 'Texto del botón' },
       { kind: 'link', key: 'buttonHref', label: 'Enlace del botón' },
     ],
     defaults: () => ({ heading: 'Más vendidos', source: 'featured', limit: 8, buttonLabel: 'Ver todo', buttonHref: '/tienda' }),
+  },
+  {
+    id: 'product-carousel',
+    group: 'products',
+    label: 'Carrusel de productos',
+    description: 'Una fila de productos que se recorre de lado, con un botón para ver todos.',
+    icon: 'GalleryHorizontalEnd',
+    fields: [
+      { kind: 'text', key: 'heading', label: 'Título' },
+      { kind: 'select', key: 'source', label: 'Productos', options: PRODUCT_SOURCES },
+      { kind: 'number', key: 'limit', label: 'Cantidad', min: 2, max: 24 },
+      { kind: 'text', key: 'buttonLabel', label: 'Texto del botón' },
+      { kind: 'link', key: 'buttonHref', label: 'Enlace del botón' },
+    ],
+    defaults: () => ({ heading: 'Novedades', source: 'new', limit: 8, buttonLabel: 'Ver todo', buttonHref: '/tienda' }),
+  },
+  {
+    id: 'collection-list',
+    group: 'products',
+    label: 'Lista de colecciones',
+    description: 'Las colecciones o las categorías de la tienda, cada una con su imagen.',
+    icon: 'Shapes',
+    fields: [
+      { kind: 'text', key: 'heading', label: 'Título' },
+      {
+        kind: 'select',
+        key: 'source',
+        label: 'Mostrar',
+        options: [
+          { label: 'Colecciones', value: 'collections' },
+          { label: 'Categorías', value: 'categories' },
+        ],
+      },
+      { kind: 'number', key: 'limit', label: 'Cantidad', min: 1, max: 12 },
+    ],
+    defaults: () => ({ heading: 'Colecciones', source: 'collections', limit: 3 }),
+  },
+  {
+    id: 'featured-product',
+    group: 'products',
+    label: 'Producto destacado',
+    description: 'Un producto con su foto grande, su precio y el botón para agregarlo al carrito.',
+    icon: 'Star',
+    fields: [
+      { kind: 'text', key: 'heading', label: 'Título' },
+      { kind: 'id', key: 'productId', label: 'Producto', hint: 'El id del producto en el catálogo; la vista previa muestra uno de muestra.' },
+    ],
+    defaults: () => ({ heading: 'El favorito de la temporada', productId: '' }),
+  },
+  {
+    id: 'newsletter',
+    group: 'other',
+    label: 'Boletín',
+    description: 'Un título, un texto y el campo para suscribirse al correo de la tienda.',
+    icon: 'Mail',
+    fields: [
+      { kind: 'text', key: 'heading', label: 'Título' },
+      { kind: 'textarea', key: 'body', label: 'Texto', hint: 'Cada línea es un párrafo.' },
+      { kind: 'text', key: 'placeholder', label: 'Texto del campo' },
+      { kind: 'text', key: 'buttonLabel', label: 'Texto del botón' },
+    ],
+    defaults: () => ({ heading: 'Únete a la lista', body: 'Novedades y descuentos, una vez al mes.', placeholder: 'Tu correo', buttonLabel: 'Suscribirme' }),
   },
 ];
 
@@ -241,6 +467,8 @@ function fieldValue(field: SectionField, value: unknown, fallback: SettingValue 
       return text(value, MAX_TEXT) ?? fallback;
     case 'textarea':
       return text(value, MAX_BODY) ?? fallback;
+    case 'id':
+      return typeof value === 'string' ? (value === '' || SECTION_ID.test(value) ? value : '') : fallback;
     case 'image':
       return safeImage(value) ?? fallback;
     case 'link':

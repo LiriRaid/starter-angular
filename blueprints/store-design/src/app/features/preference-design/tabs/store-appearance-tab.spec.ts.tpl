@@ -63,6 +63,14 @@ describe('StoreAppearanceTab', () => {
     expect(fixture.componentInstance.catalogOpen()).toBe(false);
   });
 
+  it('draws every type of section in the preview of the store', async () => {
+    await render(SECTION_TYPES.map((type, index) => createSection(type.id, `s${index}`)));
+    for (const [index, type] of SECTION_TYPES.entries()) {
+      const drawn = element().querySelector<HTMLElement>(`[data-preview-section="s${index}"]`);
+      expect(drawn?.children.length, type.id).toBeGreaterThan(0);
+    }
+  });
+
   it('expands and collapses a card with its chevron, one at a time', async () => {
     await render();
     const grid = (index: number) => cards()[index]?.querySelector('.sa-collapse-grid') as HTMLElement;

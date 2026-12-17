@@ -1,8 +1,24 @@
-import { MAX_SECTIONS, SECTION_TYPES, STORE_DESIGN_VERSION, createSection, sanitizeStoreDesign, sectionSummary, sectionType, type StoreSection } from './store-design';
+import { MAX_SECTIONS, SECTION_GROUPS, SECTION_TYPES, STORE_DESIGN_VERSION, createSection, sanitizeStoreDesign, sectionSummary, sectionType, type StoreSection } from './store-design';
 
 describe('store design contract', () => {
   it('has a closed registry of section types, each with a label, an icon and its fields', () => {
-    expect(SECTION_TYPES.map((type) => type.id)).toEqual(['text', 'carousel', 'four-images', 'two-images', 'gallery', 'catalog']);
+    expect(SECTION_TYPES.map((type) => type.id)).toEqual([
+      'text',
+      'multicolumn',
+      'timeline',
+      'carousel',
+      'image-banner',
+      'image-with-text',
+      'split-banner',
+      'two-images',
+      'four-images',
+      'gallery',
+      'catalog',
+      'product-carousel',
+      'collection-list',
+      'featured-product',
+      'newsletter',
+    ]);
     for (const type of SECTION_TYPES) {
       expect(type.label.length, type.id).toBeGreaterThan(0);
       expect(type.icon.length, type.id).toBeGreaterThan(0);
@@ -10,6 +26,37 @@ describe('store design contract', () => {
       const keys = type.fields.map((field) => field.key);
       expect(new Set(keys).size, type.id).toBe(keys.length);
     }
+  });
+
+  it('puts every type in one group of the catalog, in the order of the groups, with three kinds of text', () => {
+    expect(SECTION_GROUPS.map((group) => group.id)).toEqual(['text', 'media', 'products', 'other']);
+    for (const type of SECTION_TYPES) expect(SECTION_GROUPS.map((group) => group.id), type.id).toContain(type.group);
+    expect(SECTION_TYPES.filter((type) => type.group === 'text').map((type) => type.id)).toEqual(['text', 'multicolumn', 'timeline']);
+    const order = SECTION_TYPES.map((type) => SECTION_GROUPS.findIndex((group) => group.id === type.group));
+    expect(order).toEqual([...order].sort((a, b) => a - b));
+  });
+
+  it('gives every type defaults that already pass the contract, so a new section is saved as it is shown', () => {
+    for (const type of SECTION_TYPES) {
+      const section = createSection(type.id, 'a');
+      expect(sanitizeStoreDesign({ sections: [section] }).sections, type.id).toEqual([section]);
+      for (const field of type.fields) expect(section.settings, `${type.id}.${field.key}`).toHaveProperty(field.key);
+    }
+  });
+
+  it('clamps the darkness of a banner and keeps the position of its text among its options', () => {
+    const design = sanitizeStoreDesign({ sections: [{ id: 'a', type: 'image-banner', visible: true, settings: { overlay: 300, contentPosition: 'top-right' } }] });
+    const settings = design.sections[0]?.settings ?? {};
+    expect(settings['overlay']).toBe(80);
+    expect(settings['contentPosition']).toBe(sectionType('image-banner')?.defaults()['contentPosition']);
+  });
+
+  it('keeps the product of a featured product only when it is a valid id, or empty', () => {
+    const stored = (productId: unknown) => sanitizeStoreDesign({ sections: [{ id: 'a', type: 'featured-product', visible: true, settings: { productId } }] }).sections[0]?.settings['productId'];
+    expect(stored('bolso-cuero_01')).toBe('bolso-cuero_01');
+    expect(stored('')).toBe('');
+    expect(stored('../../admin?x=1')).toBe('');
+    expect(stored('x'.repeat(65))).toBe('');
   });
 
   it('creates a section with the defaults of its type, visible and with the id it is given', () => {
