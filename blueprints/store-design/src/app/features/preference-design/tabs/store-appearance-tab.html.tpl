@@ -104,7 +104,7 @@
       </div>
     </div>
     <div class="store-pane-scroll store-preview-stage">
-      <div class="store-preview-frame" [class.is-mobile]="device() === 'mobile'">
+      <div class="store-preview-frame sa-scroll-inset" [class.is-mobile]="device() === 'mobile'">
         <__PREFIX__-store-preview [sections]="design.sections()" [mobile]="device() === 'mobile'" />
       </div>
     </div>

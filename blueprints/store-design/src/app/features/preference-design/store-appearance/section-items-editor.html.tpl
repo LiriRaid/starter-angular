@@ -57,7 +57,7 @@
         <sa-icon name="Eye" size="14" color="var(--app-text-subtle)" />
         Vista previa de la sección
       </span>
-      <div class="store-items-frame">
+      <div class="store-items-frame sa-scroll-inset">
         <__PREFIX__-store-preview [sections]="previewSections()" />
       </div>
     </div>
