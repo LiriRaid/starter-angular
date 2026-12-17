@@ -106,6 +106,7 @@ export function sampleImage(hue: number, label: string): string {
 const ALIGNMENTS: SelectOption[] = [
   { label: 'Izquierda', value: 'left' },
   { label: 'Centro', value: 'center' },
+  { label: 'Derecha', value: 'right' },
 ];
 
 const HEIGHTS: SelectOption[] = [
@@ -477,10 +478,13 @@ const SECTION_ID = /^[A-Za-z0-9_-]{1,64}$/;
 
 const text = (value: unknown, max: number): string | undefined => (typeof value === 'string' ? value.slice(0, max) : undefined);
 
-/** `https://…` o una ruta propia (`/x`, no `//x`); las imágenes de muestra son SVG en línea. */
+/** Una foto que aún no está en un almacenamiento: su dirección solo sirve en la página que la creó. */
+export const isTemporaryImage = (value: unknown): boolean => typeof value === 'string' && /^blob:https?:\/\/[^\s]+$/i.test(value);
+
+/** `https://…` o una ruta propia (`/x`, no `//x`); las imágenes de muestra son SVG en línea y las temporales, `blob:`. */
 export function safeImage(value: unknown): string | undefined {
   if (typeof value !== 'string') return undefined;
-  if (value === '') return '';
+  if (value === '' || isTemporaryImage(value)) return value;
   if (value.startsWith('data:image/svg+xml') && value.length <= MAX_INLINE_IMAGE) return value;
   return isSafePath(value) ? value : '';
 }
@@ -547,6 +551,24 @@ function sanitizeSection(stored: unknown): StoreSection | undefined {
     if (value !== undefined) clean[field.key] = value;
   }
   return { id, type: definition.id, visible: typeof visible === 'boolean' ? visible : true, settings: clean };
+}
+
+/**
+ * El documento como se guarda: en lugar de cada foto temporal, que nadie más podría ver, la imagen que reemplazó
+ * (`replaced`, por la dirección de la foto), o ninguna.
+ */
+export function withoutTemporaryImages(design: StoreDesign, replaced: ReadonlyMap<string, string>): StoreDesign {
+  const clean = <T>(value: T): T | string => (isTemporaryImage(value) ? (replaced.get(String(value)) ?? '') : value);
+  const sections = design.sections.map((section) => ({
+    ...section,
+    settings: Object.fromEntries(
+      Object.entries(section.settings).map(([key, value]) => [
+        key,
+        Array.isArray(value) ? (value as readonly SectionItem[]).map((item) => Object.fromEntries(Object.entries(item).map(([itemKey, text]) => [itemKey, clean(text)]))) : clean(value),
+      ]),
+    ),
+  }));
+  return { ...design, sections };
 }
 
 /** Deja solo lo válido: tipos conocidos, ids únicos, campos de su tipo con valores en sus límites, y los tipos `pinned` una sola vez y primero. */

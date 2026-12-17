@@ -5,6 +5,8 @@ import { DESIGN_PREFERENCES_STORE, type DesignPreferencesDocument, type DesignPr
 import { MEDIA_UPLOADER } from '@core/media/media-uploader';
 import { createSection, sectionType, type ItemsField, type SectionItem } from '@core/store-design/store-design';
 import { StoreDesignService } from '@core/store-design/store-design.service';
+import { SaImageUpload } from '@shared/components';
+import { By } from '@angular/platform-browser';
 import { SectionFields } from './section-fields';
 import { SectionItemsEditor } from './section-items-editor';
 
@@ -48,6 +50,36 @@ describe('the items of a section', () => {
       await fixture.whenStable();
       expect(document.querySelector('[data-items-editor]')).not.toBeNull();
     });
+
+    it('changes the photo of an item from its square in the list, without opening the editor', async () => {
+      vi.stubGlobal('createImageBitmap', vi.fn(async () => ({ width: 400, height: 300, close: vi.fn() })));
+      vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue({ drawImage: vi.fn() } as unknown as RenderingContext);
+      vi.spyOn(HTMLCanvasElement.prototype, 'toBlob').mockImplementation((callback, type) => callback(new Blob(['x'], { type })));
+      TestBed.configureTestingModule({ providers: [{ provide: MEDIA_UPLOADER, useValue: { upload: async () => 'https://cdn.test/nueva.webp' } }] });
+      await setUp();
+      const fixture = TestBed.createComponent(SectionFields);
+      fixture.componentRef.setInput('section', design.sections()[0]);
+      await fixture.whenStable();
+      const squares = fixture.debugElement.queryAll(By.directive(SaImageUpload));
+      expect(squares).toHaveLength(4);
+      expect(squares[1]?.nativeElement.querySelector('button').getAttribute('aria-label')).toBe('Cambiar imagen de Categoría 2');
+
+      (squares[1]?.componentInstance as SaImageUpload).fileSelected.emit(new File(['x'], 'foto', { type: 'image/jpeg' }));
+      const images = (): (string | undefined)[] => (design.sections()[0]?.settings['items'] as readonly SectionItem[]).map((item) => item['imageUrl']);
+      await vi.waitFor(() => expect(images()[1]).toBe('https://cdn.test/nueva.webp'));
+      expect(images().filter((image) => image === 'https://cdn.test/nueva.webp')).toHaveLength(1);
+      expect(document.querySelector('[data-items-editor]')).toBeNull();
+      vi.unstubAllGlobals();
+      vi.restoreAllMocks();
+    });
+
+    it('has no square in a list without images', async () => {
+      await setUp();
+      const fixture = TestBed.createComponent(SectionFields);
+      fixture.componentRef.setInput('section', createSection('header', 'h'));
+      await fixture.whenStable();
+      expect((fixture.nativeElement as HTMLElement).querySelector('li sa-image-upload')).toBeNull();
+    });
   });
 
   it('gives an image of the section the same field as the one of an item', async () => {
@@ -57,7 +89,7 @@ describe('the items of a section', () => {
     await fixture.whenStable();
     const field = (fixture.nativeElement as HTMLElement).querySelector('[data-image-field]') as HTMLElement;
     expect(field.querySelector('label')?.textContent).toContain('Logo');
-    expect(field.textContent).toContain('Agregar imagen');
+    expect(field.querySelector('sa-image-upload button')?.getAttribute('aria-label')).toBe('Subir logo');
     expect(field.textContent).toContain('su texto alternativo');
   });
 
@@ -115,9 +147,13 @@ describe('the items of a section', () => {
       expect(captions()).toEqual(['Categoría 2', 'Categoría 1', 'Categoría 3', 'Categoría 4']);
     });
 
-    it('gives the image of an item its own field, and says once that there is no storage', async () => {
+    it('gives the image of an item its own field, and says once that a photo is not kept yet', async () => {
       await open();
       expect(cards().map((card) => card.querySelectorAll('[data-image-field]').length)).toEqual([1, 1, 1, 1]);
+      expect(document.querySelectorAll('[data-upload-notice]')).toHaveLength(0);
+      fixture.componentInstance.setItem(1, 'imageUrl', 'blob:http://localhost/a');
+      fixture.componentInstance.setItem(2, 'imageUrl', 'blob:http://localhost/b');
+      await follow();
       expect(document.querySelectorAll('[data-upload-notice]')).toHaveLength(1);
     });
 

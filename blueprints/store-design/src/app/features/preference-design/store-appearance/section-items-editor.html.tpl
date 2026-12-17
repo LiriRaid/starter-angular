@@ -32,7 +32,7 @@
 
             @for (itemField of field().fields; track itemField.key) {
               @if (itemField.kind === 'image') {
-                <__PREFIX__-image-field [inputId]="inputId(index, itemField.key)" [label]="itemField.label" [value]="item[itemField.key] ?? ''" [showNotice]="index === 0" (valueChange)="setItem(index, itemField.key, $event)" (uploadingChange)="onUploading($event)" />
+                <__PREFIX__-image-field [inputId]="inputId(index, itemField.key)" [label]="itemField.label" [value]="item[itemField.key] ?? ''" [showNotice]="index === firstTemporary()" (valueChange)="setItem(index, itemField.key, $event)" (uploadingChange)="onUploading($event)" />
               } @else {
                 <sa-input [inputId]="inputId(index, itemField.key)" [label]="itemField.label" variant="on" [value]="item[itemField.key] ?? ''" (valueChange)="setItem(index, itemField.key, $event)" />
               }

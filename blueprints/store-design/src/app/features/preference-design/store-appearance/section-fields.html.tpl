@@ -25,24 +25,24 @@
         <div class="flex flex-col gap-2">
           <div class="flex items-center justify-between gap-2">
             <span class="text-caption-1-bold text-(--app-text-color)">{{ field.label }}</span>
-            <sa-button variant="outlined" size="xsmall" icon="Edit" iconSize="14" [label]="'Editar ' + field.label.toLowerCase()" (onClick)="editing.set(field.key)" />
+            <sa-button variant="outlined" size="xsmall" icon="Edit" iconSize="14" [label]="'Editar ' + field.label.toLowerCase()" [disabled]="uploads() > 0" (onClick)="editing.set(field.key)" />
           </div>
           <ul class="flex flex-col gap-1.5">
             @for (item of items(field.key); track $index; let index = $index) {
               <li class="flex min-w-0 items-center gap-2.5 rounded-lg border border-(--app-border-color) bg-(--app-panel-muted-bg) p-1.5">
-                @if (hasImage(field)) {
-                  <span class="flex size-8 shrink-0 items-center justify-center overflow-hidden rounded-md bg-(--app-panel-bg)">
-                    @if (itemImage(field, item)) {
-                      <img class="size-full object-cover" [src]="itemImage(field, item)" alt="" />
-                    } @else {
-                      <sa-icon name="ImageOff" size="14" color="var(--app-text-subtle)" />
-                    }
-                  </span>
+                @if (imageKey(field); as key) {
+                  <__PREFIX__-image-tile size="small" [label]="'imagen de ' + itemSummary(field, item, index)" [value]="item[key] ?? ''" (valueChange)="setItem(field.key, index, key, $event)" (uploadingChange)="onUploading($event)" (failed)="setItemError(field.key, $event)" />
                 }
                 <span class="truncate text-caption-1-regular text-(--app-text-color)" data-item-summary>{{ itemSummary(field, item, index) }}</span>
               </li>
             }
           </ul>
+          @if (hasTemporaryImage(field)) {
+            <p class="text-caption-2-regular text-(--app-text-subtle)" data-upload-notice>{{ notice }}</p>
+          }
+          @if (itemErrors()[field.key]; as error) {
+            <p class="text-caption-2-regular text-(--app-error-color)" role="alert">{{ error }}</p>
+          }
           @if (editing() === field.key) {
             <__PREFIX__-section-items-editor [section]="section()" [field]="field" [visible]="true" (visibleChange)="$event || editing.set(null)" />
           }

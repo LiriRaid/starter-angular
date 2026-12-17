@@ -39,6 +39,7 @@ export const storeDesignProfile = {
     `${PAGE}/store-appearance/store-preview.ts`,
     `${PAGE}/store-appearance/section-items-editor.ts`,
     `${PAGE}/store-appearance/image-field.ts`,
+    `${PAGE}/store-appearance/image-tile.ts`,
   ],
 
   async apply({ targetDir, name, prefix }: StoreDesignProject): Promise<void> {

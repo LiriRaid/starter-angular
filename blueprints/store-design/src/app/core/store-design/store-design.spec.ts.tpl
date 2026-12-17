@@ -102,6 +102,12 @@ describe('store design contract', () => {
     expect(settings['source']).toBe(sectionType('catalog')?.defaults()['source']);
   });
 
+  it('aligns a text to the left, the centre or the right', () => {
+    const alignment = (value: string): unknown => sanitizeStoreDesign({ sections: [{ id: 'a', type: 'text', settings: { alignment: value } }] }).sections[0]?.settings['alignment'];
+    expect(['left', 'center', 'right'].map(alignment)).toEqual(['left', 'center', 'right']);
+    expect(alignment('justify')).toBe('center');
+  });
+
   it('accepts only safe addresses for images and links', () => {
     const design = sanitizeStoreDesign({
       sections: [
