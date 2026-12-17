@@ -3,6 +3,7 @@ import { TestBed } from '@angular/core/testing';
 import { DesignPreferencesService, type DesignPreferences } from '@core/design-preferences/design-preferences.service';
 import { DESIGN_PREFERENCES_STORE, type DesignPreferencesDocument, type DesignPreferencesStore } from '@core/design-preferences/design-preferences.store';
 import { ENABLED_LAYOUT_MODES, LAYOUT_MODES } from '@core/design-preferences/layout-modes';
+import { ThemePaletteService } from '@core/design-preferences/theme-palette.service';
 import { PreferenceDesign } from './preference-design';
 
 class FakeStore implements DesignPreferencesStore {
@@ -165,6 +166,24 @@ describe('PreferenceDesign', () => {
     expect(service.preferences()).toMatchObject({ fontSize: 'normal', animations: false });
     expect(store.saves.at(-1)).toMatchObject({ fontSize: 'normal', animations: true });
     expect(service.hasChanges()).toBe(true);
+  }, SLOW_RENDER_MS);
+
+  it('asks before the reset of the theme deletes the added colours', async () => {
+    const fixture = await render();
+    const palette = TestBed.inject(ThemePaletteService);
+    fixture.componentInstance.activeTab.set('theme');
+    palette.add('primary', 'Dorado', '#d4b072');
+    await fixture.whenStable();
+    await fixture.componentInstance.askReset();
+    expect(fixture.componentInstance.confirmingReset()).toBe(true);
+    expect(palette.addedCount()).toBe(1);
+    expect(store.saves).toHaveLength(0);
+    await fixture.componentInstance.reset();
+    expect(fixture.componentInstance.confirmingReset()).toBe(false);
+    expect(palette.addedCount()).toBe(0);
+    expect(store.saves).toHaveLength(1);
+    await fixture.componentInstance.askReset();
+    expect(store.saves).toHaveLength(2);
   }, SLOW_RENDER_MS);
 
   it('says which tab the reset button is for, and keeps the buttons out of what scrolls', async () => {

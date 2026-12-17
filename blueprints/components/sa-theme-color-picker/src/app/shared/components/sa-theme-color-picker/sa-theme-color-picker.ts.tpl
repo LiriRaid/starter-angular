@@ -1,7 +1,7 @@
 import { DOCUMENT } from '@angular/common';
 import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, TemplateRef, ViewEncapsulation, computed, inject, input, signal, viewChild } from '@angular/core';
 
-import { PRIMARY_COLORS, SURFACE_COLORS } from '@core/theme/theme-palettes';
+import { readableOn } from '@core/theme/theme-palette';
 import { ThemeService } from '@core/theme/theme.service';
 import { isAnchorOutOfView, visibleBounds } from '@shared/utils/panel-placement';
 import { addNativeOverlayListeners, isEventInsideOverlay, NativeOverlayScheduler, removeNativeOverlayListeners, resolveOverlayTriggerElement } from '../../utils/native-overlay-dismiss';
@@ -36,8 +36,11 @@ export class SaThemeColorPicker {
   readonly triggerTooltipStyleClass = input('');
   readonly triggerTooltipDelay = input(300);
 
-  protected readonly primaryColors = PRIMARY_COLORS;
-  protected readonly surfaceColors = SURFACE_COLORS;
+  protected readonly primaryColors = this.themeService.primaryColors;
+  protected readonly surfaceColors = this.themeService.surfaceColors;
+
+  /** La marca de un color agregado, que puede ser claro: la que se ve sobre él. */
+  protected readonly checkColor = (hex: string): string => readableOn(hex);
 
   protected readonly currentPrimaryKey = this.themeService.primaryColorKey;
   protected readonly currentSurfaceKey = this.themeService.surfaceColorKey;

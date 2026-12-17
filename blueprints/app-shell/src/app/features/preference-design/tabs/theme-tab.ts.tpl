@@ -1,18 +1,28 @@
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 
-import { PRIMARY_COLORS, SURFACE_COLORS } from '@core/theme/theme-palettes';
+import type { PaletteGroup } from '@core/theme/theme-palette';
 import { ThemeService } from '@core/theme/theme.service';
+import { SaButton } from '@shared/components';
+import { PaletteEditor } from './palette-editor';
 import { ColorSwatches, ModeSwitch } from './theme-controls';
 
+/**
+ * El tema: cada quien elige su color, su superficie y su modo, que se guardan en su navegador. Qué colores se ofrecen es la
+ * paleta de la plataforma, que se abre desde cada fila y se guarda con "Guardar cambios".
+ */
 @Component({
   selector: '__PREFIX__-theme-tab',
-  imports: [ColorSwatches, ModeSwitch],
+  imports: [ColorSwatches, ModeSwitch, PaletteEditor, SaButton],
   templateUrl: './theme-tab.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ThemeTab {
   readonly themeService = inject(ThemeService);
 
-  readonly primaryColors = PRIMARY_COLORS;
-  readonly surfaceColors = SURFACE_COLORS;
+  /** El grupo cuya paleta está abierta; uno a la vez. */
+  readonly editing = signal<PaletteGroup | null>(null);
+
+  toggleEditor(group: PaletteGroup): void {
+    this.editing.update((open) => (open === group ? null : group));
+  }
 }

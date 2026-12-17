@@ -3,6 +3,8 @@ export interface ThemeColor {
   label: string;
   swatch: string;
   palette: Record<string, string>;
+  /** Lo agregó alguien a la paleta: no viene con la aplicación. */
+  custom?: boolean;
 }
 
 export const PRIMARY_COLORS: ThemeColor[] = [

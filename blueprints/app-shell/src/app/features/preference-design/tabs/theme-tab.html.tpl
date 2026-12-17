@@ -1,17 +1,29 @@
 <div class="flex flex-col gap-6">
   <header>
     <h2 class="text-body-2-bold text-(--app-text-color)">Personalización de tema</h2>
-    <p class="text-caption-2-regular text-(--app-text-subtle)">Cambios de color y de modo global. El tema y los colores se guardan al elegirlos.</p>
+    <p class="text-caption-2-regular text-(--app-text-subtle)">El color y el modo se guardan al elegirlos. Los colores que se ofrecen se agregan, se apagan y se borran en «Editar colores», y se guardan con «Guardar cambios».</p>
   </header>
 
   <section class="flex flex-col gap-2">
-    <span class="text-caption-1-semibold text-(--app-text-color)">Color principal</span>
-    <__PREFIX__-color-swatches [colors]="primaryColors" [current]="themeService.primaryColorKey()" label="Color principal" (chosen)="themeService.applyColor($event)" />
+    <div class="flex items-center justify-between gap-3">
+      <span class="text-caption-1-semibold text-(--app-text-color)">Color principal</span>
+      <sa-button variant="outlined" size="xsmall" [icon]="editing() === 'primary' ? 'Check' : 'Palette'" iconSize="14" [label]="editing() === 'primary' ? 'Listo' : 'Editar colores'" ariaLabel="Editar los colores de Color principal" [ariaExpanded]="editing() === 'primary'" (onClick)="toggleEditor('primary')" />
+    </div>
+    <__PREFIX__-color-swatches [colors]="themeService.primaryColors()" [current]="themeService.primaryColorKey()" label="Color principal" (chosen)="themeService.applyColor($event)" />
+    @if (editing() === 'primary') {
+      <__PREFIX__-palette-editor group="primary" />
+    }
   </section>
 
   <section class="flex flex-col gap-2 border-t border-(--app-border-color) pt-4">
-    <span class="text-caption-1-semibold text-(--app-text-color)">Superficie</span>
-    <__PREFIX__-color-swatches [colors]="surfaceColors" [current]="themeService.surfaceColorKey()" label="Superficie" itemLabel="Superficie" (chosen)="themeService.applySurface($event)" />
+    <div class="flex items-center justify-between gap-3">
+      <span class="text-caption-1-semibold text-(--app-text-color)">Superficie</span>
+      <sa-button variant="outlined" size="xsmall" [icon]="editing() === 'surface' ? 'Check' : 'Palette'" iconSize="14" [label]="editing() === 'surface' ? 'Listo' : 'Editar colores'" ariaLabel="Editar los colores de Superficie" [ariaExpanded]="editing() === 'surface'" (onClick)="toggleEditor('surface')" />
+    </div>
+    <__PREFIX__-color-swatches [colors]="themeService.surfaceColors()" [current]="themeService.surfaceColorKey()" label="Superficie" itemLabel="Superficie" (chosen)="themeService.applySurface($event)" />
+    @if (editing() === 'surface') {
+      <__PREFIX__-palette-editor group="surface" />
+    }
   </section>
 
   <section class="flex items-center justify-between gap-3 border-t border-(--app-border-color) pt-4">
