@@ -14,8 +14,9 @@
     align-items: center;
   }
 
+  /* Vacío mide lo mismo que un campo de una selección (40px); crece solo cuando las opciones elegidas ocupan más de una fila. */
   sa-select .sa-select-field--multi {
-    min-height: 50px;
+    min-height: 40px;
     align-items: stretch;
   }
 
@@ -81,11 +82,16 @@
     padding: 0.625rem 1rem;
   }
 
+  /* Vacío mide lo mismo que un campo de una selección (2.5rem); al elegir opciones, las fichas lo hacen crecer. */
   sa-select .sa-select-field--multi .sa-select-field-label {
     display: flex;
-    min-height: 50px;
+    min-height: 2.5rem;
     padding: 10px 16px;
     overflow: visible;
+  }
+
+  sa-select .sa-select-field--multi .sa-select-search-input {
+    padding-block: 0;
   }
 
   sa-select .sa-select-field-label-container {
