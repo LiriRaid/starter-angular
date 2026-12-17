@@ -48,10 +48,13 @@
           }
         </div>
       }
+      @case ('image') {
+        <__PREFIX__-image-field [inputId]="inputId(field.key)" [label]="field.label" [hint]="field.hint" [value]="text(field.key)" (valueChange)="set(field.key, $event)" />
+      }
       @default {
         <div class="flex flex-col gap-1">
           <sa-input [inputId]="inputId(field.key)" [label]="field.label" variant="on" [value]="text(field.key)" (valueChange)="set(field.key, $event)" />
-          @if (field.kind !== 'image' && field.hint) {
+          @if (field.hint) {
             <span class="text-caption-2-regular text-(--app-text-subtle)">{{ field.hint }}</span>
           }
         </div>

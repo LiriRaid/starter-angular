@@ -2,6 +2,7 @@ import { signal } from '@angular/core';
 import { TestBed, type ComponentFixture } from '@angular/core/testing';
 import { DesignPreferencesService } from '@core/design-preferences/design-preferences.service';
 import { DESIGN_PREFERENCES_STORE, type DesignPreferencesDocument, type DesignPreferencesStore } from '@core/design-preferences/design-preferences.store';
+import { MEDIA_UPLOADER } from '@core/media/media-uploader';
 import { createSection, sectionType, type ItemsField, type SectionItem } from '@core/store-design/store-design';
 import { StoreDesignService } from '@core/store-design/store-design.service';
 import { SectionFields } from './section-fields';
@@ -47,6 +48,17 @@ describe('the items of a section', () => {
       await fixture.whenStable();
       expect(document.querySelector('[data-items-editor]')).not.toBeNull();
     });
+  });
+
+  it('gives an image of the section the same field as the one of an item', async () => {
+    await setUp();
+    const fixture = TestBed.createComponent(SectionFields);
+    fixture.componentRef.setInput('section', createSection('header', 'h'));
+    await fixture.whenStable();
+    const field = (fixture.nativeElement as HTMLElement).querySelector('[data-image-field]') as HTMLElement;
+    expect(field.querySelector('label')?.textContent).toContain('Logo');
+    expect(field.textContent).toContain('Agregar imagen');
+    expect(field.textContent).toContain('su texto alternativo');
   });
 
   describe('SectionItemsEditor', () => {
@@ -103,6 +115,27 @@ describe('the items of a section', () => {
       expect(captions()).toEqual(['Categoría 2', 'Categoría 1', 'Categoría 3', 'Categoría 4']);
     });
 
+    it('gives the image of an item its own field, and says once that there is no storage', async () => {
+      await open();
+      expect(cards().map((card) => card.querySelectorAll('[data-image-field]').length)).toEqual([1, 1, 1, 1]);
+      expect(document.querySelectorAll('[data-upload-notice]')).toHaveLength(1);
+    });
+
+    it('keeps the items in their place while a photo uploads, so it lands on its own', async () => {
+      TestBed.configureTestingModule({ providers: [{ provide: MEDIA_UPLOADER, useValue: { upload: async () => '' } }] });
+      await open(1, itemsField('carousel', 'slides'));
+      const blocked = (): boolean[] => Array.from(document.querySelectorAll<HTMLButtonElement>('.store-section-grip, [aria-label^="Quitar diapositiva"]')).map((button) => button.disabled);
+      expect(blocked()).toEqual([false, false, false, false]);
+      fixture.componentInstance.onUploading(true);
+      await fixture.whenStable();
+      expect(blocked()).toEqual([true, true, true, true]);
+      document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+      expect(fixture.componentInstance.visible()).toBe(true);
+      fixture.componentInstance.onUploading(false);
+      await fixture.whenStable();
+      expect(blocked()).toEqual([false, false, false, false]);
+    });
+
     it('edits a field of an item', async () => {
       await open();
       fixture.componentInstance.setItem(1, 'caption', 'Bolsos');
@@ -121,7 +154,7 @@ describe('the items of a section', () => {
       editor.removeItem(0);
       await follow();
       expect(cards()).toHaveLength(1);
-      expect(Array.from(cards()[0]?.querySelectorAll('button') ?? []).some((button) => button.getAttribute('aria-label')?.startsWith('Quitar'))).toBe(false);
+      expect(Array.from(cards()[0]?.querySelectorAll('button') ?? []).some((button) => button.getAttribute('aria-label')?.startsWith('Quitar diapositiva'))).toBe(false);
     });
   });
 });

@@ -478,7 +478,7 @@ const SECTION_ID = /^[A-Za-z0-9_-]{1,64}$/;
 const text = (value: unknown, max: number): string | undefined => (typeof value === 'string' ? value.slice(0, max) : undefined);
 
 /** `https://…` o una ruta propia (`/x`, no `//x`); las imágenes de muestra son SVG en línea. */
-function safeImage(value: unknown): string | undefined {
+export function safeImage(value: unknown): string | undefined {
   if (typeof value !== 'string') return undefined;
   if (value === '') return '';
   if (value.startsWith('data:image/svg+xml') && value.length <= MAX_INLINE_IMAGE) return value;
