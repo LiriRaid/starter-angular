@@ -29,6 +29,7 @@ export const SHELL_COMPONENTS: readonly string[] = [
   'avatar',
   'theme-color-picker',
   'toast',
+  'modal',
 ];
 
 /** The example pages that give the navigation something to show: `home` already exists. */

@@ -184,6 +184,8 @@ describe('design base', () => {
       'src/app/core/theme/theme.service.ts',
       'src/app/core/theme/theme.service.spec.ts',
       'src/app/core/theme/theme-palettes.ts',
+      'src/app/core/theme/theme-palette.ts',
+      'src/app/core/theme/theme-palette.initial.ts',
       'src/app/core/theme/theme-preferences.storage.ts',
       'src/app/core/theme/theme.initializer.ts',
     ]) {

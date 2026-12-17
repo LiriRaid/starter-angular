@@ -191,7 +191,7 @@ sa-theme-color-picker .theme-picker-trigger.sa-btn sa-icon * {
 }
 
 .color-swatch .check {
-  color: white;
+  color: var(--check, white);
   line-height: 1;
   text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
 }

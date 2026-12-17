@@ -34,8 +34,16 @@
       } @else if (designPreferences.hasChanges()) {
         <span class="mr-auto text-caption-2-regular text-(--app-text-subtle)">Hay cambios sin guardar. Al guardar valen para toda la plataforma y los demás usuarios recibirán un aviso para recargar.</span>
       }
-      <sa-button variant="outlined" size="medium" icon="Refresh" iconSize="16" label="Restablecer" [ariaLabel]="'Restablecer ' + activeLabel()" (onClick)="reset()" />
+      <sa-button variant="outlined" size="medium" icon="Refresh" iconSize="16" label="Restablecer" [ariaLabel]="'Restablecer ' + activeLabel()" (onClick)="askReset()" />
       <sa-button size="medium" icon="CheckCircle" iconSize="16" label="Guardar cambios" [disabled]="!designPreferences.hasChanges() || !designPreferences.canSave()" (onClick)="save()" />
     </footer>
   </div>
 </section>
+
+<sa-modal [(visible)]="confirmingReset" title="Restablecer el tema" width="min(92vw, 28rem)" showFooter>
+  <p class="text-caption-1-regular text-(--app-text-color)">{{ addedColors() === 1 ? 'Se borrará el color que agregaste' : 'Se borrarán los ' + addedColors() + ' colores que agregaste' }} y todos los de la aplicación volverán a estar encendidos. Se guarda al momento para toda la plataforma y no se puede deshacer.</p>
+  <div modal-footer class="flex flex-wrap justify-end gap-2">
+    <sa-button variant="outlined" size="small" label="Cancelar" (onClick)="confirmingReset.set(false)" />
+    <sa-button severity="danger" size="small" label="Borrar y restablecer" (onClick)="reset()" />
+  </div>
+</sa-modal>

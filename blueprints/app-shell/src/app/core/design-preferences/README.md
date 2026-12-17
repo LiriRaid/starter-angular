@@ -14,6 +14,7 @@ render by `provideDesignPreferences()` in `app.config.ts`.
 | `showBreadcrumb`    | the breadcrumb of the header                                   | read by the header                                               |
 | `animations`        | transitions and animations                                     | `data-animations` attribute on `html`                            |
 | `componentDefaults` | the default of each `sa-` component (size, severity, variant…) | `ComponentDefaultsService` (`core/component-defaults`)           |
+| `palette`           | the colours on offer: which are on and the added ones          | `ThemePaletteService`, which tells `ThemeService` (`core/theme`) |
 
 The variables are consumed by `src/styles/features/design-preferences-styles.css`.
 
