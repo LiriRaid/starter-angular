@@ -58,9 +58,12 @@ provideDesignPreferences({
 
 Or your own: `store: () => inject(MyDesignStore)` with any class that implements the interfaces.
 
-"Restablecer" brings back the defaults, also the theme and the colours, and saves them when the store allows it.
+"Restablecer" brings back the defaults of the open tab only, and saves just that when the store allows it: the unsaved
+changes of the other tabs stay on screen. `DESIGN_SCOPES` says which preferences each tab covers; the tab of the theme
+brings back the theme and the colours. `reset()` without a tab brings back everything.
 The theme (light or dark) and the colours are stored by `ThemeService` (`core/theme`) in the browser as soon as they
 change; they are not part of the document of the platform.
 
-To add a preference: add it to `DesignPreferences` and its defaults, validate it in `sanitize()`, apply it in
-`apply()`, and give it a control in the page.
+To add a preference: add it to `DesignPreferences` and its defaults, to the tab that edits it in `DESIGN_SCOPES`,
+validate it in `sanitize()`, apply it in `apply()`, and give it a control in the page. A service that keeps a part of
+the document (`DesignDocumentPart`) names its tab in `scope`.

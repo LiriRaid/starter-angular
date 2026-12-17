@@ -34,7 +34,7 @@
       } @else if (designPreferences.hasChanges()) {
         <span class="mr-auto text-caption-2-regular text-(--app-text-subtle)">Hay cambios sin guardar. Al guardar valen para toda la plataforma y los demás usuarios recibirán un aviso para recargar.</span>
       }
-      <sa-button variant="outlined" size="medium" icon="Refresh" iconSize="16" label="Restablecer" (onClick)="reset()" />
+      <sa-button variant="outlined" size="medium" icon="Refresh" iconSize="16" label="Restablecer" [ariaLabel]="'Restablecer ' + activeLabel()" (onClick)="reset()" />
       <sa-button size="medium" icon="CheckCircle" iconSize="16" label="Guardar cambios" [disabled]="!designPreferences.hasChanges() || !designPreferences.canSave()" (onClick)="save()" />
     </footer>
   </div>

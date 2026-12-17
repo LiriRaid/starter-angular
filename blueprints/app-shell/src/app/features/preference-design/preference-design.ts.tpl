@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 
 import { DesignPreferencesService } from '@core/design-preferences/design-preferences.service';
 import { SaButton, SaTabs, type SaTab } from '@shared/components';
@@ -9,7 +9,8 @@ import { UiTab } from './tabs/ui-tab';
 
 /**
  * Preferencias de diseño (ADR-0010): una página, no un drawer. Cada pestaña cambia el diseño en
- * tiempo real; "Guardar cambios" lo conserva al recargar y "Restablecer" vuelve a los valores de fábrica.
+ * tiempo real; "Guardar cambios" lo conserva al recargar y "Restablecer" devuelve a fábrica, y guarda, solo lo de la
+ * pestaña abierta. La página llena el alto que deja el layout: la pestaña hace scroll y los botones quedan abajo.
  */
 @Component({
   selector: '__PREFIX__-preference-design',
@@ -29,12 +30,13 @@ export class PreferenceDesign {
   ];
 
   readonly activeTab = signal('appearance');
+  readonly activeLabel = computed(() => this.tabs.find((tab) => tab.id === this.activeTab())?.label ?? '');
 
   save(): Promise<void> {
     return this.designPreferences.save();
   }
 
   reset(): Promise<void> {
-    return this.designPreferences.reset();
+    return this.designPreferences.reset(this.activeTab());
   }
 }

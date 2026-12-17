@@ -39,10 +39,12 @@ export const DEFAULT_DESIGN_PREFERENCES: DesignPreferences = {
 /**
  * Una parte del documento que lleva otro servicio bajo su propia clave (las secciones de la tienda, por ejemplo).
  * Se registra al inyectarse: recibe lo guardado en su clave, cuenta para "Hay cambios sin guardar", se guarda en el
- * mismo documento y vuelve a lo de fábrica con "Restablecer".
+ * mismo documento y vuelve a lo de fábrica con el "Restablecer" de su pestaña (`scope`).
  */
 export interface DesignDocumentPart {
   readonly key: string;
+  /** La pestaña de la página de preferencias que la edita: su "Restablecer" la incluye. */
+  readonly scope?: string;
   /** Lo guardado bajo su clave, sin validar, o `undefined` si el documento no la tiene. */
   load(stored: unknown): void;
   value(): unknown;
@@ -50,6 +52,14 @@ export interface DesignDocumentPart {
   markSaved(): void;
   reset(): void;
 }
+
+/** Lo que edita cada pestaña de la página de preferencias, y por lo tanto lo que devuelve a fábrica su "Restablecer". */
+export const DESIGN_SCOPES: Readonly<Record<string, readonly (keyof DesignPreferences)[]>> = {
+  appearance: ['layout'],
+  theme: [],
+  ui: ['buttonSize', 'radius', 'density', 'fontSize', 'componentDefaults'],
+  other: ['showBreadcrumb', 'animations'],
+};
 
 /** Cada token es un multiplicador de la variable CSS que lo aplica (ver `design-preferences-styles.css`). */
 export const RADIUS_SCALE: Record<UiRadius, number> = { sharp: 0.25, soft: 0.6, default: 1, rounded: 1.6 };
@@ -159,19 +169,31 @@ export class DesignPreferencesService {
   /** Guarda lo que se ve ahora para toda la plataforma; los demás reciben el aviso de que el diseño cambió. */
   async save(): Promise<void> {
     if (!this.canSave()) return;
-    this.saving = this.persist(this.preferences());
+    this.saving = this.persist(this.preferences(), this.parts());
     await this.saving;
   }
 
-  /** Vuelve a los valores de fábrica, también el tema y los colores; si el store lo permite, los guarda. */
-  async reset(): Promise<void> {
-    this.preferences.set(DEFAULT_DESIGN_PREFERENCES);
-    this.apply(DEFAULT_DESIGN_PREFERENCES);
-    this.themeService.setMode('light');
-    this.themeService.applyColor(DEFAULT_PRIMARY_COLOR_KEY);
-    this.themeService.applySurface(DEFAULT_SURFACE_COLOR_KEY);
-    for (const part of this.parts()) part.reset();
-    await this.save();
+  /**
+   * Vuelve a los valores de fábrica lo de una pestaña (`DESIGN_SCOPES`, el tema en `theme` y las partes con ese `scope`);
+   * sin `scope`, todo. Si el store lo permite lo guarda, y solo eso: los cambios sin guardar de las otras pestañas
+   * siguen en pantalla y sin guardar.
+   */
+  async reset(scope?: string): Promise<void> {
+    const keys = scope === undefined ? (Object.keys(DEFAULT_DESIGN_PREFERENCES) as (keyof DesignPreferences)[]) : (DESIGN_SCOPES[scope] ?? []);
+    const parts = this.parts().filter((part) => scope === undefined || part.scope === scope);
+    const defaults = Object.fromEntries(keys.map((key) => [key, DEFAULT_DESIGN_PREFERENCES[key]])) as Partial<DesignPreferences>;
+    this.preferences.update((current) => ({ ...current, ...defaults }));
+    this.apply(this.preferences());
+    if (scope === undefined || scope === 'theme') {
+      this.themeService.setMode('light');
+      this.themeService.applyColor(DEFAULT_PRIMARY_COLOR_KEY);
+      this.themeService.applySurface(DEFAULT_SURFACE_COLOR_KEY);
+    }
+    for (const part of parts) part.reset();
+    if (!this.canSave() || (keys.length === 0 && parts.length === 0)) return;
+    // Un guardado en curso termina antes: lo que se restablece se suma a lo que él dejó guardado.
+    this.saving = this.saving.then(() => this.persist({ ...this.saved(), ...defaults }, parts));
+    await this.saving;
   }
 
   /** Recarga la página para ver el diseño nuevo. */
@@ -191,9 +213,9 @@ export class DesignPreferencesService {
     }
   }
 
-  private async persist(preferences: DesignPreferences): Promise<void> {
+  /** Guarda estas preferencias y el valor de estas partes; las demás partes quedan como están guardadas. */
+  private async persist(preferences: DesignPreferences, parts: readonly DesignDocumentPart[]): Promise<void> {
     try {
-      const parts = this.parts();
       const document = { ...this.stored, ...preferences, ...Object.fromEntries(parts.map((part) => [part.key, part.value()])) };
       const saved = await this.store.save(document);
       this.version = saved.version;

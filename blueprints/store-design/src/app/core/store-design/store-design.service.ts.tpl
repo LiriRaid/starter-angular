@@ -8,11 +8,12 @@ const newId = (): string => (globalThis.crypto?.randomUUID?.() ?? `s${Date.now()
 
 /**
  * Las secciones de la portada de la tienda mientras se editan. Viven en el mismo documento que las preferencias de
- * diseño, bajo `storeDesign`: "Guardar cambios" las guarda con todo lo demás y "Restablecer" las vacía.
+ * diseño, bajo `storeDesign`: "Guardar cambios" las guarda con todo lo demás y el "Restablecer" de su pestaña las vacía.
  */
 @Injectable({ providedIn: 'root' })
 export class StoreDesignService implements DesignDocumentPart {
   readonly key = 'storeDesign';
+  readonly scope = 'store-appearance';
 
   private readonly draft = signal<StoreDesign>(EMPTY);
   private saved: StoreDesign = EMPTY;
