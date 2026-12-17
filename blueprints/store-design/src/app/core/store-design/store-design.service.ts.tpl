@@ -1,6 +1,6 @@
-import { Injectable, inject, signal } from '@angular/core';
+import { Injectable, computed, inject, signal } from '@angular/core';
 import { DesignPreferencesService, type DesignDocumentPart } from '@core/design-preferences/design-preferences.service';
-import { createSection, sanitizeStoreDesign, type SectionSettings, type SectionTypeId, type StoreDesign, type StoreSection } from './store-design';
+import { MAX_SECTIONS, createSection, sanitizeStoreDesign, sectionType, type SectionSettings, type SectionTypeId, type StoreDesign, type StoreSection } from './store-design';
 
 const EMPTY: StoreDesign = sanitizeStoreDesign(undefined);
 
@@ -19,6 +19,8 @@ export class StoreDesignService implements DesignDocumentPart {
   private saved: StoreDesign = EMPTY;
 
   readonly sections = () => this.draft().sections;
+  /** La portada llegó a su límite: no se agrega ni se duplica nada, para no perder la última sección. */
+  readonly isFull = computed(() => this.sections().length >= MAX_SECTIONS);
   /** La sección abierta en su tarjeta; una a la vez. */
   readonly openId = signal<string | null>(null);
 
@@ -48,17 +50,31 @@ export class StoreDesignService implements DesignDocumentPart {
     this.openId.set(null);
   }
 
-  add(type: SectionTypeId): StoreSection {
+  /** La sección que ya hay de un tipo que solo admite una (`pinned`), o ninguna. */
+  pinnedOf(type: SectionTypeId): StoreSection | undefined {
+    return sectionType(type)?.pinned ? this.sections().find((section) => section.type === type) : undefined;
+  }
+
+  /** Agrega una sección al final y la abre; de un tipo que solo admite una, abre la que ya hay. En el límite no agrega nada. */
+  add(type: SectionTypeId): StoreSection | undefined {
+    const existing = this.pinnedOf(type);
+    if (existing) {
+      this.openId.set(existing.id);
+      return existing;
+    }
+    if (this.isFull()) return undefined;
     const section = createSection(type, newId());
     this.write([...this.sections(), section]);
     this.openId.set(section.id);
     return section;
   }
 
-  duplicate(id: string): StoreSection {
+  duplicate(id: string): StoreSection | undefined {
     const index = this.sections().findIndex((section) => section.id === id);
     const original = this.sections()[index];
     if (!original) throw new Error(`No section "${id}".`);
+    if (this.pinnedOf(original.type)) return original;
+    if (this.isFull()) return undefined;
     const copy: StoreSection = { ...structuredClone(original), id: newId() };
     const next = [...this.sections()];
     next.splice(index + 1, 0, copy);

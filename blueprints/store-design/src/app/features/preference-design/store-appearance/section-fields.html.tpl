@@ -30,13 +30,15 @@
           <ul class="flex flex-col gap-1.5">
             @for (item of items(field.key); track $index; let index = $index) {
               <li class="flex min-w-0 items-center gap-2.5 rounded-lg border border-(--app-border-color) bg-(--app-panel-muted-bg) p-1.5">
-                <span class="flex size-8 shrink-0 items-center justify-center overflow-hidden rounded-md bg-(--app-panel-bg)">
-                  @if (itemImage(field, item)) {
-                    <img class="size-full object-cover" [src]="itemImage(field, item)" alt="" />
-                  } @else {
-                    <sa-icon name="ImageOff" size="14" color="var(--app-text-subtle)" />
-                  }
-                </span>
+                @if (hasImage(field)) {
+                  <span class="flex size-8 shrink-0 items-center justify-center overflow-hidden rounded-md bg-(--app-panel-bg)">
+                    @if (itemImage(field, item)) {
+                      <img class="size-full object-cover" [src]="itemImage(field, item)" alt="" />
+                    } @else {
+                      <sa-icon name="ImageOff" size="14" color="var(--app-text-subtle)" />
+                    }
+                  </span>
+                }
                 <span class="truncate text-caption-1-regular text-(--app-text-color)" data-item-summary>{{ itemSummary(field, item, index) }}</span>
               </li>
             }

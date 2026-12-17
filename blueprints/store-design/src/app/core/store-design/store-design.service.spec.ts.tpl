@@ -2,7 +2,7 @@ import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { DesignPreferencesService, type DesignPreferences } from '@core/design-preferences/design-preferences.service';
 import { DESIGN_PREFERENCES_STORE, type DesignPreferencesDocument, type DesignPreferencesStore } from '@core/design-preferences/design-preferences.store';
-import { createSection } from './store-design';
+import { MAX_SECTIONS, createSection } from './store-design';
 import { StoreDesignService } from './store-design.service';
 
 class FakeStore implements DesignPreferencesStore {
@@ -45,9 +45,9 @@ describe('StoreDesignService', () => {
   it('adds a section of a type at the end and opens it', async () => {
     const service = await start();
     const added = service.add('carousel');
-    expect(service.sections().at(-1)?.id).toBe(added.id);
+    expect(service.sections().at(-1)?.id).toBe(added?.id);
     expect(service.sections().at(-1)?.type).toBe('carousel');
-    expect(service.openId()).toBe(added.id);
+    expect(service.openId()).toBe(added?.id);
     expect(preferences.hasChanges()).toBe(true);
   });
 
@@ -56,11 +56,33 @@ describe('StoreDesignService', () => {
     service.reorder(['c', 'a', 'b']);
     expect(ids(service)).toEqual(['c', 'a', 'b']);
     const copy = service.duplicate('a');
-    expect(ids(service)).toEqual(['c', 'a', copy.id, 'b']);
+    expect(ids(service)).toEqual(['c', 'a', copy?.id, 'b']);
     service.toggleVisible('b');
     expect(service.sections().find((section) => section.id === 'b')?.visible).toBe(false);
     service.remove('c');
-    expect(ids(service)).toEqual(['a', copy.id, 'b']);
+    expect(ids(service)).toEqual(['a', copy?.id, 'b']);
+  });
+
+  it('has one header at most, always first: adding it again opens it, and it is not duplicated nor moved', async () => {
+    const service = await start({ version: 'v0', preferences: { storeDesign: { sections: [createSection('text', 'a')] } } });
+    const header = service.add('header');
+    expect(ids(service)).toEqual([header?.id, 'a']);
+    service.openId.set(null);
+    expect(service.add('header')?.id).toBe(header?.id);
+    expect(service.openId()).toBe(header?.id);
+    expect(service.duplicate(String(header?.id))?.id).toBe(header?.id);
+    service.reorder(['a', String(header?.id)]);
+    expect(ids(service)).toEqual([header?.id, 'a']);
+  });
+
+  it('adds and duplicates nothing at the limit, instead of dropping the last section', async () => {
+    const sections = Array.from({ length: MAX_SECTIONS }, (_, index) => createSection('text', `s${index}`));
+    const service = await start({ version: 'v0', preferences: { storeDesign: { sections } } });
+    const before = ids(service);
+    expect(service.isFull()).toBe(true);
+    expect(service.add('header')).toBeUndefined();
+    expect(service.duplicate('s0')).toBeUndefined();
+    expect(ids(service)).toEqual(before);
   });
 
   it('ignores an order that does not have the same sections', async () => {

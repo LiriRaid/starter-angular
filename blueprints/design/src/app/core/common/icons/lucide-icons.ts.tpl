@@ -254,6 +254,7 @@ const SaLucideIcons = {
   List: LucideList,
   ListOrdered: LucideListOrdered,
   LayoutGrid: LucideLayoutGrid,
+  LayoutPanelTop: LucideLayoutPanelTop,
   Location: LucideMapPin,
   Lock: LucideLock,
   LockOpen: LucideLockOpen,

@@ -1,7 +1,19 @@
 <div class="store-preview" [class.is-mobile]="mobile()">
   @for (section of visible(); track section.id) {
-    <section class="store-preview-section" [attr.data-preview-section]="section.id">
+    <section class="store-preview-section" [class.is-header]="section.type === 'header'" [attr.data-preview-section]="section.id">
       @switch (section.type) {
+        @case ('header') {
+          <sa-site-header
+            class="store-preview-header"
+            [brand]="text(section, 'brand')"
+            [logoUrl]="text(section, 'logoUrl') || undefined"
+            [links]="headerLinks(section)"
+            [actions]="headerActions(section)"
+            [mode]="text(section, 'mode') === 'fixed' ? 'fixed' : 'pill'"
+            ariaLabel="Navegación de la tienda"
+            (navigate)="$event.event.preventDefault()"
+          />
+        }
         @case ('text') {
           <div class="store-preview-text" [class.is-centered]="text(section, 'alignment') === 'center'">
             @if (text(section, 'eyebrow')) {

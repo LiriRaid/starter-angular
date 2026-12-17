@@ -20,13 +20,14 @@
         @for (section of design.sections(); track section.id) {
           @let open = design.openId() === section.id;
           @let type = typeOf(section);
+          @let pinned = type?.pinned === true;
           <div
             class="store-section-slot relative flex min-w-0"
             [attr.data-section-id]="section.id"
             [class.is-dragging]="drag.draggingId() === section.id"
             [draggable]="drag.armedId() === section.id"
             (dragstart)="onDragStart(section.id, $event)"
-            (dragover)="drag.onDragOver(section.id, $event)"
+            (dragover)="pinned || drag.onDragOver(section.id, $event)"
             (dragleave)="drag.onDragLeave(section.id)"
             (drop)="onDrop(section.id, $event)"
             (dragend)="drag.onDragEnd($event)"
@@ -36,9 +37,11 @@
             }
 
             <article data-drag-ghost class="store-section-card group relative flex w-full flex-col rounded-2xl border border-(--app-border-color) bg-(--app-panel-bg) py-3 pr-3 pl-5" [class.is-hidden]="!section.visible">
-              <button type="button" class="store-section-grip" (mousedown)="drag.armHandle(section.id, $event)" (mouseup)="drag.disarm($event)" (keydown)="onGripKey(section.id, $event)" aria-keyshortcuts="ArrowUp ArrowDown" [attr.aria-label]="'Reordenar sección ' + summary(section) + ' (flechas arriba y abajo)'">
-                <sa-icon name="GripVertical" size="14" />
-              </button>
+              @if (!pinned) {
+                <button type="button" class="store-section-grip" (mousedown)="drag.armHandle(section.id, $event)" (mouseup)="drag.disarm($event)" (keydown)="onGripKey(section.id, $event)" aria-keyshortcuts="ArrowUp ArrowDown" [attr.aria-label]="'Reordenar sección ' + summary(section) + ' (flechas arriba y abajo)'">
+                  <sa-icon name="GripVertical" size="14" />
+                </button>
+              }
 
               <div class="flex min-w-0 items-center gap-3">
                 <span class="flex size-9 shrink-0 items-center justify-center rounded-xl bg-(--app-panel-muted-bg) text-(--app-text-primary)">
@@ -46,16 +49,18 @@
                 </span>
                 <div class="flex min-w-0 flex-1 flex-col">
                   <h3 class="truncate text-caption-1-bold text-(--app-text-color)">{{ summary(section) }}</h3>
-                  <span class="truncate text-caption-2-regular text-(--app-text-subtle)">{{ type?.label }}{{ section.visible ? '' : ' · Oculta' }}</span>
+                  <span class="truncate text-caption-2-regular text-(--app-text-subtle)">{{ pinned ? 'Siempre arriba' : type?.label }}{{ section.visible ? '' : ' · Oculta' }}</span>
                 </div>
 
                 <div class="store-section-actions flex items-center gap-1">
                   <button type="button" class="store-section-action" [attr.aria-label]="section.visible ? 'Ocultar sección' : 'Mostrar sección'" (click)="design.toggleVisible(section.id)">
                     <sa-icon [name]="section.visible ? 'Eye' : 'EyeOff'" size="14" />
                   </button>
-                  <button type="button" class="store-section-action" aria-label="Duplicar sección" (click)="design.duplicate(section.id)">
-                    <sa-icon name="Copy" size="14" />
-                  </button>
+                  @if (!pinned) {
+                    <button type="button" class="store-section-action" aria-label="Duplicar sección" [disabled]="design.isFull()" (click)="design.duplicate(section.id)">
+                      <sa-icon name="Copy" size="14" />
+                    </button>
+                  }
                   <button type="button" class="store-section-action store-section-action--danger" aria-label="Eliminar sección" (click)="design.remove(section.id)">
                     <sa-icon name="Trash2" size="14" />
                   </button>

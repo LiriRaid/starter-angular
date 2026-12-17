@@ -58,7 +58,12 @@
   cursor: pointer;
 }
 
-.store-section-action:hover {
+.store-section-action:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+.store-section-action:not(:disabled):hover {
   color: var(--app-text-color);
   background: var(--app-action-hover-bg);
 }

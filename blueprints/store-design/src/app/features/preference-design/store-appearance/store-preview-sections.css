@@ -166,6 +166,26 @@
   font-size: 1.375rem;
 }
 
+/* El header llega a los bordes del lienzo y se queda arriba mientras la portada baja. */
+.store-preview-section.is-header {
+  position: sticky;
+  top: 0;
+  z-index: 60;
+  margin: -1.5rem -1.5rem 0;
+}
+
+.is-mobile .store-preview-section.is-header {
+  margin: -1rem -1rem 0;
+}
+
+.store-preview-header {
+  --sa-site-header-bg: #fbfaf8;
+  --sa-site-header-text: #1f1d1a;
+  --sa-site-header-muted: #6b645b;
+  --sa-site-header-border: #e2dcd3;
+  --sa-site-header-accent: #1f1d1a;
+}
+
 .store-preview-newsletter {
   display: flex;
   flex-direction: column;
