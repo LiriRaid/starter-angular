@@ -106,4 +106,50 @@ describe('StoreDesignService', () => {
     await preferences.reset();
     expect(service.sections()).toEqual([]);
   });
+
+  it('says that nothing is left to save once it is saved', async () => {
+    const service = await start();
+    expect(preferences.hasChanges()).toBe(false);
+    service.add('text');
+    expect(preferences.hasChanges()).toBe(true);
+    await preferences.save();
+    expect(preferences.hasChanges()).toBe(false);
+  });
+
+  describe('a photo that is not in a storage yet', () => {
+    const slide = (imageUrl: string, heading: string) => ({ imageUrl, heading, body: '' });
+    const savedSettings = (save: number, section: number): Record<string, unknown> | undefined =>
+      (store.saves[save] as unknown as { storeDesign: { sections: { settings: Record<string, unknown> }[] } }).storeDesign.sections[section]?.settings;
+    const banner = { ...createSection('image-banner', 'a'), settings: { imageUrl: 'https://cdn.test/a.webp' } };
+
+    it('is shown, but the image it replaced is the one that is saved, however many times it changes', async () => {
+      const service = await start({ version: 'v0', preferences: { storeDesign: { sections: [banner] } } });
+      service.update('a', { imageUrl: 'blob:http://localhost/1' });
+      await preferences.save();
+      expect(service.sections()[0]?.settings['imageUrl']).toBe('blob:http://localhost/1');
+      expect(preferences.hasChanges()).toBe(false);
+      service.update('a', { imageUrl: 'blob:http://localhost/2' });
+      await preferences.save();
+      expect([0, 1].map((save) => savedSettings(save, 0)?.['imageUrl'])).toEqual(['https://cdn.test/a.webp', 'https://cdn.test/a.webp']);
+    });
+
+    it('keeps the image of its own item when the list is reordered', async () => {
+      const carousel = { ...createSection('carousel', 'b'), settings: { slides: [slide('/uno.webp', 'Uno'), slide('/dos.webp', 'Dos')] } };
+      const service = await start({ version: 'v0', preferences: { storeDesign: { sections: [carousel] } } });
+      service.update('b', { slides: [slide('blob:http://localhost/1', 'Uno'), slide('/dos.webp', 'Dos')] });
+      service.update('b', { slides: [slide('/dos.webp', 'Dos'), slide('blob:http://localhost/1', 'Uno')] });
+      await preferences.save();
+      expect(savedSettings(0, 0)?.['slides']).toEqual([slide('/dos.webp', 'Dos'), slide('/uno.webp', 'Uno')]);
+    });
+
+    it('leaves no image where there was none, and removing it removes the one before too', async () => {
+      const service = await start({ version: 'v0', preferences: { storeDesign: { sections: [createSection('header', 'h'), banner] } } });
+      service.update('h', { logoUrl: 'blob:http://localhost/logo' });
+      service.update('a', { imageUrl: 'blob:http://localhost/1' });
+      service.update('a', { imageUrl: '' });
+      await preferences.save();
+      expect(savedSettings(0, 0)?.['logoUrl']).toBe('');
+      expect(savedSettings(0, 1)?.['imageUrl']).toBe('');
+    });
+  });
 });

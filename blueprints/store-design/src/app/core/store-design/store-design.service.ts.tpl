@@ -1,6 +1,6 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { DesignPreferencesService, type DesignDocumentPart } from '@core/design-preferences/design-preferences.service';
-import { MAX_SECTIONS, createSection, sanitizeStoreDesign, sectionType, type SectionSettings, type SectionTypeId, type StoreDesign, type StoreSection } from './store-design';
+import { MAX_SECTIONS, createSection, sanitizeStoreDesign, sectionType, isTemporaryImage, withoutTemporaryImages, type SectionItem, type SectionSettings, type SectionTypeId, type StoreDesign, type StoreSection } from './store-design';
 
 const EMPTY: StoreDesign = sanitizeStoreDesign(undefined);
 
@@ -16,7 +16,9 @@ export class StoreDesignService implements DesignDocumentPart {
   readonly scope = 'store-appearance';
 
   private readonly draft = signal<StoreDesign>(EMPTY);
-  private saved: StoreDesign = EMPTY;
+  private readonly saved = signal<StoreDesign>(EMPTY);
+  /** La imagen que había donde se puso cada foto temporal, por la dirección de la foto: es la que se guarda en su lugar. */
+  private readonly replaced = new Map<string, string>();
 
   readonly sections = () => this.draft().sections;
   /** La portada llegó a su límite: no se agrega ni se duplica nada, para no perder la última sección. */
@@ -29,20 +31,21 @@ export class StoreDesignService implements DesignDocumentPart {
   }
 
   load(stored: unknown): void {
-    this.saved = sanitizeStoreDesign(stored);
-    this.draft.set(this.saved);
+    this.saved.set(sanitizeStoreDesign(stored));
+    this.draft.set(this.saved());
   }
 
+  /** Lo que se guarda: lo que se ve, con la imagen anterior donde hay una foto que aún no está en un almacenamiento. */
   value(): StoreDesign {
-    return this.draft();
+    return withoutTemporaryImages(this.draft(), this.replaced);
   }
 
   hasChanges(): boolean {
-    return JSON.stringify(this.draft()) !== JSON.stringify(this.saved);
+    return JSON.stringify(this.draft()) !== JSON.stringify(this.saved());
   }
 
   markSaved(): void {
-    this.saved = this.draft();
+    this.saved.set(this.draft());
   }
 
   reset(): void {
@@ -99,11 +102,26 @@ export class StoreDesignService implements DesignDocumentPart {
   }
 
   update(id: string, patch: SectionSettings): void {
+    const before = this.sections().find((section) => section.id === id)?.settings ?? {};
+    for (const [key, value] of Object.entries(patch)) {
+      if (!Array.isArray(value)) this.rememberReplaced(value, before[key]);
+      else {
+        const items = (Array.isArray(before[key]) ? before[key] : []) as readonly SectionItem[];
+        (value as readonly SectionItem[]).forEach((item, index) => Object.keys(item).forEach((itemKey) => this.rememberReplaced(item[itemKey], items[index]?.[itemKey])));
+      }
+    }
     this.write(this.sections().map((section) => (section.id === id ? { ...section, settings: { ...section.settings, ...patch } } : section)));
   }
 
   toggleOpen(id: string): void {
     this.openId.update((open) => (open === id ? null : id));
+  }
+
+  /** Anota qué imagen reemplaza una foto temporal nueva; si reemplaza a otra temporal, la de antes de esa. */
+  private rememberReplaced(photo: unknown, previous: unknown): void {
+    if (typeof photo !== 'string' || !isTemporaryImage(photo) || this.replaced.has(photo)) return;
+    const image = typeof previous === 'string' ? previous : '';
+    this.replaced.set(photo, isTemporaryImage(image) ? (this.replaced.get(image) ?? '') : image);
   }
 
   /** Todo lo que entra pasa por el contrato: lo que se ve es lo que se guarda y lo que dibuja la tienda. */

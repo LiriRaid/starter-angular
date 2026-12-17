@@ -15,7 +15,7 @@
           />
         }
         @case ('text') {
-          <div class="store-preview-text" [class.is-centered]="text(section, 'alignment') === 'center'">
+          <div class="store-preview-text" [class.is-centered]="text(section, 'alignment') === 'center'" [class.is-right]="text(section, 'alignment') === 'right'">
             @if (text(section, 'eyebrow')) {
               <p class="store-preview-eyebrow">{{ text(section, 'eyebrow') }}</p>
             }

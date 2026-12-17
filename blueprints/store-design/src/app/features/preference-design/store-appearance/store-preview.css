@@ -20,11 +20,19 @@
   gap: 1rem;
 }
 
+/* Nada se estira a lo ancho: el botón mide lo que su texto en las tres alineaciones. */
 .store-preview-text {
   display: flex;
   max-width: 36rem;
   flex-direction: column;
+  align-items: flex-start;
   gap: 0.5rem;
+}
+
+.store-preview-text.is-right {
+  align-items: flex-end;
+  margin-inline-start: auto;
+  text-align: right;
 }
 
 .store-preview-text.is-centered {

@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, ElementRef, computed, inject, input, model, signal } from '@angular/core';
 
-import { sectionSummary, type ItemsField, type SectionItem, type StoreSection } from '@core/store-design/store-design';
+import { isTemporaryImage, sectionSummary, type ItemsField, type SectionItem, type StoreSection } from '@core/store-design/store-design';
 import { StoreDesignService } from '@core/store-design/store-design.service';
 import { SaButton, SaIcon, SaInput, SaModal } from '@shared/components';
 import { CardDragReorder, focusGrip } from '@shared/utils/card-drag-reorder';
@@ -39,6 +39,8 @@ export class SectionItemsEditor {
     const value = this.current().settings[this.field().key];
     return Array.isArray(value) ? value : [];
   });
+  /** El primer elemento con una foto sin guardar, el único que lo avisa; -1 si no hay. */
+  readonly firstTemporary = computed(() => this.items().findIndex((item) => Object.values(item).some(isTemporaryImage)));
   readonly title = computed(() => `${this.field().label} · ${sectionSummary(this.current())}`);
   /** La sección sola, visible aunque esté oculta en la portada, para ver lo que se edita. */
   readonly previewSections = computed(() => [{ ...this.current(), visible: true }]);
