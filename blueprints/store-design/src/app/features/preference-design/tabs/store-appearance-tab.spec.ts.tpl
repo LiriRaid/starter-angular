@@ -4,7 +4,7 @@ import { DesignPreferencesService } from '@core/design-preferences/design-prefer
 import { DESIGN_PREFERENCES_STORE, type DesignPreferencesDocument, type DesignPreferencesStore } from '@core/design-preferences/design-preferences.store';
 import { SECTION_GROUPS, SECTION_TYPES, createSection } from '@core/store-design/store-design';
 import { StoreDesignService } from '@core/store-design/store-design.service';
-import { StoreAppearanceTab } from './store-appearance-tab';
+import { MIN_PANE_HEIGHT, StoreAppearanceTab, remainingHeight } from './store-appearance-tab';
 
 class FakeStore implements DesignPreferencesStore {
   readonly canSave = signal(true);
@@ -218,5 +218,25 @@ describe('StoreAppearanceTab', () => {
     button('Móvil')?.click();
     await fixture.whenStable();
     expect(frame().classList.contains('is-mobile')).toBe(true);
+    expect(frame().querySelector('.store-preview')?.classList.contains('is-mobile')).toBe(true);
+  });
+
+  it('separates the two columns with a vertical divider and gives both the height left in the viewport', async () => {
+    await render();
+    expect(element().querySelector('sa-divider[aria-orientation="vertical"]')).not.toBeNull();
+    fixture.componentInstance.paneHeight.set(540);
+    await fixture.whenStable();
+    expect((element().querySelector('.store-appearance') as HTMLElement).style.getPropertyValue('--store-pane-height')).toBe('540px');
+    expect(element().querySelectorAll('.store-pane-scroll')).toHaveLength(2);
+  });
+
+  describe('remainingHeight', () => {
+    it('is what is left of the scroller once the content above and below the tab is placed', () => {
+      expect(remainingHeight({ viewport: 690, top: 270, below: 90 })).toBe(330);
+    });
+
+    it('never goes under the minimum, so a short window scrolls the page instead of squashing the columns', () => {
+      expect(remainingHeight({ viewport: 400, top: 270, below: 90 })).toBe(MIN_PANE_HEIGHT);
+    });
   });
 });

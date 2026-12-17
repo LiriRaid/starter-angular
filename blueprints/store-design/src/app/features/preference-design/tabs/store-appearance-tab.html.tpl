@@ -1,5 +1,5 @@
-<div class="grid min-w-0 grid-cols-1 gap-6 xl:grid-cols-[minmax(22rem,28rem)_minmax(0,1fr)]">
-  <div class="flex min-w-0 flex-col gap-4">
+<div class="store-appearance grid min-w-0 grid-cols-1 gap-6 xl:grid-cols-[minmax(22rem,28rem)_auto_minmax(0,1fr)] xl:gap-2" [style.--store-pane-height.px]="paneHeight()">
+  <div class="store-pane flex min-w-0 flex-col gap-4">
     <header class="flex flex-wrap items-start justify-between gap-3">
       <div class="flex min-w-0 flex-col gap-1">
         <h2 class="text-body-2-bold text-(--app-text-color)">Secciones de la portada</h2>
@@ -8,6 +8,7 @@
       <sa-button label="Agregar sección" icon="Plus" iconSize="16" variant="text" size="xsmall" (onClick)="catalogOpen.set(true)" />
     </header>
 
+    <div class="store-pane-scroll">
     @if (design.sections().length === 0) {
       <div class="flex flex-col items-center justify-center gap-3 rounded-2xl border border-dashed border-(--app-border-color) bg-(--app-panel-muted-bg) px-6 py-14 text-center">
         <sa-icon name="LayoutGrid" size="40" color="var(--app-text-subtle)" />
@@ -84,9 +85,14 @@
         }
       </div>
     }
+    </div>
   </div>
 
-  <aside class="flex min-w-0 flex-col gap-3 xl:sticky xl:top-4 xl:self-start">
+  <div class="hidden xl:flex">
+    <sa-divider layout="vertical" />
+  </div>
+
+  <aside class="store-pane flex min-w-0 flex-col gap-3">
     <div class="flex flex-wrap items-center justify-between gap-2">
       <span class="flex items-center gap-1.5 text-caption-1-bold text-(--app-text-color)">
         <sa-icon name="Eye" size="14" color="var(--app-text-subtle)" />
@@ -97,8 +103,10 @@
         <sa-button label="Móvil" icon="Smartphone" iconSize="14" size="xsmall" [variant]="device() === 'mobile' ? undefined : 'text'" [ariaPressed]="device() === 'mobile'" (onClick)="device.set('mobile')" />
       </div>
     </div>
-    <div class="store-preview-frame" [class.is-mobile]="device() === 'mobile'">
-      <__PREFIX__-store-preview [sections]="design.sections()" [mobile]="device() === 'mobile'" />
+    <div class="store-pane-scroll store-preview-stage">
+      <div class="store-preview-frame" [class.is-mobile]="device() === 'mobile'">
+        <__PREFIX__-store-preview [sections]="design.sections()" [mobile]="device() === 'mobile'" />
+      </div>
     </div>
   </aside>
 </div>

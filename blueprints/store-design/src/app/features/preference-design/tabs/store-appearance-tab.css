@@ -12,19 +12,65 @@
   background: var(--app-panel-muted-bg);
 }
 
-.store-preview-frame {
+/* Las dos columnas miden lo que queda de la pantalla (`--store-pane-height`, lo mide la pestaña) y cada una hace su
+   propio scroll. El relleno deja ver el levantón de la tarjeta al pasar y la línea de dónde cae, sin que los corte el
+   scroll; el margen negativo lo devuelve para que la lista quede alineada con su encabezado. */
+.store-pane-scroll {
+  min-height: 0;
+  margin: -0.625rem -0.375rem 0;
+  padding: 0.625rem 0.375rem 0.75rem;
+}
+
+@media (min-width: 80rem) {
+  .store-pane {
+    height: var(--store-pane-height, auto);
+    min-height: 0;
+  }
+
+  .store-pane-scroll {
+    flex: 1;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+}
+
+/* El escenario no hace scroll: lo hace el marco, que en móvil es el teléfono. */
+.store-preview-stage {
+  display: flex;
+  height: var(--store-pane-height, 40rem);
+  justify-content: center;
+  margin: 0;
+  padding: 0;
   overflow: hidden;
+}
+
+@media (min-width: 80rem) {
+  .store-preview-stage {
+    height: auto;
+    overflow: hidden;
+  }
+}
+
+/* De escritorio a móvil el marco se encoge hacia el centro hasta el tamaño de un teléfono (390×844, o el alto que haya
+   si es menos), y de móvil a escritorio crece desde el centro con la misma curva. */
+.store-preview-frame {
   width: 100%;
-  max-height: calc(100vh - 12rem);
+  height: 100%;
   overflow-y: auto;
+  overscroll-behavior: contain;
   border: 1px solid var(--app-border-color);
   border-radius: 1rem;
-  transition: width 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  background: #fbfaf8;
+  transition:
+    width 0.35s cubic-bezier(0.4, 0, 0.2, 1),
+    height 0.35s cubic-bezier(0.4, 0, 0.2, 1),
+    border-radius 0.35s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 .store-preview-frame.is-mobile {
   width: min(100%, 390px);
-  margin-inline: auto;
+  height: min(100%, 844px);
+  border-radius: 1.75rem;
 }
 
 /* El catálogo: la lista y la vista previa hacen scroll cada una, dentro del alto del modal. */
