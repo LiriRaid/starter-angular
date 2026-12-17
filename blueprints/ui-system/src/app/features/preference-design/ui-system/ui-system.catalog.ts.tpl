@@ -110,6 +110,39 @@ const ACTIONS = [
 /** Una imagen cualquiera para el avatar: un SVG en línea, sin pedir nada a la red. */
 const AVATAR_IMAGE = `data:image/svg+xml;utf8,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"><rect width="40" height="40" fill="#6366f1"/><circle cx="20" cy="16" r="7" fill="#fff"/><path d="M6 40c2-10 9-14 14-14s12 4 14 14z" fill="#fff"/></svg>')}`;
 
+// uis:begin(table)
+const TABLE_USERS = [
+  { id: 1, name: 'Ana Pérez', email: 'ana@tienda.com', role: 'Administradora' },
+  { id: 2, name: 'Luis Gómez', email: 'luis@tienda.com', role: 'Ventas' },
+  { id: 3, name: 'Marta Ruiz', email: 'marta@tienda.com', role: 'Soporte' },
+  { id: 4, name: 'Jorge Díaz', email: 'jorge@tienda.com', role: 'Ventas' },
+];
+
+const TABLE_COLUMNS = [
+  { field: 'name', header: 'Nombre' },
+  { field: 'email', header: 'Correo' },
+  { field: 'role', header: 'Rol' },
+];
+
+/** Lo que llevan todas las tablas de ejemplo: los datos, las columnas y un ancho que entra en la tarjeta. */
+const TABLE_BASE = { value: asRef('users', TABLE_USERS), columns: asRef('columns', TABLE_COLUMNS), dataKey: 'id', rows: 3, tableMinWidth: '0' } as const;
+// uis:end
+
+// uis:begin(section-nav)
+const NAV_SECTIONS = [
+  { id: 'profile', icon: 'User', title: 'Perfil' },
+  { id: 'security', icon: 'Lock', title: 'Seguridad', summary: '2FA activo' },
+  { id: 'notifications', icon: 'Bell', title: 'Notificaciones', summary: '3 canales' },
+];
+// uis:end
+
+/** Una imagen de muestra en línea, con su degradado y su texto. */
+const sampleImage = (hue: number, text: string): string =>
+  `data:image/svg+xml;utf8,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450"><rect width="800" height="450" fill="hsl(${hue} 65% 52%)"/><text x="400" y="240" font-family="sans-serif" font-size="48" fill="#fff" text-anchor="middle">${text}</text></svg>`)}`;
+
+const SAMPLE_PHOTO = sampleImage(220, 'Portada'); // uis(media-preview)
+const CAROUSEL_IMAGES = [sampleImage(210, 'Imagen 1'), sampleImage(330, 'Imagen 2'), sampleImage(140, 'Imagen 3')]; // uis(carousel)
+
 const TOAST_TEXTS: Readonly<Record<string, readonly [string, string]>> = {
   showSuccess: ['Guardado', 'Los cambios se guardaron.'],
   showInfo: ['Novedad', 'Hay una versión nueva disponible.'],
@@ -646,16 +679,23 @@ this.alerts.showSuccess('Guardado', 'Los cambios se guardaron.');`,
     id: 'table',
     label: 'Tabla',
     selector: 'sa-table',
-    description: 'Tabla de datos con paginación, carga diferida, esqueletos de carga, filas expandibles y plantillas.',
-    affects: [],
-    noPreview: true,
+    description: 'Tabla de datos con paginación, carga diferida, esqueletos de carga, filas seleccionables y plantillas.',
+    affects: ['Densidad'],
+    bySection: true,
+    boxMinHeight: 'min-h-80',
+    previewClass: 'w-[40rem] max-w-full',
+    // Las plantillas y las clases por fila son código de quien la usa; el total diferido va con `lazy`.
+    notShown: ['cellTemplates', 'skeletonCellTemplates', 'rowExpansionTemplate', 'footerTemplate', 'rowClass', 'pageReset', 'lazyTotalRecords', 'expandable', 'expandTrigger', 'lazy', 'itemLabel'],
     code: `<sa-table [value]="users" [columns]="columns" dataKey="id" [rows]="10" />`,
-    variants: [variant('usage', 'Uso', {}, { code: `const columns: SaTableColumn[] = [
-  { field: 'name', header: 'Nombre' },
-  { field: 'email', header: 'Correo' },
-];
-
-<sa-table [value]="users" [columns]="columns" dataKey="id" [rows]="10" [selectable]="true" />` })],
+    variants: [
+      named('basic', 'datos', 'Datos', { ...TABLE_BASE }),
+      named('empty', 'sin datos', 'Datos', { ...TABLE_BASE, value: asRef('[]', []), emptyMessage: 'Aún no hay usuarios.' }),
+      named('loading', 'loading', 'Carga', { ...TABLE_BASE, loading: true, skeletonRows: 3 }),
+      named('no-paginator', 'sin paginador', 'Paginación', { ...TABLE_BASE, paginator: false }),
+      named('rows', 'rows 2', 'Paginación', { ...TABLE_BASE, rows: 2, rowsPerPageOptions: asRef('[2, 5]', [2, 5]) }),
+      named('selectable', 'selectable', 'Selección', { ...TABLE_BASE, selectable: true }),
+      named('clickable', 'clickableRows', 'Selección', { ...TABLE_BASE, clickableRows: true }),
+    ],
   },
   // uis:end
   // uis:begin(datepicker)
@@ -664,10 +704,18 @@ this.alerts.showSuccess('Guardado', 'Los cambios se guardaron.');`,
     label: 'Selector de fecha',
     selector: 'sa-datepicker',
     description: 'Un campo de fecha con calendario, límites de rango y hora opcional.',
-    affects: [],
-    noPreview: true,
+    affects: ['Radio de bordes', 'Tamaño de fuente'],
+    bySection: true,
+    previewClass: 'w-64',
+    notShown: ['inputId', 'showErrorMessage', 'maxDate', 'showCurrentTime'],
     code: `<sa-datepicker label="Fecha" [formControl]="date" />`,
-    variants: [variant('usage', 'Uso', {}, { code: `<sa-datepicker label="Entrega" variant="in" [minDate]="today" [formControl]="date" />` })],
+    variants: [
+      ...MODES.map((mode) => named(`mode-${mode}`, `variant="${mode}"`, 'Modos', { label: 'Entrega', variant: mode })),
+      named('placeholder', 'placeholder', 'Opciones', { label: 'Entrega', placeholder: 'Elige un día' }),
+      named('required', 'required', 'Opciones', { label: 'Entrega', required: true }),
+      named('min-date', 'minDate', 'Opciones', { label: 'Desde hoy', minDate: asRef('today', new Date()) }),
+      named('manual-time', 'allowManualTime', 'Opciones', { label: 'Con hora', allowManualTime: true }),
+    ],
   },
   // uis:end
   // uis:begin(section-nav)
@@ -677,14 +725,15 @@ this.alerts.showSuccess('Guardado', 'Los cambios se guardaron.');`,
     selector: 'sa-section-nav',
     description: 'Una lista vertical de secciones para páginas de ajustes.',
     affects: [],
-    noPreview: true,
-    code: `<sa-section-nav title="Ajustes" [items]="sections" />`,
-    variants: [variant('usage', 'Uso', {}, { code: `const sections: SaSectionNavItem[] = [
-  { id: 'profile', icon: 'User', title: 'Perfil' },
-  { id: 'security', icon: 'Lock', title: 'Seguridad', summary: '2FA activo' },
-];
-
-<sa-section-nav title="Ajustes" description="Tu cuenta" [items]="sections" />` })],
+    bySection: true,
+    boxMinHeight: 'min-h-64',
+    previewClass: 'w-72',
+    code: `<sa-section-nav title="Ajustes" [items]="sections" [(active)]="section" />`,
+    variants: [
+      named('basic', 'title', 'Navegación', { title: 'Ajustes', items: asRef('sections', NAV_SECTIONS), active: 'profile' }),
+      named('description', 'description', 'Navegación', { title: 'Ajustes', description: 'Tu cuenta', items: asRef('sections', NAV_SECTIONS), active: 'profile' }),
+      named('summary', 'summary', 'Resumen', { title: 'Ajustes', items: asRef('sections', NAV_SECTIONS), active: 'security' }),
+    ],
   },
   // uis:end
   // uis:begin(selectable-item)
@@ -694,9 +743,15 @@ this.alerts.showSuccess('Guardado', 'Los cambios se guardaron.');`,
     selector: 'sa-selectable-item',
     description: 'Una fila de una lista que se elige, con título, subtítulo y un color de acento.',
     affects: [],
-    noPreview: true,
+    bySection: true,
+    previewClass: 'w-72',
     code: `<sa-selectable-item title="Ana Pérez" [selected]="true" (itemClick)="open(ana)" />`,
-    variants: [variant('usage', 'Uso', {}, { code: `<sa-selectable-item title="Ana Pérez" subtitle="Hace 5 minutos" accentColor="#10b981" [selected]="selected()" (itemClick)="select(ana)" />` })],
+    variants: [
+      named('default', 'title', 'Estados', { title: 'Ana Pérez', subtitle: 'Hace 5 minutos' }),
+      named('selected', 'selected', 'Estados', { title: 'Ana Pérez', subtitle: 'Hace 5 minutos', selected: true }),
+      named('dimmed', 'dimmed', 'Estados', { title: 'Ana Pérez', subtitle: 'Hace 5 minutos', dimmed: true }),
+      ...STATUSES.map((status) => named(`accent-${status.value}`, status.label.toLowerCase(), 'Acento', { title: status.label, subtitle: 'Ticket #1042', selected: true, accentColor: status.color })),
+    ],
   },
   // uis:end
   // uis:begin(reorder-list)
@@ -706,10 +761,15 @@ this.alerts.showSuccess('Guardado', 'Los cambios se guardaron.');`,
     selector: 'sa-reorder-list',
     description: 'Una lista cuyos elementos se reordenan arrastrándolos.',
     affects: [],
-    noPreview: true,
+    bySection: true,
+    boxMinHeight: 'min-h-64',
+    previewClass: 'w-64',
+    notShown: ['itemTemplate', 'trackBy', 'items'],
     code: `<sa-reorder-list [items]="items" [itemTemplate]="row" [trackBy]="byId" (reordered)="items = $event" />`,
-    variants: [variant('usage', 'Uso', {}, { code: `<sa-reorder-list [items]="items" [itemTemplate]="row" [trackBy]="byId" (reordered)="items = $event" />
-<ng-template #row let-item>{{ item.name }}</ng-template>` })],
+    variants: [
+      named('basic', 'lista', 'Lista', { '[items]': 'items', '[itemTemplate]': 'row', '[trackBy]': 'byId', '(reordered)': 'items = $event' }),
+      named('styled', 'styleClass', 'Lista', { '[items]': 'items', '[itemTemplate]': 'row', '[trackBy]': 'byId', styleClass: 'gap-1', '(reordered)': 'items = $event' }),
+    ],
   },
   // uis:end
   // uis:begin(preview)
@@ -719,9 +779,16 @@ this.alerts.showSuccess('Guardado', 'Los cambios se guardaron.');`,
     selector: 'sa-preview',
     description: 'Subida de una imagen con su vista previa y la acción de quitarla.',
     affects: [],
-    noPreview: true,
+    bySection: true,
+    previewClass: 'w-72',
     code: `<sa-preview label="logotipo" [imageUrl]="url" (fileSelected)="upload($event)" (removed)="url = null" />`,
-    variants: [variant('usage', 'Uso', {}, { code: `<sa-preview label="logotipo" hint="PNG o JPG, hasta 2 MB" [imageUrl]="url" (fileSelected)="upload($event)" (removed)="url = null" />` })],
+    variants: [
+      named('empty', 'sin imagen', 'Estados', { label: 'logotipo' }),
+      named('image', 'imageUrl', 'Estados', { label: 'logotipo', imageUrl: asRef('url', AVATAR_IMAGE) }),
+      named('disabled', 'disabled', 'Estados', { label: 'logotipo', disabled: true }),
+      named('hint', 'hint', 'Textos', { label: 'portada', hint: 'PNG o JPG, hasta 2 MB' }),
+      named('icon', 'placeholderIcon', 'Textos', { label: 'foto', placeholderIcon: 'Camera' }),
+    ],
   },
   // uis:end
   // uis:begin(media-preview)
@@ -731,9 +798,12 @@ this.alerts.showSuccess('Guardado', 'Los cambios se guardaron.');`,
     selector: 'sa-media-preview',
     description: 'Un visor de imágenes y documentos dentro de un modal.',
     affects: [],
-    noPreview: true,
+    bySection: true,
     code: `<sa-media-preview [(visible)]="open" kind="image" [url]="url" />`,
-    variants: [variant('usage', 'Uso', {}, { code: `<sa-media-preview [(visible)]="open" kind="pdf" [url]="url" fileName="contrato.pdf" />` })],
+    variants: [
+      named('image', 'kind="image"', 'Tipos', { '[(visible)]': 'open', kind: 'image', url: asRef('url', SAMPLE_PHOTO) }),
+      named('file-name', 'fileName', 'Tipos', { '[(visible)]': 'open', kind: 'image', url: asRef('url', SAMPLE_PHOTO), fileName: 'portada.svg' }),
+    ],
   },
   // uis:end
   // uis:begin(weekly-schedule)
@@ -743,9 +813,44 @@ this.alerts.showSuccess('Guardado', 'Los cambios se guardaron.');`,
     selector: 'sa-weekly-schedule',
     description: 'El editor de las horas de atención de cada día de la semana.',
     affects: [],
-    noPreview: true,
+    bySection: true,
+    boxMinHeight: 'min-h-96',
+    previewClass: 'w-[30rem] max-w-full',
     code: `<sa-weekly-schedule label="Horario de atención" [(value)]="schedule" />`,
-    variants: [variant('usage', 'Uso', {}, { code: `<sa-weekly-schedule label="Horario de atención" [(value)]="schedule" />` })],
+    variants: [
+      named('empty', 'vacío', 'Horario', { label: 'Horario de atención', value: '' }),
+      named('workweek', 'lunes a viernes', 'Horario', { label: 'Horario de atención', value: 'Lun-Vie 8:00-17:00 · Sáb 9:00-13:00' }),
+      named('all-day', '24 horas', 'Horario', { label: 'Soporte', value: 'Todos los días 24 horas' }),
+    ],
+  },
+  // uis:end
+  // uis:begin(carousel)
+  {
+    id: 'carousel',
+    label: 'Carrusel',
+    selector: 'sa-carousel',
+    description: 'Imágenes o tarjetas que pasan solas con su barra de progreso, se arrastran y se abren en pantalla completa.',
+    affects: [],
+    bySection: true,
+    boxMinHeight: 'min-h-80',
+    previewClass: 'w-[28rem] max-w-full',
+    notShown: ['itemsKey', 'itemsStateKey', 'activeItemKey', 'active'],
+    code: `<sa-carousel [images]="images" />`,
+    variants: [
+      named('autoplay', 'autoPlay', 'Imágenes', { images: asRef('images', CAROUSEL_IMAGES) }),
+      named('duration', 'autoPlayDuration', 'Imágenes', { images: asRef('images', CAROUSEL_IMAGES), autoPlayDuration: 2000 }),
+      named('manual', 'sin autoPlay', 'Imágenes', { images: asRef('images', CAROUSEL_IMAGES), autoPlay: false }),
+      named('single', 'una imagen', 'Imágenes', { images: asRef('images', CAROUSEL_IMAGES.slice(0, 1)) }),
+      named('cards', 'mode="card"', 'Tarjetas', { mode: 'card', autoPlay: false }, {
+        code: `<sa-carousel mode="card" [autoPlay]="false">
+  @for (product of products; track product.id) {
+    <article saCarouselItem [attr.data-carousel-key]="product.id">
+      <h3 data-carousel-title>{{ product.name }}</h3>
+    </article>
+  }
+</sa-carousel>`,
+      }),
+    ],
   },
   // uis:end
 ];

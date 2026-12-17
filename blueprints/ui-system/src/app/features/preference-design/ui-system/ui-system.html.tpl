@@ -42,7 +42,7 @@
               <p class="text-caption-2-regular text-(--app-text-subtle)">Este componente todavía no tiene vista previa en el catálogo: aquí están su selector y cómo se usa.</p>
             } @else {
               @for (group of groupsShown(entry); track group.name) {
-                <section class="flex flex-col gap-2" [attr.aria-label]="group.name">
+                <section data-group class="flex flex-col gap-2" [attr.aria-label]="group.name">
                   @if (!entry.bySection) {
                     <h5 class="text-caption-2-semibold text-(--app-text-subtle)">{{ group.name }}</h5>
                   }
@@ -106,6 +106,32 @@
                             <!-- uis:begin(search) -->
                             @case ('search') {
                               <sa-search [control]="searchControlOf(item)" [mode]="$any(searchModeOf(item))" [placeholder]="$any(item.inputs['placeholder'] ?? 'Buscar...')" (collapsedSearchClick)="expandSearch(item)" (keydown.escape)="collapseSearch(item, true)" (focusout)="onSearchFocusOut(item, $event)" />
+                            }
+                            <!-- uis:end -->
+                            <!-- uis:begin(reorder-list) -->
+                            @case ('reorder-list') {
+                              <sa-reorder-list [items]="reorderItemsOf(item)" [itemTemplate]="reorderRow" [trackBy]="byText" [styleClass]="$any(item.inputs['styleClass'] ?? '')" (reordered)="setReorderItems(item, $event)" />
+                            }
+                            <!-- uis:end -->
+                            <!-- uis:begin(media-preview) -->
+                            @case ('media-preview') {
+                              <sa-button label="Abrir" variant="outlined" size="small" (onClick)="openMedia.set(item.id)" />
+                              <sa-media-preview [visible]="openMedia() === item.id" (visibleChange)="$event || openMedia.set(null)" [kind]="$any(item.inputs['kind'])" [url]="$any(item.inputs['url'])" [fileName]="$any(item.inputs['fileName'] ?? null)" />
+                            }
+                            <!-- uis:end -->
+                            <!-- uis:begin(carousel) -->
+                            @case ('carousel') {
+                              @if (item.inputs['mode'] === 'card') {
+                                <sa-carousel mode="card" [autoPlay]="false" class="[--carousel-card-height:14rem] [--carousel-card-width:12rem]">
+                                  @for (card of carouselCards; track card) {
+                                    <article saCarouselItem [attr.data-carousel-key]="card" class="flex flex-col justify-end rounded-xl border border-(--app-border-color) bg-(--app-panel-bg) p-4">
+                                      <h3 data-carousel-title class="text-caption-1-bold text-(--app-text-color)">{{ card }}</h3>
+                                    </article>
+                                  }
+                                </sa-carousel>
+                              } @else {
+                                <ng-container *ngComponentOutlet="outlets[entry.id]; inputs: item.inputs" />
+                              }
                             }
                             <!-- uis:end -->
                             @default {
@@ -205,3 +231,9 @@
     <p class="text-caption-1-regular text-(--app-text-subtle)">Ningún componente coincide con la búsqueda.</p>
   }
 </section>
+
+<!-- uis:begin(reorder-list) -->
+<ng-template #reorderRow let-item>
+  <div class="flex items-center gap-2 rounded-lg border border-(--app-border-color) bg-(--app-panel-bg) px-3 py-2 text-caption-1-regular text-(--app-text-color)">{{ item }}</div>
+</ng-template>
+<!-- uis:end -->
