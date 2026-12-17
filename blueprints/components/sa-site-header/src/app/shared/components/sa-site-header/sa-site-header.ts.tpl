@@ -63,6 +63,7 @@ let nextSiteHeaderId = 0;
 export class SaSiteHeader {
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
 
+  /** El nombre del sitio. Con `logoUrl` sale a su lado; vacío, queda solo el logo. */
   readonly brand = input('');
   readonly logoUrl = input<string | undefined>(undefined);
   readonly homeHref = input('/');

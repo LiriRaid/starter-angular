@@ -7,13 +7,14 @@ import { PILL_SCROLL_DISTANCE, SaSiteHeader, pillProgress, type SaSiteHeaderActi
   imports: [SaSiteHeader],
   template: `
     <div class="scroller" style="overflow-y: auto; height: 200px">
-      <sa-site-header brand="Tienda" [logoUrl]="logo()" [links]="links()" [actions]="actions" [mode]="mode()" (navigate)="onNavigate($event)" (actionClick)="clicked.push($event.id)" />
+      <sa-site-header [brand]="brand()" [logoUrl]="logo()" [links]="links()" [actions]="actions" [mode]="mode()" (navigate)="onNavigate($event)" (actionClick)="clicked.push($event.id)" />
     </div>
     <p id="outside"></p>
   `,
 })
 class Host {
   readonly mode = signal<SaSiteHeaderMode>('pill');
+  readonly brand = signal('Tienda');
   readonly logo = signal<string | undefined>(undefined);
   readonly links = signal([
     { label: 'Novedades', href: '/novedades', active: true },
@@ -64,11 +65,23 @@ describe('SaSiteHeader', () => {
     expect(Array.from(element().querySelectorAll('.sa-site-header-action')).map((action) => action.getAttribute('aria-label'))).toEqual(['Buscar', 'Carrito (2)', 'Abrir menú']);
   });
 
-  it('shows the logo instead of the name, which becomes its alternative text', async () => {
+  it('shows the name next to the logo, and a screen reader reads it once', async () => {
     fixture.componentInstance.logo.set('/logo.svg');
     await fixture.whenStable();
-    expect(query('.sa-site-header-logo').getAttribute('alt')).toBe('Tienda');
-    expect(query('.sa-site-header-brand').textContent?.trim()).toBe('');
+    expect(query('.sa-site-header-logo').getAttribute('alt')).toBe('');
+    expect(query('.sa-site-header-brand').textContent?.trim()).toBe('Tienda');
+  });
+
+  it('shows only the logo without a name, and the link still has one', async () => {
+    fixture.componentInstance.logo.set('/logo.svg');
+    fixture.componentInstance.brand.set(' ');
+    await fixture.whenStable();
+    expect(query('.sa-site-header-logo').getAttribute('alt')).toBe('Inicio');
+    expect(query('.sa-site-header-name')).toBeNull();
+
+    fixture.componentInstance.logo.set(undefined);
+    await fixture.whenStable();
+    expect(query('.sa-site-header-brand').textContent?.trim()).toBe('Inicio');
   });
 
   it('becomes a pill as its container scrolls, and goes back at the top', async () => {

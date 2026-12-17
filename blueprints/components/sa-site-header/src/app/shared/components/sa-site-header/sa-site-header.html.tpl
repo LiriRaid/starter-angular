@@ -1,9 +1,11 @@
 <header class="sa-site-header" [class.sa-site-header-pill]="mode() === 'pill'" [class.is-scrolled]="scrolled()" [class.is-menu-open]="menuOpen()">
   <a class="sa-site-header-brand" [href]="homeHref()" (click)="onNavigate(homeHref(), $event)">
+    @let name = brand().trim();
     @if (logoUrl()) {
-      <img class="sa-site-header-logo" [src]="logoUrl()" [alt]="brand() || 'Inicio'" />
-    } @else {
-      {{ brand() || 'Inicio' }}
+      <img class="sa-site-header-logo" [src]="logoUrl()" [alt]="name ? '' : 'Inicio'" />
+    }
+    @if (name || !logoUrl()) {
+      <span class="sa-site-header-name">{{ name || 'Inicio' }}</span>
     }
   </a>
 
