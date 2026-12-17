@@ -46,8 +46,9 @@ export class SaSelect implements ControlValueAccessor {
   readonly optionIcon = input<string | undefined>(undefined);
   readonly optionColor = input<string | undefined>(undefined);
   /** Cómo dibujar el color/ícono de cada opción: `'chip'` = píldora con fondo tintado, `'bar'` =
-   *  barrita vertical, `'box'` = ícono en caja tintada, `'dot'` (default) = punto simple. */
-  readonly optionShape = input<'dot' | 'chip' | 'bar' | 'box'>('dot');
+   *  barrita vertical, `'box'` = ícono en caja tintada, `'swatch'` = muestra del color con su contorno y
+   *  el texto normal (para elegir colores: un negro o un blanco se leen igual), `'dot'` (default) = punto simple. */
+  readonly optionShape = input<'dot' | 'chip' | 'bar' | 'box' | 'swatch'>('dot');
   /** Tamaño del ícono de cada opción cuando no hay `optionShape` de caja/chip (rama plana). */
   readonly optionIconSize = input<string | number>(14);
   /** Oculta el texto de la etiqueta en las filas de la lista y en el campo cerrado (solo en un select no buscable: con búsqueda el campo es un `<input>` de texto y sigue mostrando la etiqueta), para selects "solo ícono". */

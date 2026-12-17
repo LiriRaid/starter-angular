@@ -121,6 +121,16 @@ describe('SaSelect · opciones con ícono (template)', () => {
     expect(el().querySelector('.sa-select-option svg')?.getAttribute('width')).toBe('20');
   });
 
+  it('optionShape="swatch" enseña el color en una muestra y deja el texto con el color de siempre', () => {
+    setup({ optionShape: 'swatch', optionIcon: undefined });
+    fixture.componentInstance.writeValue('home');
+    fixture.detectChanges();
+    for (const place of ['.sa-select-option', '.sa-select-field-label']) {
+      expect(el().querySelector<HTMLElement>(`${place} .sa-mselect-swatch`)?.style.background, place).toBe('rgb(59, 130, 246)');
+      expect(el().querySelector<HTMLElement>(`${place} .truncate`)?.style.color, place).toBe('');
+    }
+  });
+
   it('hideOptionLabel quita el texto de las filas y del campo cerrado, no el ícono', () => {
     setup();
     expect(el().querySelector('.sa-select-option .truncate')?.textContent).toContain('Casa');
