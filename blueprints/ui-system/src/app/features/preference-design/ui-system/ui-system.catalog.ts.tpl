@@ -143,6 +143,14 @@ const sampleImage = (hue: number, text: string): string =>
 const SAMPLE_PHOTO = sampleImage(220, 'Portada'); // uis(media-preview)
 const CAROUSEL_IMAGES = [sampleImage(210, 'Imagen 1'), sampleImage(330, 'Imagen 2'), sampleImage(140, 'Imagen 3')]; // uis(carousel)
 
+// uis:begin(timeline)
+const TIMELINE_ITEMS = [
+  { label: '2018', title: 'El primer taller', body: 'Una mesa y dos herramientas.' },
+  { label: '2021', title: 'La primera tienda', body: 'Abrimos las puertas en el centro.' },
+  { label: '2024', title: 'En línea', body: 'Ahora llegamos a todo el país.' },
+];
+// uis:end
+
 const TOAST_TEXTS: Readonly<Record<string, readonly [string, string]>> = {
   showSuccess: ['Guardado', 'Los cambios se guardaron.'],
   showInfo: ['Novedad', 'Hay una versión nueva disponible.'],
@@ -850,6 +858,25 @@ this.alerts.showSuccess('Guardado', 'Los cambios se guardaron.');`,
   }
 </sa-carousel>`,
       }),
+    ],
+  },
+  // uis:end
+  // uis:begin(timeline)
+  {
+    id: 'timeline',
+    label: 'Línea de tiempo',
+    selector: 'sa-timeline',
+    description: 'Hitos en orden sobre una línea, en una columna o alternados a los dos lados; en un contenedor estrecho, la alternada vuelve a la columna.',
+    affects: [],
+    bySection: true,
+    boxMinHeight: 'min-h-80',
+    previewClass: 'w-[36rem] max-w-full',
+    notShown: ['ariaLabel'],
+    code: `<sa-timeline [items]="items" />`,
+    variants: [
+      named('stacked', 'stacked', 'En columna', { items: asRef('items', TIMELINE_ITEMS) }),
+      named('stacked-image', 'con imagen', 'En columna', { items: asRef('items', TIMELINE_ITEMS.slice(0, 2).map((item, index) => ({ ...item, imageUrl: sampleImage(40 + index * 160, item.label) }))) }),
+      named('alternating', 'alternating', 'Alternada', { items: asRef('items', TIMELINE_ITEMS), layout: 'alternating' }),
     ],
   },
   // uis:end

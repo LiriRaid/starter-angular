@@ -28,4 +28,5 @@ export const COMPONENT_DESCRIPTIONS: Readonly<Record<string, string>> = {
   'weekly-schedule': 'Editor of the opening hours of each day of the week.',
   carousel:
     'Carousel of images or cards, with autoplay and its progress, dragging and a full screen view.',
+  timeline: 'Milestones in order on a line, stacked or alternating on both sides of it.',
 };

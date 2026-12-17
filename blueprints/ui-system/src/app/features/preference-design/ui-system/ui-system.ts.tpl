@@ -27,6 +27,7 @@ import {
   SaTabs, // uis(tabs)
   SaTextarea, // uis(textarea)
   SaThemeColorPicker, // uis(theme-color-picker)
+  SaTimeline, // uis(timeline)
   SaToggle,
   SaTooltip, // uis(tooltip)
   SaWeeklySchedule, // uis(weekly-schedule)
@@ -130,6 +131,7 @@ export class UiSystem {
     preview: SaPreview, // uis(preview)
     'weekly-schedule': SaWeeklySchedule, // uis(weekly-schedule)
     carousel: SaCarousel, // uis(carousel)
+    timeline: SaTimeline, // uis(timeline)
   };
 
   private readonly injector = inject(Injector);
