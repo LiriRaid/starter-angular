@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, afterNextRender, computed, inject, signal } from '@angular/core';
 
-import { SECTION_GROUPS, SECTION_TYPES, createSection, sectionSummary, sectionType, type SectionType, type SectionTypeId, type StoreSection } from '@core/store-design/store-design';
+import { MAX_SECTIONS, SECTION_GROUPS, SECTION_TYPES, createSection, sectionSummary, sectionType, type SectionType, type SectionTypeId, type StoreSection } from '@core/store-design/store-design';
 import { StoreDesignService } from '@core/store-design/store-design.service';
 import { SaButton, SaDivider, SaIcon, SaModal } from '@shared/components';
 import { CardDragReorder, focusGrip } from '@shared/utils/card-drag-reorder';
@@ -72,11 +72,19 @@ export class StoreAppearanceTab {
 
   /** El catálogo «Agregar sección»: los tipos bajo su grupo. */
   readonly catalog = SECTION_GROUPS.map((group) => ({ ...group, types: SECTION_TYPES.filter((type) => type.group === group.id) }));
-  /** El tipo que se ve en la vista previa del catálogo: el último que se señaló con el ratón o con el teclado. */
-  readonly previewType = signal<SectionTypeId>(SECTION_TYPES[0]?.id ?? 'text');
+  readonly maxSections = MAX_SECTIONS;
+  /** El tipo elegido en el catálogo, el que suma el botón «Agregar»; ninguno al abrirlo. */
+  readonly selected = signal<SectionTypeId | null>(null);
+  /** El tipo que se señala ahora con el ratón o con el teclado. */
+  readonly pointed = signal<SectionTypeId | null>(null);
+  /** El tipo que se ve en la vista previa del catálogo: el que se señala y, si no, el elegido. */
+  readonly previewType = computed<SectionTypeId>(() => this.pointed() ?? this.selected() ?? 'text');
   readonly previewed = computed(() => sectionType(this.previewType()));
-  /** La sección tal como se agregaría: con los valores de fábrica de su tipo. */
-  readonly previewSections = computed(() => [createSection(this.previewType(), 'catalog-preview')]);
+  /** La sección tal como se agregaría: con los valores de fábrica de su tipo. Un header lleva otras debajo, para ver qué hace al bajar. */
+  readonly previewSections = computed(() => {
+    const section = createSection(this.previewType(), 'catalog-preview');
+    return section.type === 'header' ? [section, createSection('image-banner', 'catalog-banner'), createSection('catalog', 'catalog-products')] : [section];
+  });
   readonly drag = new CardDragReorder([]);
   readonly catalogOpen = signal(false);
   readonly device = signal<'desktop' | 'mobile'>('desktop');
@@ -110,17 +118,20 @@ export class StoreAppearanceTab {
     return sectionSummary(section);
   }
 
-  /** Con qué se señaló la última opción del catálogo: en una pantalla táctil, el primer toque solo la muestra. */
-  private pointerType = '';
-
-  notePointer(event: PointerEvent): void {
-    this.pointerType = event.pointerType;
+  openCatalog(): void {
+    this.selected.set(null);
+    this.pointed.set(null);
+    this.catalogOpen.set(true);
   }
 
-  choose(type: SectionTypeId): void {
-    if (this.pointerType === 'touch' && this.previewType() !== type) this.previewType.set(type);
-    else this.add(type);
-    this.pointerType = '';
+  /** Un tipo que solo admite una sección y ya está en la portada. */
+  isTaken(type: SectionTypeId): boolean {
+    return this.design.pinnedOf(type) !== undefined;
+  }
+
+  addSelected(): void {
+    const type = this.selected();
+    if (type) this.add(type);
   }
 
   /** Flecha arriba o abajo en el asa: mueve la sección un lugar y deja el foco en su asa. */

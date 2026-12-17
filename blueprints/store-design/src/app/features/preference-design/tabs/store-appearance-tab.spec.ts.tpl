@@ -51,16 +51,75 @@ describe('StoreAppearanceTab', () => {
     }
   });
 
-  it('adds a section from the catalog of types', async () => {
-    await render([]);
-    fixture.componentInstance.catalogOpen.set(true);
+  const openCatalog = async (): Promise<(id: string) => HTMLButtonElement> => {
+    fixture.componentInstance.openCatalog();
     await fixture.whenStable();
-    const options = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-section-type]'));
-    expect(options.map((option) => option.dataset['sectionType'])).toEqual(SECTION_TYPES.map((type) => type.id));
-    options.find((option) => option.dataset['sectionType'] === 'carousel')?.click();
+    return (id) => document.querySelector<HTMLButtonElement>(`[data-section-type="${id}"]`) as HTMLButtonElement;
+  };
+  const catalogPreview = (): HTMLElement => document.querySelector<HTMLElement>('[data-catalog-preview]') as HTMLElement;
+
+  it('chooses a type with a click, which marks it, and adds it with the button of the catalog', async () => {
+    await render([]);
+    const option = await openCatalog();
+    expect(Array.from(document.querySelectorAll<HTMLElement>('[data-section-type]')).map((element) => element.dataset['sectionType'])).toEqual(SECTION_TYPES.map((type) => type.id));
+    expect(button('Agregar', catalogPreview())?.disabled).toBe(true);
+
+    option('text').click();
+    option('carousel').click();
+    await fixture.whenStable();
+    expect(design.sections()).toHaveLength(0);
+    expect(option('carousel').getAttribute('aria-pressed')).toBe('true');
+    expect(Array.from(document.querySelectorAll('[data-selected-check]')).map((check) => check.closest<HTMLElement>('[data-section-type]')?.dataset['sectionType'])).toEqual(['carousel']);
+
+    button('Agregar', catalogPreview())?.click();
     await fixture.whenStable();
     expect(design.sections().map((section) => section.type)).toEqual(['carousel']);
     expect(fixture.componentInstance.catalogOpen()).toBe(false);
+  });
+
+  it('starts with nothing chosen every time the catalog opens', async () => {
+    await render([]);
+    const option = await openCatalog();
+    option('carousel').click();
+    fixture.componentInstance.catalogOpen.set(false);
+    await openCatalog();
+    expect(fixture.componentInstance.selected()).toBeNull();
+  });
+
+  it('offers the header once, and keeps its card first, with no handle nor copy', async () => {
+    await render();
+    const option = await openCatalog();
+    option('header').click();
+    await fixture.whenStable();
+    expect(catalogPreview().querySelectorAll('[data-preview-section]').length).toBeGreaterThan(1);
+    button('Agregar', catalogPreview())?.click();
+    await fixture.whenStable();
+
+    const card = cards()[0] as HTMLElement;
+    expect(design.sections()[0]?.type).toBe('header');
+    expect(card.querySelector('.store-section-grip')).toBeNull();
+    expect(button('Duplicar sección', card)).toBeUndefined();
+    expect(card.textContent).toContain('Siempre arriba');
+
+    expect((await openCatalog())('header').disabled).toBe(true);
+  });
+
+  it('draws the header of the store with what its section says', async () => {
+    const header = createSection('header', 'h');
+    await render([{ ...header, settings: { ...header.settings, brand: 'Cuero y Sal', mode: 'fixed', showAccount: false, links: [{ label: 'Bolsos', href: '/bolsos' }, { label: '', href: '/x' }] } }]);
+    const drawn = element().querySelector('[data-preview-section="h"] sa-site-header') as HTMLElement;
+    expect(drawn.querySelector('.sa-site-header-brand')?.textContent?.trim()).toBe('Cuero y Sal');
+    expect(drawn.querySelector('.sa-site-header-pill')).toBeNull();
+    expect(Array.from(drawn.querySelectorAll('.sa-site-header-nav a')).map((link) => link.textContent?.trim())).toEqual(['Bolsos']);
+    expect(button('Buscar', drawn)).toBeDefined();
+    expect(button('Tu cuenta', drawn)).toBeUndefined();
+  });
+
+  it('moves the row of products with an arrow at each side', async () => {
+    await render([createSection('product-carousel', 'p')]);
+    const row = element().querySelector('[data-preview-section="p"]') as HTMLElement;
+    expect(button('Productos anteriores', row)).toBeDefined();
+    expect(button('Productos siguientes', row)).toBeDefined();
   });
 
   it('groups the catalog by kind of section, each group with its types under it', async () => {
@@ -74,43 +133,23 @@ describe('StoreAppearanceTab', () => {
     expect(Array.from(textGroup.querySelectorAll<HTMLElement>('[data-section-type]')).map((option) => option.dataset['sectionType'])).toEqual(['text', 'multicolumn', 'timeline']);
   });
 
-  it('shows the real preview of an option, with its defaults, when it is hovered or focused, before adding it', async () => {
+  it('shows the real preview of the option that is pointed at, and goes back to the chosen one', async () => {
     await render([]);
-    const tab = fixture.componentInstance;
-    tab.catalogOpen.set(true);
-    await fixture.whenStable();
-    const preview = () => document.querySelector<HTMLElement>('[data-catalog-preview]');
-    expect(preview()?.querySelector('[data-preview-section]')).not.toBeNull();
-
-    const option = (id: string) => document.querySelector<HTMLButtonElement>(`[data-section-type="${id}"]`) as HTMLButtonElement;
+    const option = await openCatalog();
+    option('newsletter').click();
     option('timeline').dispatchEvent(new Event('mouseenter'));
     await fixture.whenStable();
-    expect(preview()?.querySelector('sa-timeline')).not.toBeNull();
-    expect(preview()?.textContent).toContain('Nuestra historia');
-    expect(option('timeline').getAttribute('aria-current')).toBe('true');
+    expect(catalogPreview().querySelector('sa-timeline')).not.toBeNull();
+    expect(catalogPreview().textContent).toContain('Nuestra historia');
 
-    option('newsletter').dispatchEvent(new Event('focus'));
+    document.querySelector('.store-catalog-list')?.dispatchEvent(new Event('mouseleave'));
     await fixture.whenStable();
-    expect(preview()?.textContent).toContain('Únete a la lista');
+    expect(catalogPreview().textContent).toContain('Únete a la lista');
+
+    option('carousel').dispatchEvent(new Event('focus'));
+    await fixture.whenStable();
+    expect(catalogPreview().querySelector('sa-carousel')).not.toBeNull();
     expect(design.sections()).toHaveLength(0);
-  });
-
-  it('on a touch screen, the first tap on an option only previews it and the button of the preview adds it', async () => {
-    await render([]);
-    const tab = fixture.componentInstance;
-    tab.catalogOpen.set(true);
-    await fixture.whenStable();
-    const option = document.querySelector<HTMLButtonElement>('[data-section-type="newsletter"]') as HTMLButtonElement;
-    option.dispatchEvent(Object.assign(new MouseEvent('pointerdown', { bubbles: true }), { pointerType: 'touch' }));
-    option.click();
-    await fixture.whenStable();
-    expect(design.sections()).toHaveLength(0);
-    expect(tab.previewType()).toBe('newsletter');
-
-    option.dispatchEvent(Object.assign(new MouseEvent('pointerdown', { bubbles: true }), { pointerType: 'touch' }));
-    option.click();
-    await fixture.whenStable();
-    expect(design.sections().map((section) => section.type)).toEqual(['newsletter']);
   });
 
   it('moves a section one place with the arrow keys on its handle', async () => {
