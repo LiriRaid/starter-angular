@@ -39,6 +39,8 @@ export const LAYOUTS = [
   'transparent-floating',
 ] as const;
 export const UI_SYSTEMS = ['none', 'starter'] as const;
+/** What the backoffice of the shell is for (ADR-0030); `none` when the project has no shell. */
+export const BACKOFFICE_KINDS = ['none', 'backoffice', 'ecommerce'] as const;
 
 /** Prefix reserved for the components distributed by Starter Angular. */
 export const RESERVED_PREFIX = 'sa';
@@ -61,6 +63,7 @@ export const optionsSchema = z.strictObject({
   rendering: z.enum(RENDERING),
   ssrPurpose: z.enum(SSR_PURPOSES),
   appShell: z.enum(APP_SHELLS),
+  backofficeKind: z.enum(BACKOFFICE_KINDS),
   layout: z.enum(LAYOUTS),
   presence: z.enum(PRESENCES),
   components: z.enum(COMPONENTS),

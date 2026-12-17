@@ -148,6 +148,25 @@ describe('resolveOptions', () => {
     expect(resolveOptions({ flags: { appShell: 'none' } }).layout).toBe('none');
   });
 
+  it('makes a project with the shell a backoffice, and one without it none (ADR-0030)', () => {
+    expect(DEFAULT_OPTIONS.backofficeKind).toBe('backoffice');
+    expect(resolveOptions({ flags: { appShell: 'none' } }).backofficeKind).toBe('none');
+    expect(() =>
+      resolveOptions({ flags: { appShell: 'none', backofficeKind: 'ecommerce' } }),
+    ).toThrow(/backofficeKind: "ecommerce" requires the app shell: starter/);
+    expect(() => resolveOptions({ flags: { backofficeKind: 'none' } })).toThrow(
+      /backofficeKind: "none" requires the app shell: none/,
+    );
+  });
+
+  it('brings every component and the UI System to a backoffice for ecommerce', () => {
+    const ecommerce = resolveOptions({ flags: { backofficeKind: 'ecommerce' } });
+    expect(ecommerce).toMatchObject({ components: 'all', uiSystem: 'starter' });
+    expect(() =>
+      resolveOptions({ flags: { backofficeKind: 'ecommerce', components: 'recommended' } }),
+    ).toThrow(/backofficeKind: "ecommerce" requires the components: all/);
+  });
+
   it('accepts Starter SSR for a backoffice and refuses the purposes under construction', () => {
     expect(
       resolveOptions({ flags: { rendering: 'starter-ssr', ssrPurpose: 'backoffice' } }).ssrPurpose,

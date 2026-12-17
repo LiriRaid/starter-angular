@@ -47,7 +47,11 @@ function defaultsFor(given: Partial<StarterOptions>): StarterOptions {
   const ssrPurpose = pick(given.ssrPurpose, 'ssrPurpose', { rendering }, 'none');
   const context = { architecture, routing, rendering, style, tailwind, icons };
   const appShell = pick(given.appShell, 'appShell', context, 'none');
-  const components = pick(given.components, 'components', context, 'none');
+  const backofficeKind = pick(given.backofficeKind, 'backofficeKind', { appShell }, 'none');
+  // A backoffice for ecommerce brings every component and the UI System (ADR-0030).
+  const ecommerce = backofficeKind === 'ecommerce';
+  const components =
+    given.components ?? (ecommerce ? 'all' : pick(undefined, 'components', context, 'none'));
   return {
     architecture,
     routing,
@@ -56,10 +60,15 @@ function defaultsFor(given: Partial<StarterOptions>): StarterOptions {
     rendering,
     ssrPurpose,
     appShell,
+    backofficeKind,
     layout: pick(given.layout, 'layout', { appShell }, 'none'),
     presence: pick(given.presence, 'presence', { ...context, appShell }, 'none'),
     components,
-    uiSystem: pick(given.uiSystem, 'uiSystem', { ...context, appShell, components }, 'none'),
+    uiSystem:
+      given.uiSystem ??
+      (ecommerce
+        ? 'starter'
+        : pick(undefined, 'uiSystem', { ...context, appShell, components }, 'none')),
     icons,
     packageManager: 'npm',
     prefix: 'app',

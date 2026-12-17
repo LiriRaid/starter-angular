@@ -27,6 +27,10 @@ const PLANNED = new Set([
 export const FULL: Registry = Object.fromEntries(
   Object.entries(CAPABILITIES).map(([category, options]) => [
     category,
-    options.map((option: CapabilityOption) => ({ ...option, available: !PLANNED.has(option.id) })),
+    options.map((option: CapabilityOption) => ({
+      ...option,
+      // `ecommerce` is planned as a purpose of the Starter SSR, not as a kind of backoffice.
+      available: category === 'backofficeKind' || !PLANNED.has(option.id),
+    })),
   ]),
 ) as unknown as Registry;

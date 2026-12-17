@@ -5,6 +5,7 @@ export type CapabilityCategory =
   | 'rendering'
   | 'ssrPurpose'
   | 'appShell'
+  | 'backofficeKind'
   | 'layout'
   | 'presence'
   | 'components'
@@ -68,6 +69,7 @@ const STARTER_DOCS = 'https://github.com/LiriRaid/starter-angular/blob/main/docs
 const STARTER_PRESENCE_DOCS = `${STARTER_DOCS}/0009-presence-documentation-and-welcome-home.md`;
 const STARTER_COMPONENTS_DOCS = `${STARTER_DOCS}/0011-components-picker-and-design-preferences-tabs.md`;
 const STARTER_ROUTED_DOCS = `${STARTER_DOCS}/0010-routed-wizard-layout-modes-and-design-preferences.md`;
+const STARTER_ECOMMERCE_DOCS = `${STARTER_DOCS}/0030-backoffice-for-ecommerce-and-component-defaults.md`;
 
 /**
  * The categories whose options that cannot be generated yet are still listed by the wizard, disabled
@@ -276,6 +278,36 @@ export const CAPABILITIES: Registry = {
         tailwind: true,
         icons: ['lucide'],
       },
+    },
+  ],
+  backofficeKind: [
+    {
+      id: 'none',
+      label: 'None',
+      description: 'No application shell, so there is no backoffice.',
+      docs: STARTER_ECOMMERCE_DOCS,
+      available: true,
+      requires: { appShell: ['none'] },
+    },
+    {
+      id: 'backoffice',
+      label: 'Backoffice',
+      description:
+        'An administration application: the design preferences page has its Apariencia tab for the layout of the backoffice.',
+      docs: STARTER_ECOMMERCE_DOCS,
+      available: true,
+      recommended: true,
+      default: true,
+      requires: { appShell: ['starter'] },
+    },
+    {
+      id: 'ecommerce',
+      label: 'Backoffice for Ecommerce',
+      description:
+        'The same backoffice, plus the tab Apariencia para Ecommerce: the sections of the home of the store, added from a catalog of types, ordered by dragging and shown in a live preview. Brings every component and the UI System.',
+      docs: STARTER_ECOMMERCE_DOCS,
+      available: true,
+      requires: { appShell: ['starter'], components: ['all'] },
     },
   ],
   layout: [
