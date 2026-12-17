@@ -56,7 +56,7 @@
 
                 <sa-toggle class="flex shrink-0" [checked]="section.visible" [ariaLabel]="'Mostrar ' + summary(section) + ' en la tienda'" (changed)="design.toggleVisible(section.id)" />
 
-                <div class="store-section-actions flex min-w-15 items-center justify-end gap-1">
+                <div class="store-section-actions flex items-center gap-1">
                   @if (!pinned) {
                     <button type="button" class="store-section-action" aria-label="Duplicar sección" [disabled]="design.isFull()" (click)="design.duplicate(section.id)">
                       <sa-icon name="Copy" size="14" />
