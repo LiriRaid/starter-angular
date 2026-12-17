@@ -125,7 +125,7 @@ const TABLE_COLUMNS = [
 ];
 
 /** Lo que llevan todas las tablas de ejemplo: los datos, las columnas y un ancho que entra en la tarjeta. */
-const TABLE_BASE = { value: asRef('users', TABLE_USERS), columns: asRef('columns', TABLE_COLUMNS), dataKey: 'id', rows: 3, tableMinWidth: '0' } as const;
+const TABLE_BASE = { value: asRef('users', TABLE_USERS), columns: asRef('columns', TABLE_COLUMNS), dataKey: 'id', rows: 10, tableMinWidth: '0' } as const;
 // uis:end
 
 // uis:begin(section-nav)

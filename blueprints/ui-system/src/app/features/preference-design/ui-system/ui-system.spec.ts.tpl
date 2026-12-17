@@ -187,6 +187,7 @@ describe('UiSystem', () => {
       expect(idsOf('toggle')).toEqual(expect.arrayContaining(['off', 'on', 'disabled-off', 'disabled-on'])); // uis(toggle)
       expect(idsOf('checkbox')).toEqual(expect.arrayContaining(['unchecked', 'checked', 'indeterminate', 'disabled'])); // uis(checkbox)
       expect(idsOf('toast')).toEqual(expect.arrayContaining(['success', 'info', 'warning', 'error', 'secondary', 'contrast', 'loading', 'position-top-center'])); // uis(toast)
+      expect(UI_COMPONENTS.find((entry) => entry.id === 'table')?.variants.find((variant) => variant.id === 'basic')?.inputs['rows']).toBe(10); // uis(table)
       expect(idsOf('table')).toEqual(expect.arrayContaining(['basic', 'empty', 'loading', 'no-paginator', 'selectable'])); // uis(table)
       expect(idsOf('datepicker')).toEqual(expect.arrayContaining(['mode-on', 'mode-in', 'mode-over', 'min-date', 'manual-time'])); // uis(datepicker)
       expect(idsOf('section-nav')).toEqual(expect.arrayContaining(['basic', 'description', 'summary'])); // uis(section-nav)
