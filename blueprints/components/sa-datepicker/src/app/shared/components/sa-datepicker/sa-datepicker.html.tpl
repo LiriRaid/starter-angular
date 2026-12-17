@@ -50,7 +50,7 @@
         (focus)="onFocusInput()"
         (blur)="onBlurInput()"
       >
-        <span class="truncate" [class]="{ 'text-(--app-placeholder-color)': !inputValue() }">{{ inputValue() || placeholder() }}</span>
+        <span class="truncate" [class]="{ 'text-(--app-placeholder-color)': !inputValue() }">{{ buttonText() }}</span>
 
         <span class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-3 transition-colors duration-150" [class]="isDisabled() ? 'text-(--app-control-disabled-text)' : 'text-(--app-action-icon-color) group-hover:text-(--app-text-primary)'">
           <sa-icon name="Calendar" size="18" />

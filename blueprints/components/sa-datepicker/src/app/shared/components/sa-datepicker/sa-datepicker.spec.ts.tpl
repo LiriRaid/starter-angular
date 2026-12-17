@@ -202,3 +202,33 @@ describe('SaDatepicker default of the application', () => {
     expect(component.resolvedVariant()).toBe('on');
   });
 });
+
+describe('SaDatepicker: the label and the placeholder', () => {
+  const render = async (variant: 'on' | 'in' | 'over', label: string | undefined = 'Entrega') => {
+    await TestBed.configureTestingModule({ imports: [SaDatepicker] }).compileComponents();
+    const fixture = TestBed.createComponent(SaDatepicker);
+    fixture.componentRef.setInput('label', label);
+    fixture.componentRef.setInput('placeholder', 'Elige un día');
+    fixture.componentRef.setInput('variant', variant);
+    await fixture.whenStable();
+    return { fixture, text: () => (fixture.nativeElement as HTMLElement).querySelector('button.sa-datepicker-input')?.textContent?.trim() ?? '' };
+  };
+
+  for (const variant of ['on', 'in'] as const) {
+    it(`never paints the placeholder under the label in \`${variant}\`: it shows once the label has moved up`, async () => {
+      const { fixture, text } = await render(variant);
+      expect(text()).toBe('');
+      fixture.componentInstance.onFocusInput();
+      await fixture.whenStable();
+      expect(text()).toBe('Elige un día');
+    });
+  }
+
+  it('always shows the placeholder in `over`, whose label is outside of the field', async () => {
+    expect((await render('over')).text()).toBe('Elige un día');
+  });
+
+  it('always shows the placeholder without a label', async () => {
+    expect((await render('on', '')).text()).toBe('Elige un día');
+  });
+});
