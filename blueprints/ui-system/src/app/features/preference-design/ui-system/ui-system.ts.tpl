@@ -1,5 +1,5 @@
 import { NgComponentOutlet } from '@angular/common';
-import { ChangeDetectionStrategy, Component, type Signal, type Type, computed, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, Injector, type Signal, type Type, computed, inject, signal } from '@angular/core';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 
 import {
@@ -23,8 +23,7 @@ import {
   type SaTab, // uis(tabs)
 } from '@shared/components';
 import { AlertService } from '@shared/services'; // uis(toast)
-import { COMPONENT_DEFAULTS_SCHEMA, type ComponentDefaultValue } from '@core/component-defaults/component-defaults';
-import { DesignPreferencesService } from '@core/design-preferences/design-preferences.service';
+import { SA_COMPONENT_DEFAULTS, type ComponentDefaults } from '@core/component-defaults/component-defaults';
 import type { ToastPosition } from '@shared/components/sa-toast/sa-toast.types'; // uis(toast)
 import { ACTIONS, UI_COMPONENTS, codeOfVariant, groupsOf, type UiComponentEntry, type UiOption, type UiVariant } from './ui-system.catalog';
 import { inputsOf, type UiProps } from './ui-system.code';
@@ -59,13 +58,6 @@ interface DrawerInputs {
 }
 // uis:end
 
-/** Una propiedad de un componente que acepta un default de la aplicación, con lo que se puede elegir. */
-interface DefaultProp {
-  readonly key: string;
-  readonly label: string;
-  readonly values: readonly ComponentDefaultValue[];
-}
-
 const entryOf = (id: string): UiComponentEntry => {
   const entry = UI_COMPONENTS.find((candidate) => candidate.id === id);
   if (!entry) throw new Error(`The UI System catalog has no "${id}".`);
@@ -99,7 +91,6 @@ const entryOf = (id: string): UiComponentEntry => {
 })
 export class UiSystem {
   private readonly alertService = inject(AlertService); // uis(toast)
-  private readonly designPreferences = inject(DesignPreferencesService);
 
   readonly components = UI_COMPONENTS;
   readonly groupsOf = groupsOf;
@@ -118,15 +109,27 @@ export class UiSystem {
     'theme-color-picker': SaThemeColorPicker, // uis(theme-color-picker)
   };
 
-  /** Las propiedades con default de cada tarjeta que lo tiene: las del esquema que el catálogo nombra. */
-  readonly defaultProps: Readonly<Record<string, readonly DefaultProp[]>> = Object.fromEntries(
-    UI_COMPONENTS.filter((entry) => entry.defaults).map((entry) => [
-      entry.id,
-      Object.entries(entry.defaults ?? {})
-        .filter(([key]) => COMPONENT_DEFAULTS_SCHEMA[entry.id]?.[key])
-        .map(([key, label]) => ({ key, label, values: COMPONENT_DEFAULTS_SCHEMA[entry.id][key] })),
-    ]),
+  private readonly injector = inject(Injector);
+
+  /**
+   * Lo que ven las vistas previas de una tarjeta con `bySection`: los defaults de la aplicación sin los de ese componente, para que
+   * cada vista previa muestre solo lo suyo y las secciones no cambien con lo que el proyecto tenga guardado.
+   */
+  private readonly previewInjectors: Readonly<Record<string, Injector>> = Object.fromEntries(
+    UI_COMPONENTS.filter((entry) => entry.bySection).map((entry) => {
+      const all = this.injector.get(SA_COMPONENT_DEFAULTS);
+      const seen = computed<ComponentDefaults>(() => {
+        const { [entry.id]: _own, ...others } = all();
+        return others;
+      });
+      return [entry.id, Injector.create({ parent: this.injector, providers: [{ provide: SA_COMPONENT_DEFAULTS, useValue: seen }] })];
+    }),
   );
+
+  /** El inyector con el que se pintan las vistas previas de la tarjeta, sin los defaults; ninguno si la tarjeta los deja pasar. */
+  defaultsInjectorOf(entry: UiComponentEntry): Injector | undefined {
+    return this.previewInjectors[entry.id];
+  }
 
   /** Lo que se escribe en el buscador. */
   readonly query = signal('');
@@ -179,8 +182,8 @@ export class UiSystem {
   private readonly chosen = signal<Readonly<Record<string, string>>>({});
   /** El estado de los interruptores de modal y panel, por `componente/opción`. */
   private readonly switches = signal<Readonly<Record<string, boolean>>>({});
-  /** El modo elegido de cada tarjeta que tiene modos (`entry.modes`); sin elegir, el primero. */
-  private readonly modeChoice = signal<Readonly<Record<string, string>>>({});
+  /** La sección elegida de cada tarjeta que se muestra por secciones (`bySection`); sin elegir, la primera. */
+  private readonly sectionChoice = signal<Readonly<Record<string, string>>>({});
   /** Los componentes cuyo código de todas las variantes está desplegado. */
   private readonly codeOpen = signal<ReadonlySet<string>>(new Set());
   // uis:begin(tabs)
@@ -258,37 +261,19 @@ export class UiSystem {
   );
   // uis:end
 
-  /** Lo que recibe cada vista previa de las tarjetas con modos: las propiedades de la variante, en el modo elegido. */
-  private readonly modePreviews: Readonly<Record<string, Signal<Readonly<Record<string, Record<string, unknown>>>>>> = Object.fromEntries(
-    UI_COMPONENTS.filter((entry) => entry.modes).map((entry) => [entry.id, computed(() => Object.fromEntries(entry.variants.map((item) => [item.id, inputsOf({ ...item.props, ...this.modeProps(entry, item) })])))]),
-  );
-
   /** El código de todas las variantes de cada componente, uno por tarjeta: solo cambia con los interruptores de esa tarjeta. */
   readonly allCode: Readonly<Record<string, Signal<string>>> = Object.fromEntries(UI_COMPONENTS.map((entry) => [entry.id, computed(() => this.allCodeOf(entry))]));
 
   /** Lo que recibe el modal abierto y el panel abierto. */
   readonly modalInputs = computed(() => inputsOf(this.propsOf(entryOf('modal'))) as ModalInputs); // uis(modal)
   readonly drawerInputs = computed(() => inputsOf(this.propsOf(entryOf('drawer'))) as DrawerInputs); // uis(drawer)
-  readonly drawerFooter = computed(() => this.isOptionOn(entryOf('drawer'), { id: 'footer', label: '' })); // uis(drawer)
-  readonly drawerLong = computed(() => this.isOptionOn(entryOf('drawer'), { id: 'long', label: '' })); // uis(drawer)
-  readonly modalLong = computed(() => this.isOptionOn(entryOf('modal'), { id: 'long', label: '' })); // uis(modal)
+  readonly drawerFooter = computed(() => this.isOptionActive(entryOf('drawer'), 'footer')); // uis(drawer)
+  readonly drawerLong = computed(() => this.isOptionActive(entryOf('drawer'), 'long')); // uis(drawer)
+  readonly modalLong = computed(() => this.isOptionActive(entryOf('modal'), 'long')); // uis(modal)
   // uis:begin(modal|drawer)
   /** Un texto largo para ver la barra de desplazamiento en el borde del modal y del panel. */
   readonly longText = Array.from({ length: 24 }, (_, index) => `Línea ${index + 1} de un contenido largo que se desplaza.`);
   // uis:end
-
-  /** El default que la aplicación tiene ahora para una propiedad de un componente; `undefined` si es el del propio componente. */
-  defaultOf(entry: UiComponentEntry, key: string): ComponentDefaultValue | undefined {
-    return this.designPreferences.preferences().componentDefaults[entry.id]?.[key];
-  }
-
-  /** Cambia el default de una propiedad y lo aplica a la aplicación al instante; `undefined` lo quita. Se guarda con «Guardar cambios». */
-  setDefault(entry: UiComponentEntry, key: string, value: ComponentDefaultValue | undefined): void {
-    const { [entry.id]: current, ...others } = this.designPreferences.preferences().componentDefaults;
-    const { [key]: _removed, ...kept } = current ?? {};
-    const next = value === undefined ? kept : { ...kept, [key]: value };
-    this.designPreferences.set('componentDefaults', Object.keys(next).length > 0 ? { ...others, [entry.id]: next } : others);
-  }
 
   isShown(id: string): boolean {
     return !this.hidden().has(id);
@@ -316,6 +301,23 @@ export class UiSystem {
     this.chosen.update((current) => ({ ...current, [entry.id]: item.id }));
   }
 
+  /** Los interruptores que se ven: los de la sección que está a la vista y los que no son de ninguna, y solo los que le cambian algo a la variante elegida. */
+  optionsShown(entry: UiComponentEntry): readonly UiOption[] {
+    const name = this.groupsShown(entry)[0].name;
+    const chosen = this.selectedOf(entry);
+    return (entry.options ?? []).filter((option) => (!option.section || option.section === name) && (!option.appliesTo || option.appliesTo.includes(chosen.id)));
+  }
+
+  /** Los interruptores que cuentan para una variante: los de su grupo y los que no son de ninguno, y solo si le cambian algo. */
+  private optionsOf(entry: UiComponentEntry, item: UiVariant): readonly UiOption[] {
+    return (entry.options ?? []).filter((option) => (!option.section || option.section === item.group) && (!option.appliesTo || option.appliesTo.includes(item.id)));
+  }
+
+  /** Si un interruptor está encendido y cuenta para la variante que se muestra (lo que se enciende en otra sección no se arrastra). */
+  private isOptionActive(entry: UiComponentEntry, id: string): boolean {
+    return this.optionsOf(entry, this.selectedOf(entry)).some((option) => option.id === id) && this.isOptionOn(entry, { id });
+  }
+
   isOptionOn(entry: UiComponentEntry, option: Pick<UiOption, 'id'> & Partial<UiOption>): boolean {
     const declared = entry.options?.find((candidate) => candidate.id === option.id)?.startsOn ?? false;
     return this.switches()[`${entry.id}/${option.id}`] ?? declared;
@@ -325,18 +327,25 @@ export class UiSystem {
     this.switches.update((current) => ({ ...current, [`${entry.id}/${option.id}`]: on }));
   }
 
-  /** El modo elegido de una tarjeta con modos. */
-  modeOf(entry: UiComponentEntry): string {
-    return this.modeChoice()[entry.id] ?? entry.modes?.[0] ?? '';
+  /** Los grupos de variantes que muestra la tarjeta: todos, o solo el de la sección elegida si se muestra por secciones. */
+  groupsShown(entry: UiComponentEntry): ReturnType<typeof groupsOf> {
+    const groups = groupsOf(entry);
+    if (!entry.bySection) return groups;
+    const chosen = this.sectionChoice()[entry.id];
+    return [groups.find((group) => group.name === chosen) ?? groups[0]];
   }
 
-  setMode(entry: UiComponentEntry, mode: string): void {
-    this.modeChoice.update((current) => ({ ...current, [entry.id]: mode }));
+  /** Si el grupo es la sección que se está viendo en una tarjeta por secciones. */
+  isSection(entry: UiComponentEntry, name: string): boolean {
+    return this.groupsShown(entry)[0].name === name;
   }
 
-  /** Lo que recibe la vista previa de una variante: sus propiedades, en el modo elegido de su tarjeta. */
-  previewOf(entry: UiComponentEntry, item: UiVariant): Record<string, unknown> {
-    return this.modePreviews[entry.id]?.()[item.id] ?? item.inputs;
+  /** Cambia la sección de una tarjeta y deja elegida la primera variante de esa sección, para que el código siga lo que se ve. */
+  setSection(entry: UiComponentEntry, name: string): void {
+    const group = groupsOf(entry).find((candidate) => candidate.name === name);
+    if (!group) return;
+    this.sectionChoice.update((current) => ({ ...current, [entry.id]: name }));
+    this.choose(entry, group.variants[0]);
   }
 
   isCodeOpen(id: string): boolean {
@@ -400,42 +409,34 @@ export class UiSystem {
     return nodes;
   }
 
-  /** El modo que se le pone a una variante: ninguno si fija el suyo, si la tarjeta no tiene modos o si es el que el componente ya tiene. */
-  private modeProps(entry: UiComponentEntry, item: UiVariant): UiProps {
-    const modes = entry.modes;
-    if (!modes || 'variant' in item.props) return {};
-    const mode = this.modeOf(entry);
-    return mode === modes[0] ? {} : { variant: mode };
-  }
-
-  /** Las propiedades de lo que se muestra: las de la variante elegida, en el modo elegido, y las de los interruptores que cambiaron. */
+  /** Las propiedades de lo que se muestra: las de la variante elegida y las de los interruptores que cambiaron. */
   private propsOf(entry: UiComponentEntry, item: UiVariant = this.selectedOf(entry)): UiProps {
     const extra: Record<string, string | number | boolean> = {};
-    for (const option of entry.options ?? []) {
+    for (const option of this.optionsOf(entry, item)) {
       if (!option.prop) continue;
       const on = this.isOptionOn(entry, option);
       if (on === (option.startsOn ?? false)) continue;
       extra[option.prop] = (on ? option.on : option.off) ?? on;
     }
-    return { ...entry.baseProps, ...item.props, ...this.modeProps(entry, item), ...extra };
+    return { ...entry.baseProps, ...item.props, ...extra };
   }
 
   /** Las zonas activas: los interruptores que están encendidos. */
-  private zonesOf(entry: UiComponentEntry): ReadonlySet<string> {
-    return new Set((entry.options ?? []).filter((option) => this.isOptionOn(entry, option)).map((option) => option.id));
+  private zonesOf(entry: UiComponentEntry, item: UiVariant = this.selectedOf(entry)): ReadonlySet<string> {
+    return new Set(this.optionsOf(entry, item).filter((option) => this.isOptionOn(entry, option)).map((option) => option.id));
   }
 
   /** El código de la variante elegida (con lo que dicen los interruptores). */
   codeOf(entry: UiComponentEntry): string {
     const item = this.selectedOf(entry);
-    return codeOfVariant(entry, item, this.propsOf(entry, item), this.zonesOf(entry));
+    return codeOfVariant(entry, item, this.propsOf(entry, item), this.zonesOf(entry, item));
   }
 
   /** El código de todas las variantes, con el nombre de cada grupo como comentario. */
   allCodeOf(entry: UiComponentEntry): string {
     const comment = (text: string) => (entry.language === 'ts' ? `// ${text}` : `<!-- ${text} -->`);
     return groupsOf(entry)
-      .map((group) => [comment(group.name), ...group.variants.map((item) => codeOfVariant(entry, item, this.propsOf(entry, item), this.zonesOf(entry)))].join('\n'))
+      .map((group) => [comment(group.name), ...group.variants.map((item) => codeOfVariant(entry, item, this.propsOf(entry, item), this.zonesOf(entry, item)))].join('\n'))
       .join('\n\n');
   }
 

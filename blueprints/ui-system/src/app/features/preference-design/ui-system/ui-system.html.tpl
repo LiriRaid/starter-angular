@@ -28,42 +28,25 @@
         }
       </p>
 
-      @if (defaultProps[entry.id]; as props) {
-        <div class="flex flex-col gap-2 rounded-lg border border-(--app-border-color) bg-(--app-control-surface-bg) p-3" data-defaults role="group" aria-label="Por defecto en la aplicación">
-          <div>
-            <h5 class="text-caption-2-semibold text-(--app-text-color)">Por defecto en la aplicación</h5>
-            <p class="text-caption-2-regular text-(--app-text-subtle)">Lo que hace {{ entry.selector }} cuando no se le dice otra cosa. Cambia al instante y se guarda con «Guardar cambios».</p>
-          </div>
-          @for (prop of props; track prop.key) {
-            <div class="flex flex-wrap items-center gap-2" role="group" [attr.data-default]="prop.key" [attr.aria-label]="prop.label">
-              <span class="text-caption-2-semibold text-(--app-text-subtle)">{{ prop.label }}</span>
-              <button type="button" data-default-chip class="rounded-full border bg-(--app-control-surface-bg) px-2 py-0.5 text-caption-2-semibold transition-colors" [class]="defaultOf(entry, prop.key) === undefined ? 'border-(--app-badge-soft-text) text-(--app-badge-soft-text)' : 'border-(--app-border-color) text-(--app-text-subtle) hover:text-(--app-text-color)'" [attr.aria-pressed]="defaultOf(entry, prop.key) === undefined" (click)="setDefault(entry, prop.key, undefined)">Del componente</button>
-              @for (value of prop.values; track value) {
-                <button type="button" data-default-chip class="rounded-full border bg-(--app-control-surface-bg) px-2 py-0.5 text-caption-2-semibold transition-colors" [class]="defaultOf(entry, prop.key) === value ? 'border-(--app-badge-soft-text) text-(--app-badge-soft-text)' : 'border-(--app-border-color) text-(--app-text-subtle) hover:text-(--app-text-color)'" [attr.aria-pressed]="defaultOf(entry, prop.key) === value" (click)="setDefault(entry, prop.key, value)">{{ value }}</button>
+      <div class="sa-collapse-grid grid-cols-[minmax(0,1fr)]" data-preview [class.is-collapsed]="!isShown(entry.id)" [attr.inert]="isShown(entry.id) ? null : ''">
+        <div class="flex flex-col gap-3">
+          @if (entry.bySection) {
+            <div class="flex flex-wrap items-center gap-2" role="group" aria-label="Secciones">
+              @for (group of groupsOf(entry); track group.name) {
+                <button type="button" data-section-chip class="rounded-full border bg-(--app-control-surface-bg) px-2.5 py-1 text-caption-2-semibold transition-colors" [class]="isSection(entry, group.name) ? 'border-(--app-badge-soft-text) text-(--app-badge-soft-text)' : 'border-(--app-border-color) text-(--app-text-subtle) hover:text-(--app-text-color)'" [attr.aria-pressed]="isSection(entry, group.name)" (click)="setSection(entry, group.name)">{{ group.name }}</button>
               }
             </div>
           }
-        </div>
-      }
-
-      <div class="sa-collapse-grid" data-preview [class.is-collapsed]="!isShown(entry.id)" [attr.inert]="isShown(entry.id) ? null : ''">
-        <div class="flex flex-col gap-3">
-          <div class="flex flex-col gap-4 rounded-lg border border-dashed border-(--app-border-color) bg-(--app-panel-muted-bg) p-4">
-            @if (entry.modes; as modes) {
-              <div class="flex flex-wrap items-center gap-2" role="group" aria-label="Modo">
-                <h5 class="text-caption-2-semibold text-(--app-text-subtle)">Modo <code>variant</code></h5>
-                @for (mode of modes; track mode) {
-                  <button type="button" data-mode-chip class="rounded-full border bg-(--app-control-surface-bg) px-2 py-0.5 text-caption-2-semibold transition-colors" [class]="modeOf(entry) === mode ? 'border-(--app-badge-soft-text) text-(--app-badge-soft-text)' : 'border-(--app-border-color) text-(--app-text-subtle) hover:text-(--app-text-color)'" [attr.aria-pressed]="modeOf(entry) === mode" (click)="setMode(entry, mode)">{{ mode }}</button>
-                }
-              </div>
-            }
+          <div class="flex flex-col gap-4 rounded-lg border border-dashed border-(--app-border-color) bg-(--app-panel-muted-bg) p-4" [class]="entry.bySection ? (entry.boxMinHeight ?? 'min-h-48') + ' justify-center' : ''">
             @if (entry.noPreview) {
               <p class="text-caption-2-regular text-(--app-text-subtle)">Este componente todavía no tiene vista previa en el catálogo: aquí están su selector y cómo se usa.</p>
             } @else {
-              @for (group of groupsOf(entry); track group.name) {
+              @for (group of groupsShown(entry); track group.name) {
                 <section class="flex flex-col gap-2" [attr.aria-label]="group.name">
-                  <h5 class="text-caption-2-semibold text-(--app-text-subtle)">{{ group.name }}</h5>
-                  <div class="flex flex-wrap items-end gap-x-5 gap-y-4">
+                  @if (!entry.bySection) {
+                    <h5 class="text-caption-2-semibold text-(--app-text-subtle)">{{ group.name }}</h5>
+                  }
+                  <div class="flex flex-wrap items-end" [class]="entry.bySection ? 'justify-center gap-8' : 'gap-5'">
                     @for (item of group.variants; track item.id) {
                       <figure class="m-0 flex flex-col items-start gap-1.5" [attr.data-variant]="item.id">
                         <div [class]="item.boxClass ?? entry.previewClass ?? ''">
@@ -71,9 +54,9 @@
                             <!-- uis:begin(input) -->
                             @case ('input') {
                               @if (item.inputs['type'] === 'password') {
-                                <sa-input [label]="$any(item.inputs['label'])" [variant]="$any(previewOf(entry, item)['variant'] ?? 'on')" [type]="isPasswordShown(item) ? 'text' : 'password'" [lucideIcon]="isPasswordShown(item) ? 'EyeOff' : 'Eye'" iconPosition="right" [iconClickable]="true" (iconClick)="togglePassword(item)" />
+                                <sa-input [label]="$any(item.inputs['label'])" [variant]="$any(item.inputs['variant'] ?? 'on')" [type]="isPasswordShown(item) ? 'text' : 'password'" [lucideIcon]="isPasswordShown(item) ? 'EyeOff' : 'Eye'" iconPosition="right" [iconClickable]="true" (iconClick)="togglePassword(item)" />
                               } @else {
-                                <ng-container *ngComponentOutlet="outlets[entry.id]; inputs: previewOf(entry, item)" />
+                                <ng-container *ngComponentOutlet="outlets[entry.id]; inputs: item.inputs" />
                               }
                             }
                             <!-- uis:end -->
@@ -94,9 +77,9 @@
                             <!-- uis:begin(select) -->
                             @case ('select') {
                               @if (readonlySelects[item.id]; as control) {
-                                <sa-select [formControl]="control" [label]="$any(item.inputs['label'])" [variant]="$any(previewOf(entry, item)['variant'])" [options]="$any(item.inputs['options'])" optionLabel="label" optionValue="value" [readonlyInput]="true" />
+                                <sa-select [formControl]="control" [label]="$any(item.inputs['label'])" [variant]="$any(item.inputs['variant'])" [options]="$any(item.inputs['options'])" optionLabel="label" optionValue="value" [readonlyInput]="true" />
                               } @else {
-                                <ng-container *ngComponentOutlet="outlets[entry.id]; inputs: previewOf(entry, item)" />
+                                <ng-container *ngComponentOutlet="outlets[entry.id]; inputs: item.inputs" />
                               }
                             }
                             <!-- uis:end -->
@@ -126,7 +109,7 @@
                             }
                             <!-- uis:end -->
                             @default {
-                              <ng-container *ngComponentOutlet="outlets[entry.id]; inputs: previewOf(entry, item); content: contentOf(entry, item)" />
+                              <ng-container *ngComponentOutlet="outlets[entry.id]; inputs: item.inputs; injector: defaultsInjectorOf(entry); content: contentOf(entry, item)" />
                             }
                           }
                         </div>
@@ -138,15 +121,17 @@
               }
             }
 
-            @if (entry.options; as options) {
-              <div class="flex flex-wrap gap-x-5 gap-y-2 border-t border-(--app-border-color) pt-3" role="group" aria-label="Opciones">
-                @for (option of options; track option.id) {
-                  <label class="flex items-center gap-2 text-caption-2-regular text-(--app-text-color)">
-                    <sa-toggle [checked]="isOptionOn(entry, option)" (changed)="setOption(entry, option, $event)" [ariaLabel]="option.label" />
-                    {{ option.label }}
-                  </label>
-                }
-              </div>
+            @if (optionsShown(entry); as options) {
+              @if (options.length > 0) {
+                <div class="flex flex-wrap gap-5 border-t border-(--app-border-color) pt-3" role="group" aria-label="Opciones">
+                  @for (option of options; track option.id) {
+                    <label class="flex items-center gap-2 text-caption-2-regular text-(--app-text-color)">
+                      <sa-toggle [checked]="isOptionOn(entry, option)" (changed)="setOption(entry, option, $event)" [ariaLabel]="option.label" />
+                      {{ option.label }}
+                    </label>
+                  }
+                </div>
+              }
             }
 
             <!-- uis:begin(modal|drawer) -->
@@ -205,7 +190,7 @@
               <span aria-hidden="true" class="inline-block transition-transform duration-200" [class.rotate-90]="isCodeOpen(entry.id)">▸</span>
               Código de todas las variantes
             </button>
-            <div class="sa-collapse-grid" data-all-code [class.is-collapsed]="!isCodeOpen(entry.id)" [attr.inert]="isCodeOpen(entry.id) ? null : ''">
+            <div class="sa-collapse-grid grid-cols-[minmax(0,1fr)]" data-all-code [class.is-collapsed]="!isCodeOpen(entry.id)" [attr.inert]="isCodeOpen(entry.id) ? null : ''">
               <div>
                 <pre class="overflow-x-auto rounded-lg bg-(--app-panel-muted-bg) p-3 text-caption-2-regular text-(--app-text-color)"><code>{{ entry.code }}
 
