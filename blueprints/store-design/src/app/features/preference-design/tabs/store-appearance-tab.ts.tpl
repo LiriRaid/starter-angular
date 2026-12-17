@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, afterNextRe
 
 import { MAX_SECTIONS, SECTION_GROUPS, SECTION_TYPES, createSection, sectionSummary, sectionType, type SectionType, type SectionTypeId, type StoreSection } from '@core/store-design/store-design';
 import { StoreDesignService } from '@core/store-design/store-design.service';
-import { SaButton, SaDivider, SaIcon, SaModal } from '@shared/components';
+import { SaButton, SaDivider, SaIcon, SaModal, SaToggle } from '@shared/components';
 import { CardDragReorder, focusGrip } from '@shared/utils/card-drag-reorder';
 import { SectionFields } from '../store-appearance/section-fields';
 import { StorePreview } from '../store-appearance/store-preview';
@@ -61,7 +61,7 @@ function contentBelow(host: HTMLElement, scroller: HTMLElement): number {
  */
 @Component({
   selector: '__PREFIX__-store-appearance-tab',
-  imports: [SaButton, SaDivider, SaIcon, SaModal, SectionFields, StorePreview],
+  imports: [SaButton, SaDivider, SaIcon, SaModal, SaToggle, SectionFields, StorePreview],
   templateUrl: './store-appearance-tab.html',
   styleUrls: ['./store-appearance-tab.css', '../store-appearance/drag-cards.css'],
   changeDetection: ChangeDetectionStrategy.OnPush,

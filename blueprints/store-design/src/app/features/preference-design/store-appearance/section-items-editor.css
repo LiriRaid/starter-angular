@@ -1,6 +1,6 @@
 /* La lista y la vista previa hacen scroll cada una, dentro del alto del modal. */
 .store-items {
-  height: min(70vh, 44rem);
+  height: calc(90vh - 8rem);
 }
 
 .store-items-list,

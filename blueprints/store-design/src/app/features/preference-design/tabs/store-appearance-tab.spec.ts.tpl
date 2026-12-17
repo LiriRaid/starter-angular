@@ -39,7 +39,7 @@ describe('StoreAppearanceTab', () => {
   it('shows an empty state with the way to add the first section', async () => {
     await render([]);
     expect(element().textContent).toContain('La portada aún no tiene secciones');
-    expect(button('Agregar sección')).toBeDefined();
+    expect(button('Agregar sección')?.classList.contains('sa-btn-outlined')).toBe(true);
   });
 
   it('lists every section in order, each with its drag handle and its chevron', async () => {
@@ -223,11 +223,26 @@ describe('StoreAppearanceTab', () => {
     expect(ghost.querySelector('[data-section-id]')).toBeNull();
   });
 
-  it('hides, duplicates and removes a section from its card', async () => {
+  it('turns a section on and off with the switch of its card', async () => {
     await render();
-    button('Ocultar sección', cards()[0])?.click();
+    const toggle = (): HTMLButtonElement => cards()[0]?.querySelector('sa-toggle button') as HTMLButtonElement;
+    expect(toggle().getAttribute('aria-checked')).toBe('true');
+    expect(toggle().getAttribute('aria-label')).toContain('Hecho para durar');
+    expect(toggle().closest('.store-section-actions')).toBeNull();
+
+    toggle().click();
     await fixture.whenStable();
     expect(design.sections()[0]?.visible).toBe(false);
+    expect(toggle().getAttribute('aria-checked')).toBe('false');
+    expect(cards()[0]?.textContent).toContain('Oculta');
+
+    toggle().click();
+    await fixture.whenStable();
+    expect(design.sections()[0]?.visible).toBe(true);
+  });
+
+  it('duplicates and removes a section from its card', async () => {
+    await render();
 
     button('Duplicar sección', cards()[1])?.click();
     await fixture.whenStable();

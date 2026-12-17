@@ -1,16 +1,11 @@
 /* Las tarjetas que se reordenan arrastrándolas por su asa: las secciones de la portada y los elementos de una lista.
    Las comparten la pestaña y el editor de elementos. */
 .store-section-card {
-  transition:
-    transform 0.2s ease,
-    border-color 0.2s ease,
-    box-shadow 0.2s ease;
+  transition: border-color 0.2s ease;
 }
 
 .store-section-card:hover {
-  transform: translateY(-2px);
   border-color: color-mix(in srgb, var(--app-text-primary) 25%, var(--app-border-color));
-  box-shadow: 0 4px 16px color-mix(in srgb, black 6%, transparent);
 }
 
 .store-section-card.is-hidden {
@@ -43,6 +38,13 @@
 .store-section-card:hover .store-section-actions,
 .store-section-card:focus-within .store-section-actions {
   opacity: 1;
+}
+
+/* En una pantalla estrecha no guardan su sitio: el nombre de la tarjeta lo necesita. */
+@media (max-width: 39.99rem) {
+  .store-section-card:not(:hover, :focus-within) .store-section-actions {
+    display: none;
+  }
 }
 
 .store-section-action {
