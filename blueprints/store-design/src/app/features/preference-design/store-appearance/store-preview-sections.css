@@ -1,0 +1,221 @@
+/* Las secciones que llegaron con el catálogo agrupado: columnas, línea de tiempo, banners, imagen con texto, fila de
+   productos y boletín. Los colores son los de la tienda, no los del backoffice. */
+.store-preview-title.is-centered {
+  text-align: center;
+}
+
+.store-preview-button.is-light {
+  color: #1f1d1a;
+  background: #fff;
+}
+
+.store-preview-column {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.store-preview-column.is-card {
+  padding: 1rem;
+  border: 1px solid #ebe6df;
+  border-radius: 1rem;
+  background: #fff;
+}
+
+.store-preview-column img {
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  border-radius: 0.75rem;
+  object-fit: cover;
+}
+
+.store-preview-column-title {
+  font-weight: 700;
+}
+
+/* La línea de tiempo con los colores de la tienda, no con los del backoffice. */
+.store-preview-timeline {
+  --sa-timeline-line: #e2dcd3;
+  --sa-timeline-dot: #1f1d1a;
+  --sa-timeline-text: #1f1d1a;
+  --sa-timeline-muted: #6b645b;
+}
+
+.store-preview-image-banner {
+  position: relative;
+  display: flex;
+  overflow: hidden;
+  min-height: 18rem;
+  align-items: center;
+  justify-content: center;
+  border-radius: 1rem;
+  color: #fff;
+  background: #2b2824;
+}
+
+.store-preview-image-banner[data-height='small'] {
+  min-height: 12rem;
+}
+
+.store-preview-image-banner[data-height='large'] {
+  min-height: 26rem;
+}
+
+.store-preview-image-banner[data-position='bottom-left'] {
+  align-items: flex-end;
+  justify-content: flex-start;
+}
+
+.store-preview-image-banner[data-position='bottom-center'] {
+  align-items: flex-end;
+}
+
+.store-preview-image-banner > img,
+.store-preview-image-banner-veil {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.store-preview-image-banner > img {
+  object-fit: cover;
+}
+
+.store-preview-image-banner-veil {
+  background: #000;
+}
+
+.store-preview-image-banner-content {
+  position: relative;
+  display: flex;
+  max-width: 32rem;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 2rem 1.5rem;
+  text-align: center;
+}
+
+.store-preview-image-banner[data-position='bottom-left'] .store-preview-image-banner-content {
+  align-items: flex-start;
+  text-align: left;
+}
+
+.store-preview-image-banner .store-preview-body {
+  color: rgb(255 255 255 / 0.85);
+}
+
+.store-preview-split {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: center;
+  gap: 2rem;
+}
+
+.store-preview-split > img {
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  border-radius: 1rem;
+  object-fit: cover;
+}
+
+.store-preview-split.is-reversed > img {
+  order: 2;
+}
+
+.store-preview-split.is-stacked {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+}
+
+.store-preview-split.is-stacked > img {
+  order: 0;
+  aspect-ratio: 4 / 3;
+}
+
+.store-preview-split-banner {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  overflow: hidden;
+  border-radius: 1rem;
+  background: #efe9e1;
+}
+
+.store-preview-split-banner > img {
+  width: 100%;
+  height: 100%;
+  min-height: 14rem;
+  object-fit: cover;
+}
+
+.store-preview-split-banner-text {
+  align-self: center;
+  padding: 2rem;
+  font-size: 1.75rem;
+  font-weight: 700;
+  line-height: 1.15;
+}
+
+.store-preview-split-banner.is-stacked {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.store-preview-split-banner.is-stacked .store-preview-split-banner-text {
+  padding: 1.25rem;
+  font-size: 1.375rem;
+}
+
+/* Una fila que se recorre de lado: se ven `--visible` productos y un poco del siguiente. */
+.store-preview-strip {
+  display: grid;
+  grid-auto-columns: calc((100% - (var(--visible) - 1) * 0.75rem) / (var(--visible) + 0.25));
+  grid-auto-flow: column;
+  gap: 0.75rem;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+
+.store-preview-strip > * {
+  scroll-snap-align: start;
+}
+
+.store-preview-newsletter {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 2.5rem 1.5rem;
+  border-radius: 1rem;
+  text-align: center;
+  background: #efe9e1;
+}
+
+.store-preview-newsletter-form {
+  display: flex;
+  width: min(100%, 28rem);
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+}
+
+.store-preview-newsletter-form.is-stacked {
+  flex-direction: column;
+  align-items: stretch;
+}
+
+.store-preview-newsletter-field {
+  flex: 1;
+  border: 1px solid #d9d2c8;
+  border-radius: 999px;
+  padding: 0.625rem 1rem;
+  text-align: left;
+  color: #8a8174;
+  background: #fff;
+}
+
+.store-preview-newsletter-form .store-preview-button {
+  margin-top: 0;
+  text-align: center;
+}

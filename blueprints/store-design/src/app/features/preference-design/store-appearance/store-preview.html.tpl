@@ -87,6 +87,145 @@
             }
           </div>
         }
+        @case ('multicolumn') {
+          @if (text(section, 'heading')) {
+            <h2 class="store-preview-title">{{ text(section, 'heading') }}</h2>
+          }
+          @for (paragraph of paragraphs(section, 'body'); track $index) {
+            <p class="store-preview-body">{{ paragraph }}</p>
+          }
+          <div class="store-preview-grid" [style.--columns]="mobile() ? 1 : columns(section)">
+            @for (block of items(section, 'blocks'); track $index) {
+              <div class="store-preview-column" [class.is-card]="text(section, 'style') === 'card'">
+                @if (block['imageUrl']) {
+                  <img [src]="block['imageUrl']" alt="" />
+                }
+                @if (block['title']) {
+                  <h3 class="store-preview-column-title">{{ block['title'] }}</h3>
+                }
+                @if (block['body']) {
+                  <p class="store-preview-body">{{ block['body'] }}</p>
+                }
+                @if (block['href']) {
+                  <span class="store-preview-link">Ver más <sa-icon name="ArrowRight" size="14" /></span>
+                }
+              </div>
+            }
+          </div>
+        }
+        @case ('timeline') {
+          @if (text(section, 'heading')) {
+            <h2 class="store-preview-title" [class.is-centered]="text(section, 'layout') === 'alternating'">{{ text(section, 'heading') }}</h2>
+          }
+          <sa-timeline class="store-preview-timeline" [items]="milestones(section)" [layout]="text(section, 'layout') === 'alternating' ? 'alternating' : 'stacked'" [ariaLabel]="text(section, 'heading') || undefined" />
+        }
+        @case ('image-banner') {
+          <div class="store-preview-image-banner" [attr.data-height]="text(section, 'height')" [attr.data-position]="text(section, 'contentPosition')">
+            @if (text(section, 'imageUrl')) {
+              <img [src]="text(section, 'imageUrl')" alt="" />
+            }
+            <div class="store-preview-image-banner-veil" [style.opacity]="overlay(section)"></div>
+            <div class="store-preview-image-banner-content">
+              @if (text(section, 'heading')) {
+                <h2 class="store-preview-heading">{{ text(section, 'heading') }}</h2>
+              }
+              @for (paragraph of paragraphs(section, 'body'); track $index) {
+                <p class="store-preview-body">{{ paragraph }}</p>
+              }
+              @if (text(section, 'buttonLabel') && text(section, 'buttonHref')) {
+                <span class="store-preview-button is-light">{{ text(section, 'buttonLabel') }}</span>
+              }
+            </div>
+          </div>
+        }
+        @case ('image-with-text') {
+          <div class="store-preview-split" [class.is-reversed]="text(section, 'imagePosition') === 'right'" [class.is-stacked]="mobile()">
+            @if (text(section, 'imageUrl')) {
+              <img [src]="text(section, 'imageUrl')" [alt]="text(section, 'imageAlt')" />
+            }
+            <div class="store-preview-text">
+              @if (text(section, 'eyebrow')) {
+                <p class="store-preview-eyebrow">{{ text(section, 'eyebrow') }}</p>
+              }
+              @if (text(section, 'heading')) {
+                <h2 class="store-preview-heading">{{ text(section, 'heading') }}</h2>
+              }
+              @for (paragraph of paragraphs(section, 'body'); track $index) {
+                <p class="store-preview-body">{{ paragraph }}</p>
+              }
+              @if (text(section, 'buttonLabel') && text(section, 'buttonHref')) {
+                <span class="store-preview-button self-start">{{ text(section, 'buttonLabel') }}</span>
+              }
+            </div>
+          </div>
+        }
+        @case ('split-banner') {
+          <div class="store-preview-split-banner" [class.is-stacked]="mobile()">
+            @if (text(section, 'imageUrl')) {
+              <img [src]="text(section, 'imageUrl')" alt="" />
+            }
+            <p class="store-preview-split-banner-text">{{ text(section, 'text') }}</p>
+          </div>
+        }
+        @case ('product-carousel') {
+          <div class="store-preview-row">
+            <h2 class="store-preview-title">{{ text(section, 'heading') }}</h2>
+            @if (text(section, 'buttonLabel')) {
+              <span class="store-preview-link">{{ text(section, 'buttonLabel') }} <sa-icon name="ArrowRight" size="14" /></span>
+            }
+          </div>
+          <div class="store-preview-strip" [style.--visible]="mobile() ? 2 : 4">
+            @for (product of products(section); track $index) {
+              <div class="store-preview-product">
+                <img [src]="product.image" alt="" />
+                <span class="store-preview-product-name">{{ product.name }}</span>
+                <span class="store-preview-product-price">{{ product.price }}</span>
+              </div>
+            }
+          </div>
+        }
+        @case ('collection-list') {
+          @if (text(section, 'heading')) {
+            <h2 class="store-preview-title">{{ text(section, 'heading') }}</h2>
+          }
+          <div class="store-preview-grid" [style.--columns]="mobile() ? 2 : 3">
+            @for (collection of collections(section); track $index) {
+              <figure class="store-preview-banner">
+                <img [src]="collection.image" alt="" />
+                <figcaption>{{ collection.name }}</figcaption>
+              </figure>
+            }
+          </div>
+        }
+        @case ('featured-product') {
+          @if (text(section, 'heading')) {
+            <h2 class="store-preview-title">{{ text(section, 'heading') }}</h2>
+          }
+          <div class="store-preview-split" [class.is-stacked]="mobile()">
+            <img [src]="featuredImage" alt="" />
+            <div class="store-preview-text">
+              <p class="store-preview-eyebrow">Producto de muestra</p>
+              <h3 class="store-preview-heading">Bolso de cuero</h3>
+              <p class="store-preview-product-price">$89.00</p>
+              <p class="store-preview-body">Cuero curtido al vegetal, cosido a mano.</p>
+              <span class="store-preview-button self-start">Agregar al carrito</span>
+            </div>
+          </div>
+        }
+        @case ('newsletter') {
+          <div class="store-preview-newsletter">
+            @if (text(section, 'heading')) {
+              <h2 class="store-preview-heading">{{ text(section, 'heading') }}</h2>
+            }
+            @for (paragraph of paragraphs(section, 'body'); track $index) {
+              <p class="store-preview-body">{{ paragraph }}</p>
+            }
+            <div class="store-preview-newsletter-form" [class.is-stacked]="mobile()">
+              <span class="store-preview-newsletter-field">{{ text(section, 'placeholder') }}</span>
+              <span class="store-preview-button">{{ text(section, 'buttonLabel') }}</span>
+            </div>
+          </div>
+        }
       }
     </section>
   } @empty {
