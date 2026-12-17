@@ -735,7 +735,7 @@ this.alerts.showSuccess('Guardado', 'Los cambios se guardaron.');`,
     affects: [],
     bySection: true,
     boxMinHeight: 'min-h-64',
-    previewClass: 'w-72',
+    previewClass: 'w-[40rem] max-w-full',
     code: `<sa-section-nav title="Ajustes" [items]="sections" [(active)]="section" />`,
     variants: [
       named('basic', 'title', 'Navegación', { title: 'Ajustes', items: asRef('sections', NAV_SECTIONS), active: 'profile' }),

@@ -48,7 +48,7 @@
                   }
                   <div class="flex flex-wrap items-end" [class]="entry.bySection ? 'justify-center gap-8' : 'gap-5'">
                     @for (item of group.variants; track item.id) {
-                      <figure class="m-0 flex flex-col items-start gap-1.5" [attr.data-variant]="item.id">
+                      <figure class="m-0 flex max-w-full flex-col items-start gap-1.5" [attr.data-variant]="item.id">
                         <div [class]="item.boxClass ?? entry.previewClass ?? ''">
                           @switch (entry.id) {
                             <!-- uis:begin(input) -->
