@@ -155,20 +155,21 @@ describe('capability registry', () => {
     expect(starter?.requires).toEqual({
       architecture: ['screaming'],
       appShell: ['starter'],
-      components: ['recommended', 'all', 'custom'],
+      components: ['recommended', 'backoffice', 'all', 'custom'],
       tailwind: true,
     });
     expect(starter?.default).toBeUndefined();
     expect(unmetRequirements(starter!, { appShell: 'starter', components: 'none' })).toEqual([
-      'the components: recommended, all, custom',
+      'the components: recommended, backoffice, all, custom',
     ]);
   });
 
   it('says how many components each collection brings', () => {
-    const [none, essential, all] = CAPABILITIES.components;
+    const [none, essential, backoffice, all] = CAPABILITIES.components;
     expect(none?.id).toBe('none');
     expect(essential?.description).toMatch(/\b16\b/);
-    expect(all?.description).toMatch(/\b29\b/);
+    expect(backoffice?.description).toMatch(/\b28\b/);
+    expect(all?.description).toMatch(/\b30\b/);
     expect(all?.description).toMatch(/16/);
   });
 
@@ -176,6 +177,7 @@ describe('capability registry', () => {
     expect(CAPABILITIES.components.map((option) => option.id)).toEqual([
       'none',
       'recommended',
+      'backoffice',
       'all',
       'custom',
     ]);

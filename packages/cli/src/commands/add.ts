@@ -511,14 +511,12 @@ function componentsAddition(
 ): ReturnType<typeof normalizeComponents> | undefined {
   if (NOT_ADDABLE['components']?.includes(value)) return undefined;
   const requested =
-    value === 'recommended'
-      ? ESSENTIAL_COMPONENT_IDS
-      : value === 'all'
-        ? ALL_COMPONENT_IDS
-        : value
-            .split(',')
-            .map((id) => id.trim())
-            .filter(Boolean);
+    value === 'recommended' || value === 'backoffice' || value === 'all'
+      ? componentIdsOf({ components: value })
+      : value
+          .split(',')
+          .map((id) => id.trim())
+          .filter(Boolean);
   const unknown = requested.find((entry) => !ALL_COMPONENT_IDS.includes(entry));
   if (unknown !== undefined) {
     throw new UsageError(`"${unknown}" is not a component.`, componentsHint());

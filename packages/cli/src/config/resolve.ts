@@ -9,7 +9,7 @@ import {
   type CapabilityCategory,
   type RequirementContext,
 } from './capabilities.js';
-import { ALL_COMPONENT_IDS, normalizeComponents } from './components.js';
+import { ALL_COMPONENT_IDS, COMPONENTS_OF_BACKOFFICE, normalizeComponents } from './components.js';
 import { formatIssues } from './issues.js';
 import { optionsSchema, type StarterOptions } from './schema.js';
 
@@ -26,10 +26,11 @@ function pick<T extends string>(
 /**
  * The defaults for everything that was not given: Screaming, Starter Angular Routing, Tailwind CSS,
  * Client-Side Rendering, Lucide, the Starter Angular App Shell with its floating layout and the
- * essential components. Each one is derived from what was already chosen so a default never
+ * components of its kind of backoffice (the essential ones without a shell). Each one is derived from what was already chosen so a default never
  * conflicts with a choice: with SCSS there is no Tailwind CSS, no shell and no component collection,
  * without the Screaming Architecture the project is Angular's own (no routing, shell, Lucide or
- * Starter SSR). Presence and the UI System are never defaults: a project opts into them.
+ * Starter SSR). Presence is never a default: a project opts into it. A backoffice brings its components
+ * and the UI System unless it asks for other components (ADR-0030).
  */
 function defaultsFor(given: Partial<StarterOptions>): StarterOptions {
   const architecture = pick(given.architecture, 'architecture', {}, 'angular-default');
@@ -48,10 +49,10 @@ function defaultsFor(given: Partial<StarterOptions>): StarterOptions {
   const context = { architecture, routing, rendering, style, tailwind, icons };
   const appShell = pick(given.appShell, 'appShell', context, 'none');
   const backofficeKind = pick(given.backofficeKind, 'backofficeKind', { appShell }, 'none');
-  // A backoffice for ecommerce brings every component and the UI System (ADR-0030).
   const ecommerce = backofficeKind === 'ecommerce';
-  const components =
-    given.components ?? (ecommerce ? 'all' : pick(undefined, 'components', context, 'none'));
+  const brought = backofficeKind === 'none' ? undefined : COMPONENTS_OF_BACKOFFICE[backofficeKind];
+  const components = given.components ?? brought ?? pick(undefined, 'components', context, 'none');
+  const bringsUiSystem = ecommerce || (brought !== undefined && given.components === undefined);
   return {
     architecture,
     routing,
@@ -66,7 +67,7 @@ function defaultsFor(given: Partial<StarterOptions>): StarterOptions {
     components,
     uiSystem:
       given.uiSystem ??
-      (ecommerce
+      (bringsUiSystem
         ? 'starter'
         : pick(undefined, 'uiSystem', { ...context, appShell, components }, 'none')),
     icons,

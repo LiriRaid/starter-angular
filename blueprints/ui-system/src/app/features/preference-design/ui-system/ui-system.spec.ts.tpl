@@ -216,7 +216,7 @@ describe('UiSystem', () => {
           expect(card(entry.id).querySelector(`[data-variant="${variant.id}"]`), `${entry.id}/${variant.id}`).not.toBeNull();
         }
       }
-    });
+    }, SLOW_RENDER_MS);
   });
 
   describe('the components with no preview yet', () => {

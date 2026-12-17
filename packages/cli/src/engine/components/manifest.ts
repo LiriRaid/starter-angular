@@ -96,6 +96,7 @@ export const COMPONENTS: readonly ComponentDefinition[] = [
   component('selectable-item', ['icon'], ['SaSelectableItem']),
   component('reorder-list', ['icon'], ['SaReorderList']),
   component('preview', ['button', 'icon', 'modal'], ['SaPreview']),
+  component('image-upload', ['icon'], ['SaImageUpload', 'type SaImageUploadSize']),
   component('media-preview', ['button', 'modal'], ['SaMediaPreview', 'type MediaPreviewKind']),
   component('theme-color-picker', ['popover', 'tooltip'], ['SaThemeColorPicker']),
   component(

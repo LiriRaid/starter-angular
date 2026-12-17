@@ -293,7 +293,7 @@ export const CAPABILITIES: Registry = {
       id: 'backoffice',
       label: 'Backoffice',
       description:
-        'An administration application: the design preferences page has its Apariencia tab for the layout of the backoffice.',
+        'An administration application: the design preferences page has its Apariencia tab for the layout of the backoffice. Brings the UI System and every component but the ones of a store (timeline and site-header).',
       docs: STARTER_ECOMMERCE_DOCS,
       available: true,
       recommended: true,
@@ -415,10 +415,20 @@ export const CAPABILITIES: Registry = {
       offeredWith: { architecture: ['screaming'] },
     },
     {
+      id: 'backoffice',
+      label: 'Backoffice components',
+      description:
+        'The 28 sa- components a backoffice brings: all of them but timeline and site-header, which are sections of a store. With the design base. Needs Tailwind CSS.',
+      docs: STARTER_ECOMMERCE_DOCS,
+      available: true,
+      requires: { tailwind: true, icons: ['lucide'] },
+      offeredWith: { architecture: ['screaming'], appShell: ['starter'] },
+    },
+    {
       id: 'all',
       label: 'All available components',
       description:
-        'All 29 sa- components: the 16 of the essential collection plus thirteen more (table, search, datepicker, section-nav, selectable-item, reorder-list, preview, media-preview, theme-color-picker, weekly-schedule, carousel, timeline and site-header), with the design base. Needs Tailwind CSS.',
+        'All 30 sa- components: the 16 of the essential collection plus fourteen more (table, search, datepicker, section-nav, selectable-item, reorder-list, preview, image-upload, media-preview, theme-color-picker, weekly-schedule, carousel, timeline and site-header), with the design base. Needs Tailwind CSS.',
       docs: `${STARTER_DOCS}/0007-omni-structure-design-and-components.md`,
       available: true,
       requires: { tailwind: true, icons: ['lucide'] },
@@ -454,7 +464,7 @@ export const CAPABILITIES: Registry = {
       requires: {
         architecture: ['screaming'],
         appShell: ['starter'],
-        components: ['recommended', 'all', 'custom'],
+        components: ['recommended', 'backoffice', 'all', 'custom'],
         tailwind: true,
       },
     },

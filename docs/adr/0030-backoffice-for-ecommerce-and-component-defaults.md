@@ -24,11 +24,16 @@ server-rendered storefront was discarded before it was released and does not exi
    design preferences page. The components are the same in a client-side and in a server-rendered application. The
    ecommerce kind does not ask which components to include: it brings all of them, and the storefront will do the same
    because it draws what the backoffice publishes.
+   _Amended 2026-12-16 by the maintainer:_ the default _Backoffice_ does not ask either. It brings the UI System and every
+   component but the ones that only make sense as sections of a store (`sa-timeline` and `sa-site-header`), as the
+   collection `backoffice`. `--components` and `--ui-system` still choose something else.
 2. **The extra tab.** _Backoffice_ keeps its tab Apariencia. _Backoffice for Ecommerce_ shows _Apariencia para
    Backoffice_ (the layout of today) and _Apariencia para Ecommerce_; Tema, UI and Otros are shared and do not change.
 3. **Apariencia para Ecommerce** has three groups: _Secciones_, _Tema de la tienda_ and _Fondo_. A section is one card
    of an ordered list, taken from a closed registry of types (four images, carousel, catalog, two large images,
    gallery); it is dragged by a six-dot handle and a chevron opens its properties (text size, image size, the image).
+   The square of an image (`sa-image-upload`) is its thumbnail and the button to upload it. Without a `MEDIA_UPLOADER`
+   the photo is shown until the page is reloaded and is never saved in the document.
    Free HTML or CSS is never accepted, so this is a set of parameters and not a page builder. The theme takes the
    palette by role, the default mode (light or dark) and whether the visitor may switch it; the built-in colours can be
    disabled and custom ones added as an eleven-shade ramp.
