@@ -61,6 +61,100 @@ describe('CardDragReorder', () => {
     });
   });
 
+  describe('fantasma', () => {
+    afterEach(() => document.body.replaceChildren());
+
+    /** Un slot con dos tarjetas: la marcada con `data-drag-ghost` es la que se arrastra. */
+    function slotEvent(): { event: DragEvent; card: HTMLElement; setDragImage: ReturnType<typeof vi.fn> } {
+      const slot = document.createElement('div');
+      slot.innerHTML = '<div class="drop-line"></div><article data-drag-ghost><h3>Texto</h3><label for="f-a">Título</label><input id="f-a" /></article>';
+      document.body.appendChild(slot);
+      const card = slot.querySelector('article') as HTMLElement;
+      card.getBoundingClientRect = () => ({ left: 100, top: 40, width: 300, height: 60 }) as DOMRect;
+      const setDragImage = vi.fn();
+      const event = { clientX: 110, clientY: 50, currentTarget: slot, dataTransfer: { setData: vi.fn(), setDragImage } } as unknown as DragEvent;
+      return { event, card, setDragImage };
+    }
+
+    it('usa como fantasma un clon de la tarjeta sola, tomado desde el punto donde se agarró', () => {
+      const { event, card, setDragImage } = slotEvent();
+      new CardDragReorder(['a']).onDragStart('a', event);
+
+      expect(setDragImage).toHaveBeenCalledOnce();
+      const [ghost, x, y] = setDragImage.mock.calls[0] as [HTMLElement, number, number];
+      expect(ghost).not.toBe(card);
+      expect(ghost.outerHTML).toContain('<h3>Texto</h3>');
+      expect(ghost.querySelector('.drop-line')).toBeNull();
+      expect(ghost.style.width).toBe('300px');
+      expect([x, y]).toEqual([10, 10]);
+      expect(ghost.querySelector('[id]')).toBeNull();
+      expect(ghost.querySelector('[for]')).toBeNull();
+    });
+
+    it('retira el clon del documento en cuanto el navegador tomó la imagen', async () => {
+      const { event } = slotEvent();
+      new CardDragReorder(['a']).onDragStart('a', event);
+      expect(document.querySelectorAll('[data-drag-ghost]')).toHaveLength(2);
+
+      await new Promise((resolve) => setTimeout(resolve));
+
+      expect(document.querySelectorAll('[data-drag-ghost]')).toHaveLength(1);
+    });
+
+    it('sin una tarjeta marcada deja la imagen que elige el navegador', () => {
+      const setDragImage = vi.fn();
+      const event = { currentTarget: document.createElement('div'), dataTransfer: { setData: vi.fn(), setDragImage } } as unknown as DragEvent;
+      new CardDragReorder(['a']).onDragStart('a', event);
+      expect(setDragImage).not.toHaveBeenCalled();
+    });
+  });
+
+  it('el asa arma su slot en el acto, sin esperar a que se pinte, y lo desarma al soltar o al terminar', () => {
+    const slot = document.createElement('div');
+    slot.setAttribute('draggable', 'false');
+    const grip = document.createElement('button');
+    slot.appendChild(grip);
+    const at = (target: HTMLElement) => ({ currentTarget: target }) as unknown as MouseEvent;
+    const drag = new CardDragReorder(['a']);
+
+    drag.armHandle('a', at(grip));
+    expect(drag.armedId()).toBe('a');
+    expect(slot.draggable).toBe(true);
+
+    drag.disarm(at(grip));
+    expect(drag.armedId()).toBeNull();
+    expect(slot.draggable).toBe(false);
+
+    drag.armHandle('a', at(grip));
+    drag.onDragEnd(at(slot) as unknown as DragEvent);
+    expect(slot.draggable).toBe(false);
+  });
+
+  it('se desarma aunque el ratón se suelte fuera del asa', () => {
+    const slot = document.createElement('div');
+    slot.setAttribute('draggable', 'false');
+    const grip = document.createElement('button');
+    slot.appendChild(grip);
+    document.body.appendChild(slot);
+    const drag = new CardDragReorder(['a']);
+
+    drag.armHandle('a', { currentTarget: grip } as unknown as MouseEvent);
+    document.body.dispatchEvent(new MouseEvent('mouseup', { bubbles: true }));
+
+    expect(drag.armedId()).toBeNull();
+    expect(slot.draggable).toBe(false);
+    slot.remove();
+  });
+
+  it('mueve una tarjeta un lugar con el teclado, sin pasarse de los extremos', () => {
+    const drag = new CardDragReorder(['a', 'b', 'c']);
+    expect(drag.move('a', 1)).toBe(true);
+    expect(drag.order()).toEqual(['b', 'a', 'c']);
+    expect(drag.move('b', -1)).toBe(false);
+    expect(drag.move('c', 1)).toBe(false);
+    expect(drag.order()).toEqual(['b', 'a', 'c']);
+  });
+
   it('no deja soltar sobre la misma tarjeta ni sin un arrastre en curso', () => {
     const drag = new CardDragReorder(['a', 'b']);
     const over = dragEvent(150, 50);

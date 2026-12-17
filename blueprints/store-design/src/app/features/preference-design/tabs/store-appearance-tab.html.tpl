@@ -28,14 +28,14 @@
             (dragover)="drag.onDragOver(section.id, $event)"
             (dragleave)="drag.onDragLeave(section.id)"
             (drop)="onDrop(section.id, $event)"
-            (dragend)="drag.onDragEnd()"
+            (dragend)="drag.onDragEnd($event)"
           >
             @if (drag.dragOverId() === section.id && drag.draggingId() !== section.id) {
               <div class="store-section-drop-line" [class.store-section-drop-line--after]="drag.dragOverPosition() === 'after'"></div>
             }
 
-            <article class="store-section-card group relative flex w-full flex-col rounded-2xl border border-(--app-border-color) bg-(--app-panel-bg) py-3 pr-3 pl-5" [class.is-hidden]="!section.visible">
-              <button type="button" class="store-section-grip" (mousedown)="drag.armHandle(section.id)" (mouseup)="drag.armedId.set(null)" [attr.aria-label]="'Reordenar sección ' + summary(section)">
+            <article data-drag-ghost class="store-section-card group relative flex w-full flex-col rounded-2xl border border-(--app-border-color) bg-(--app-panel-bg) py-3 pr-3 pl-5" [class.is-hidden]="!section.visible">
+              <button type="button" class="store-section-grip" (mousedown)="drag.armHandle(section.id, $event)" (mouseup)="drag.disarm($event)" (keydown)="onGripKey(section.id, $event)" aria-keyshortcuts="ArrowUp ArrowDown" [attr.aria-label]="'Reordenar sección ' + summary(section) + ' (flechas arriba y abajo)'">
                 <sa-icon name="GripVertical" size="14" />
               </button>
 

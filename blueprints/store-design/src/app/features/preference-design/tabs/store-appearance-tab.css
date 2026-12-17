@@ -1,97 +1,3 @@
-.store-section-card {
-  transition:
-    transform 0.2s ease,
-    border-color 0.2s ease,
-    box-shadow 0.2s ease;
-}
-
-.store-section-card:hover {
-  transform: translateY(-2px);
-  border-color: color-mix(in srgb, var(--app-text-primary) 25%, var(--app-border-color));
-  box-shadow: 0 4px 16px color-mix(in srgb, black 6%, transparent);
-}
-
-.store-section-card.is-hidden {
-  background: var(--app-panel-muted-bg);
-}
-
-/* El asa: arriba a la izquierda, casi pegada al borde. */
-.store-section-grip {
-  position: absolute;
-  top: 1.375rem;
-  left: 0.1875rem;
-  z-index: 10;
-  display: flex;
-  cursor: grab;
-  align-items: center;
-  justify-content: center;
-  color: var(--app-text-subtle);
-}
-
-.store-section-grip:hover {
-  color: var(--app-text-color);
-}
-
-/* Las acciones aparecen al pasar por la tarjeta o al llegar con el teclado. */
-.store-section-actions {
-  opacity: 0;
-  transition: opacity 0.15s ease;
-}
-
-.store-section-card:hover .store-section-actions,
-.store-section-card:focus-within .store-section-actions {
-  opacity: 1;
-}
-
-.store-section-action {
-  display: inline-flex;
-  width: 1.75rem;
-  height: 1.75rem;
-  align-items: center;
-  justify-content: center;
-  border: 1px solid var(--app-border-color);
-  border-radius: 999px;
-  color: var(--app-text-muted);
-  background: var(--app-panel-bg);
-  cursor: pointer;
-}
-
-.store-section-action:hover {
-  color: var(--app-text-color);
-  background: var(--app-action-hover-bg);
-}
-
-.store-section-action--danger:hover {
-  color: var(--app-error-color);
-}
-
-/* La tarjeta que se arrastra se queda en su lugar, atenuada y con el contorno punteado; el fantasma lo pinta el navegador. */
-.store-section-slot.is-dragging {
-  opacity: 0.4;
-}
-
-.store-section-slot.is-dragging > .store-section-card {
-  outline: 2px dashed var(--app-text-primary);
-  outline-offset: -2px;
-}
-
-/* La línea de dónde cae: las tarjetas van una debajo de la otra, así que es horizontal (arriba o abajo de la sobrevolada). */
-.store-section-drop-line {
-  position: absolute;
-  top: -9px;
-  right: 8px;
-  left: 8px;
-  height: 3px;
-  border-radius: 3px;
-  background: var(--app-text-primary);
-  pointer-events: none;
-}
-
-.store-section-drop-line--after {
-  top: auto;
-  bottom: -9px;
-}
-
 .store-section-type {
   cursor: pointer;
   transition:
@@ -121,7 +27,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .store-section-card,
   .store-preview-frame {
     transition: none;
   }
