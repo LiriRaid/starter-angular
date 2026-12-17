@@ -174,14 +174,22 @@
               <span class="store-preview-link">{{ text(section, 'buttonLabel') }} <sa-icon name="ArrowRight" size="14" /></span>
             }
           </div>
-          <div class="store-preview-strip" [style.--visible]="mobile() ? 2 : 4">
-            @for (product of products(section); track $index) {
-              <div class="store-preview-product">
-                <img [src]="product.image" alt="" />
-                <span class="store-preview-product-name">{{ product.name }}</span>
-                <span class="store-preview-product-price">{{ product.price }}</span>
-              </div>
-            }
+          <div class="store-preview-strip-box">
+            <div class="store-preview-strip" saStripScroller #row="saStripScroller" [style.--visible]="mobile() ? 2 : 4">
+              @for (product of products(section); track $index) {
+                <div class="store-preview-product">
+                  <img [src]="product.image" alt="" />
+                  <span class="store-preview-product-name">{{ product.name }}</span>
+                  <span class="store-preview-product-price">{{ product.price }}</span>
+                </div>
+              }
+            </div>
+            <button type="button" class="store-preview-arrow" aria-label="Productos anteriores" [disabled]="row.atStart()" (click)="row.move(-1)">
+              <sa-icon name="ChevronLeft" size="18" />
+            </button>
+            <button type="button" class="store-preview-arrow is-next" aria-label="Productos siguientes" [disabled]="row.atEnd()" (click)="row.move(1)">
+              <sa-icon name="ChevronRight" size="18" />
+            </button>
           </div>
         }
         @case ('collection-list') {

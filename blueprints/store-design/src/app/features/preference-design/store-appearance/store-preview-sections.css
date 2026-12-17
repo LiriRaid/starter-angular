@@ -166,21 +166,6 @@
   font-size: 1.375rem;
 }
 
-/* Una fila que se recorre de lado: se ven `--visible` productos y un poco del siguiente. */
-.store-preview-strip {
-  display: grid;
-  grid-auto-columns: calc((100% - (var(--visible) - 1) * 0.75rem) / (var(--visible) + 0.25));
-  grid-auto-flow: column;
-  gap: 0.75rem;
-  overflow-x: auto;
-  scroll-snap-type: x mandatory;
-  scrollbar-width: none;
-}
-
-.store-preview-strip > * {
-  scroll-snap-align: start;
-}
-
 .store-preview-newsletter {
   display: flex;
   flex-direction: column;
