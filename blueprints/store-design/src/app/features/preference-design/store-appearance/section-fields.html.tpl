@@ -22,36 +22,29 @@
         <sa-input [inputId]="inputId(field.key)" type="number" [label]="field.label" variant="on" [min]="field.min" [max]="field.max" [value]="text(field.key)" (valueChange)="setNumber(field.key, $event)" />
       }
       @case ('items') {
-        <fieldset class="flex flex-col gap-3">
-          <legend class="mb-2 text-caption-1-bold text-(--app-text-color)">{{ field.label }}</legend>
-          @for (item of items(field.key); track $index; let index = $index) {
-            <div class="flex flex-col gap-3 rounded-xl border border-(--app-border-color) bg-(--app-panel-muted-bg) p-3">
-              <div class="flex items-center justify-between gap-2">
-                <span class="text-caption-2-bold text-(--app-text-muted)">{{ field.itemLabel }} {{ index + 1 }}</span>
-                @if (items(field.key).length > field.min) {
-                  <sa-button variant="text" severity="danger" size="xsmall" icon="Trash2" iconSize="14" [ariaLabel]="'Quitar ' + field.itemLabel.toLowerCase() + ' ' + (index + 1)" (onClick)="removeItem(field, index)" />
-                }
-              </div>
-              @for (itemField of field.fields; track itemField.key) {
-                <div class="flex items-end gap-3">
-                  @if (itemField.kind === 'image') {
-                    <span class="flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-(--app-border-color) bg-(--app-panel-bg)">
-                      @if (item[itemField.key]) {
-                        <img class="size-full object-cover" [src]="item[itemField.key]" alt="" />
-                      } @else {
-                        <sa-icon name="ImageOff" size="16" color="var(--app-text-subtle)" />
-                      }
-                    </span>
+        <div class="flex flex-col gap-2">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-caption-1-bold text-(--app-text-color)">{{ field.label }}</span>
+            <sa-button variant="outlined" size="xsmall" icon="Edit" iconSize="14" [label]="'Editar ' + field.label.toLowerCase()" (onClick)="editing.set(field.key)" />
+          </div>
+          <ul class="flex flex-col gap-1.5">
+            @for (item of items(field.key); track $index; let index = $index) {
+              <li class="flex min-w-0 items-center gap-2.5 rounded-lg border border-(--app-border-color) bg-(--app-panel-muted-bg) p-1.5">
+                <span class="flex size-8 shrink-0 items-center justify-center overflow-hidden rounded-md bg-(--app-panel-bg)">
+                  @if (itemImage(field, item)) {
+                    <img class="size-full object-cover" [src]="itemImage(field, item)" alt="" />
+                  } @else {
+                    <sa-icon name="ImageOff" size="14" color="var(--app-text-subtle)" />
                   }
-                  <sa-input class="min-w-0 flex-1" [inputId]="inputId(field.key, index, itemField.key)" [label]="itemField.label" variant="on" [value]="item[itemField.key] ?? ''" (valueChange)="setItem(field, index, itemField, $event)" />
-                </div>
-              }
-            </div>
+                </span>
+                <span class="truncate text-caption-1-regular text-(--app-text-color)" data-item-summary>{{ itemSummary(field, item, index) }}</span>
+              </li>
+            }
+          </ul>
+          @if (editing() === field.key) {
+            <__PREFIX__-section-items-editor [section]="section()" [field]="field" [visible]="true" (visibleChange)="$event || editing.set(null)" />
           }
-          @if (items(field.key).length < field.max) {
-            <sa-button class="self-start" variant="dashed" size="small" icon="Plus" iconSize="14" [label]="'Agregar ' + field.itemLabel.toLowerCase()" (onClick)="addItem(field)" />
-          }
-        </fieldset>
+        </div>
       }
       @default {
         <div class="flex flex-col gap-1">
