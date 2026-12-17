@@ -41,6 +41,12 @@ const definitionsOf = (set: ComponentSet | readonly string[]) =>
  * `@shared/components` barrel. A component that is already in the project is left alone, so a bigger
  * collection can be added later without touching what the developer has changed.
  */
+/** The packages every component imports, and the ones only some of them do. */
+const packagesOf = (
+  definitions: readonly { packages: Readonly<Record<string, string>> }[],
+): Readonly<Record<string, string>> =>
+  Object.assign({}, COMPONENT_PACKAGES, ...definitions.map(({ packages }) => packages));
+
 export const componentsProfile = {
   /** Project files (forward slashes) that must exist once the collection has been applied. */
   requiredFilesFor: (set: ComponentSet | readonly string[]): string[] =>
@@ -62,7 +68,9 @@ export const componentsProfile = {
         return `${current.replace(/^export \{\};\n/m, '').trimEnd()}\n${missing.join('\n')}\n`;
       }),
       await planEdit(targetDir, STYLES, (text) => addComponentStyles(text, stylesOf(definitions))),
-      await planEdit(targetDir, PACKAGE_JSON, (text) => addDependencies(text, COMPONENT_PACKAGES)),
+      await planEdit(targetDir, PACKAGE_JSON, (text) =>
+        addDependencies(text, packagesOf(definitions)),
+      ),
     ];
 
     for (const { id } of definitions) {
@@ -94,7 +102,8 @@ export const componentsProfile = {
     const manifest = await readFile(join(files.targetDir, PACKAGE_JSON), 'utf8').catch(
       () => undefined,
     );
-    if (manifest === undefined || addDependencies(manifest, COMPONENT_PACKAGES) !== manifest) {
+    const packages = packagesOf(definitionsOf(set));
+    if (manifest === undefined || addDependencies(manifest, packages) !== manifest) {
       await files.edit(PACKAGE_JSON);
     }
     await planGeneratedReadmes(files, { components: true, styles: true });
