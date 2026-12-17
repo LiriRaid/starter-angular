@@ -112,6 +112,8 @@ export class SaDatepicker implements ControlValueAccessor {
   readonly errorMessage = this.presentation.errorMessage;
   readonly describedBy = this.presentation.describedBy;
   readonly placeholderAttr = this.presentation.placeholderAttr;
+  /** Lo que se lee en el campo cuando es un botón: la fecha o el placeholder. Con la etiqueta encima va un espacio duro, que le conserva el alto. */
+  readonly buttonText = computed(() => this.inputValue() || this.placeholderAttr().trim() || '\u00a0');
   readonly inputFieldStyles = this.presentation.inputFieldStyles;
   readonly fieldsetClasses = this.presentation.fieldsetClasses;
   readonly fieldsetBoxShadow = this.presentation.fieldsetBoxShadow;
