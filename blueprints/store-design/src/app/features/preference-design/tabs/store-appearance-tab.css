@@ -6,7 +6,8 @@
 }
 
 .store-section-type:hover,
-.store-section-type:focus-visible {
+.store-section-type:focus-visible,
+.store-section-type.is-previewed {
   border-color: color-mix(in srgb, var(--app-text-primary) 40%, var(--app-border-color));
   background: var(--app-panel-muted-bg);
 }
@@ -24,6 +25,44 @@
 .store-preview-frame.is-mobile {
   width: min(100%, 390px);
   margin-inline: auto;
+}
+
+/* El catálogo: la lista y la vista previa hacen scroll cada una, dentro del alto del modal. */
+.store-catalog {
+  height: min(70vh, 44rem);
+}
+
+.store-catalog-list,
+.store-catalog-preview {
+  min-height: 0;
+}
+
+.store-catalog-list {
+  overflow-y: auto;
+  padding-right: 0.25rem;
+}
+
+.store-catalog-frame {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  border: 1px solid var(--app-border-color);
+  border-radius: 1rem;
+  background: #fbfaf8;
+}
+
+@media (max-width: 47.99rem) {
+  .store-catalog {
+    height: auto;
+  }
+
+  .store-catalog-list {
+    max-height: 45vh;
+  }
+
+  .store-catalog-frame {
+    max-height: 50vh;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

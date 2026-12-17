@@ -2,7 +2,7 @@ import { signal } from '@angular/core';
 import { TestBed, type ComponentFixture } from '@angular/core/testing';
 import { DesignPreferencesService } from '@core/design-preferences/design-preferences.service';
 import { DESIGN_PREFERENCES_STORE, type DesignPreferencesDocument, type DesignPreferencesStore } from '@core/design-preferences/design-preferences.store';
-import { SECTION_TYPES, createSection } from '@core/store-design/store-design';
+import { SECTION_GROUPS, SECTION_TYPES, createSection } from '@core/store-design/store-design';
 import { StoreDesignService } from '@core/store-design/store-design.service';
 import { StoreAppearanceTab } from './store-appearance-tab';
 
@@ -61,6 +61,56 @@ describe('StoreAppearanceTab', () => {
     await fixture.whenStable();
     expect(design.sections().map((section) => section.type)).toEqual(['carousel']);
     expect(fixture.componentInstance.catalogOpen()).toBe(false);
+  });
+
+  it('groups the catalog by kind of section, each group with its types under it', async () => {
+    await render([]);
+    fixture.componentInstance.catalogOpen.set(true);
+    await fixture.whenStable();
+    const groups = Array.from(document.querySelectorAll<HTMLElement>('[data-section-group]'));
+    expect(groups.map((group) => group.dataset['sectionGroup'])).toEqual(SECTION_GROUPS.map((group) => group.id));
+    const textGroup = groups[0] as HTMLElement;
+    expect(textGroup.querySelector('h3')?.textContent?.trim()).toBe('Texto');
+    expect(Array.from(textGroup.querySelectorAll<HTMLElement>('[data-section-type]')).map((option) => option.dataset['sectionType'])).toEqual(['text', 'multicolumn', 'timeline']);
+  });
+
+  it('shows the real preview of an option, with its defaults, when it is hovered or focused, before adding it', async () => {
+    await render([]);
+    const tab = fixture.componentInstance;
+    tab.catalogOpen.set(true);
+    await fixture.whenStable();
+    const preview = () => document.querySelector<HTMLElement>('[data-catalog-preview]');
+    expect(preview()?.querySelector('[data-preview-section]')).not.toBeNull();
+
+    const option = (id: string) => document.querySelector<HTMLButtonElement>(`[data-section-type="${id}"]`) as HTMLButtonElement;
+    option('timeline').dispatchEvent(new Event('mouseenter'));
+    await fixture.whenStable();
+    expect(preview()?.querySelector('sa-timeline')).not.toBeNull();
+    expect(preview()?.textContent).toContain('Nuestra historia');
+    expect(option('timeline').getAttribute('aria-current')).toBe('true');
+
+    option('newsletter').dispatchEvent(new Event('focus'));
+    await fixture.whenStable();
+    expect(preview()?.textContent).toContain('Únete a la lista');
+    expect(design.sections()).toHaveLength(0);
+  });
+
+  it('on a touch screen, the first tap on an option only previews it and the button of the preview adds it', async () => {
+    await render([]);
+    const tab = fixture.componentInstance;
+    tab.catalogOpen.set(true);
+    await fixture.whenStable();
+    const option = document.querySelector<HTMLButtonElement>('[data-section-type="newsletter"]') as HTMLButtonElement;
+    option.dispatchEvent(Object.assign(new MouseEvent('pointerdown', { bubbles: true }), { pointerType: 'touch' }));
+    option.click();
+    await fixture.whenStable();
+    expect(design.sections()).toHaveLength(0);
+    expect(tab.previewType()).toBe('newsletter');
+
+    option.dispatchEvent(Object.assign(new MouseEvent('pointerdown', { bubbles: true }), { pointerType: 'touch' }));
+    option.click();
+    await fixture.whenStable();
+    expect(design.sections().map((section) => section.type)).toEqual(['newsletter']);
   });
 
   it('moves a section one place with the arrow keys on its handle', async () => {
