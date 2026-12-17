@@ -228,6 +228,60 @@ describe('SaThemeColorPicker', () => {
       expect(parseFloat(panel.style.top)).toBe(122); // top (330) - alto (200) - gap (8)
     });
 
+    describe('panelPosition', () => {
+      const open = (position: 'top' | 'bottom' | 'left' | 'right', triggerLeft = 500): void => {
+        fixture.componentRef.setInput('panelPosition', position);
+        viewport(1200);
+        setRect(scroller, { top: 0, left: 0, width: 1200, height: 800 });
+        setRect(trigger, { top: 300, left: triggerLeft, width: 40, height: 40 });
+        reposition();
+      };
+      const arrowY = (): number => parseFloat(panel.style.getPropertyValue('--color-picker-arrow-y'));
+
+      it('abre debajo del disparador mientras nadie diga otra cosa', () => {
+        expect(component.panelPosition()).toBe('bottom');
+        open('bottom');
+        expect(panel.dataset['placement']).toBe('bottom');
+        expect(parseFloat(panel.style.top)).toBe(348); // bottom (340) + gap (8)
+      });
+
+      it('abre arriba, centrado en el disparador, con la flecha en el borde de abajo', () => {
+        open('top');
+        expect(panel.dataset['placement']).toBe('top');
+        expect(parseFloat(panel.style.top)).toBe(92); // top (300) - alto (200) - gap (8)
+        expect(parseFloat(panel.style.left)).toBe(400); // 520 (centro) - 120
+        expect(arrowX()).toBe(120);
+      });
+
+      it('abre a la izquierda, centrado en vertical, con la flecha apuntando al centro del disparador', () => {
+        open('left');
+        expect(panel.dataset['placement']).toBe('left');
+        expect(parseFloat(panel.style.left)).toBe(252); // left (500) - ancho (240) - gap (8)
+        expect(parseFloat(panel.style.top)).toBe(220); // 320 (centro) - 100
+        expect(arrowY()).toBe(100);
+      });
+
+      it('abre a la derecha, centrado en vertical, con la flecha apuntando al centro del disparador', () => {
+        open('right');
+        expect(panel.dataset['placement']).toBe('right');
+        expect(parseFloat(panel.style.left)).toBe(548); // right (540) + gap (8)
+        expect(parseFloat(panel.style.top)).toBe(220);
+        expect(arrowY()).toBe(100);
+      });
+
+      it('pasa al lado contrario cuando donde se pidió no hay lugar', () => {
+        open('left', 100);
+        expect(panel.dataset['placement']).toBe('right');
+      });
+
+      it('al cerrarse deja el panel sin la posición ni la flecha vertical', () => {
+        open('left');
+        (component as unknown as { resetPanelPosition: () => void }).resetPanelPosition();
+        expect(panel.style.getPropertyValue('--color-picker-arrow-y')).toBe('');
+        expect(panel.dataset['placement']).toBeUndefined();
+      });
+    });
+
     it('sigue al disparador cuando se mueve con el scroll del contenedor, no se queda en la posición donde se abrió', () => {
       viewport(1000);
       setRect(scroller, { top: 0, left: 0, width: 1000, height: 800 });
