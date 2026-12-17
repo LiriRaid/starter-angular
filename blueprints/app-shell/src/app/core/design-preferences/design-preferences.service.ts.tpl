@@ -36,6 +36,21 @@ export const DEFAULT_DESIGN_PREFERENCES: DesignPreferences = {
   componentDefaults: {},
 };
 
+/**
+ * Una parte del documento que lleva otro servicio bajo su propia clave (las secciones de la tienda, por ejemplo).
+ * Se registra al inyectarse: recibe lo guardado en su clave, cuenta para "Hay cambios sin guardar", se guarda en el
+ * mismo documento y vuelve a lo de fábrica con "Restablecer".
+ */
+export interface DesignDocumentPart {
+  readonly key: string;
+  /** Lo guardado bajo su clave, sin validar, o `undefined` si el documento no la tiene. */
+  load(stored: unknown): void;
+  value(): unknown;
+  hasChanges(): boolean;
+  markSaved(): void;
+  reset(): void;
+}
+
 /** Cada token es un multiplicador de la variable CSS que lo aplica (ver `design-preferences-styles.css`). */
 export const RADIUS_SCALE: Record<UiRadius, number> = { sharp: 0.25, soft: 0.6, default: 1, rounded: 1.6 };
 export const BUTTON_SCALE: Record<UiButtonSize, number> = { small: 0.9, medium: 1, large: 1.1 };
@@ -84,8 +99,12 @@ export class DesignPreferencesService {
   readonly preferences = signal<DesignPreferences>(DEFAULT_DESIGN_PREFERENCES);
   private readonly saved = signal<DesignPreferences>(DEFAULT_DESIGN_PREFERENCES);
 
+  private readonly parts = signal<readonly DesignDocumentPart[]>([]);
+  /** Lo que el documento guardado trae y este servicio no conoce: se devuelve tal cual al guardar. */
+  private stored: Record<string, unknown> = {};
+
   /** Hay cambios que "Guardar cambios" todavía no persistió. */
-  readonly hasChanges = computed(() => !sameAs(this.preferences(), this.saved()));
+  readonly hasChanges = computed(() => !sameAs(this.preferences(), this.saved()) || this.parts().some((part) => part.hasChanges()));
 
   /** Los rasgos del layout actual: los componentes del shell los leen para decidir qué dibujan. */
   readonly layoutTraits = computed<LayoutTraits>(() => layoutTraits(this.preferences().layout));
@@ -114,12 +133,21 @@ export class DesignPreferencesService {
   /** Carga el diseño de la plataforma al arrancar la aplicación y empieza a escuchar sus cambios. */
   async initialize(): Promise<void> {
     const loaded = await this.load();
+    this.stored = typeof loaded?.preferences === 'object' && loaded.preferences !== null ? (loaded.preferences as Record<string, unknown>) : {};
+    for (const part of this.parts()) part.load(this.stored[part.key]);
     const stored = sanitize(loaded?.preferences);
     this.version = loaded?.version ?? '';
     this.saved.set(stored);
     this.preferences.set(stored);
     this.apply(stored);
     this.notifier.connect((change) => this.onChange(change));
+  }
+
+  /** Suma una parte del documento y le da lo que ya está guardado en su clave. */
+  register(part: DesignDocumentPart): void {
+    if (this.parts().includes(part)) return;
+    this.parts.update((parts) => [...parts, part]);
+    part.load(this.stored[part.key]);
   }
 
   set<K extends keyof DesignPreferences>(key: K, value: DesignPreferences[K]): void {
@@ -142,6 +170,7 @@ export class DesignPreferencesService {
     this.themeService.setMode('light');
     this.themeService.applyColor(DEFAULT_PRIMARY_COLOR_KEY);
     this.themeService.applySurface(DEFAULT_SURFACE_COLOR_KEY);
+    for (const part of this.parts()) part.reset();
     await this.save();
   }
 
@@ -164,9 +193,13 @@ export class DesignPreferencesService {
 
   private async persist(preferences: DesignPreferences): Promise<void> {
     try {
-      const saved = await this.store.save(preferences);
+      const parts = this.parts();
+      const document = { ...this.stored, ...preferences, ...Object.fromEntries(parts.map((part) => [part.key, part.value()])) };
+      const saved = await this.store.save(document);
       this.version = saved.version;
+      this.stored = document;
       this.saved.set(preferences);
+      for (const part of parts) part.markSaved();
       this.saveFailedState.set(false);
     } catch {
       this.saveFailedState.set(true);

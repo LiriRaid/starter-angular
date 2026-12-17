@@ -275,6 +275,61 @@ describe('DesignPreferencesService', () => {
     });
   });
 
+  describe('parts of the document kept by other services', () => {
+    /** A part like the sections of the store: a value of its own under one key of the document. */
+    const part = (key = 'storeDesign') => {
+      const value = signal<unknown>({ sections: [] });
+      const saved = signal<unknown>({ sections: [] });
+      return {
+        key,
+        load: vi.fn((stored: unknown) => {
+          value.set(stored ?? { sections: [] });
+          saved.set(stored ?? { sections: [] });
+        }),
+        value: () => value(),
+        hasChanges: () => JSON.stringify(value()) !== JSON.stringify(saved()),
+        markSaved: vi.fn(() => saved.set(value())),
+        reset: vi.fn(() => value.set({ sections: [] })),
+        change: (next: unknown) => value.set(next),
+      };
+    };
+
+    it('keeps the keys of the document it does not know when it saves', async () => {
+      await start({ version: 'v0', preferences: { radius: 'soft', storeDesign: { sections: ['a'] } } });
+      service.set('radius', 'sharp');
+      await service.save();
+      expect(store.saves[0]).toMatchObject({ radius: 'sharp', storeDesign: { sections: ['a'] } });
+    });
+
+    it('hands a part its key of the document when it registers, before or after the load', async () => {
+      await start({ version: 'v0', preferences: { storeDesign: { sections: ['a'] } } });
+      const late = part();
+      service.register(late);
+      expect(late.load).toHaveBeenCalledWith({ sections: ['a'] });
+    });
+
+    it('counts the changes of a part, saves its value and marks it saved', async () => {
+      await start();
+      const sections = part();
+      service.register(sections);
+      expect(service.hasChanges()).toBe(false);
+      sections.change({ sections: ['b'] });
+      expect(service.hasChanges()).toBe(true);
+      await service.save();
+      expect(store.saves[0]).toMatchObject({ storeDesign: { sections: ['b'] } });
+      expect(sections.markSaved).toHaveBeenCalled();
+      expect(service.hasChanges()).toBe(false);
+    });
+
+    it('resets every part with the rest of the preferences', async () => {
+      await start();
+      const sections = part();
+      service.register(sections);
+      await service.reset();
+      expect(sections.reset).toHaveBeenCalled();
+    });
+  });
+
   describe('save and reset', () => {
     it('lets the store decide who saves', async () => {
       await start();
