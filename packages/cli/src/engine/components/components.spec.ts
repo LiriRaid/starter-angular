@@ -47,13 +47,13 @@ describe('component manifest', () => {
     expect([...ids].sort()).toEqual([...RECOMMENDED_COMPONENTS].sort());
   });
 
-  it('keeps the "all" collection a superset of the recommended one, 27 components in total', () => {
+  it('keeps the "all" collection a superset of the recommended one, 28 components in total', () => {
     const recommended = componentsOf('recommended').map((component) => component.id);
     const all = componentsOf('all').map((component) => component.id);
     expect(all).toEqual(expect.arrayContaining(recommended));
-    expect(EXTRA_COMPONENTS).toHaveLength(11);
-    expect(all).toHaveLength(27);
-    expect(new Set(COMPONENTS.map((component) => component.id)).size).toBe(27);
+    expect(EXTRA_COMPONENTS).toHaveLength(12);
+    expect(all).toHaveLength(28);
+    expect(new Set(COMPONENTS.map((component) => component.id)).size).toBe(28);
   });
 
   it('lists the global stylesheets of the generated components only, each once', () => {

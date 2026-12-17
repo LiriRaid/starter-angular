@@ -196,6 +196,7 @@ describe('UiSystem', () => {
       expect(idsOf('media-preview')).toEqual(expect.arrayContaining(['image', 'file-name'])); // uis(media-preview)
       expect(idsOf('weekly-schedule')).toEqual(expect.arrayContaining(['empty', 'workweek', 'all-day'])); // uis(weekly-schedule)
       expect(idsOf('carousel')).toEqual(expect.arrayContaining(['autoplay', 'manual', 'single', 'cards'])); // uis(carousel)
+      expect(idsOf('timeline')).toEqual(expect.arrayContaining(['stacked', 'stacked-image', 'alternating'])); // uis(timeline)
     });
 
     it('gives a preview to every component, none is left with only its code', () => {

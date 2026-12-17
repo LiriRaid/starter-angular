@@ -23,7 +23,7 @@ export const ESSENTIAL_COMPONENT_IDS: readonly string[] = [
   'popover',
 ];
 
-/** What "all the components" adds to the essential collection (11 more). */
+/** What "all the components" adds to the essential collection (12 more). */
 export const EXTRA_COMPONENT_IDS: readonly string[] = [
   'table',
   'search',
@@ -36,6 +36,7 @@ export const EXTRA_COMPONENT_IDS: readonly string[] = [
   'theme-color-picker',
   'weekly-schedule',
   'carousel',
+  'timeline',
 ];
 
 /**
@@ -45,7 +46,7 @@ export const EXTRA_COMPONENT_IDS: readonly string[] = [
  */
 export const UI_SYSTEM_COMPONENT_IDS: readonly string[] = ['button', 'toggle'];
 
-/** Every component (27), in the order of the list the wizard shows. */
+/** Every component (28), in the order of the list the wizard shows. */
 export const ALL_COMPONENT_IDS: readonly string[] = [
   ...ESSENTIAL_COMPONENT_IDS,
   ...EXTRA_COMPONENT_IDS,
@@ -62,7 +63,7 @@ const sameSet = (a: readonly string[], b: readonly string[]): boolean =>
 
 /**
  * How the ids ticked in a list are recorded: nothing is none, exactly the 16 essential ones (in any
- * order) the essential collection, all 26 all of them, and anything else a custom selection.
+ * order) the essential collection, all 28 all of them, and anything else a custom selection.
  */
 export function normalizeComponents(ids: readonly string[]): ComponentsChoice {
   const unique = [...new Set(ids)];

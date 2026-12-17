@@ -114,6 +114,7 @@ export const COMPONENTS: readonly ComponentDefinition[] = [
     styles: ['carousel-styles'],
     packages: { gsap: '^3.15.0' },
   }),
+  component('timeline', [], ['SaTimeline', 'type SaTimelineItem', 'type SaTimelineLayout']),
 ];
 
 /** The `recommended` collection, in the order the documentation lists it. */

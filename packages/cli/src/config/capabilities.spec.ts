@@ -168,7 +168,7 @@ describe('capability registry', () => {
     const [none, essential, all] = CAPABILITIES.components;
     expect(none?.id).toBe('none');
     expect(essential?.description).toMatch(/\b16\b/);
-    expect(all?.description).toMatch(/\b27\b/);
+    expect(all?.description).toMatch(/\b28\b/);
     expect(all?.description).toMatch(/16/);
   });
 
