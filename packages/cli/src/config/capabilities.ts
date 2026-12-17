@@ -418,7 +418,7 @@ export const CAPABILITIES: Registry = {
       id: 'all',
       label: 'All available components',
       description:
-        'All 28 sa- components: the 16 of the essential collection plus twelve more (table, search, datepicker, section-nav, selectable-item, reorder-list, preview, media-preview, theme-color-picker, weekly-schedule, carousel and timeline), with the design base. Needs Tailwind CSS.',
+        'All 29 sa- components: the 16 of the essential collection plus thirteen more (table, search, datepicker, section-nav, selectable-item, reorder-list, preview, media-preview, theme-color-picker, weekly-schedule, carousel, timeline and site-header), with the design base. Needs Tailwind CSS.',
       docs: `${STARTER_DOCS}/0007-omni-structure-design-and-components.md`,
       available: true,
       requires: { tailwind: true, icons: ['lucide'] },

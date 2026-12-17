@@ -115,6 +115,17 @@ export const COMPONENTS: readonly ComponentDefinition[] = [
     packages: { gsap: '^3.15.0' },
   }),
   component('timeline', [], ['SaTimeline', 'type SaTimelineItem', 'type SaTimelineLayout']),
+  component(
+    'site-header',
+    ['icon'],
+    [
+      'SaSiteHeader',
+      'type SaSiteHeaderAction',
+      'type SaSiteHeaderLink',
+      'type SaSiteHeaderMode',
+      'type SaSiteHeaderNavigation',
+    ],
+  ),
 ];
 
 /** The `recommended` collection, in the order the documentation lists it. */

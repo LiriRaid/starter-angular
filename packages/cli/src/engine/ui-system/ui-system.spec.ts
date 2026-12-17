@@ -217,11 +217,11 @@ describe('UI System catalog by installed components', () => {
     expect(await read(`${SYSTEM}/ui-system.catalog.ts`)).not.toContain("id: 'datepicker'");
   });
 
-  it('shows the 28 components of the collection "all", every one with its preview', async () => {
+  it('shows the 29 components of the collection "all", every one with its preview', async () => {
     await build('all');
     await apply();
     const ids = await catalogIds();
-    expect(ids).toHaveLength(28);
+    expect(ids).toHaveLength(29);
     const catalog = await read(`${SYSTEM}/ui-system.catalog.ts`);
     expect(catalog).not.toMatch(/noPreview: true/);
   });

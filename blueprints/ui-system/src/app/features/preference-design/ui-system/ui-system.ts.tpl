@@ -22,6 +22,7 @@ import {
   SaSectionNav, // uis(section-nav)
   SaSelect, // uis(select)
   SaSelectableItem, // uis(selectable-item)
+  SaSiteHeader, // uis(site-header)
   SaSkeleton, // uis(skeleton)
   SaTable, // uis(table)
   SaTabs, // uis(tabs)
@@ -99,6 +100,7 @@ const entryOf = (id: string): UiComponentEntry => {
     SaReorderList, // uis(reorder-list)
     SaSearch, // uis(search)
     SaSelect, // uis(select)
+    SaSiteHeader, // uis(site-header)
     SaTabs, // uis(tabs)
     SaToggle,
     SaTooltip, // uis(tooltip)
@@ -220,6 +222,10 @@ export class UiSystem {
   // uis:end
   // uis:begin(carousel)
   readonly carouselCards = ['Bolso de cuero', 'Cinturón trenzado', 'Cartera mini', 'Libreta A5'];
+  // uis:end
+  // uis:begin(site-header)
+  /** Los bloques de la página de ejemplo, para que haya por dónde bajar. */
+  readonly siteHeaderBlocks = [1, 2, 3, 4, 5];
   // uis:end
   /** Los componentes cuya vista previa está oculta. */
   private readonly hidden = signal<ReadonlySet<string>>(new Set());
