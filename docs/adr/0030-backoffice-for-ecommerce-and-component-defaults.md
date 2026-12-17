@@ -37,6 +37,11 @@ server-rendered storefront was discarded before it was released and does not exi
    Free HTML or CSS is never accepted, so this is a set of parameters and not a page builder. The theme takes the
    palette by role, the default mode (light or dark) and whether the visitor may switch it; the built-in colours can be
    disabled and custom ones added as an eleven-shade ramp.
+   _Amended 2026-12-17 by the maintainer:_ there is one palette, for the backoffice and for the store. Its colours are
+   turned off, added and deleted in the shared tab Tema, of both kinds of backoffice, and saved in the document under
+   `palette`; `theme-palette.initial.ts` says the one a project starts with. Apariencia para Ecommerce only chooses from it:
+   the main colour, the page, the header and the sections, for light and for dark, and the colours of one section. Texts and
+   borders are worked out from the background so they can be read. _Fondo_ is the colour of the page, with no image.
 4. **A default per component.** Every UI System card shows, at the top, the default variant, mode and properties of its
    component. Changing one changes the component wherever it is used without an explicit value, through a
    `SA_COMPONENT_DEFAULTS` token the components read; an explicit value always wins, and the global tokens stay. It
