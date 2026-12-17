@@ -15,6 +15,7 @@ const MAX_URL = 2048;
 const MAX_INLINE_IMAGE = 4000;
 
 export type SectionTypeId =
+  | 'header'
   | 'text'
   | 'multicolumn'
   | 'timeline'
@@ -32,7 +33,7 @@ export type SectionTypeId =
   | 'newsletter';
 
 /** El grupo bajo el que se ofrece un tipo en el catálogo «Agregar sección». */
-export type SectionGroupId = 'text' | 'media' | 'products' | 'other';
+export type SectionGroupId = 'navigation' | 'text' | 'media' | 'products' | 'other';
 
 export interface SectionGroup {
   readonly id: SectionGroupId;
@@ -86,6 +87,8 @@ export type ItemsField = Extract<SectionField, { kind: 'items' }>;
 export interface SectionType {
   readonly id: SectionTypeId;
   readonly group: SectionGroupId;
+  /** Solo puede haber una de este tipo y siempre es la primera de la portada: no se arrastra ni se duplica. */
+  readonly pinned?: boolean;
   readonly label: string;
   readonly description: string;
   /** Un icono de `sa-icon`. */
@@ -126,6 +129,7 @@ const COLUMNS = (values: string[]): SelectOption[] => values.map((value) => ({ l
 
 /** Los grupos del catálogo «Agregar sección», en su orden. */
 export const SECTION_GROUPS: readonly SectionGroup[] = [
+  { id: 'navigation', label: 'Navegación' },
   { id: 'text', label: 'Texto' },
   { id: 'media', label: 'Medios' },
   { id: 'products', label: 'Productos' },
@@ -133,6 +137,44 @@ export const SECTION_GROUPS: readonly SectionGroup[] = [
 ];
 
 export const SECTION_TYPES: readonly SectionType[] = [
+  {
+    id: 'header',
+    group: 'navigation',
+    pinned: true,
+    label: 'Header',
+    description: 'La marca, los enlaces y los botones de la tienda, siempre arriba: en pastilla al bajar o fijo.',
+    icon: 'LayoutPanelTop',
+    fields: [
+      {
+        kind: 'select',
+        key: 'mode',
+        label: 'Al bajar',
+        options: [
+          { label: 'Se vuelve una pastilla', value: 'pill' },
+          { label: 'Se queda fijo arriba', value: 'fixed' },
+        ],
+      },
+      { kind: 'text', key: 'brand', label: 'Nombre de la tienda' },
+      { kind: 'image', key: 'logoUrl', label: 'Logo', hint: 'Con un logo, el nombre pasa a ser su texto alternativo.' },
+      { kind: 'items', key: 'links', label: 'Enlaces', itemLabel: 'Enlace', min: 0, max: 8, fields: [{ kind: 'text', key: 'label', label: 'Texto' }, { kind: 'link', key: 'href', label: 'Enlace' }] },
+      { kind: 'toggle', key: 'showSearch', label: 'Mostrar el buscador' },
+      { kind: 'toggle', key: 'showAccount', label: 'Mostrar la cuenta' },
+      { kind: 'toggle', key: 'showCart', label: 'Mostrar el carrito' },
+    ],
+    defaults: () => ({
+      mode: 'pill',
+      brand: 'Tu tienda',
+      logoUrl: '',
+      links: [
+        { label: 'Novedades', href: '/novedades' },
+        { label: 'Tienda', href: '/tienda' },
+        { label: 'Nosotros', href: '/nosotros' },
+      ],
+      showSearch: true,
+      showAccount: true,
+      showCart: true,
+    }),
+  },
   {
     id: 'text',
     group: 'text',
@@ -507,17 +549,19 @@ function sanitizeSection(stored: unknown): StoreSection | undefined {
   return { id, type: definition.id, visible: typeof visible === 'boolean' ? visible : true, settings: clean };
 }
 
-/** Deja solo lo válido: tipos conocidos, ids únicos, campos de su tipo con valores en sus límites. */
+/** Deja solo lo válido: tipos conocidos, ids únicos, campos de su tipo con valores en sus límites, y los tipos `pinned` una sola vez y primero. */
 export function sanitizeStoreDesign(stored: unknown): StoreDesign {
   const sections = typeof stored === 'object' && stored !== null ? (stored as Record<string, unknown>)['sections'] : undefined;
   const seen = new Set<string>();
+  const pinned: StoreSection[] = [];
   const clean: StoreSection[] = [];
   for (const entry of Array.isArray(sections) ? sections : []) {
     const section = sanitizeSection(entry);
     if (!section || seen.has(section.id)) continue;
+    const target = sectionType(section.type)?.pinned ? pinned : clean;
+    if (target === pinned && pinned.some((other) => other.type === section.type)) continue;
     seen.add(section.id);
-    clean.push(section);
-    if (clean.length === MAX_SECTIONS) break;
+    target.push(section);
   }
-  return { version: STORE_DESIGN_VERSION, sections: clean };
+  return { version: STORE_DESIGN_VERSION, sections: [...pinned, ...clean].slice(0, MAX_SECTIONS) };
 }

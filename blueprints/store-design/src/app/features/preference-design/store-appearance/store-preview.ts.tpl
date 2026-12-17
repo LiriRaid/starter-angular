@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 
 import { sampleImage, type SectionItem, type StoreSection } from '@core/store-design/store-design';
-import { SaCarousel, SaIcon, SaTimeline, type SaTimelineItem } from '@shared/components';
+import { SaCarousel, SaIcon, SaSiteHeader, SaTimeline, type SaSiteHeaderAction, type SaSiteHeaderLink, type SaTimelineItem } from '@shared/components';
 import { StripScroller } from './strip-scroller';
 
 /** Un producto de muestra: la vista previa no tiene catálogo, así que dibuja tarjetas de ejemplo con la cantidad pedida. */
@@ -10,6 +10,13 @@ interface SampleProduct {
   readonly price: string;
   readonly image: string;
 }
+
+/** Los botones del header, cada uno con el ajuste que lo muestra; el carrito lleva un número de muestra. */
+const HEADER_ACTIONS: readonly (SaSiteHeaderAction & { readonly setting: string })[] = [
+  { setting: 'showSearch', id: 'search', icon: 'Search', label: 'Buscar' },
+  { setting: 'showAccount', id: 'account', icon: 'User', label: 'Tu cuenta' },
+  { setting: 'showCart', id: 'cart', icon: 'ShoppingCart', label: 'Carrito', count: 2 },
+];
 
 const SAMPLE_COLLECTIONS = ['Bolsos', 'Accesorios', 'Papelería', 'Viaje', 'Regalos', 'Hogar'];
 const SAMPLE_CATEGORIES = ['Mujer', 'Hombre', 'Niños', 'Ofertas', 'Nuevos', 'Básicos'];
@@ -22,7 +29,7 @@ const SAMPLE_NAMES = ['Bolso de cuero', 'Cinturón trenzado', 'Cartera mini', 'L
  */
 @Component({
   selector: '__PREFIX__-store-preview',
-  imports: [SaCarousel, SaIcon, SaTimeline, StripScroller],
+  imports: [SaCarousel, SaIcon, SaSiteHeader, SaTimeline, StripScroller],
   templateUrl: './store-preview.html',
   styleUrls: ['./store-preview.css', './store-preview-sections.css', './store-preview-products.css'],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -75,6 +82,16 @@ export class StorePreview {
       this.timelineItems.set(items, milestones);
     }
     return milestones;
+  }
+
+  headerLinks(section: StoreSection): SaSiteHeaderLink[] {
+    return this.items(section, 'links')
+      .filter((item) => item['label']?.trim())
+      .map((item) => ({ label: item['label'] ?? '', href: item['href'] || '#' }));
+  }
+
+  headerActions(section: StoreSection): SaSiteHeaderAction[] {
+    return HEADER_ACTIONS.filter((action) => section.settings[action.setting] === true);
   }
 
   /** El velo sobre la imagen de un banner, de 0 a 0.8. */

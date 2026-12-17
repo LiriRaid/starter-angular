@@ -69,7 +69,7 @@ describe('StoreAppearanceTab', () => {
     await fixture.whenStable();
     const groups = Array.from(document.querySelectorAll<HTMLElement>('[data-section-group]'));
     expect(groups.map((group) => group.dataset['sectionGroup'])).toEqual(SECTION_GROUPS.map((group) => group.id));
-    const textGroup = groups[0] as HTMLElement;
+    const textGroup = groups.find((group) => group.dataset['sectionGroup'] === 'text') as HTMLElement;
     expect(textGroup.querySelector('h3')?.textContent?.trim()).toBe('Texto');
     expect(Array.from(textGroup.querySelectorAll<HTMLElement>('[data-section-type]')).map((option) => option.dataset['sectionType'])).toEqual(['text', 'multicolumn', 'timeline']);
   });

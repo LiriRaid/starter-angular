@@ -57,6 +57,10 @@ export class SectionFields {
     return text ? (item[text.key] ?? '').trim() : `${field.itemLabel} ${index + 1}`;
   }
 
+  hasImage(field: ItemsField): boolean {
+    return field.fields.some((itemField) => itemField.kind === 'image');
+  }
+
   itemImage(field: ItemsField, item: SectionItem): string {
     const image = field.fields.find((itemField) => itemField.kind === 'image');
     return image ? (item[image.key] ?? '') : '';

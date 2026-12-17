@@ -1,8 +1,10 @@
+import { LucideIcons } from '@core/common/icons/lucide-icons';
 import { MAX_SECTIONS, SECTION_GROUPS, SECTION_TYPES, STORE_DESIGN_VERSION, createSection, sanitizeStoreDesign, sectionSummary, sectionType, type StoreSection } from './store-design';
 
 describe('store design contract', () => {
   it('has a closed registry of section types, each with a label, an icon and its fields', () => {
     expect(SECTION_TYPES.map((type) => type.id)).toEqual([
+      'header',
       'text',
       'multicolumn',
       'timeline',
@@ -21,7 +23,7 @@ describe('store design contract', () => {
     ]);
     for (const type of SECTION_TYPES) {
       expect(type.label.length, type.id).toBeGreaterThan(0);
-      expect(type.icon.length, type.id).toBeGreaterThan(0);
+      expect(Object.keys(LucideIcons), type.id).toContain(type.icon);
       expect(type.fields.length, type.id).toBeGreaterThan(0);
       const keys = type.fields.map((field) => field.key);
       expect(new Set(keys).size, type.id).toBe(keys.length);
@@ -29,7 +31,7 @@ describe('store design contract', () => {
   });
 
   it('puts every type in one group of the catalog, in the order of the groups, with three kinds of text', () => {
-    expect(SECTION_GROUPS.map((group) => group.id)).toEqual(['text', 'media', 'products', 'other']);
+    expect(SECTION_GROUPS.map((group) => group.id)).toEqual(['navigation', 'text', 'media', 'products', 'other']);
     for (const type of SECTION_TYPES) expect(SECTION_GROUPS.map((group) => group.id), type.id).toContain(type.group);
     expect(SECTION_TYPES.filter((type) => type.group === 'text').map((type) => type.id)).toEqual(['text', 'multicolumn', 'timeline']);
     const order = SECTION_TYPES.map((type) => SECTION_GROUPS.findIndex((group) => group.id === type.group));
@@ -134,6 +136,15 @@ describe('store design contract', () => {
     expect(repeated.sections.map((section) => section.id)).toEqual(['a']);
     const sections: StoreSection[] = Array.from({ length: MAX_SECTIONS + 5 }, (_, index) => createSection('text', `s${index}`));
     expect(sanitizeStoreDesign({ sections }).sections).toHaveLength(MAX_SECTIONS);
+  });
+
+  it('keeps a single header, always first, wherever the document has it', () => {
+    const design = sanitizeStoreDesign({ sections: [createSection('text', 'a'), createSection('header', 'h1'), createSection('text', 'b'), createSection('header', 'h2')] });
+    expect(design.sections.map((section) => section.id)).toEqual(['h1', 'a', 'b']);
+    const full = Array.from({ length: MAX_SECTIONS }, (_, index) => createSection('text', `s${index}`));
+    const crowded = sanitizeStoreDesign({ sections: [...full, createSection('header', 'h')] }).sections;
+    expect(crowded).toHaveLength(MAX_SECTIONS);
+    expect(crowded[0]?.id).toBe('h');
   });
 
   it('summarises a section by its heading, or by its type when it has none', () => {
