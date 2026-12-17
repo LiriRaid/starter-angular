@@ -49,6 +49,7 @@ function absentOptions(recorded: Record<string, unknown>): Record<string, string
     presence: 'none',
     ssrPurpose: recorded['rendering'] === 'starter-ssr' ? 'backoffice' : 'none',
     layout: recorded['appShell'] === 'starter' ? 'floating-wide' : 'none',
+    backofficeKind: recorded['appShell'] === 'starter' ? 'backoffice' : 'none',
     uiSystem: 'none',
   };
 }

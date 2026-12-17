@@ -217,14 +217,13 @@ describe('UI System catalog by installed components', () => {
     expect(await read(`${SYSTEM}/ui-system.catalog.ts`)).not.toContain("id: 'datepicker'");
   });
 
-  it('shows the 26 components of the collection "all", the ones with no preview as usage cards', async () => {
+  it('shows the 27 components of the collection "all", every one with its preview', async () => {
     await build('all');
     await apply();
     const ids = await catalogIds();
-    expect(ids).toHaveLength(26);
+    expect(ids).toHaveLength(27);
     const catalog = await read(`${SYSTEM}/ui-system.catalog.ts`);
-    expect(catalog.match(/noPreview: true/g)).toHaveLength(8);
-    expect(await read(`${SYSTEM}/ui-system.html`)).toContain('entry.noPreview');
+    expect(catalog).not.toMatch(/noPreview: true/);
   });
 
   it('brings sa-button and sa-toggle, which it draws its own interface with, when they are missing', async () => {

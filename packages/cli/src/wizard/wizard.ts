@@ -33,6 +33,7 @@ const MESSAGES: Record<SelectKey, string> = {
   rendering: 'Select a rendering strategy:',
   ssrPurpose: 'What is the Starter SSR for?',
   appShell: 'Which application shell would you like to use?',
+  backofficeKind: 'Which kind of backoffice is it?',
   layout: 'Which layout mode would you like for the application shell?',
   presence: 'Which real-time presence would you like to use?',
   components: 'Which native UI components would you like to include?',
@@ -49,6 +50,7 @@ const TITLES: Record<SelectKey | 'componentList' | 'git' | 'install', string> = 
   rendering: 'Rendering',
   ssrPurpose: 'Starter SSR purpose',
   appShell: 'App shell',
+  backofficeKind: 'Backoffice kind',
   layout: 'Layout',
   presence: 'Presence',
   components: 'Components',
@@ -330,13 +332,19 @@ async function runFlow(
   };
   const shell = await ask('appShell');
   impliedIcons('appShell', shell ?? known.appShell);
+  // A backoffice for ecommerce brings every component and the UI System (ADR-0030): neither is asked.
+  const kind = (await ask('backofficeKind')) ?? known.backofficeKind;
+  if (kind === 'ecommerce') {
+    if (known.components === undefined) answers.components = 'all';
+    if (known.uiSystem === undefined) answers.uiSystem = 'starter';
+  }
   await ask('layout');
   await ask('presence');
 
-  const collection = await ask('components');
+  const collection = answers.components === undefined ? await ask('components') : undefined;
   if (collection !== undefined && collection !== 'none') await askComponentList(collection);
   impliedIcons('components', answers.components ? String(answers.components) : known.components);
-  await ask('uiSystem');
+  if (answers.uiSystem === undefined) await ask('uiSystem');
   await ask('icons');
   await ask('packageManager');
 

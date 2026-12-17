@@ -21,6 +21,7 @@ import { designProfile } from './design/design.js';
 import { appShellProfile } from './app-shell/app-shell.js';
 import { presenceProfile } from './presence/presence.js';
 import { toolingProfile } from './tooling/tooling.js';
+import { storeDesignProfile } from './store-design/store-design.js';
 import { uiSystemProfile } from './ui-system/ui-system.js';
 import { buildNgAddSsrCommand, buildNgCommand } from './angular-cli.js';
 import { addDependencies } from './edits/package-json.js';
@@ -281,6 +282,19 @@ export const applyUiSystem: Stage = {
   },
 };
 
+/** The design of the store, for a backoffice for ecommerce (ADR-0030). */
+export const applyStoreDesign: Stage = {
+  id: 'apply-store-design',
+  title: 'Adding the design of the store',
+  enabled: ({ options }) => options.backofficeKind === 'ecommerce',
+  async run({ name, options, targetDir }) {
+    await storeDesignProfile.apply({ targetDir, name, prefix: options.prefix });
+  },
+  async plan(_context, files) {
+    await storeDesignProfile.plan(files);
+  },
+};
+
 /**
  * The catalog of a UI System that is already in the project, brought up to the components it has now
  * (ADR-0024): rewritten when its files are as the CLI left them, and only named when the developer edited
@@ -484,6 +498,7 @@ export const verifyProject: Stage = {
       ...(options.appShell === 'starter' ? appShellProfile.requiredFiles : []),
       ...(options.presence === 'starter' ? presenceProfile.requiredFiles : []),
       ...(options.uiSystem === 'starter' ? uiSystemProfile.requiredFiles : []),
+      ...(options.backofficeKind === 'ecommerce' ? storeDesignProfile.requiredFiles : []),
       ...(options.components === 'none'
         ? []
         : componentsProfile.requiredFilesFor(componentSetOf(options))),
@@ -513,6 +528,7 @@ export const NEW_PROJECT_STAGES: readonly Stage[] = [
   applyAppShell,
   applyPresence,
   applyUiSystem,
+  applyStoreDesign,
   addIconLibrary,
   applyTooling,
   writeProjectReadme,

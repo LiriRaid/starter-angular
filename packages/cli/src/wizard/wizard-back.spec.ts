@@ -15,6 +15,7 @@ const FULL_FLOW = [
   'tailwind',
   'csr',
   'starter',
+  'backoffice',
   'floating-wide',
   'none',
   'recommended',
@@ -44,6 +45,7 @@ describe('runWizard going back', () => {
       'tailwind',
       'csr',
       'starter',
+      'backoffice',
       'floating-wide',
       'none',
       'recommended',
@@ -57,7 +59,7 @@ describe('runWizard going back', () => {
     ]);
     const answers = await runWizard({}, prompter, NO_ENV, FULL);
 
-    expect(names(asked).slice(7)).toEqual([
+    expect(names(asked).slice(8)).toEqual([
       'components',
       'componentList',
       'components',
@@ -67,10 +69,10 @@ describe('runWizard going back', () => {
       'git',
       'install',
     ]);
-    const again = asked[9];
+    const again = asked[10];
     expect(again?.default).toBe('recommended');
     // The list that follows the new collection starts from that collection, not from the old ticks.
-    expect(asked[10]?.checked).toEqual([...ALL_COMPONENT_IDS]);
+    expect(asked[11]?.checked).toEqual([...ALL_COMPONENT_IDS]);
     expect(answers).toMatchObject({ components: 'all', uiSystem: 'none', icons: 'lucide' });
   });
 
@@ -117,11 +119,11 @@ describe('runWizard going back', () => {
     ]);
     const answers = await runWizard({}, prompter, NO_ENV, FULL);
 
-    // With the shell gone there is no layout, no presence and no UI System; the shell implied Lucide,
+    // With the shell gone there is no kind of backoffice, no layout, no presence and no UI System; the shell implied Lucide,
     // and that is undone as well, so the icons are chosen again.
     expect(names(asked).slice(4)).toEqual([
       'appShell',
-      'layout',
+      'backofficeKind',
       'appShell',
       'components',
       'icons',
@@ -205,6 +207,7 @@ describe('runWizard going back', () => {
         'style',
         'rendering',
         'appShell',
+        'backofficeKind',
         'layout',
         'presence',
         'components',
