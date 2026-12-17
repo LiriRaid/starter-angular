@@ -80,6 +80,7 @@ How `sa add` works, which is what a person trying a project piece by piece meets
 | [0028](adr/0028-sa-lint-sa-format-and-test-watch.md)                                                                                                           | `sa lint` and `sa format` run the project's scripts; every project has `test:watch`    |
 | [0029](adr/0029-layout-modes-as-runtime-variants-and-shared-design-preferences.md)                                                                             | Layout modes as run-time variants; the design preferences shared by the platform       |
 | [0030](adr/0030-backoffice-for-ecommerce-and-component-defaults.md)                                                                                            | Backoffice for Ecommerce, and a default per component                                  |
+| [0031](adr/0031-storefront-with-incremental-hydration.md)                                                                                                      | The storefront, rendered on the server from the published design                       |
 
 Each plan in `plans/` has the number of its decision's step list and ends with its gates; the one of
 [ADR-0024](adr/0024-ui-system-by-installed-components-budgets-and-project-readme.md) is
