@@ -487,7 +487,11 @@ async function offerUiSystem(
 function dependentChoices(category: CapabilityCategory, choice: string): Partial<StarterOptions> {
   if (category === 'appShell') {
     const layout = defaultOption('layout', { appShell: choice })?.id;
-    return layout ? { layout: layout as StarterOptions['layout'] } : {};
+    const kind = defaultOption('backofficeKind', { appShell: choice })?.id;
+    return {
+      ...(layout ? { layout: layout as StarterOptions['layout'] } : {}),
+      ...(kind ? { backofficeKind: kind as StarterOptions['backofficeKind'] } : {}),
+    };
   }
   if (category === 'rendering') {
     const ssrPurpose = defaultOption('ssrPurpose', { rendering: choice })?.id;

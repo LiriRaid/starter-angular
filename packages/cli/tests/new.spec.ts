@@ -914,11 +914,11 @@ export const appConfig: ApplicationConfig = {
 
     const unknown = createFakeIo({ cwd });
     expect(
-      await run(['new', 'b-app', '--defaults', '--components', 'button,carousel'], unknown.io, {
+      await run(['new', 'b-app', '--defaults', '--components', 'button,hologram'], unknown.io, {
         run: createFakeRunner().run,
       }),
     ).toBe(2);
-    expect(unknown.err()).toContain('"carousel"');
+    expect(unknown.err()).toContain('"hologram"');
   });
 
   it('refuses a layout mode that is under construction before doing anything', async () => {
