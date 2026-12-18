@@ -43,9 +43,10 @@ const MODE_ACTION = 'mode';
           placeholder="Buscar productos"
           [source]="searchSource"
           resultsLabel="Productos"
-          (collapsedSearchClick)="searchOpen.set(true)"
+          (collapsedSearchClick)="openSearch()"
           (resultSelect)="onResult($event)"
           (keydown.escape)="onSearchEscape($event)"
+          (focusin)="onSearchFocusIn()"
           (focusout)="onSearchFocusOut($event)"
         />
       }
@@ -68,6 +69,7 @@ const MODE_ACTION = 'mode';
     sa-site-header.store-header .store-header-search {
       --sa-search-height: var(--sa-site-header-action-size);
       --sa-search-radius: 999px;
+      --sa-search-panel-radius: var(--radius-2xl);
       --app-search-input-bg: var(--store-card);
       --app-search-input-border: var(--store-border);
       --app-search-input-text: var(--store-text);
@@ -127,6 +129,7 @@ export class StoreHeaderSection {
   protected readonly searchControl = new FormControl<string | null>('');
   /** El campo del buscador está abierto. */
   protected readonly searchOpen = signal(false);
+  private openingSearch = false;
 
   private readonly router = inject(Router, { optional: true });
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
@@ -165,6 +168,15 @@ export class StoreHeaderSection {
     if (action.id === MODE_ACTION) this.modeChange.emit(this.look().mode === 'dark' ? 'light' : 'dark');
   }
 
+  protected openSearch(): void {
+    this.openingSearch = true;
+    this.searchOpen.set(true);
+  }
+
+  protected onSearchFocusIn(): void {
+    this.openingSearch = false;
+  }
+
   /** Cierra el buscador y borra lo escrito; con `refocus` (Escape), el foco vuelve al botón. */
   protected closeSearch(refocus = false): void {
     if (!this.searchOpen()) return;
@@ -181,7 +193,7 @@ export class StoreHeaderSection {
   /** Al salir del buscador vacío, se cierra; con algo escrito se queda abierto. */
   protected onSearchFocusOut(event: FocusEvent): void {
     const search = event.currentTarget as HTMLElement;
-    if (search.contains(event.relatedTarget as Node | null) || this.searchControl.value) return;
+    if (this.openingSearch || search.contains(event.relatedTarget as Node | null) || this.searchControl.value) return;
     this.closeSearch();
   }
 
