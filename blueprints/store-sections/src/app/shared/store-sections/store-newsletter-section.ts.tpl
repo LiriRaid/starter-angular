@@ -49,7 +49,7 @@ type NewsletterButtonSize = (typeof BUTTON_SIZE_VALUES)[number];
 
     .store-newsletter-form {
       display: flex;
-      width: min(100%, 28rem);
+      width: min(100%, 36rem);
       align-items: center;
       gap: 0.5rem;
       margin-top: 0.5rem;
@@ -63,6 +63,11 @@ type NewsletterButtonSize = (typeof BUTTON_SIZE_VALUES)[number];
       --app-control-surface-text: var(--store-text);
       --app-placeholder-color: var(--store-subtle);
       --app-control-focus-ring: var(--store-primary);
+    }
+
+    .store-newsletter-form sa-button {
+      display: flex;
+      align-items: center;
     }
 
     @container store-section (width < 36rem) {
