@@ -5,7 +5,7 @@ import { Router } from '@angular/router';
 import type { StoreSection } from '@core/store-design/store-design';
 import { FACTORY_STORE_LOOK, type StoreLook, type StoreMode } from '@core/store-design/store-theme';
 import { SaSearch, SaSiteHeader, type SaSearchResult, type SaSiteHeaderAction, type SaSiteHeaderLink } from '@shared/components';
-import { settingItems, settingText } from './section-content';
+import { settingItems, settingNumber, settingText } from './section-content';
 import { STORE_SEARCH_SOURCE } from './store-search';
 
 /** Los botones del header, cada uno con el ajuste que lo muestra; el carrito lleva un número de muestra. */
@@ -40,6 +40,7 @@ const MODE_ACTION = 'mode';
           class="store-header-search"
           [control]="searchControl"
           [mode]="searchOpen() ? 'input' : 'collapsed'"
+          [widthRem]="searchWidth()"
           placeholder="Buscar productos"
           [source]="searchSource"
           resultsLabel="Productos"
@@ -86,7 +87,7 @@ const MODE_ACTION = 'mode';
     }
 
     sa-site-header.store-header .store-header-search.sa-search--input {
-      width: min(16rem, 45cqi);
+      width: min(var(--sa-search-width, 16rem), 45cqi);
       max-width: none;
     }
 
@@ -117,6 +118,9 @@ const MODE_ACTION = 'mode';
 })
 export class StoreHeaderSection {
   readonly section = input.required<StoreSection>();
+  protected searchWidth(): number {
+    return settingNumber(this.section(), 'searchWidth', 16);
+  }
   /** El modo que se ve decide el icono del botón que lo cambia. */
   readonly look = input<StoreLook>(FACTORY_STORE_LOOK);
   /** En la vista previa un resultado del buscador no lleva a ningún lado. */
