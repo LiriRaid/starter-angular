@@ -3,7 +3,7 @@ import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 import type { StoreSection } from '@core/store-design/store-design';
 import { settingNumber, settingParagraphs, settingText } from './section-content';
 
-/** Una imagen de borde a borde con un velo y el texto encima, en el centro o abajo. */
+/** Una imagen de borde a borde con un velo y el texto en cualquiera de sus nueve posiciones. */
 @Component({
   selector: '__PREFIX__-store-image-banner-section',
   template: `
@@ -46,13 +46,20 @@ import { settingNumber, settingParagraphs, settingText } from './section-content
       min-height: 26rem;
     }
 
-    .store-image-banner[data-position='bottom-left'] {
+    .store-image-banner[data-position^='top-'] {
+      align-items: flex-start;
+    }
+
+    .store-image-banner[data-position^='bottom-'] {
       align-items: flex-end;
+    }
+
+    .store-image-banner[data-position$='left'] {
       justify-content: flex-start;
     }
 
-    .store-image-banner[data-position='bottom-center'] {
-      align-items: flex-end;
+    .store-image-banner[data-position$='right'] {
+      justify-content: flex-end;
     }
 
     .store-image-banner > img,
@@ -82,9 +89,14 @@ import { settingNumber, settingParagraphs, settingText } from './section-content
       text-align: center;
     }
 
-    .store-image-banner[data-position='bottom-left'] .store-image-banner-content {
+    .store-image-banner[data-position$='left'] .store-image-banner-content {
       align-items: flex-start;
       text-align: left;
+    }
+
+    .store-image-banner[data-position$='right'] .store-image-banner-content {
+      align-items: flex-end;
+      text-align: right;
     }
 
     .store-image-banner .store-body {
