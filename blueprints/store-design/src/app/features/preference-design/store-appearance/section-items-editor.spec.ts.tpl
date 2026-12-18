@@ -144,7 +144,7 @@ describe('the items of a section', () => {
         expect(card.querySelector('.store-section-grip')).not.toBeNull();
         expect(card.querySelectorAll('sa-input')).toHaveLength(3);
       }
-      expect(document.querySelector('[data-items-preview] [data-preview-section="grid"]')).not.toBeNull();
+      expect(document.querySelector('[data-items-preview] [data-store-section="grid"]')).not.toBeNull();
     });
 
     it('moves an item by dragging its card by the handle, and the preview follows', async () => {

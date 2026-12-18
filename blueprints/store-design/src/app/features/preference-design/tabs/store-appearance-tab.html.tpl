@@ -123,7 +123,7 @@
     </div>
     <div class="store-pane-scroll store-preview-stage">
       <div class="store-preview-frame sa-scroll-inset" [class.is-mobile]="device() === 'mobile'">
-        <__PREFIX__-store-preview [sections]="design.sections()" [mobile]="device() === 'mobile'" [look]="design.look()" (modeChange)="design.showMode($event)" />
+        <__PREFIX__-store-preview [sections]="design.sections()" [look]="design.look()" (modeChange)="design.showMode($event)" />
       </div>
     </div>
   </aside>

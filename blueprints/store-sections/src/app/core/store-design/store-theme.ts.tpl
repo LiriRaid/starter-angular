@@ -34,6 +34,9 @@ export interface StoreLook {
 
 export const DEFAULT_STORE_THEME: StoreTheme = { defaultMode: 'light', visitorSwitch: false, light: {}, dark: {} };
 
+/** Los colores de fábrica en claro, sin paleta: con ellos se pinta una sección que no recibió otros. */
+export const FACTORY_STORE_LOOK: StoreLook = { theme: DEFAULT_STORE_THEME, mode: 'light', palette: { primary: [], surface: [] } };
+
 const STORE_PARTS: readonly StorePart[] = ['primary', 'background', 'header', 'sections'];
 const COLOR_REF = /^(?:primary|surface):[a-z0-9][a-z0-9-]{0,39}$/;
 
