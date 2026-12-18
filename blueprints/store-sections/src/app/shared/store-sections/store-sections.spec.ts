@@ -1,0 +1,106 @@
+import { DeferBlockState, TestBed, type ComponentFixture } from '@angular/core/testing';
+import { Router } from '@angular/router';
+
+import { createSection, type StoreSection } from '@core/store-design/store-design';
+import { StoreSections } from './store-sections';
+
+describe('StoreSections', () => {
+  let fixture: ComponentFixture<StoreSections>;
+
+  const render = async (
+    sections: readonly StoreSection[],
+    preview = false,
+  ): Promise<HTMLElement> => {
+    fixture = TestBed.createComponent(StoreSections);
+    fixture.componentRef.setInput('sections', sections);
+    fixture.componentRef.setInput('preview', preview);
+    await fixture.whenStable();
+    // Fuera de la vista previa cada sección espera a que el navegador quede libre: aquí se dibuja ya.
+    for (const block of await fixture.getDeferBlocks())
+      await block.render(DeferBlockState.Complete);
+    return fixture.nativeElement as HTMLElement;
+  };
+
+  const drawn = (element: HTMLElement): (string | undefined)[] =>
+    Array.from(element.querySelectorAll<HTMLElement>('[data-store-section]')).map(
+      (node) => node.dataset['storeSection'],
+    );
+
+  it('draws the visible sections in their order, each one with its own piece', async () => {
+    const hidden = { ...createSection('gallery', 'g'), visible: false };
+    const element = await render([
+      createSection('header', 'h'),
+      createSection('text', 't'),
+      hidden,
+      createSection('newsletter', 'n'),
+    ]);
+    expect(drawn(element)).toEqual(['h', 't', 'n']);
+    expect(element.querySelector('[data-store-section="t"] .store-heading')?.textContent).toBe(
+      'Hecho para durar',
+    );
+    expect(element.querySelector('[data-store-section="n"] .store-newsletter')).not.toBeNull();
+  });
+
+  it('draws one piece for every type of the contract', async () => {
+    const types = [
+      'header',
+      'text',
+      'multicolumn',
+      'timeline',
+      'carousel',
+      'image-banner',
+      'image-with-text',
+      'split-banner',
+      'two-images',
+      'four-images',
+      'gallery',
+      'catalog',
+      'product-carousel',
+      'collection-list',
+      'featured-product',
+      'newsletter',
+    ] as const;
+    const element = await render(types.map((type) => createSection(type, type)));
+    for (const type of types) {
+      expect(
+        element.querySelector(`[data-store-section="${type}"]`)?.children.length,
+        type,
+      ).toBeGreaterThan(0);
+    }
+  });
+
+  it('paints the page with the colours of the store, and a section whose colour left the palette like the page', async () => {
+    const element = await render([
+      { ...createSection('text', 't'), colors: { background: 'surface:slate' } },
+    ]);
+    const section = element.querySelector('[data-store-section="t"]') as HTMLElement;
+    expect(
+      (element.querySelector('.store-page') as HTMLElement).style.getPropertyValue('--store-bg'),
+    ).toBe('#fbfaf8');
+    expect(section.classList).not.toContain('is-filled');
+  });
+
+  it('keeps the links still in a preview, and in the store opens its own pages without reloading', async () => {
+    const navigate = vi.spyOn(TestBed.inject(Router), 'navigateByUrl').mockResolvedValue(true);
+    const click = (element: HTMLElement, init: MouseEventInit = {}): boolean => {
+      const event = new MouseEvent('click', { bubbles: true, cancelable: true, ...init });
+      (element.querySelector('[data-store-section="t"] a') as HTMLElement).dispatchEvent(event);
+      return event.defaultPrevented;
+    };
+    expect(click(await render([createSection('text', 't')], true))).toBe(true);
+    expect(navigate).not.toHaveBeenCalled();
+
+    const store = await render([createSection('text', 't')], false);
+    expect(click(store)).toBe(true);
+    expect(navigate).toHaveBeenCalledWith('/tienda');
+    // Con Ctrl el navegador la abre en otra pestaña.
+    expect(click(store, { ctrlKey: true })).toBe(false);
+
+    const away = {
+      ...createSection('text', 't'),
+      settings: { ...createSection('text', 't').settings, buttonHref: 'https://example.com' },
+    };
+    expect(click(await render([away], false))).toBe(false);
+    expect(navigate).toHaveBeenCalledTimes(1);
+  });
+});

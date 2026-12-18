@@ -99,7 +99,7 @@ describe('StoreAppearanceTab', () => {
     const option = await openCatalog();
     option('header').click();
     await fixture.whenStable();
-    expect(catalogPreview().querySelectorAll('[data-preview-section]').length).toBeGreaterThan(1);
+    expect(catalogPreview().querySelectorAll('[data-store-section]').length).toBeGreaterThan(1);
     button('Agregar', catalogPreview())?.click();
     await fixture.whenStable();
 
@@ -115,7 +115,7 @@ describe('StoreAppearanceTab', () => {
   it('draws the header of the store with what its section says', async () => {
     const header = createSection('header', 'h');
     await render([{ ...header, settings: { ...header.settings, brand: 'Cuero y Sal', mode: 'fixed', showAccount: false, links: [{ label: 'Bolsos', href: '/bolsos' }, { label: '', href: '/x' }] } }]);
-    const drawn = element().querySelector('[data-preview-section="h"] sa-site-header') as HTMLElement;
+    const drawn = element().querySelector('[data-store-section="h"] sa-site-header') as HTMLElement;
     expect(drawn.querySelector('.sa-site-header-brand')?.textContent?.trim()).toBe('Cuero y Sal');
     expect(drawn.querySelector('.sa-site-header-pill')).toBeNull();
     expect(Array.from(drawn.querySelectorAll('.sa-site-header-nav a')).map((link) => link.textContent?.trim())).toEqual(['Bolsos']);
@@ -140,23 +140,23 @@ describe('StoreAppearanceTab', () => {
       design.setPartColor('light', 'background', 'surface:slate');
       design.setPartColor('dark', 'background', 'surface:zinc');
       await fixture.whenStable();
-      expect(variable('.store-preview', '--store-bg')).toBe('#f8fafc');
+      expect(variable('.store-page', '--store-bg')).toBe('#f8fafc');
       await openPanel('Oscuro');
-      expect(variable('.store-preview', '--store-bg')).toBe('#09090b');
+      expect(variable('.store-page', '--store-bg')).toBe('#09090b');
     });
 
     it('paints a section from edge to edge with its own colour, and the others stay on the page', async () => {
       await render([createSection('text', 'a'), createSection('text', 'b')]);
       design.setSectionColor('a', 'background', 'primary:blue');
       await fixture.whenStable();
-      expect(variable('[data-preview-section="a"]', '--store-bg')).toBe('#3b82f6');
-      expect(element().querySelector('[data-preview-section="a"]')?.classList).toContain('is-filled');
-      expect(element().querySelector('[data-preview-section="b"]')?.classList).not.toContain('is-filled');
+      expect(variable('[data-store-section="a"]', '--store-bg')).toBe('#3b82f6');
+      expect(element().querySelector('[data-store-section="a"]')?.classList).toContain('is-filled');
+      expect(element().querySelector('[data-store-section="b"]')?.classList).not.toContain('is-filled');
     });
 
     it('gives the visitor the button of the mode only when it is allowed', async () => {
       await render([createSection('header', 'h')]);
-      const header = element().querySelector('[data-preview-section="h"]') as HTMLElement;
+      const header = element().querySelector('[data-store-section="h"]') as HTMLElement;
       expect(button('Ver en oscuro', header)).toBeUndefined();
       design.setTheme({ visitorSwitch: true });
       await fixture.whenStable();
@@ -169,7 +169,7 @@ describe('StoreAppearanceTab', () => {
 
   it('moves the row of products with an arrow at each side', async () => {
     await render([createSection('product-carousel', 'p')]);
-    const row = element().querySelector('[data-preview-section="p"]') as HTMLElement;
+    const row = element().querySelector('[data-store-section="p"]') as HTMLElement;
     expect(button('Productos anteriores', row)).toBeDefined();
     expect(button('Productos siguientes', row)).toBeDefined();
   });
@@ -218,7 +218,7 @@ describe('StoreAppearanceTab', () => {
   it('draws every type of section in the preview of the store', async () => {
     await render(SECTION_TYPES.map((type, index) => createSection(type.id, `s${index}`)));
     for (const [index, type] of SECTION_TYPES.entries()) {
-      const drawn = element().querySelector<HTMLElement>(`[data-preview-section="s${index}"]`);
+      const drawn = element().querySelector<HTMLElement>(`[data-store-section="s${index}"]`);
       expect(drawn?.children.length, type.id).toBeGreaterThan(0);
     }
   });
@@ -307,14 +307,14 @@ describe('StoreAppearanceTab', () => {
 
   it('draws the visible sections in the preview of the store, in order, and follows every change', async () => {
     await render([createSection('text', 'a'), createSection('gallery', 'b'), createSection('catalog', 'c')]);
-    const previewed = () => Array.from(element().querySelectorAll<HTMLElement>('[data-preview-section]')).map((node) => node.dataset['previewSection']);
+    const previewed = () => Array.from(element().querySelectorAll<HTMLElement>('[data-store-section]')).map((node) => node.dataset['storeSection']);
     expect(previewed()).toEqual(['a', 'b', 'c']);
 
     design.toggleVisible('b');
     design.update('a', { heading: 'Rebajas de invierno' });
     await fixture.whenStable();
     expect(previewed()).toEqual(['a', 'c']);
-    expect(element().querySelector('[data-preview-section="a"]')?.textContent).toContain('Rebajas de invierno');
+    expect(element().querySelector('[data-store-section="a"]')?.textContent).toContain('Rebajas de invierno');
   });
 
   it('switches the preview between desktop and mobile', async () => {
@@ -324,7 +324,6 @@ describe('StoreAppearanceTab', () => {
     button('Móvil')?.click();
     await fixture.whenStable();
     expect(frame().classList.contains('is-mobile')).toBe(true);
-    expect(frame().querySelector('.store-preview')?.classList.contains('is-mobile')).toBe(true);
   });
 
   it('separates the two columns with a vertical divider and gives both the height left in the viewport', async () => {

@@ -9,6 +9,7 @@ import {
   addStoreTabToPageSpec,
   addStoreTabToPageTemplate,
 } from '../edits/store-design.js';
+import { storeSectionsProfile } from '../store-sections/store-sections.js';
 
 const PAGE = 'src/app/features/preference-design';
 const PAGE_FILE = `${PAGE}/preference-design`;
@@ -21,16 +22,15 @@ export interface StoreDesignProject {
 }
 
 /**
- * The design of the store in a backoffice for ecommerce (ADR-0030): the contract of the sections of its home, the
+ * The design of the store in a backoffice for ecommerce (ADR-0030): the sections of its home (`storeSectionsProfile`), the
  * service that edits them inside the design preferences document, and the tab Apariencia para Ecommerce next to the
  * one of the backoffice, with the cards to drag and the live preview. The page of the application shell must be there:
  * a page the developer rewrote stops the stage before anything is written.
  */
 export const storeDesignProfile = {
   requiredFiles: [
-    'src/app/core/store-design/store-design.ts',
+    ...storeSectionsProfile.requiredFiles,
     'src/app/core/store-design/store-design.service.ts',
-    'src/app/core/store-design/store-theme.ts',
     'src/app/core/media/media-uploader.ts',
     'src/app/core/media/prepare-image.ts',
     'src/app/shared/utils/card-drag-reorder.ts',
@@ -60,6 +60,7 @@ export const storeDesignProfile = {
         ? [await planEdit(targetDir, `${PAGE_FILE}.spec.ts`, addStoreTabToPageSpec)]
         : []),
     ];
+    await storeSectionsProfile.apply({ targetDir, prefix });
     await copyBlueprint({
       source: BLUEPRINT,
       target: targetDir,
@@ -72,6 +73,7 @@ export const storeDesignProfile = {
     await files.edit(`${PAGE_FILE}.ts`);
     await files.edit(`${PAGE_FILE}.html`);
     if (await files.exists(`${PAGE_FILE}.spec.ts`)) await files.edit(`${PAGE_FILE}.spec.ts`);
+    await storeSectionsProfile.plan(files);
     await files.blueprint(BLUEPRINT);
   },
 };
