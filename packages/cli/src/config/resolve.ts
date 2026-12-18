@@ -30,7 +30,8 @@ function pick<T extends string>(
  * conflicts with a choice: with SCSS there is no Tailwind CSS, no shell and no component collection,
  * without the Screaming Architecture the project is Angular's own (no routing, shell, Lucide or
  * Starter SSR). Presence is never a default: a project opts into it. A backoffice brings its components
- * and the UI System unless it asks for other components (ADR-0030).
+ * and the UI System unless it asks for other components (ADR-0030); the storefront brings every component and no UI
+ * System, which lives in the application shell (ADR-0031).
  */
 function defaultsFor(given: Partial<StarterOptions>): StarterOptions {
   const architecture = pick(given.architecture, 'architecture', {}, 'angular-default');
@@ -50,9 +51,16 @@ function defaultsFor(given: Partial<StarterOptions>): StarterOptions {
   const appShell = pick(given.appShell, 'appShell', context, 'none');
   const backofficeKind = pick(given.backofficeKind, 'backofficeKind', { appShell }, 'none');
   const ecommerce = backofficeKind === 'ecommerce';
-  const brought = backofficeKind === 'none' ? undefined : COMPONENTS_OF_BACKOFFICE[backofficeKind];
+  const brought =
+    backofficeKind !== 'none'
+      ? COMPONENTS_OF_BACKOFFICE[backofficeKind]
+      : ssrPurpose === 'ecommerce'
+        ? 'all'
+        : undefined;
   const components = given.components ?? brought ?? pick(undefined, 'components', context, 'none');
-  const bringsUiSystem = ecommerce || (brought !== undefined && given.components === undefined);
+  const bringsUiSystem =
+    ecommerce ||
+    (backofficeKind !== 'none' && brought !== undefined && given.components === undefined);
   return {
     architecture,
     routing,

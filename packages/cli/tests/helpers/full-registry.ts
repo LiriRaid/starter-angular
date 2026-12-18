@@ -15,7 +15,6 @@ const PLANNED = new Set([
   'tabler',
   'bootstrap-icons',
   'landing',
-  'ecommerce',
   'wide-joined',
   'compact-joined',
   'floating-compact',
@@ -29,8 +28,7 @@ export const FULL: Registry = Object.fromEntries(
     category,
     options.map((option: CapabilityOption) => ({
       ...option,
-      // `ecommerce` is planned as a purpose of the Starter SSR, not as a kind of backoffice.
-      available: category === 'backofficeKind' || !PLANNED.has(option.id),
+      available: !PLANNED.has(option.id),
     })),
   ]),
 ) as unknown as Registry;
