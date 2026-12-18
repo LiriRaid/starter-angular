@@ -1,17 +1,18 @@
 import { ChangeDetectionStrategy, Component, computed, DestroyRef, inject, signal } from '@angular/core';
 import { NavigationEnd, Router } from '@angular/router';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
-import { takeUntilDestroyed, toObservable, toSignal } from '@angular/core/rxjs-interop';
+import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
 
-import { filter, pairwise, startWith } from 'rxjs';
+import { filter } from 'rxjs';
 
 import { DesignPreferencesService } from '@core/design-preferences/design-preferences.service';
 import { NavigationGroup, NavigationItem } from '@core/navigation/navigation.types';
 import { NAV_APP_NAME_TOKEN } from '@core/navigation/navigation.tokens';
 import { SidebarStatus } from '../enums/sidebar-status.enum';
 import { LayoutService } from '../../services/layout.service';
-import { filterNavigationGroups, getFolderRootLink, hasActiveDescendant, isNavigationItemActive, normalizeSidebarUrl } from './sidebar-navigation.utils';
-import { SaIcon, SaRipple, SaSearch, SaTooltip } from '@shared/components';
+import { getFolderRootLink, hasActiveDescendant, isNavigationItemActive, normalizeSidebarUrl } from './sidebar-navigation.utils';
+import { SaIcon, SaRipple, SaSearch, SaTooltip, type SaSearchResult } from '@shared/components';
+import { APP_SEARCH_SOURCE } from '../../providers/app-search.providers';
 import { SidebarRail } from './sidebar-rail/sidebar-rail';
 import { UserMenu } from './user-menu/user-menu';
 
@@ -32,6 +33,8 @@ export class Sidebar {
   readonly brandTitle = inject(NAV_APP_NAME_TOKEN);
   readonly brandInitial = (Array.from(this.brandTitle.trim())[0] ?? '').toUpperCase();
   readonly searchInput = new FormControl<string>('');
+  /** Lo que lista el popover del buscador: las páginas de la navegación o lo que el proyecto provea. */
+  readonly searchSource = inject(APP_SEARCH_SOURCE);
 
   SidebarStatus = SidebarStatus;
 
@@ -42,39 +45,18 @@ export class Sidebar {
 
   private readonly currentUrl = signal(normalizeSidebarUrl(this.router.url));
   private readonly restoreCollapsedAfterSearch = signal(false);
-  private readonly skipExpandOnClearOnce = signal(false);
   private readonly collapseFoldersAfterCollapsedSearchNav = signal(false);
   private readonly collapseFoldersAfterExpandedSearchNav = signal(false);
-
-  private readonly searchText = toSignal(this.searchInput.valueChanges.pipe(startWith(this.searchInput.value ?? '')), { initialValue: '' });
 
   /** Los layouts compactos dibujan un rail en lugar de este sidebar; en pantallas chicas todos usan el mismo drawer. */
   readonly compact = computed(() => this.designPreferences.layoutTraits().compact && !this.layoutService.isMobile());
 
-  readonly isSearching = computed(() => (this.searchText() ?? '').trim().length > 0);
-  private readonly baseNavigationGroups = computed(() => this.layoutService.getNavigationGroups());
-
-  readonly navigationGroups = computed<readonly NavigationGroup[]>(() => {
-    const q = (this.searchText() ?? '').trim().toLowerCase();
-    return filterNavigationGroups(this.baseNavigationGroups(), q, (item) => this.isHidden(item));
-  });
+  /** El árbol completo: lo que se busca sale en el popover del buscador, el árbol no se filtra. */
+  readonly navigationGroups = computed<readonly NavigationGroup[]>(() => this.layoutService.getNavigationGroups());
 
   constructor() {
     this.checkScreenSize();
     this.expandParentsForUrl(this.currentUrl());
-
-    this.searchInput.valueChanges.pipe(startWith(this.searchInput.value ?? ''), pairwise(), takeUntilDestroyed(this.destroyRef)).subscribe(([prev, curr]) => {
-      const prevQ = (prev ?? '').trim();
-      const currQ = (curr ?? '').trim();
-
-      if (prevQ.length > 0 && currQ.length === 0) {
-        if (this.skipExpandOnClearOnce()) {
-          this.skipExpandOnClearOnce.set(false);
-          return;
-        }
-        this.expandParentsForUrl(this.currentUrl());
-      }
-    });
 
     this.router.events
       .pipe(
@@ -178,6 +160,10 @@ export class Sidebar {
     }
   }
 
+  onSearchResult(result: SaSearchResult) {
+    if (result.link) this.navigate(result.link);
+  }
+
   onCollapsedSearchClick() {
     const isDesktopCollapsed = !this.layoutService.isMobile() && this.layoutService.state() === SidebarStatus.COLLAPSED;
 
@@ -237,7 +223,8 @@ export class Sidebar {
   private focusSearchInput(attempt = 0) {
     const el = document.querySelector('__PREFIX__-sidebar input[placeholder="Buscar módulos"]') as HTMLInputElement | null;
     if (el) {
-      el.focus();
+      // Sin scroll: mientras el sidebar se ensancha el campo todavía no cabe, y el navegador correría el contenido para mostrarlo.
+      el.focus({ preventScroll: true });
       el.select();
       return;
     }
@@ -248,7 +235,6 @@ export class Sidebar {
     const v = (this.searchInput.value ?? '').trim();
     if (!v.length) return;
 
-    this.skipExpandOnClearOnce.set(true);
     this.searchInput.setValue('', { emitEvent: true });
   }
 

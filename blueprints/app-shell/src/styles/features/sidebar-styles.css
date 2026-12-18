@@ -258,8 +258,14 @@
     row-gap: 0;
   }
 
+  /* 0 y no `normal`: `normal` no se interpola, y así el hueco se abre junto con el ancho del sidebar. */
   __PREFIX__-sidebar .sidebar-group {
-    transition: gap 0.4s ease;
+    row-gap: 0;
+    transition: row-gap 0.4s ease;
+  }
+
+  __PREFIX__-sidebar .sidebar-group--open {
+    row-gap: 0.625rem;
   }
 
   __PREFIX__-sidebar .sidebar-group-label {
@@ -354,5 +360,14 @@
   __PREFIX__-sidebar .sidebar-collapse--expanded {
     grid-template-rows: 1fr;
     opacity: 1;
+  }
+
+  /* Sin movimiento: el sidebar cambia de estado al instante. Duración mínima y no `none`, para que el drawer móvil
+     siga recibiendo el `transitionend` con el que se desmonta al cerrarse. */
+  @media (prefers-reduced-motion: reduce) {
+    __PREFIX__-sidebar,
+    __PREFIX__-sidebar * {
+      transition-duration: 1ms !important;
+    }
   }
 }

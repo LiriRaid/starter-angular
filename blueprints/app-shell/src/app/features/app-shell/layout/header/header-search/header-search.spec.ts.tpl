@@ -1,6 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 import { NavigationGroup } from '@core/navigation/navigation.types';
+import { provideAppSearch } from '../../../providers/app-search.providers';
 import { LayoutService } from '../../../services/layout.service';
 import { HeaderSearch } from './header-search';
 
@@ -41,16 +42,23 @@ describe('HeaderSearch', () => {
   const host = (): HTMLElement => fixture.nativeElement as HTMLElement;
   const options = (): HTMLElement[] => Array.from(host().querySelectorAll<HTMLElement>('[role="option"]'));
 
+  const field = (): HTMLInputElement => host().querySelector('input') as HTMLInputElement;
+  const key = (name: string): void => {
+    field().dispatchEvent(new KeyboardEvent('keydown', { key: name, bubbles: true, cancelable: true }));
+  };
+
+  // The search waits a moment after the last key before it asks the source.
   const search = async (text: string): Promise<void> => {
-    host().querySelector('.header-search')?.dispatchEvent(new Event('focusin', { bubbles: true }));
+    field().dispatchEvent(new FocusEvent('focusin', { bubbles: true }));
     component.control.setValue(text);
+    await new Promise((resolve) => setTimeout(resolve, 200));
     await fixture.whenStable();
   };
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [HeaderSearch],
-      providers: [provideRouter([]), { provide: LayoutService, useClass: LayoutServiceMock }],
+      providers: [provideRouter([]), { provide: LayoutService, useClass: LayoutServiceMock }, provideAppSearch()],
     }).compileComponents();
     router = TestBed.inject(Router);
     vi.spyOn(router, 'navigateByUrl').mockResolvedValue(true);
@@ -97,14 +105,13 @@ describe('HeaderSearch', () => {
 
   it('chooses with the keyboard: the arrows move, Enter goes and Escape closes', async () => {
     await search('configuracion');
-    const wrapper = host().querySelector('.header-search') as HTMLElement;
     expect(options().length).toBeGreaterThan(1);
-    wrapper.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true }));
-    wrapper.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
-    expect(router.navigateByUrl).toHaveBeenCalledTimes(1);
+    key('ArrowDown');
+    key('Enter');
+    expect(router.navigateByUrl).toHaveBeenCalledWith('/settings/notifications');
 
     await search('inicio');
-    wrapper.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    key('Escape');
     await fixture.whenStable();
     expect(component.control.value).toBe('');
     expect(host().querySelector('[role="listbox"]')).toBeNull();
