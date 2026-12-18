@@ -20,6 +20,11 @@ sa-search.sa-search--collapsed {
   display: inline-flex;
 }
 
+/* Mientras el campo se abre o se cierra, lo que no cabe todavía no se sale de su ancho. */
+sa-search.sa-search--resizing {
+  overflow: hidden;
+}
+
 /* Collapsed button */
 
 sa-search .sa-search-btn.sa-btn {

@@ -44,7 +44,9 @@ let nextSiteHeaderId = 0;
  *
  * Los enlaces son `<a href>`: quien use el router atiende `navigate` y cancela el evento. Los colores salen de los tokens
  * de la aplicación y se cambian con `--sa-site-header-bg`, `--sa-site-header-text`, `--sa-site-header-muted`,
- * `--sa-site-header-border` y `--sa-site-header-accent`; el alto, con `--sa-site-header-height`.
+ * `--sa-site-header-border`, `--sa-site-header-accent` y `--sa-site-header-icon` (los iconos, del color del texto); el
+ * alto, con `--sa-site-header-height`; los tamaños, con `--sa-site-header-brand-size`, `--sa-site-header-link-size` y
+ * `--sa-site-header-action-size`. Lo que se le proyecta va primero entre los botones de la derecha (un `sa-search`).
  */
 @Component({
   selector: 'sa-site-header',

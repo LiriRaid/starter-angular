@@ -18,6 +18,8 @@
   }
 
   <div class="sa-site-header-actions">
+    <!-- Lo que se proyecta va primero entre los botones: un buscador que se expande hacia la izquierda. -->
+    <ng-content />
     @for (action of actions(); track action.id) {
       <button type="button" class="sa-site-header-action" [attr.aria-label]="action.count ? action.label + ' (' + action.count + ')' : action.label" (click)="actionClick.emit(action)">
         <sa-icon [name]="action.icon" size="18" />

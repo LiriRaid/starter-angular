@@ -9,7 +9,7 @@
     >
       @switch (entry.section.type) {
         @case ('header') {
-          <__PREFIX__-store-header-section [section]="entry.section" [look]="look()" (modeChange)="modeChange.emit($event)" />
+          <__PREFIX__-store-header-section [section]="entry.section" [look]="look()" [preview]="preview()" (modeChange)="modeChange.emit($event)" />
         }
         @case ('text') {
           @defer (on idle; when preview(); hydrate on viewport; hydrate when entry.eager; prefetch when interacted()) {
