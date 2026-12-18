@@ -40,11 +40,16 @@ import { settingParagraphs, settingText } from './section-content';
       margin-top: 0.5rem;
     }
 
+    /* Del alto del botón, así el campo y el botón quedan parejos con cualquier tamaño. */
     .store-newsletter-field {
+      display: flex;
+      box-sizing: border-box;
+      height: var(--store-button-height, calc(2.5rem * var(--sa-ui-button-scale, 1)));
       flex: 1;
+      align-items: center;
       border: 1px solid var(--store-border);
       border-radius: 999px;
-      padding: 0.625rem 1rem;
+      padding-inline: 1rem;
       text-align: left;
       color: var(--store-subtle);
       background: var(--store-card);

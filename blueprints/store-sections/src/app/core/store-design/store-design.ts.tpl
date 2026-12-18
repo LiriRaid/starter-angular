@@ -47,6 +47,14 @@ export type SectionItem = Readonly<Record<string, string>>;
 export type SettingValue = string | number | boolean | readonly SectionItem[];
 export type SectionSettings = Readonly<Record<string, SettingValue>>;
 
+/**
+ * Lo que tiene tamaño en una sección: sus títulos (`heading`, los grandes; `title`, el de encima de una rejilla), su texto,
+ * la marca y los enlaces del header, y sus botones.
+ */
+export type SizeRole = 'heading' | 'title' | 'text' | 'brand' | 'links' | 'buttons';
+/** El tamaño de cada rol: un token de `typography-styles.css` (`subtitle-2`) o, en los botones, un tamaño de `sa-button`. */
+export type SectionSizes = Readonly<Partial<Record<SizeRole, string>>>;
+
 export interface StoreSection {
   readonly id: string;
   readonly type: SectionTypeId;
@@ -54,6 +62,8 @@ export interface StoreSection {
   readonly settings: SectionSettings;
   /** Sus colores, si no lleva los de la tienda. */
   readonly colors?: SectionColors;
+  /** Los tamaños que se le eligieron; los demás roles de su tipo llevan el de fábrica. */
+  readonly sizes?: SectionSizes;
 }
 
 export interface StoreDesign {
@@ -100,6 +110,8 @@ export interface SectionType {
   readonly icon: string;
   readonly fields: readonly SectionField[];
   readonly defaults: () => SectionSettings;
+  /** Los roles con tamaño de este tipo, en el orden en que se ofrecen, con el de fábrica de cada uno. */
+  readonly sizes: SectionSizes;
 }
 
 /** Una imagen de muestra que no pide nada a la red: un degradado con su texto. */
@@ -132,6 +144,38 @@ const PRODUCT_SOURCES: SelectOption[] = [
 ];
 
 const COLUMNS = (values: string[]): SelectOption[] => values.map((value) => ({ label: value, value }));
+
+/** Un token de tipografía de `typography-styles.css` con su tamaño en píxeles. */
+const TYPE_SIZE = (label: string, value: string, px: number): SelectOption => ({ label: `${label} · ${px} px`, value });
+const HEADING_SIZES: SelectOption[] = [
+  TYPE_SIZE('Tittle 1', 'tittle-1', 48),
+  TYPE_SIZE('Tittle 2', 'tittle-2', 40),
+  TYPE_SIZE('Tittle 4', 'tittle-4', 32),
+  TYPE_SIZE('Subtitle 1', 'subtitle-1', 30),
+  TYPE_SIZE('Subtitle 2', 'subtitle-2', 26),
+  TYPE_SIZE('Subtitle 3', 'subtitle-3', 20),
+  TYPE_SIZE('Body 1', 'body-1', 18),
+];
+const BRAND_SIZES: SelectOption[] = [TYPE_SIZE('Subtitle 1', 'subtitle-1', 30), TYPE_SIZE('Subtitle 2', 'subtitle-2', 26), TYPE_SIZE('Subtitle 3', 'subtitle-3', 20), TYPE_SIZE('Body 1', 'body-1', 18), TYPE_SIZE('Body 2', 'body-2', 16)];
+const TEXT_SIZES: SelectOption[] = [TYPE_SIZE('Body 1', 'body-1', 18), TYPE_SIZE('Body 2', 'body-2', 16), TYPE_SIZE('Caption 1', 'caption-1', 14), TYPE_SIZE('Caption 2', 'caption-2', 12)];
+
+/** El alto de cada tamaño de `sa-button` (`sa-button.css`), en rem, antes de la escala de botones de las preferencias. */
+const BUTTON_HEIGHTS: Readonly<Record<string, number>> = { xsmall: 1.75, small: 2.375, medium: 2.5, high: 2.625, large: 2.75 };
+const BUTTON_SIZES: SelectOption[] = Object.keys(BUTTON_HEIGHTS).map((value) => ({ label: value, value }));
+
+/** Cada rol con su nombre en el panel, las opciones que ofrece y la variable CSS con que lo leen las secciones. */
+export const SIZE_ROLES: Readonly<Record<SizeRole, { readonly label: string; readonly options: SelectOption[]; readonly variable: string }>> = {
+  heading: { label: 'Título', options: HEADING_SIZES, variable: '--store-heading-size' },
+  title: { label: 'Título', options: HEADING_SIZES, variable: '--store-title-size' },
+  text: { label: 'Texto', options: TEXT_SIZES, variable: '--store-text-size' },
+  brand: { label: 'Marca', options: BRAND_SIZES, variable: '--store-brand-size' },
+  links: { label: 'Enlaces', options: TEXT_SIZES, variable: '--store-links-size' },
+  buttons: { label: 'Botones', options: BUTTON_SIZES, variable: '--store-button-height' },
+};
+
+const HEADING_TEXT: SectionSizes = { heading: 'subtitle-2', text: 'caption-1' };
+const HEADING_TEXT_BUTTONS: SectionSizes = { ...HEADING_TEXT, buttons: 'medium' };
+const TITLE_TEXT: SectionSizes = { title: 'body-1', text: 'caption-1' };
 
 /** Los grupos del catálogo «Agregar sección», en su orden. */
 export const SECTION_GROUPS: readonly SectionGroup[] = [
@@ -180,6 +224,7 @@ export const SECTION_TYPES: readonly SectionType[] = [
       showAccount: true,
       showCart: true,
     }),
+    sizes: { brand: 'body-1', links: 'caption-1', buttons: 'medium' },
   },
   {
     id: 'text',
@@ -196,6 +241,7 @@ export const SECTION_TYPES: readonly SectionType[] = [
       { kind: 'link', key: 'buttonHref', label: 'Enlace del botón', hint: '/ruta, #ancla, https://… o mailto:…' },
     ],
     defaults: () => ({ eyebrow: 'Nueva colección', heading: 'Hecho para durar', body: 'Piezas pensadas para el día a día, con materiales que mejoran con el uso.', alignment: 'center', buttonLabel: 'Ver colección', buttonHref: '/tienda' }),
+    sizes: HEADING_TEXT_BUTTONS,
   },
   {
     id: 'multicolumn',
@@ -229,6 +275,7 @@ export const SECTION_TYPES: readonly SectionType[] = [
         { imageUrl: sampleImage(280, 'Pago'), title: 'Pago seguro', body: 'Tarjeta, transferencia o contra entrega.', href: '' },
       ],
     }),
+    sizes: TITLE_TEXT,
   },
   {
     id: 'timeline',
@@ -258,6 +305,7 @@ export const SECTION_TYPES: readonly SectionType[] = [
         { label: '2024', title: 'En línea', body: 'Ahora llegamos a todo el país.', imageUrl: sampleImage(300, '') },
       ],
     }),
+    sizes: TITLE_TEXT,
   },
   {
     id: 'carousel',
@@ -280,6 +328,7 @@ export const SECTION_TYPES: readonly SectionType[] = [
       autoplay: true,
       interval: 5,
     }),
+    sizes: HEADING_TEXT,
   },
   {
     id: 'image-banner',
@@ -307,6 +356,7 @@ export const SECTION_TYPES: readonly SectionType[] = [
       },
     ],
     defaults: () => ({ imageUrl: sampleImage(250, ''), heading: 'La colección de invierno', body: 'Abrigo, textura y color para los días fríos.', buttonLabel: 'Comprar ahora', buttonHref: '/tienda', height: 'medium', overlay: 30, contentPosition: 'center' }),
+    sizes: HEADING_TEXT_BUTTONS,
   },
   {
     id: 'image-with-text',
@@ -325,6 +375,7 @@ export const SECTION_TYPES: readonly SectionType[] = [
       { kind: 'link', key: 'buttonHref', label: 'Enlace del botón', hint: '/ruta, #ancla, https://… o mailto:…' },
     ],
     defaults: () => ({ imageUrl: sampleImage(30, 'Taller'), imageAlt: 'El taller', imagePosition: 'left', eyebrow: 'Hecho a mano', heading: 'Del taller a tu casa', body: 'Cada pieza pasa por las mismas manos de principio a fin.', buttonLabel: 'Conócenos', buttonHref: '/nosotros' }),
+    sizes: HEADING_TEXT_BUTTONS,
   },
   {
     id: 'split-banner',
@@ -337,6 +388,7 @@ export const SECTION_TYPES: readonly SectionType[] = [
       { kind: 'text', key: 'text', label: 'Frase' },
     ],
     defaults: () => ({ imageUrl: sampleImage(150, ''), text: 'Menos cosas, mejor hechas.' }),
+    sizes: { heading: 'subtitle-2' },
   },
   {
     id: 'two-images',
@@ -351,6 +403,7 @@ export const SECTION_TYPES: readonly SectionType[] = [
         { imageUrl: sampleImage(260, 'Hombre'), heading: 'Hombre', href: '/hombre' },
       ],
     }),
+    sizes: { heading: 'subtitle-3' },
   },
   {
     id: 'four-images',
@@ -366,6 +419,7 @@ export const SECTION_TYPES: readonly SectionType[] = [
       heading: 'Compra por categoría',
       items: [0, 1, 2, 3].map((index) => ({ imageUrl: sampleImage(20 + index * 70, `Categoría ${index + 1}`), caption: `Categoría ${index + 1}`, href: '/tienda' })),
     }),
+    sizes: TITLE_TEXT,
   },
   {
     id: 'gallery',
@@ -383,6 +437,7 @@ export const SECTION_TYPES: readonly SectionType[] = [
       columns: '3',
       images: [0, 1, 2, 3, 4, 5].map((index) => ({ imageUrl: sampleImage(index * 55, `Foto ${index + 1}`), alt: `Foto ${index + 1}` })),
     }),
+    sizes: { title: 'body-1' },
   },
   {
     id: 'catalog',
@@ -398,6 +453,7 @@ export const SECTION_TYPES: readonly SectionType[] = [
       { kind: 'link', key: 'buttonHref', label: 'Enlace del botón' },
     ],
     defaults: () => ({ heading: 'Más vendidos', source: 'featured', limit: 8, buttonLabel: 'Ver todo', buttonHref: '/tienda' }),
+    sizes: TITLE_TEXT,
   },
   {
     id: 'product-carousel',
@@ -413,6 +469,7 @@ export const SECTION_TYPES: readonly SectionType[] = [
       { kind: 'link', key: 'buttonHref', label: 'Enlace del botón' },
     ],
     defaults: () => ({ heading: 'Novedades', source: 'new', limit: 8, buttonLabel: 'Ver todo', buttonHref: '/tienda' }),
+    sizes: TITLE_TEXT,
   },
   {
     id: 'collection-list',
@@ -434,6 +491,7 @@ export const SECTION_TYPES: readonly SectionType[] = [
       { kind: 'number', key: 'limit', label: 'Cantidad', min: 1, max: 12 },
     ],
     defaults: () => ({ heading: 'Colecciones', source: 'collections', limit: 3 }),
+    sizes: TITLE_TEXT,
   },
   {
     id: 'featured-product',
@@ -446,6 +504,7 @@ export const SECTION_TYPES: readonly SectionType[] = [
       { kind: 'id', key: 'productId', label: 'Producto', hint: 'El id del producto en el catálogo; la vista previa muestra uno de muestra.' },
     ],
     defaults: () => ({ heading: 'El favorito de la temporada', productId: '' }),
+    sizes: { ...TITLE_TEXT, buttons: 'medium' },
   },
   {
     id: 'newsletter',
@@ -460,6 +519,7 @@ export const SECTION_TYPES: readonly SectionType[] = [
       { kind: 'text', key: 'buttonLabel', label: 'Texto del botón' },
     ],
     defaults: () => ({ heading: 'Únete a la lista', body: 'Novedades y descuentos, una vez al mes.', placeholder: 'Tu correo', buttonLabel: 'Suscribirme' }),
+    sizes: HEADING_TEXT_BUTTONS,
   },
 ];
 
@@ -545,7 +605,7 @@ function fieldValue(field: SectionField, value: unknown, fallback: SettingValue 
 
 function sanitizeSection(stored: unknown): StoreSection | undefined {
   if (typeof stored !== 'object' || stored === null) return undefined;
-  const { id, type, visible, settings, colors } = stored as Record<string, unknown>;
+  const { id, type, visible, settings, colors, sizes } = stored as Record<string, unknown>;
   const definition = typeof type === 'string' ? sectionType(type) : undefined;
   if (!definition || typeof id !== 'string' || !SECTION_ID.test(id)) return undefined;
   const given = (typeof settings === 'object' && settings !== null ? settings : {}) as Record<string, unknown>;
@@ -556,7 +616,32 @@ function sanitizeSection(stored: unknown): StoreSection | undefined {
     if (value !== undefined) clean[field.key] = value;
   }
   const own = sanitizeSectionColors(colors);
-  return { id, type: definition.id, visible: typeof visible === 'boolean' ? visible : true, settings: clean, ...(own ? { colors: own } : {}) };
+  const chosenSizes = sanitizeSectionSizes(definition, sizes);
+  return { id, type: definition.id, visible: typeof visible === 'boolean' ? visible : true, settings: clean, ...(own ? { colors: own } : {}), ...(chosenSizes ? { sizes: chosenSizes } : {}) };
+}
+
+/** Los tamaños guardados que su tipo tiene y que están entre las opciones del rol, o ninguno. */
+function sanitizeSectionSizes(definition: SectionType, stored: unknown): SectionSizes | undefined {
+  const given = (typeof stored === 'object' && stored !== null ? stored : {}) as Record<string, unknown>;
+  const roles = (Object.keys(definition.sizes) as SizeRole[]).filter((role) => SIZE_ROLES[role].options.some((option) => option.value === given[role]));
+  return roles.length > 0 ? (Object.fromEntries(roles.map((role) => [role, given[role]])) as SectionSizes) : undefined;
+}
+
+/** El tamaño de un rol en una sección: el elegido o el de fábrica de su tipo. */
+export function sectionSize(section: Pick<StoreSection, 'type' | 'sizes'>, role: SizeRole): string | undefined {
+  return section.sizes?.[role] ?? sectionType(section.type)?.sizes[role];
+}
+
+/** Las variables CSS con los tamaños de cada rol de la sección: un token de tipografía o el alto de un botón de `sa-button`. */
+export function sectionSizeVariables(section: Pick<StoreSection, 'type' | 'sizes'>): Record<string, string> {
+  const roles = Object.keys(sectionType(section.type)?.sizes ?? {}) as SizeRole[];
+  return Object.fromEntries(
+    roles.map((role) => {
+      const size = sectionSize(section, role) ?? '';
+      const value = role === 'buttons' ? `calc(${BUTTON_HEIGHTS[size] ?? BUTTON_HEIGHTS['medium']}rem * var(--sa-ui-button-scale, 1))` : `var(--font-size-${size})`;
+      return [SIZE_ROLES[role].variable, value];
+    }),
+  );
 }
 
 /**

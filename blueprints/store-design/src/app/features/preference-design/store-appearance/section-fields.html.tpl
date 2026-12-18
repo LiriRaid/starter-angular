@@ -72,9 +72,17 @@
     }
   }
 
+  <fieldset class="flex flex-col gap-4 border-t border-(--app-border-color) pt-4" data-section-sizes>
+    <legend class="float-left mb-1 w-full text-caption-1-bold text-(--app-text-color)">Tamaños {{ section().type === 'header' ? 'del header' : 'de la sección' }}</legend>
+    @for (size of sizes(); track size.role) {
+      <sa-select [inputId]="inputId('size-' + size.role)" [label]="size.label" variant="on" [options]="size.options" optionLabel="label" optionValue="value" [searchable]="false" [ngModel]="size.value" (ngModelChange)="design.setSectionSize(section().id, size.role, $event)" />
+    }
+  </fieldset>
+
   <fieldset class="flex flex-col gap-4 border-t border-(--app-border-color) pt-4" data-section-colors>
     <legend class="float-left mb-1 w-full text-caption-1-bold text-(--app-text-color)">Colores {{ section().type === 'header' ? 'del header' : 'de la sección' }}</legend>
     <__PREFIX__-store-color-select [inputId]="inputId('color-background')" label="Fondo" [place]="section().type === 'header' ? 'header' : 'sections'" autoLabel="El de la tienda" [value]="section().colors?.background" (valueChange)="design.setSectionColor(section().id, 'background', $event)" />
     <__PREFIX__-store-color-select [inputId]="inputId('color-primary')" label="Principal" place="primary" autoLabel="El de la tienda" [value]="section().colors?.primary" (valueChange)="design.setSectionColor(section().id, 'primary', $event)" />
+    <__PREFIX__-store-color-select [inputId]="inputId('color-text')" label="Texto" place="text" autoLabel="El de la tienda" [value]="section().colors?.text" (valueChange)="design.setSectionColor(section().id, 'text', $event)" />
   </fieldset>
 </div>
