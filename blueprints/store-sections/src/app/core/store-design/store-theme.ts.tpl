@@ -16,7 +16,7 @@ export type SectionColors = Readonly<Partial<Record<'background' | 'primary', St
 export interface StoreTheme {
   /** El modo con el que abre la tienda. */
   readonly defaultMode: StoreMode;
-  /** El header lleva el botón para cambiar de modo. */
+  /** El header lleva el botón para cambiar de modo. Lo lleva salvo que se haya guardado `false`. */
   readonly visitorSwitch: boolean;
   readonly light: StoreColors;
   readonly dark: StoreColors;
@@ -32,7 +32,7 @@ export interface StoreLook {
   readonly palette: StorePalette;
 }
 
-export const DEFAULT_STORE_THEME: StoreTheme = { defaultMode: 'light', visitorSwitch: false, light: {}, dark: {} };
+export const DEFAULT_STORE_THEME: StoreTheme = { defaultMode: 'light', visitorSwitch: true, light: {}, dark: {} };
 
 /** Los colores de fábrica en claro, sin paleta: con ellos se pinta una sección que no recibió otros. */
 export const FACTORY_STORE_LOOK: StoreLook = { theme: DEFAULT_STORE_THEME, mode: 'light', palette: { primary: [], surface: [] } };
@@ -49,7 +49,7 @@ function refs<Key extends string>(stored: unknown, keys: readonly Key[]): Partia
 
 export function sanitizeStoreTheme(stored: unknown): StoreTheme {
   const { defaultMode, visitorSwitch, light, dark } = record(stored);
-  return { defaultMode: defaultMode === 'dark' ? 'dark' : 'light', visitorSwitch: visitorSwitch === true, light: refs(light, STORE_PARTS), dark: refs(dark, STORE_PARTS) };
+  return { defaultMode: defaultMode === 'dark' ? 'dark' : 'light', visitorSwitch: visitorSwitch !== false, light: refs(light, STORE_PARTS), dark: refs(dark, STORE_PARTS) };
 }
 
 /** Los colores propios de una sección, o ninguno. */

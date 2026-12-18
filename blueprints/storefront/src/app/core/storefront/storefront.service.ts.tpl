@@ -42,8 +42,9 @@ export class StorefrontService {
   });
 
   constructor() {
-    // Destapa la página cuando ya se pintó con el modo del visitante.
-    afterNextRender(() => this.document.documentElement.classList.remove(MODE_PENDING));
+    // Destapa la página dos frames después de pintarla con el modo del visitante: para entonces el navegador ya calculó
+    // los colores de ese modo sin transiciones (las apaga `index.html` mientras está tapada) y ninguno se ve cambiar.
+    afterNextRender(() => requestAnimationFrame(() => requestAnimationFrame(() => this.document.documentElement.classList.remove(MODE_PENDING))));
   }
 
   /** Lee el documento: en el servidor, de su fuente; en el navegador, el que dejó el servidor, o de la fuente si no hay. */

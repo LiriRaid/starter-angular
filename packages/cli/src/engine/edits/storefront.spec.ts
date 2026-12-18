@@ -89,6 +89,9 @@ describe('storefront edits', () => {
     expect(once).toContain(STORE_MODE_MARKER);
     expect(once).toContain('html.store-mode-pending shop-root');
     expect(once).toContain('animation: store-mode-shown 0s 3s forwards;');
+    // While it is hidden the page changes mode without animating, so nothing fades from one mode to the other after.
+    expect(once).toContain('html.store-mode-pending *::after');
+    expect(once).toContain('transition: none !important;');
     expect(once).toContain("root.getAttribute('data-store-bg-' + stored)");
     expect(once.indexOf('<script>')).toBeLessThan(once.indexOf('</head>'));
     expect(addStoreModeScript(once, 'shop')).toBe(once);
