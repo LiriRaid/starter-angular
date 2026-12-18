@@ -1,5 +1,5 @@
 import { contrastRatio, enabledColors, sanitizePalette } from '@core/theme/theme-palette';
-import { resolveStoreColor, sanitizeSectionColors, sanitizeStoreTheme, sectionVariables, storeVariables, type StoreLook, type StorePalette } from './store-theme';
+import { followSystemMode, resolveStoreColor, resolveStoreMode, sanitizeSectionColors, sanitizeStoreTheme, sectionVariables, storeVariables, switchModeInstantly, type StoreLook, type StorePalette } from './store-theme';
 
 const BRAND = sanitizePalette({
   primary: { custom: [{ key: 'dorado', label: 'Dorado', hex: '#d4b072' }] },
@@ -15,17 +15,19 @@ const palette: StorePalette = { primary: enabledColors(BRAND, 'primary'), surfac
 const look = (theme: unknown = {}, mode: StoreLook['mode'] = 'light'): StoreLook => ({ theme: sanitizeStoreTheme(theme), mode, palette });
 
 describe('the theme of the store', () => {
-  it('opens light, with the switch for the visitor and with the factory colours, until something is chosen', () => {
-    expect(sanitizeStoreTheme(undefined)).toEqual({ defaultMode: 'light', visitorSwitch: true, light: {}, dark: {} });
+  it('follows the system, with the switch for the visitor and with the factory colours, until something is chosen', () => {
+    expect(sanitizeStoreTheme(undefined)).toEqual({ defaultMode: 'system', visitorSwitch: true, light: {}, dark: {} });
     expect(storeVariables(look())).toMatchObject({ '--store-bg': '#fbfaf8', '--store-text': '#1f1d1a', '--store-primary': '#1f1d1a', '--store-on-primary': '#ffffff' });
     expect(storeVariables(look({}, 'dark'))).toMatchObject({ '--store-bg': '#161412', '--store-text': '#f5f1ea' });
   });
 
   it('keeps only what is valid of a saved theme', () => {
     const theme = sanitizeStoreTheme({ defaultMode: 'sepia', visitorSwitch: 'yes', light: { background: 'surface:marfil', header: '#fff', footer: 'surface:negro' }, dark: 3 });
-    expect(theme).toEqual({ defaultMode: 'light', visitorSwitch: true, light: { background: 'surface:marfil' }, dark: {} });
+    expect(theme).toEqual({ defaultMode: 'system', visitorSwitch: true, light: { background: 'surface:marfil' }, dark: {} });
+    expect(sanitizeStoreTheme({ defaultMode: 'light' }).defaultMode).toBe('light');
+    expect(sanitizeStoreTheme({ defaultMode: 'dark' }).defaultMode).toBe('dark');
     expect(sanitizeStoreTheme({ visitorSwitch: false }).visitorSwitch).toBe(false);
-    expect(sanitizeSectionColors({ background: 'surface:beige', primary: 'url(x)' })).toEqual({ background: 'surface:beige' });
+    expect(sanitizeSectionColors({ background: 'surface:beige', primary: 'url(x)', text: 'primary:dorado' })).toEqual({ background: 'surface:beige', text: 'primary:dorado' });
     expect(sanitizeSectionColors({})).toBeUndefined();
   });
 
@@ -36,6 +38,50 @@ describe('the theme of the store', () => {
     expect(sectionVariables(brand, { type: 'text' }).variables['--store-bg']).toBe('#eee0cf');
     const own = sectionVariables(brand, { type: 'text', colors: { background: 'surface:negro', primary: 'surface:beige' } });
     expect(own.variables).toMatchObject({ '--store-bg': '#141414', '--store-primary': '#eee0cf' });
+  });
+
+  it('paints the texts of a section with its own text colour, softening the muted ones from it', () => {
+    const page = look({ light: { background: 'surface:marfil' } });
+    const own = sectionVariables(page, { type: 'text', colors: { text: 'primary:dorado' } }).variables;
+    // The gold is not read on ivory: the computed texts stay.
+    expect(own['--store-text']).toBe(sectionVariables(page, { type: 'text' }).variables['--store-text']);
+    const dark = sectionVariables(page, { type: 'header', colors: { background: 'surface:negro', text: 'primary:dorado' } }).variables;
+    expect(dark['--store-text']).toBe('#d4b072');
+    // A chosen text is used only when it reads as body text (4.5:1) on its background.
+    expect(contrastRatio(dark['--store-text'] ?? '', '#141414')).toBeGreaterThanOrEqual(4.5);
+    const grey = sectionVariables(page, { type: 'text', colors: { background: 'surface:negro', text: 'surface:negro' } }).variables;
+    expect(contrastRatio(grey['--store-text'] ?? '', grey['--store-bg'] ?? '')).toBeGreaterThanOrEqual(4.5);
+    expect(contrastRatio(dark['--store-muted'] ?? '', '#141414')).toBeGreaterThanOrEqual(4.5);
+  });
+
+  it('takes a text shade of a surface of the application that is read in each mode', () => {
+    const slate = palette.surface.find((color) => color.key === 'slate');
+    expect(resolveStoreColor('surface:slate', look(), 'text')).toBe(slate?.palette['900']);
+    expect(resolveStoreColor('surface:slate', look({}, 'dark'), 'text')).toBe(slate?.palette['100']);
+  });
+
+  it('resolves the system mode with the one of the browser, and hears when it changes', () => {
+    expect(resolveStoreMode('system', 'dark')).toBe('dark');
+    expect(resolveStoreMode('light', 'dark')).toBe('light');
+    let listener: ((event: { matches: boolean }) => void) | undefined;
+    const query = { matches: true, addEventListener: (_: string, given: typeof listener) => (listener = given), removeEventListener: () => (listener = undefined) };
+    const seen: string[] = [];
+    const system = followSystemMode({ matchMedia: () => query } as unknown as Window, (mode) => seen.push(mode));
+    expect(system.mode).toBe('dark');
+    listener?.({ matches: false });
+    expect(seen).toEqual(['light']);
+    system.stop();
+    expect(listener).toBeUndefined();
+    expect(followSystemMode(null, () => undefined).mode).toBe('light');
+  });
+
+  it('switches the mode with the colour transitions at 0 s until two frames later', async () => {
+    const root = document.documentElement;
+    let during = false;
+    switchModeInstantly(root, () => (during = root.classList.contains('theme-switching')));
+    expect(during).toBe(true);
+    await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(resolve))));
+    expect(root.classList.contains('theme-switching')).toBe(false);
   });
 
   it('leaves a section without a colour on the page', () => {

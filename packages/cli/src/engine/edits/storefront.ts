@@ -97,13 +97,14 @@ export function adaptStorefrontConfig(source: string): string {
 export const STORE_MODE_MARKER = '<!-- as:store-mode -->';
 
 /**
- * As the portfolio does with its theme, a script in `<head>` runs before anything is painted: the server marked `<html>`
- * with the mode of the store and the background of each mode, and when the visitor chose the other one (and the header
- * offers the switch) the page gets that background and is hidden until the application paints it in that mode, so it is
- * never seen in one mode and then in the other. While it is hidden nothing animates: a colour that changes with the mode
- * (the header's background has a transition) would otherwise still be fading from the other mode when the page shows.
- * If the application never paints, the page shows itself after 3 s. The key `store-mode` is `STORE_MODE_KEY` of
- * `storefront.service.ts`.
+ * As the portfolio does with its theme, a script in `<head>` runs before anything is painted. The server marked `<html>`
+ * with the mode it painted, the background of each mode and whether the store follows the system (`data-store-system`,
+ * painted light on the server, which does not know the browser). The mode wanted is the one the visitor chose (when the
+ * header offers the switch) or, following the system, the browser's; when it is the other one the page gets its
+ * background and is hidden until the application paints it in that mode, so it is never seen in one mode and then in the
+ * other. Meanwhile `theme-switching` (`base-elements-styles.css`) keeps colour transitions at 0 s: the header's background
+ * would otherwise still be fading from the other mode when the page shows. If the application never paints, the page
+ * shows itself after 3 s. The key `store-mode` is `STORE_MODE_KEY` of `storefront.service.ts`.
  */
 export function addStoreModeScript(html: string, prefix: string): string {
   if (html.includes(STORE_MODE_MARKER)) return html;
@@ -115,12 +116,6 @@ export function addStoreModeScript(html: string, prefix: string): string {
         animation: store-mode-shown 0s 3s forwards;
       }
 
-      html.store-mode-pending *,
-      html.store-mode-pending *::before,
-      html.store-mode-pending *::after {
-        transition: none !important;
-      }
-
       @keyframes store-mode-shown {
         to {
           opacity: 1;
@@ -129,16 +124,19 @@ export function addStoreModeScript(html: string, prefix: string): string {
     </style>
     <script>
       (function () {
+        var root = document.documentElement;
+        var shown = root.getAttribute('data-store-mode');
+        var wanted = null;
         try {
-          var root = document.documentElement;
           var stored = localStorage.getItem('store-mode');
-          var shown = root.getAttribute('data-store-mode');
-          if (!root.hasAttribute('data-visitor-switch') || (stored !== 'light' && stored !== 'dark') || stored === shown) return;
-          root.classList.add('store-mode-pending');
-          root.classList.toggle('dark', stored === 'dark');
-          root.style.colorScheme = stored;
-          root.style.backgroundColor = root.getAttribute('data-store-bg-' + stored) || '';
+          if (root.hasAttribute('data-visitor-switch') && (stored === 'light' || stored === 'dark')) wanted = stored;
         } catch (error) {}
+        if (!wanted && root.hasAttribute('data-store-system') && window.matchMedia) wanted = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        if (!wanted || wanted === shown) return;
+        root.classList.add('store-mode-pending', 'theme-switching');
+        root.classList.toggle('dark', wanted === 'dark');
+        root.style.colorScheme = wanted;
+        root.style.backgroundColor = root.getAttribute('data-store-bg-' + wanted) || '';
       })();
     </script>
 `;

@@ -83,16 +83,18 @@ describe('storefront edits', () => {
     expect(config).toContain('{ provide: LUCIDE_ICONS, useValue: {} }');
   });
 
-  it('hides the page before it paints until the application shows the mode the visitor chose', () => {
+  it('hides the page before it paints until the application shows the mode the visitor chose or the system one', () => {
     const html = '<html>\n  <head>\n    <title>shop</title>\n  </head>\n  <body></body>\n</html>\n';
     const once = addStoreModeScript(html, 'shop');
     expect(once).toContain(STORE_MODE_MARKER);
     expect(once).toContain('html.store-mode-pending shop-root');
     expect(once).toContain('animation: store-mode-shown 0s 3s forwards;');
-    // While it is hidden the page changes mode without animating, so nothing fades from one mode to the other after.
-    expect(once).toContain('html.store-mode-pending *::after');
-    expect(once).toContain('transition: none !important;');
-    expect(once).toContain("root.getAttribute('data-store-bg-' + stored)");
+    // Following the system, the wanted mode is the browser's when the visitor chose none.
+    expect(once).toContain("root.hasAttribute('data-store-system')");
+    expect(once).toContain("window.matchMedia('(prefers-color-scheme: dark)')");
+    // While it is hidden `theme-switching` keeps colour transitions at 0 s, so nothing fades from one mode to the other.
+    expect(once).toContain("root.classList.add('store-mode-pending', 'theme-switching');");
+    expect(once).toContain("root.getAttribute('data-store-bg-' + wanted)");
     expect(once.indexOf('<script>')).toBeLessThan(once.indexOf('</head>'));
     expect(addStoreModeScript(once, 'shop')).toBe(once);
     expect(() => addStoreModeScript('<body></body>', 'shop')).toThrow(/<\/head>/);
