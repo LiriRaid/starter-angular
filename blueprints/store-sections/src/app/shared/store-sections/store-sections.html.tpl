@@ -83,7 +83,7 @@
         }
         @case ('newsletter') {
           @defer (on idle; when preview(); hydrate on viewport; hydrate when entry.eager; prefetch when interacted()) {
-            <__PREFIX__-store-newsletter-section [section]="entry.section" />
+            <__PREFIX__-store-newsletter-section [section]="entry.section" (subscribe)="newsletterSubscribe.emit($event)" />
           }
         }
       }

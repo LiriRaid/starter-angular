@@ -78,6 +78,8 @@ export class StoreSections {
 
   /** Se pulsó el botón del header que cambia entre claro y oscuro. */
   readonly modeChange = output<StoreMode>();
+  /** Un visitante envió su correo desde el boletín; la app decide cómo suscribirlo. */
+  readonly newsletterSubscribe = output<string>();
 
   protected readonly pageStyle = computed(() => storeVariables(this.look()));
   protected readonly painted = computed<PaintedSection[]>(() => {

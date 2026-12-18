@@ -1,11 +1,17 @@
-import { ChangeDetectionStrategy, Component, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
+import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 
-import type { StoreSection } from '@core/store-design/store-design';
+import { sectionSize, type StoreSection } from '@core/store-design/store-design';
+import { SaButton, SaInput } from '@shared/components';
 import { settingParagraphs, settingText } from './section-content';
+
+const BUTTON_SIZE_VALUES = ['xsmall', 'small', 'medium', 'high', 'large'] as const;
+type NewsletterButtonSize = (typeof BUTTON_SIZE_VALUES)[number];
 
 /** La invitación al boletín: título, texto, el campo del correo y el botón; el campo encima del botón en un ancho de móvil. */
 @Component({
   selector: '__PREFIX__-store-newsletter-section',
+  imports: [ReactiveFormsModule, SaButton, SaInput],
   template: `
     <div class="store-newsletter">
       @if (text('heading')) {
@@ -14,10 +20,19 @@ import { settingParagraphs, settingText } from './section-content';
       @for (paragraph of paragraphs(); track $index) {
         <p class="store-body">{{ paragraph }}</p>
       }
-      <div class="store-newsletter-form">
-        <span class="store-newsletter-field">{{ text('placeholder') }}</span>
-        <span class="store-button">{{ text('buttonLabel') }}</span>
-      </div>
+      <form class="store-newsletter-form" [formGroup]="form" (ngSubmit)="onSubmit()">
+        <sa-input
+          [inputId]="inputId()"
+          formControlName="email"
+          type="email"
+          label="Correo electrónico"
+          [placeholder]="text('placeholder')"
+          autocomplete="email"
+          variant="on"
+          [required]="true"
+        />
+        <sa-button type="submit" [label]="text('buttonLabel')" [size]="buttonSize()" styleClass="store-button" />
+      </form>
     </div>
   `,
   styles: `
@@ -40,24 +55,14 @@ import { settingParagraphs, settingText } from './section-content';
       margin-top: 0.5rem;
     }
 
-    /* Del alto del botón, así el campo y el botón quedan parejos con cualquier tamaño. */
-    .store-newsletter-field {
-      display: flex;
-      box-sizing: border-box;
-      height: var(--store-button-height, calc(2.5rem * var(--sa-ui-button-scale, 1)));
+    .store-newsletter-form sa-input {
       flex: 1;
-      align-items: center;
-      border: 1px solid var(--store-border);
-      border-radius: 999px;
-      padding-inline: 1rem;
-      text-align: left;
-      color: var(--store-subtle);
-      background: var(--store-card);
-    }
-
-    .store-newsletter-form .store-button {
-      margin-top: 0;
-      text-align: center;
+      min-width: 0;
+      --app-control-surface-bg: var(--store-card);
+      --app-control-surface-border: var(--store-border);
+      --app-control-surface-text: var(--store-text);
+      --app-placeholder-color: var(--store-subtle);
+      --app-control-focus-ring: var(--store-primary);
     }
 
     @container store-section (width < 36rem) {
@@ -71,6 +76,10 @@ import { settingParagraphs, settingText } from './section-content';
 })
 export class StoreNewsletterSection {
   readonly section = input.required<StoreSection>();
+  readonly subscribe = output<string>();
+
+  private readonly email = new FormControl('', { nonNullable: true, validators: [Validators.required, Validators.email] });
+  protected readonly form = new FormGroup({ email: this.email });
 
   protected text(key: string): string {
     return settingText(this.section(), key);
@@ -78,5 +87,22 @@ export class StoreNewsletterSection {
 
   protected paragraphs(): string[] {
     return settingParagraphs(this.section(), 'body');
+  }
+
+  protected inputId(): string {
+    return `store-newsletter-${this.section().id}-email`;
+  }
+
+  protected buttonSize(): NewsletterButtonSize {
+    const size = sectionSize(this.section(), 'buttons');
+    return size && BUTTON_SIZE_VALUES.includes(size as NewsletterButtonSize) ? (size as NewsletterButtonSize) : 'medium';
+  }
+
+  protected onSubmit(): void {
+    if (this.form.invalid) {
+      this.email.markAsTouched();
+      return;
+    }
+    this.subscribe.emit(this.email.value.trim());
   }
 }

@@ -69,6 +69,21 @@ describe('StoreSections', () => {
     }
   });
 
+  it('forwards newsletter addresses for the host application to subscribe', async () => {
+    const element = await render([createSection('newsletter', 'newsletter')], true);
+    const input = element.querySelector<HTMLInputElement>('sa-input input');
+    const button = element.querySelector<HTMLButtonElement>('sa-button button');
+    const subscribe = vi.spyOn(fixture.componentInstance.newsletterSubscribe, 'emit');
+    if (!input || !button) throw new Error('The newsletter controls were not rendered.');
+
+    input.value = 'reader@example.com';
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+    fixture.detectChanges();
+    button.click();
+
+    expect(subscribe).toHaveBeenCalledWith('reader@example.com');
+  });
+
   it('paints the page with the colours of the store, and a section whose colour left the palette like the page', async () => {
     const element = await render([
       { ...createSection('text', 't'), colors: { background: 'surface:slate' } },
