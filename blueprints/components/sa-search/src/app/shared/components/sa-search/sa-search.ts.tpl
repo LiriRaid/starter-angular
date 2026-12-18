@@ -43,6 +43,8 @@ let nextSearchId = 0;
 })
 export class SaSearch {
   private readonly collapseTransitionMs = 400;
+  /** Lo que tarda el campo en abrirse desde el botón. Al cerrarse tarda `collapseTransitionMs`. */
+  private readonly expandMs = 300;
 
   readonly mode = input<SaSearchMode>('input');
   readonly control = input.required<FormControl<string | null>>();
@@ -75,6 +77,11 @@ export class SaSearch {
   protected readonly listboxId = `sa-search-${nextSearchId++}-listbox`;
 
   private collapseTimer: ReturnType<typeof setTimeout> | null = null;
+  /** El ancho del botón la última vez que se vio: hasta ahí se cierra el campo. */
+  private collapsedWidth = 0;
+  private widthAnimation: Animation | null = null;
+  /** Destruido: un frame pedido antes ya no toca el componente. */
+  private destroyed = false;
   private focusOnExpand = false;
   private focusTimer: ReturnType<typeof setTimeout> | null = null;
   private readonly focusRequestMs = 1500;
@@ -93,14 +100,19 @@ export class SaSearch {
       }
       this.clearTimer();
       if (current === 'collapsed') {
+        this.animateWidth(this.collapsedWidth, this.collapseTransitionMs, 'forwards');
         this.collapseTimer = setTimeout(() => {
           this.renderCollapsed.set(true);
           this.collapseTimer = null;
+          this.stopWidthAnimation();
         }, this.collapseTransitionMs);
       } else {
         requestAnimationFrame(() => {
+          if (this.destroyed) return;
+          if (this.renderCollapsed()) this.collapsedWidth = this.host.nativeElement.getBoundingClientRect().width;
           this.renderCollapsed.set(false);
           this.focusFieldAfterRender();
+          afterNextRender(() => this.animateWidth(this.collapsedWidth, this.expandMs, 'none', true), { injector: this.injector });
         });
       }
     });
@@ -109,8 +121,10 @@ export class SaSearch {
     afterRenderEffect(() => this.syncComboboxAttributes());
 
     inject(DestroyRef).onDestroy(() => {
+      this.destroyed = true;
       this.clearTimer();
       this.clearFocusTimer();
+      this.stopWidthAnimation();
     });
   }
 
@@ -244,6 +258,30 @@ export class SaSearch {
 
     // Sin scroll: mientras el padre todavía se ensancha, el campo no cabe y el navegador correría el contenedor para mostrarlo.
     afterNextRender(() => this.field()?.focus({ preventScroll: true }), { injector: this.injector });
+  }
+
+  /**
+   * El campo se abre desde el ancho del botón hasta el suyo (`opening`), o se cierra desde el suyo hasta el del botón: así
+   * crece hacia donde tiene sitio, a la izquierda si está a la derecha de su fila. El ancho final es el que da su CSS, que
+   * sigue al contenedor mientras dura (el sidebar que se ensancha a la vez). Sin movimiento (preferencias del sistema o
+   * `data-animations="off"`), o sin un ancho de botón medido, cambia de una vez.
+   */
+  private animateWidth(buttonWidth: number, duration: number, fill: FillMode, opening = false): void {
+    this.stopWidthAnimation();
+    const host = this.host.nativeElement;
+    const view = host.ownerDocument.defaultView;
+    const still = view?.matchMedia?.('(prefers-reduced-motion: reduce)').matches || host.ownerDocument.documentElement.getAttribute('data-animations') === 'off';
+    if (!buttonWidth || still || typeof host.animate !== 'function') return;
+    const button: Keyframe = { width: `${buttonWidth}px`, offset: opening ? 0 : 1 };
+    host.classList.add('sa-search--resizing');
+    this.widthAnimation = host.animate([button], { duration, easing: 'cubic-bezier(0.2, 0, 0, 1)', fill });
+    if (opening) this.widthAnimation.finished.then(() => this.stopWidthAnimation(), () => undefined);
+  }
+
+  private stopWidthAnimation(): void {
+    this.widthAnimation?.cancel();
+    this.widthAnimation = null;
+    this.host.nativeElement.classList.remove('sa-search--resizing');
   }
 
   private clearFocusTimer(): void {
