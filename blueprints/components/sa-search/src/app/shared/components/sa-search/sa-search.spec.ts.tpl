@@ -1,6 +1,7 @@
 import { FormControl } from '@angular/forms';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { SaSearch } from './sa-search';
+import { of } from 'rxjs';
+import { SaSearch, type SaSearchResult, type SaSearchSource } from './sa-search';
 
 describe('SaSearch', () => {
   let fixture: ComponentFixture<SaSearch>;
@@ -62,6 +63,17 @@ describe('SaSearch', () => {
 
       expect(field()).not.toBeNull();
       expect(document.activeElement).toBe(field());
+    });
+
+    it('focuses the field without scrolling its container, which is still narrower than the field while it widens', async () => {
+      const focus = vi.spyOn(HTMLInputElement.prototype, 'focus');
+      collapsedFixture().click();
+      fixture.componentRef.setInput('mode', 'input');
+      fixture.detectChanges();
+      await nextFrames();
+
+      expect(focus).toHaveBeenCalledWith({ preventScroll: true });
+      focus.mockRestore();
     });
 
     it('does the same when it expands into chat mode', async () => {
@@ -135,5 +147,158 @@ describe('SaSearch', () => {
     expect(component.renderCollapsed()).toBe(true);
 
     vi.useRealTimers();
+  });
+
+  describe('the results popover', () => {
+    const RESULTS: readonly SaSearchResult[] = [
+      { id: 'users', title: 'Usuarios', subtitle: 'Gestión', icon: 'Users', link: '/users' },
+      { id: 'reports', title: 'Reportes', link: '/reports' },
+      { id: 'settings', title: 'Configuración', link: '/settings' },
+    ];
+    const byTitle: SaSearchSource = (term) => RESULTS.filter((result) => result.title.toLowerCase().includes(term.toLowerCase()));
+
+    const host = (): HTMLElement => fixture.nativeElement as HTMLElement;
+    const field = (): HTMLInputElement => host().querySelector('input') as HTMLInputElement;
+    const options = (): HTMLElement[] => Array.from(host().querySelectorAll<HTMLElement>('[role="option"]'));
+    const key = (name: string): void => {
+      field().dispatchEvent(new KeyboardEvent('keydown', { key: name, bubbles: true, cancelable: true }));
+      fixture.detectChanges();
+    };
+    const settle = async (): Promise<void> => {
+      await new Promise((resolve) => setTimeout(resolve, 5));
+      await fixture.whenStable();
+      fixture.detectChanges();
+    };
+    const type = async (text: string): Promise<void> => {
+      field().dispatchEvent(new FocusEvent('focusin', { bubbles: true }));
+      component.control().setValue(text);
+      await settle();
+    };
+
+    beforeEach(() => {
+      fixture.componentRef.setInput('source', byTitle);
+      fixture.componentRef.setInput('debounceMs', 0);
+      fixture.detectChanges();
+    });
+
+    it('opens under the field with what the source returns for the trimmed term', async () => {
+      const source = vi.fn(byTitle);
+      fixture.componentRef.setInput('source', source);
+      await type('  re  ');
+
+      expect(source).toHaveBeenCalledWith('re');
+      expect(options().map((option) => option.textContent?.trim())).toEqual(['Reportes']);
+    });
+
+    it('shows the subtitle under the title', async () => {
+      await type('usu');
+      expect(options()[0].textContent).toContain('Gestión');
+    });
+
+    it('takes the results of a promise or an observable as well', async () => {
+      fixture.componentRef.setInput('source', (term: string) => Promise.resolve(byTitle(term)));
+      await type('conf');
+      expect(options()).toHaveLength(1);
+
+      fixture.componentRef.setInput('source', (term: string) => of(byTitle(term)));
+      await type('usu');
+      expect(options()).toHaveLength(1);
+    });
+
+    it('says it is searching while the source answers, and "Sin resultados" when nothing matches', async () => {
+      let answer: (results: readonly SaSearchResult[]) => void = () => undefined;
+      fixture.componentRef.setInput('source', () => new Promise<readonly SaSearchResult[]>((resolve) => (answer = resolve)));
+      await type('zzz');
+      expect(host().textContent).toContain('Buscando…');
+
+      answer([]);
+      await settle();
+      expect(host().textContent).toContain('Sin resultados');
+      expect(host().querySelector('[role="listbox"]')).toBeNull();
+    });
+
+    it('stays closed without a source, and while the field is empty or not focused', async () => {
+      component.control().setValue('re');
+      await settle();
+      expect(host().querySelector('.sa-search-panel')).toBeNull();
+
+      fixture.componentRef.setInput('source', null);
+      await type('re');
+      expect(host().querySelector('.sa-search-panel')).toBeNull();
+      expect(field().getAttribute('role')).toBeNull();
+    });
+
+    it('marks the field as a combobox that points at the active option', async () => {
+      await type('r');
+      expect(field().getAttribute('role')).toBe('combobox');
+      expect(field().getAttribute('aria-expanded')).toBe('true');
+      expect(field().getAttribute('aria-controls')).toBe(host().querySelector('[role="listbox"]')?.id);
+      expect(field().getAttribute('aria-activedescendant')).toBe(options()[0].id);
+
+      key('ArrowDown');
+      await settle();
+      expect(field().getAttribute('aria-activedescendant')).toBe(options()[1].id);
+      expect(options()[1].getAttribute('aria-selected')).toBe('true');
+    });
+
+    it('moves with the arrows, wrapping at both ends, and chooses with Enter', async () => {
+      const chosen = vi.spyOn(component.resultSelect, 'emit');
+      await type('r');
+      expect(options()).toHaveLength(3);
+
+      key('ArrowUp');
+      key('Enter');
+
+      expect(chosen).toHaveBeenCalledWith(RESULTS[2]);
+      expect(component.control().value).toBe('');
+      await settle();
+      expect(host().querySelector('[role="listbox"]')).toBeNull();
+    });
+
+    it('does not choose with Enter while the source has not answered the new term', async () => {
+      const chosen = vi.spyOn(component.resultSelect, 'emit');
+      await type('usu');
+      fixture.componentRef.setInput('debounceMs', 1000);
+      component.control().setValue('usux');
+      fixture.detectChanges();
+
+      key('Enter');
+      expect(chosen).not.toHaveBeenCalled();
+    });
+
+    it('chooses with a click', async () => {
+      const chosen = vi.spyOn(component.resultSelect, 'emit');
+      await type('usu');
+      options()[0].click();
+      expect(chosen).toHaveBeenCalledWith(RESULTS[0]);
+    });
+
+    it('closes and clears the field with Escape', async () => {
+      await type('usu');
+      key('Escape');
+      await settle();
+      expect(component.control().value).toBe('');
+      expect(host().querySelector('.sa-search-panel')).toBeNull();
+    });
+
+    it('opens again when typing goes on in the field after Escape', async () => {
+      document.body.append(fixture.nativeElement);
+      field().focus();
+      await type('usu');
+      key('Escape');
+      await settle();
+
+      component.control().setValue('rep');
+      await settle();
+      expect(options().map((option) => option.textContent?.trim())).toEqual(['Reportes']);
+      fixture.nativeElement.remove();
+    });
+
+    it('closes when the focus leaves the search', async () => {
+      await type('usu');
+      field().dispatchEvent(new FocusEvent('focusout', { bubbles: true, relatedTarget: document.body }));
+      await settle();
+      expect(host().querySelector('.sa-search-panel')).toBeNull();
+    });
   });
 });

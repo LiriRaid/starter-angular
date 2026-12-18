@@ -90,7 +90,11 @@ export const COMPONENTS: readonly ComponentDefinition[] = [
     ['SaTable', 'type SaTableColumn', 'type SaTableAlign', 'type SaTablePageEvent'],
     { styles: ['table-styles'] },
   ),
-  component('search', ['button', 'input'], ['SaSearch']),
+  component(
+    'search',
+    ['button', 'icon', 'input'],
+    ['SaSearch', 'type SaSearchMode', 'type SaSearchResult', 'type SaSearchSource'],
+  ),
   component('datepicker', ['button', 'icon', 'input', 'popover', 'select'], ['SaDatepicker']),
   component('section-nav', ['icon'], ['SaSectionNav', 'type SaSectionNavItem']),
   component('selectable-item', ['icon'], ['SaSelectableItem']),
