@@ -138,6 +138,7 @@
 
 .store-newsletter-form .store-button.sa-btn {
   height: var(--store-button-height, calc(2.5rem * var(--sa-ui-button-scale, 1)));
+  margin-top: 0;
   border-color: var(--store-primary);
   border-radius: 999px;
   color: var(--store-on-primary);

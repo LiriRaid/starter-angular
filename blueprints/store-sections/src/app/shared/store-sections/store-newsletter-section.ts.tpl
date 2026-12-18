@@ -29,7 +29,6 @@ type NewsletterButtonSize = (typeof BUTTON_SIZE_VALUES)[number];
           [placeholder]="text('placeholder')"
           autocomplete="email"
           variant="on"
-          [required]="true"
         />
         <sa-button type="submit" [label]="text('buttonLabel')" [size]="buttonSize()" styleClass="store-button" />
       </form>
@@ -83,7 +82,7 @@ export class StoreNewsletterSection {
   readonly section = input.required<StoreSection>();
   readonly subscribe = output<string>();
 
-  private readonly email = new FormControl('', { nonNullable: true, validators: [Validators.required, Validators.email] });
+  private readonly email = new FormControl('', { nonNullable: true, validators: [Validators.email] });
   protected readonly form = new FormGroup({ email: this.email });
 
   protected text(key: string): string {
@@ -104,6 +103,7 @@ export class StoreNewsletterSection {
   }
 
   protected onSubmit(): void {
+    if (!this.email.value.trim()) return;
     if (this.form.invalid) {
       this.email.markAsTouched();
       return;
