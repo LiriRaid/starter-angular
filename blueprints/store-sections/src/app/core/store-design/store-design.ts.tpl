@@ -137,6 +137,18 @@ const POSITIONS: SelectOption[] = [
   { label: 'Derecha', value: 'right' },
 ];
 
+const CONTENT_POSITIONS: SelectOption[] = [
+  { label: 'Arriba izquierda', value: 'top-left' },
+  { label: 'Arriba centro', value: 'top-center' },
+  { label: 'Arriba derecha', value: 'top-right' },
+  { label: 'Centro izquierda', value: 'center-left' },
+  { label: 'Centro', value: 'center' },
+  { label: 'Centro derecha', value: 'center-right' },
+  { label: 'Abajo izquierda', value: 'bottom-left' },
+  { label: 'Abajo centro', value: 'bottom-center' },
+  { label: 'Abajo derecha', value: 'bottom-right' },
+];
+
 const PRODUCT_SOURCES: SelectOption[] = [
   { label: 'Destacados', value: 'featured' },
   { label: 'Novedades', value: 'new' },
@@ -148,20 +160,24 @@ const COLUMNS = (values: string[]): SelectOption[] => values.map((value) => ({ l
 /** Un token de tipografía de `typography-styles.css` con su tamaño en píxeles. */
 const TYPE_SIZE = (label: string, value: string, px: number): SelectOption => ({ label: `${label} · ${px} px`, value });
 const HEADING_SIZES: SelectOption[] = [
-  TYPE_SIZE('Tittle 1', 'tittle-1', 48),
-  TYPE_SIZE('Tittle 2', 'tittle-2', 40),
-  TYPE_SIZE('Tittle 4', 'tittle-4', 32),
-  TYPE_SIZE('Subtitle 1', 'subtitle-1', 30),
-  TYPE_SIZE('Subtitle 2', 'subtitle-2', 26),
-  TYPE_SIZE('Subtitle 3', 'subtitle-3', 20),
-  TYPE_SIZE('Body 1', 'body-1', 18),
+  TYPE_SIZE('Título 1', 'tittle-1', 48),
+  TYPE_SIZE('Título 2', 'tittle-2', 40),
+  TYPE_SIZE('Título 4', 'tittle-4', 32),
+  TYPE_SIZE('Subtítulo 1', 'subtitle-1', 30),
+  TYPE_SIZE('Subtítulo 2', 'subtitle-2', 26),
+  TYPE_SIZE('Subtítulo 3', 'subtitle-3', 20),
+  TYPE_SIZE('Cuerpo 1', 'body-1', 18),
 ];
-const BRAND_SIZES: SelectOption[] = [TYPE_SIZE('Subtitle 1', 'subtitle-1', 30), TYPE_SIZE('Subtitle 2', 'subtitle-2', 26), TYPE_SIZE('Subtitle 3', 'subtitle-3', 20), TYPE_SIZE('Body 1', 'body-1', 18), TYPE_SIZE('Body 2', 'body-2', 16)];
-const TEXT_SIZES: SelectOption[] = [TYPE_SIZE('Body 1', 'body-1', 18), TYPE_SIZE('Body 2', 'body-2', 16), TYPE_SIZE('Caption 1', 'caption-1', 14), TYPE_SIZE('Caption 2', 'caption-2', 12)];
+const BRAND_SIZES: SelectOption[] = [TYPE_SIZE('Subtítulo 1', 'subtitle-1', 30), TYPE_SIZE('Subtítulo 2', 'subtitle-2', 26), TYPE_SIZE('Subtítulo 3', 'subtitle-3', 20), TYPE_SIZE('Cuerpo 1', 'body-1', 18), TYPE_SIZE('Cuerpo 2', 'body-2', 16)];
+const TEXT_SIZES: SelectOption[] = [TYPE_SIZE('Cuerpo 1', 'body-1', 18), TYPE_SIZE('Cuerpo 2', 'body-2', 16), TYPE_SIZE('Pie 1', 'caption-1', 14), TYPE_SIZE('Pie 2', 'caption-2', 12)];
 
 /** El alto de cada tamaño de `sa-button` (`sa-button.css`), en rem, antes de la escala de botones de las preferencias. */
 const BUTTON_HEIGHTS: Readonly<Record<string, number>> = { xsmall: 1.75, small: 2.375, medium: 2.5, high: 2.625, large: 2.75 };
-const BUTTON_SIZES: SelectOption[] = Object.keys(BUTTON_HEIGHTS).map((value) => ({ label: value, value }));
+const BUTTON_NAMES: Readonly<Record<string, string>> = { xsmall: 'Extrapequeño', small: 'Pequeño', medium: 'Mediano', high: 'Grande', large: 'Extra grande' };
+const BUTTON_SIZES: SelectOption[] = Object.entries(BUTTON_HEIGHTS).map(([value, height]) => ({
+  label: `${BUTTON_NAMES[value]} · ${Math.round(height * 16)} px de alto`,
+  value,
+}));
 
 /** Cada rol con su nombre en el panel, las opciones que ofrece y la variable CSS con que lo leen las secciones. */
 export const SIZE_ROLES: Readonly<Record<SizeRole, { readonly label: string; readonly options: SelectOption[]; readonly variable: string }>> = {
@@ -348,11 +364,7 @@ export const SECTION_TYPES: readonly SectionType[] = [
         kind: 'select',
         key: 'contentPosition',
         label: 'Posición del texto',
-        options: [
-          { label: 'Centro', value: 'center' },
-          { label: 'Abajo a la izquierda', value: 'bottom-left' },
-          { label: 'Abajo al centro', value: 'bottom-center' },
-        ],
+        options: CONTENT_POSITIONS,
       },
     ],
     defaults: () => ({ imageUrl: sampleImage(250, ''), heading: 'La colección de invierno', body: 'Abrigo, textura y color para los días fríos.', buttonLabel: 'Comprar ahora', buttonHref: '/tienda', height: 'medium', overlay: 30, contentPosition: 'center' }),

@@ -51,7 +51,38 @@ describe('store design contract', () => {
     const design = sanitizeStoreDesign({ sections: [{ id: 'a', type: 'image-banner', visible: true, settings: { overlay: 300, contentPosition: 'top-right' } }] });
     const settings = design.sections[0]?.settings ?? {};
     expect(settings['overlay']).toBe(80);
-    expect(settings['contentPosition']).toBe(sectionType('image-banner')?.defaults()['contentPosition']);
+    expect(settings['contentPosition']).toBe('top-right');
+  });
+
+  it('offers the nine positions for image-banner content without changing horizontal-only controls', () => {
+    const positions = sectionType('image-banner')?.fields.find((field) => field.key === 'contentPosition');
+    expect(positions?.kind === 'select' ? positions.options.map(({ value }) => value) : []).toEqual([
+      'top-left', 'top-center', 'top-right',
+      'center-left', 'center', 'center-right',
+      'bottom-left', 'bottom-center', 'bottom-right',
+    ]);
+
+    const textAlignment = sectionType('text')?.fields.find((field) => field.key === 'alignment');
+    expect(textAlignment?.kind === 'select' ? textAlignment.options.map(({ value }) => value) : []).toEqual([
+      'left', 'center', 'right',
+    ]);
+  });
+
+  it('labels button and text sizes in Spanish with their actual measurements', () => {
+    expect(SIZE_ROLES.buttons.options.map(({ label }) => label)).toEqual([
+      'Extrapequeño · 28 px de alto',
+      'Pequeño · 38 px de alto',
+      'Mediano · 40 px de alto',
+      'Grande · 42 px de alto',
+      'Extra grande · 44 px de alto',
+    ]);
+    expect(SIZE_ROLES.heading.options[0]?.label).toBe('Título 1 · 48 px');
+    expect(SIZE_ROLES.text.options.map(({ label }) => label)).toEqual([
+      'Cuerpo 1 · 18 px',
+      'Cuerpo 2 · 16 px',
+      'Pie 1 · 14 px',
+      'Pie 2 · 12 px',
+    ]);
   });
 
   it('keeps the product of a featured product only when it is a valid id, or empty', () => {
