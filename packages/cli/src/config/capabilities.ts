@@ -70,6 +70,7 @@ const STARTER_PRESENCE_DOCS = `${STARTER_DOCS}/0009-presence-documentation-and-w
 const STARTER_COMPONENTS_DOCS = `${STARTER_DOCS}/0011-components-picker-and-design-preferences-tabs.md`;
 const STARTER_ROUTED_DOCS = `${STARTER_DOCS}/0010-routed-wizard-layout-modes-and-design-preferences.md`;
 const STARTER_ECOMMERCE_DOCS = `${STARTER_DOCS}/0030-backoffice-for-ecommerce-and-component-defaults.md`;
+const STARTER_STOREFRONT_DOCS = `${STARTER_DOCS}/0032-the-storefront-follows-the-portfolio.md`;
 
 /**
  * The categories whose options that cannot be generated yet are still listed by the wizard, disabled
@@ -238,10 +239,10 @@ export const CAPABILITIES: Registry = {
       id: 'ecommerce',
       label: 'Ecommerce',
       description:
-        'A storefront with catalog, product pages and cart, rendered on the server. Under construction.',
-      docs: STARTER_ROUTED_DOCS,
-      available: false,
-      requires: { rendering: ['starter-ssr'] },
+        'The storefront: its home draws the sections a Backoffice for Ecommerce designs, with the same pieces its preview uses, prerendered with incremental hydration as in the maintainer portfolio. It starts with a sample design; the API, the catalog and the deployment are added in the project. Brings every component, with no application shell.',
+      docs: STARTER_STOREFRONT_DOCS,
+      available: true,
+      requires: { rendering: ['starter-ssr'], components: ['all'] },
     },
     {
       id: 'backoffice',

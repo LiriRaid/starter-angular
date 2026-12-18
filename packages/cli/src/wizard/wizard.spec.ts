@@ -532,7 +532,7 @@ describe('runWizard', () => {
     expect(asked[3]?.choices).toEqual(['csr', 'ssr', 'starter-ssr']);
   });
 
-  it('asks what Starter SSR is for, listing the purposes under construction disabled', async () => {
+  it('asks what Starter SSR is for, listing the purpose under construction disabled', async () => {
     const { prompter, asked } = createFakePrompter([
       'screaming',
       'starter',
@@ -555,11 +555,31 @@ describe('runWizard', () => {
     const purpose = asked[4];
     expect(purpose?.message).toBe('What is the Starter SSR for?');
     expect(purpose?.choices).toEqual(['landing', 'ecommerce', 'backoffice']);
-    expect(Object.keys(purpose?.disabled ?? {})).toEqual(['landing', 'ecommerce']);
+    expect(Object.keys(purpose?.disabled ?? {})).toEqual(['landing']);
     expect(purpose?.disabled?.['landing']).toMatch(/Under construction/);
     expect(purpose?.default).toBeUndefined();
     // The shell needs client-side rendering (ADR-0008): a server-rendered backoffice has none yet.
     expect(answers).toMatchObject({ rendering: 'starter-ssr', ssrPurpose: 'backoffice' });
+    expect(answers.appShell).toBeUndefined();
+  });
+
+  it('brings every component to the storefront without asking', async () => {
+    const { prompter, asked } = createFakePrompter([
+      'screaming',
+      'starter',
+      'tailwind',
+      'starter-ssr',
+      'ecommerce',
+    ]);
+    const answers = await runWizard({ ...SETTLED }, prompter, NO_ENV, FULL);
+    expect(asked.map((question) => question.name)).toEqual([
+      'architecture',
+      'routing',
+      'style',
+      'rendering',
+      'ssrPurpose',
+    ]);
+    expect(answers).toMatchObject({ ssrPurpose: 'ecommerce', components: 'all', icons: 'lucide' });
     expect(answers.appShell).toBeUndefined();
   });
 

@@ -324,7 +324,9 @@ async function runFlow(
   // Tailwind CSS is part of the stylesheet list, and implies the CSS format.
   if (known.tailwind !== true) await ask('style');
   await ask('rendering');
-  await ask('ssrPurpose');
+  // The storefront brings every component (ADR-0031): they are not asked, unless they were given.
+  const purpose = (await ask('ssrPurpose')) ?? known.ssrPurpose;
+  if (purpose === 'ecommerce' && known.components === undefined) answers.components = 'all';
 
   // The shell and the components draw with Lucide Icons, so choosing either one sets it.
   const impliedIcons = (category: 'appShell' | 'components', id: string | undefined): void => {

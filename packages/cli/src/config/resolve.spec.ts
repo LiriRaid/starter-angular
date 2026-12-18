@@ -182,15 +182,30 @@ describe('resolveOptions', () => {
     ).toThrow(/backofficeKind: "ecommerce" requires the components: all/);
   });
 
-  it('accepts Starter SSR for a backoffice and refuses the purposes under construction', () => {
+  it('accepts Starter SSR for a backoffice and refuses the landing page, under construction', () => {
     expect(
       resolveOptions({ flags: { rendering: 'starter-ssr', ssrPurpose: 'backoffice' } }).ssrPurpose,
     ).toBe('backoffice');
-    for (const ssrPurpose of ['landing', 'ecommerce'] as const) {
-      expect(() => resolveOptions({ flags: { rendering: 'starter-ssr', ssrPurpose } })).toThrow(
-        /ssrPurpose: "\w+" is not available yet. Available: none, backoffice/,
-      );
-    }
+    expect(() =>
+      resolveOptions({ flags: { rendering: 'starter-ssr', ssrPurpose: 'landing' } }),
+    ).toThrow(/ssrPurpose: "landing" is not available yet. Available: none, ecommerce, backoffice/);
+  });
+
+  it('brings every component and no application shell or UI System to the storefront', () => {
+    const storefront = resolveOptions({
+      flags: { rendering: 'starter-ssr', ssrPurpose: 'ecommerce' },
+    });
+    expect(storefront).toMatchObject({
+      components: 'all',
+      appShell: 'none',
+      backofficeKind: 'none',
+      uiSystem: 'none',
+    });
+    expect(() =>
+      resolveOptions({
+        flags: { rendering: 'starter-ssr', ssrPurpose: 'ecommerce', components: 'recommended' },
+      }),
+    ).toThrow(/ssrPurpose: "ecommerce" requires the components: all/);
   });
 
   it('ties the purpose to Starter SSR', () => {

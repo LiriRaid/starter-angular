@@ -22,6 +22,7 @@ import { appShellProfile } from './app-shell/app-shell.js';
 import { presenceProfile } from './presence/presence.js';
 import { toolingProfile } from './tooling/tooling.js';
 import { storeDesignProfile } from './store-design/store-design.js';
+import { storefrontProfile } from './storefront/storefront.js';
 import { uiSystemProfile } from './ui-system/ui-system.js';
 import { buildNgAddSsrCommand, buildNgCommand } from './angular-cli.js';
 import { addDependencies } from './edits/package-json.js';
@@ -196,10 +197,15 @@ export const applyRendering: Stage = {
       name,
       prefix: options.prefix,
       architecture: options.architecture,
+      ssrPurpose: options.ssrPurpose,
     });
   },
   async plan({ options }, files) {
-    await RENDERING_PROFILES[options.rendering]?.plan(files, options.architecture);
+    await RENDERING_PROFILES[options.rendering]?.plan(
+      files,
+      options.architecture,
+      options.ssrPurpose,
+    );
   },
 };
 
@@ -292,6 +298,19 @@ export const applyStoreDesign: Stage = {
   },
   async plan(_context, files) {
     await storeDesignProfile.plan(files);
+  },
+};
+
+/** The storefront, for the Starter SSR of an ecommerce (ADR-0031, ADR-0032). */
+export const applyStorefront: Stage = {
+  id: 'apply-storefront',
+  title: 'Adding the storefront',
+  enabled: ({ options }) => options.ssrPurpose === 'ecommerce',
+  async run({ options, targetDir }) {
+    await storefrontProfile.apply({ targetDir, prefix: options.prefix });
+  },
+  async plan(_context, files) {
+    await storefrontProfile.plan(files);
   },
 };
 
@@ -491,7 +510,10 @@ export const verifyProject: Stage = {
       ...toolingProfile.requiredFiles,
       ...(ARCHITECTURE_PROFILES[options.architecture]?.requiredFiles ?? []),
       ...(ROUTING_PROFILES[options.routing]?.requiredFiles ?? []),
-      ...(RENDERING_PROFILES[options.rendering]?.requiredFilesFor(options.architecture) ?? []),
+      ...(RENDERING_PROFILES[options.rendering]?.requiredFilesFor(
+        options.architecture,
+        options.ssrPurpose,
+      ) ?? []),
       ...(options.components === 'none' && options.appShell === 'none'
         ? []
         : designProfile.requiredFiles),
@@ -499,6 +521,7 @@ export const verifyProject: Stage = {
       ...(options.presence === 'starter' ? presenceProfile.requiredFiles : []),
       ...(options.uiSystem === 'starter' ? uiSystemProfile.requiredFiles : []),
       ...(options.backofficeKind === 'ecommerce' ? storeDesignProfile.requiredFiles : []),
+      ...(options.ssrPurpose === 'ecommerce' ? storefrontProfile.requiredFiles : []),
       ...(options.components === 'none'
         ? []
         : componentsProfile.requiredFilesFor(componentSetOf(options))),
@@ -529,6 +552,7 @@ export const NEW_PROJECT_STAGES: readonly Stage[] = [
   applyPresence,
   applyUiSystem,
   applyStoreDesign,
+  applyStorefront,
   addIconLibrary,
   applyTooling,
   writeProjectReadme,

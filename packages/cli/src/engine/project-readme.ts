@@ -94,6 +94,11 @@ async function projectBlock(
     `- **Routing**: ${labelOf('routing', options.routing)}.`,
     `- **Styles**: ${options.tailwind ? 'Tailwind CSS' : labelOf('style', options.style)}.`,
     `- **Rendering**: ${labelOf('rendering', options.rendering)}.`,
+    ...(options.ssrPurpose === 'ecommerce'
+      ? [
+          '- **Storefront**: the home draws the sections of the published design with the pieces of `src/app/shared/store-sections`, the same a Backoffice for Ecommerce previews. Every route is prerendered (`outputMode: "static"`) with incremental hydration. The design comes from `STORE_DOCUMENT_SOURCE` (`src/app/core/storefront/store-document.ts`), a sample until you give it the one your API publishes.',
+        ]
+      : []),
     ...(options.appShell === 'starter'
       ? [
           `- **Application shell**: ${labelOf('appShell', options.appShell)}, with the ${labelOf('layout', options.layout)} layout.`,

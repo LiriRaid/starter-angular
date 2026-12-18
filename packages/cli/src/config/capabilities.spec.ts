@@ -108,14 +108,18 @@ describe('capability registry', () => {
     ]);
   });
 
-  it('asks the purpose of Starter SSR: landing and ecommerce are under construction', () => {
+  it('asks the purpose of Starter SSR: the landing page is under construction', () => {
     expect(CAPABILITIES.ssrPurpose.map((option) => option.id)).toEqual([
       'none',
       'landing',
       'ecommerce',
       'backoffice',
     ]);
-    expect(availableIds('ssrPurpose')).toEqual(['none', 'backoffice']);
+    expect(availableIds('ssrPurpose')).toEqual(['none', 'ecommerce', 'backoffice']);
+    expect(CAPABILITIES.ssrPurpose.find((option) => option.id === 'ecommerce')?.requires).toEqual({
+      rendering: ['starter-ssr'],
+      components: ['all'],
+    });
     const backoffice = CAPABILITIES.ssrPurpose.find((option) => option.id === 'backoffice');
     expect(backoffice?.default).toBe(true);
     expect(backoffice?.requires).toEqual({ rendering: ['starter-ssr'] });
