@@ -154,16 +154,16 @@ describe('StoreAppearanceTab', () => {
       expect(element().querySelector('[data-store-section="b"]')?.classList).not.toContain('is-filled');
     });
 
-    it('gives the visitor the button of the mode only when it is allowed', async () => {
+    it('gives the visitor the button of the mode unless the store turns it off', async () => {
       await render([createSection('header', 'h')]);
       const header = element().querySelector('[data-store-section="h"]') as HTMLElement;
-      expect(button('Ver en oscuro', header)).toBeUndefined();
-      design.setTheme({ visitorSwitch: true });
-      await fixture.whenStable();
       button('Ver en oscuro', header)?.click();
       await fixture.whenStable();
       expect(design.mode()).toBe('dark');
       expect(button('Ver en claro', header)).toBeDefined();
+      design.setTheme({ visitorSwitch: false });
+      await fixture.whenStable();
+      expect(button('Ver en claro', header)).toBeUndefined();
     });
   });
 

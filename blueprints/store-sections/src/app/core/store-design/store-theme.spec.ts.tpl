@@ -15,15 +15,16 @@ const palette: StorePalette = { primary: enabledColors(BRAND, 'primary'), surfac
 const look = (theme: unknown = {}, mode: StoreLook['mode'] = 'light'): StoreLook => ({ theme: sanitizeStoreTheme(theme), mode, palette });
 
 describe('the theme of the store', () => {
-  it('opens light, without a switch and with the factory colours, until something is chosen', () => {
-    expect(sanitizeStoreTheme(undefined)).toEqual({ defaultMode: 'light', visitorSwitch: false, light: {}, dark: {} });
+  it('opens light, with the switch for the visitor and with the factory colours, until something is chosen', () => {
+    expect(sanitizeStoreTheme(undefined)).toEqual({ defaultMode: 'light', visitorSwitch: true, light: {}, dark: {} });
     expect(storeVariables(look())).toMatchObject({ '--store-bg': '#fbfaf8', '--store-text': '#1f1d1a', '--store-primary': '#1f1d1a', '--store-on-primary': '#ffffff' });
     expect(storeVariables(look({}, 'dark'))).toMatchObject({ '--store-bg': '#161412', '--store-text': '#f5f1ea' });
   });
 
   it('keeps only what is valid of a saved theme', () => {
     const theme = sanitizeStoreTheme({ defaultMode: 'sepia', visitorSwitch: 'yes', light: { background: 'surface:marfil', header: '#fff', footer: 'surface:negro' }, dark: 3 });
-    expect(theme).toEqual({ defaultMode: 'light', visitorSwitch: false, light: { background: 'surface:marfil' }, dark: {} });
+    expect(theme).toEqual({ defaultMode: 'light', visitorSwitch: true, light: { background: 'surface:marfil' }, dark: {} });
+    expect(sanitizeStoreTheme({ visitorSwitch: false }).visitorSwitch).toBe(false);
     expect(sanitizeSectionColors({ background: 'surface:beige', primary: 'url(x)' })).toEqual({ background: 'surface:beige' });
     expect(sanitizeSectionColors({})).toBeUndefined();
   });

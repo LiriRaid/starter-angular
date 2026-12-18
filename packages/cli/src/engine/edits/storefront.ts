@@ -100,8 +100,10 @@ export const STORE_MODE_MARKER = '<!-- as:store-mode -->';
  * As the portfolio does with its theme, a script in `<head>` runs before anything is painted: the server marked `<html>`
  * with the mode of the store and the background of each mode, and when the visitor chose the other one (and the header
  * offers the switch) the page gets that background and is hidden until the application paints it in that mode, so it is
- * never seen in one mode and then in the other. If the application never paints, the page shows itself after 3 s. The
- * key `store-mode` is `STORE_MODE_KEY` of `storefront.service.ts`.
+ * never seen in one mode and then in the other. While it is hidden nothing animates: a colour that changes with the mode
+ * (the header's background has a transition) would otherwise still be fading from the other mode when the page shows.
+ * If the application never paints, the page shows itself after 3 s. The key `store-mode` is `STORE_MODE_KEY` of
+ * `storefront.service.ts`.
  */
 export function addStoreModeScript(html: string, prefix: string): string {
   if (html.includes(STORE_MODE_MARKER)) return html;
@@ -111,6 +113,12 @@ export function addStoreModeScript(html: string, prefix: string): string {
       html.store-mode-pending ${prefix}-root {
         opacity: 0;
         animation: store-mode-shown 0s 3s forwards;
+      }
+
+      html.store-mode-pending *,
+      html.store-mode-pending *::before,
+      html.store-mode-pending *::after {
+        transition: none !important;
       }
 
       @keyframes store-mode-shown {

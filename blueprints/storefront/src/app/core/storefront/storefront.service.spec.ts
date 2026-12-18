@@ -32,7 +32,8 @@ const root = document.documentElement;
 describe('StorefrontService', () => {
   afterEach(() => {
     localStorage.clear();
-    root.classList.remove('dark');
+    vi.unstubAllGlobals();
+    root.classList.remove('dark', 'store-mode-pending');
     root.removeAttribute('data-store-mode');
     root.removeAttribute('data-visitor-switch');
     root.removeAttribute('data-store-bg-light');
@@ -100,6 +101,24 @@ describe('StorefrontService', () => {
     await other.store.load();
     expect(other.store.mode()).toBe('dark');
     expect(root.classList.contains('dark')).toBe(true);
+  });
+
+  it('shows the page the script of index.html hid two frames after it painted, once it has its mode without animating', async () => {
+    const frames: FrameRequestCallback[] = [];
+    vi.stubGlobal('requestAnimationFrame', (callback: FrameRequestCallback) =>
+      frames.push(callback),
+    );
+    // Un frame corre todo lo que se pidió antes de él, como el navegador; lo pedido durante él espera al siguiente.
+    const nextFrame = (): void => frames.splice(0).forEach((callback) => callback(0));
+    root.classList.add('store-mode-pending');
+    const { store } = setUp({ storeDesign: { theme: { defaultMode: 'light' } } });
+    await store.load();
+    TestBed.tick();
+    expect(root.classList.contains('store-mode-pending')).toBe(true);
+    nextFrame();
+    expect(root.classList.contains('store-mode-pending')).toBe(true);
+    nextFrame();
+    expect(root.classList.contains('store-mode-pending')).toBe(false);
   });
 
   it('saves the mode the visitor picks and paints the page with it', async () => {
