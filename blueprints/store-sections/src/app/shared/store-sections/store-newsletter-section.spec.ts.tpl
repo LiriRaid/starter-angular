@@ -17,10 +17,16 @@ describe('StoreNewsletterSection', () => {
     expect(element.querySelector('sa-button')).not.toBeNull();
     expect(input?.type).toBe('email');
     expect(input?.autocomplete).toBe('email');
+    expect(element.querySelector('label')?.textContent).not.toContain('*');
 
     const addresses: string[] = [];
     fixture.componentInstance.subscribe.subscribe((address) => addresses.push(address));
     if (!input || !button) throw new Error('The newsletter controls were not rendered.');
+
+    button.click();
+    fixture.detectChanges();
+    expect(addresses).toEqual([]);
+    expect(element.textContent).not.toContain('es requerido');
 
     input.value = 'not-an-email';
     input.dispatchEvent(new Event('input', { bubbles: true }));
