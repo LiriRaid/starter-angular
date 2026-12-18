@@ -9,7 +9,7 @@ sa-search.sa-search--input,
 sa-search.sa-search--chat {
   display: block;
   width: 100%;
-  max-width: 25rem;
+  max-width: var(--sa-search-width, 25rem);
 }
 
 sa-search.sa-search--input.w-full,

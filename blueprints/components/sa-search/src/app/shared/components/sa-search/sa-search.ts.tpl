@@ -33,9 +33,10 @@ let nextSearchId = 0;
   encapsulation: ViewEncapsulation.None,
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
-    '[class.sa-search--input]': 'mode() !== "collapsed" && !renderCollapsed()',
+    '[class.sa-search--input]': 'mode() !== "chat" && !renderCollapsed()',
     '[class.sa-search--collapsed]': 'renderCollapsed()',
     '[class.sa-search--chat]': 'mode() === "chat" && !renderCollapsed()',
+    '[style.--sa-search-width]': 'widthRem() == null ? null : widthRem() + "rem"',
     '(focusin)': 'panelOpen.set(true)',
     '(focusout)': 'onFocusOut($event)',
     '(keydown)': 'onKeydown($event)',
@@ -50,6 +51,8 @@ export class SaSearch {
   readonly control = input.required<FormControl<string | null>>();
   readonly placeholder = input<string>('Buscar...');
   readonly inputClass = input<string>('');
+  /** Ancho del campo en rem; sin valor, conserva el ancho determinado por el contenedor. */
+  readonly widthRem = input<number | null>(null);
 
   /** Con una fuente, al escribir se abre debajo un popover con lo que devuelve; sin ella, el buscador solo emite el término. */
   readonly source = input<SaSearchSource | null>(null);

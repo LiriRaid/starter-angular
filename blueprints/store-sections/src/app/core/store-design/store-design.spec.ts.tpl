@@ -85,6 +85,12 @@ describe('store design contract', () => {
     ]);
   });
 
+  it('offers a configurable search width in rem with the existing default', () => {
+    const header = sectionType('header');
+    expect(header?.fields.find((field) => field.key === 'searchWidth')).toMatchObject({ kind: 'number', min: 8, max: 40 });
+    expect(header?.defaults()['searchWidth']).toBe(16);
+  });
+
   it('keeps the product of a featured product only when it is a valid id, or empty', () => {
     const stored = (productId: unknown) => sanitizeStoreDesign({ sections: [{ id: 'a', type: 'featured-product', visible: true, settings: { productId } }] }).sections[0]?.settings['productId'];
     expect(stored('bolso-cuero_01')).toBe('bolso-cuero_01');

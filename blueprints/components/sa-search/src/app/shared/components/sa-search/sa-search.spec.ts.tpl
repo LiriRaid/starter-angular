@@ -140,6 +140,7 @@ describe('SaSearch', () => {
     fixture.detectChanges();
 
     expect(component.renderCollapsed()).toBe(false);
+    expect((fixture.nativeElement as HTMLElement).classList.contains('sa-search--input')).toBe(true);
 
     vi.advanceTimersByTime(400);
     fixture.detectChanges();
@@ -147,6 +148,12 @@ describe('SaSearch', () => {
     expect(component.renderCollapsed()).toBe(true);
 
     vi.useRealTimers();
+  });
+
+  it('allows the expanded width to be configured in rem', () => {
+    fixture.componentRef.setInput('widthRem', 22);
+    fixture.detectChanges();
+    expect((fixture.nativeElement as HTMLElement).style.getPropertyValue('--sa-search-width')).toBe('22rem');
   });
 
   describe('the results popover', () => {
