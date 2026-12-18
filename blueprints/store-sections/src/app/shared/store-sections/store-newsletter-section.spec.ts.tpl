@@ -1,0 +1,38 @@
+import { TestBed } from '@angular/core/testing';
+
+import { createSection } from '@core/store-design/store-design';
+import { StoreNewsletterSection } from './store-newsletter-section';
+
+describe('StoreNewsletterSection', () => {
+  it('uses an email input and emits only valid addresses from its submit button', async () => {
+    await TestBed.configureTestingModule({ imports: [StoreNewsletterSection] }).compileComponents();
+    const fixture = TestBed.createComponent(StoreNewsletterSection);
+    fixture.componentRef.setInput('section', createSection('newsletter', 'newsletter'));
+    await fixture.whenStable();
+
+    const element = fixture.nativeElement as HTMLElement;
+    const input = element.querySelector<HTMLInputElement>('sa-input input');
+    const button = element.querySelector<HTMLButtonElement>('sa-button button');
+    expect(element.querySelector('sa-input')).not.toBeNull();
+    expect(element.querySelector('sa-button')).not.toBeNull();
+    expect(input?.type).toBe('email');
+    expect(input?.autocomplete).toBe('email');
+
+    const addresses: string[] = [];
+    fixture.componentInstance.subscribe.subscribe((address) => addresses.push(address));
+    if (!input || !button) throw new Error('The newsletter controls were not rendered.');
+
+    input.value = 'not-an-email';
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+    fixture.detectChanges();
+    button.click();
+    expect(addresses).toEqual([]);
+
+    input.value = '  reader@example.com  ';
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+    fixture.detectChanges();
+    button.click();
+    expect(addresses).toEqual(['reader@example.com']);
+    fixture.destroy();
+  });
+});

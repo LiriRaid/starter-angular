@@ -136,6 +136,14 @@
   text-decoration: none;
 }
 
+.store-newsletter-form .store-button.sa-btn {
+  height: var(--store-button-height, calc(2.5rem * var(--sa-ui-button-scale, 1)));
+  border-color: var(--store-primary);
+  border-radius: 999px;
+  color: var(--store-on-primary);
+  background: var(--store-primary);
+}
+
 /* Sobre una foto. */
 .store-button.is-light {
   color: var(--store-on-photo-button);
@@ -256,5 +264,9 @@
   .store-split.is-reversed > img {
     order: 0;
     aspect-ratio: 4 / 3;
+  }
+
+  .store-newsletter-form .store-button.sa-btn {
+    width: 100%;
   }
 }
