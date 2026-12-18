@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 
 import { StoreDesignService } from '@core/store-design/store-design.service';
-import type { StoreMode, StorePart } from '@core/store-design/store-theme';
+import type { StoreModeChoice, StorePart } from '@core/store-design/store-theme';
 import { SaSelect, SaTabs, SaToggle, type SaTab } from '@shared/components';
 import { StoreColorSelect } from './store-color-select';
 
@@ -28,7 +28,8 @@ export class StoreColors {
     { id: 'light', label: 'Claro', icon: 'Sun' },
     { id: 'dark', label: 'Oscuro', icon: 'Moon' },
   ];
-  protected readonly modeOptions: { label: string; value: StoreMode }[] = [
+  protected readonly modeOptions: { label: string; value: StoreModeChoice }[] = [
+    { label: 'Sistema', value: 'system' },
     { label: 'Claro', value: 'light' },
     { label: 'Oscuro', value: 'dark' },
   ];
