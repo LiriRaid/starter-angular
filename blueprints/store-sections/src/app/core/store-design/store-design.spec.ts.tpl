@@ -87,8 +87,12 @@ describe('store design contract', () => {
 
   it('offers a configurable search width in rem with the existing default', () => {
     const header = sectionType('header');
-    expect(header?.fields.find((field) => field.key === 'searchWidth')).toMatchObject({ kind: 'number', min: 8, max: 40 });
+    expect(header?.fields.find((field) => field.key === 'searchWidth')).toMatchObject({ kind: 'number', min: 1, max: 40 });
     expect(header?.defaults()['searchWidth']).toBe(16);
+    for (const width of [2, 20]) {
+      const design = sanitizeStoreDesign({ sections: [{ id: 'header', type: 'header', settings: { searchWidth: width } }] });
+      expect(design.sections[0]?.settings['searchWidth']).toBe(width);
+    }
   });
 
   it('keeps the product of a featured product only when it is a valid id, or empty', () => {
