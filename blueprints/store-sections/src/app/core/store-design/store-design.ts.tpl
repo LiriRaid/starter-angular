@@ -224,7 +224,7 @@ export const SECTION_TYPES: readonly SectionType[] = [
       { kind: 'image', key: 'logoUrl', label: 'Logo', hint: 'El nombre sale al lado del logo. Déjalo vacío para mostrar solo el logo.' },
       { kind: 'items', key: 'links', label: 'Enlaces', itemLabel: 'Enlace', min: 0, max: 8, fields: [{ kind: 'text', key: 'label', label: 'Texto' }, { kind: 'link', key: 'href', label: 'Enlace' }] },
       { kind: 'toggle', key: 'showSearch', label: 'Mostrar el buscador' },
-      { kind: 'number', key: 'searchWidth', label: 'Ancho del buscador (rem)', min: 8, max: 40 },
+      { kind: 'number', key: 'searchWidth', label: 'Ancho del buscador (rem)', min: 1, max: 40 },
       { kind: 'toggle', key: 'showAccount', label: 'Mostrar la cuenta' },
       { kind: 'toggle', key: 'showCart', label: 'Mostrar el carrito' },
     ],
