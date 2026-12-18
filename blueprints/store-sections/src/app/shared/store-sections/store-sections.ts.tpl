@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, ViewEncapsulation, afterNextRender, computed, inject, input, output, signal } from '@angular/core';
 import { Router } from '@angular/router';
 
-import type { StoreSection } from '@core/store-design/store-design';
+import { sectionSizeVariables, type StoreSection } from '@core/store-design/store-design';
 import { FACTORY_STORE_LOOK, sectionVariables, storeVariables, type StoreLook, type StoreMode } from '@core/store-design/store-theme';
 import { StoreCarouselSection } from './store-carousel-section';
 import { StoreCatalogSection } from './store-catalog-section';
@@ -22,7 +22,7 @@ import { StoreTwoImagesSection } from './store-two-images-section';
 
 const INTERACTION_EVENTS = ['pointerdown', 'pointerover', 'wheel', 'touchstart', 'keydown', 'scroll'] as const;
 
-/** Una sección visible con los colores con que se pinta. */
+/** Una sección visible con los colores y los tamaños con que se pinta. */
 interface PaintedSection {
   readonly section: StoreSection;
   readonly filled: boolean;
@@ -83,7 +83,10 @@ export class StoreSections {
   protected readonly painted = computed<PaintedSection[]>(() => {
     const visible = this.sections().filter((section) => section.visible);
     const first = visible.find((section) => section.type !== 'header');
-    return visible.map((section) => ({ section, eager: section === first, ...sectionVariables(this.look(), section) }));
+    return visible.map((section) => {
+      const { filled, variables } = sectionVariables(this.look(), section);
+      return { section, eager: section === first, filled, variables: { ...variables, ...sectionSizeVariables(section) } };
+    });
   });
 
   /** El visitante ya hizo algo: desde entonces se piden por adelantado las secciones que faltan. */

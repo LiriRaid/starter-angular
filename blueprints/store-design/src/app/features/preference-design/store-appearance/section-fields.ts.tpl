@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 
-import { isTemporaryImage, sectionType, type ItemsField, type SectionItem, type SettingValue, type StoreSection } from '@core/store-design/store-design';
+import { SIZE_ROLES, isTemporaryImage, sectionSize, sectionType, type ItemsField, type SectionItem, type SettingValue, type SizeRole, type StoreSection } from '@core/store-design/store-design';
 import { StoreDesignService } from '@core/store-design/store-design.service';
 import { SaButton, SaIcon, SaInput, SaSelect, SaTextarea, SaToggle } from '@shared/components';
 import { ImageField } from './image-field';
@@ -13,7 +13,8 @@ import { StoreColorSelect } from './store-color-select';
  * El formulario de una sección: un control por campo de su tipo. Cada cambio pasa por el contrato y se ve al instante en
  * la vista previa. Una lista (diapositivas, imágenes) se resume aquí: cada elemento con su miniatura y, al otro lado, el
  * botón para cambiar su foto. Entera se edita en su modal, donde se reordena. Al final, los
- * colores de la sección, si no lleva los de la tienda.
+ * tamaños de sus títulos, textos y botones (los tokens de tipografía y los tamaños de `sa-button`) y los colores de la
+ * sección, si no lleva los de la tienda.
  */
 @Component({
   selector: '__PREFIX__-section-fields',
@@ -26,6 +27,11 @@ export class SectionFields {
 
   readonly section = input.required<StoreSection>();
   readonly fields = computed(() => sectionType(this.section().type)?.fields ?? []);
+  /** Un select por rol con tamaño de su tipo, con el elegido o el de fábrica. */
+  readonly sizes = computed(() => {
+    const section = this.section();
+    return (Object.keys(sectionType(section.type)?.sizes ?? {}) as SizeRole[]).map((role) => ({ role, ...SIZE_ROLES[role], value: sectionSize(section, role) }));
+  });
   /** La lista cuyo modal está abierto, por su clave. */
   readonly editing = signal<string | null>(null);
   /** Las fotos de las listas que se están subiendo: mientras haya una, el modal que las reordena no se abre. */

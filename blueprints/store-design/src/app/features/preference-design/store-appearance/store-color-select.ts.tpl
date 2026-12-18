@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, inject, input, output } f
 import { FormsModule } from '@angular/forms';
 
 import { StoreDesignService } from '@core/store-design/store-design.service';
-import { resolveStoreColor, type StoreColorRef, type StorePart } from '@core/store-design/store-theme';
+import { resolveStoreColor, type StoreColorRef, type StorePlace } from '@core/store-design/store-theme';
 import type { PaletteGroup } from '@core/theme/theme-palette';
 import { ThemeService } from '@core/theme/theme.service';
 import { SaSelect } from '@shared/components';
@@ -22,7 +22,7 @@ export class StoreColorSelect {
 
   readonly inputId = input.required<string>();
   readonly label = input.required<string>();
-  readonly place = input.required<StorePart>();
+  readonly place = input.required<StorePlace>();
   readonly value = input<StoreColorRef | undefined>(undefined);
   /** Cómo se llama no elegir ninguno. */
   readonly autoLabel = input('De fábrica');

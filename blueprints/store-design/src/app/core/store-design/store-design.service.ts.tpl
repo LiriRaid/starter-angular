@@ -1,8 +1,8 @@
-import { Injectable, computed, inject, signal } from '@angular/core';
+import { DOCUMENT, DestroyRef, Injectable, computed, inject, signal } from '@angular/core';
 import { DesignPreferencesService, type DesignDocumentPart } from '@core/design-preferences/design-preferences.service';
 import { ThemeService } from '@core/theme/theme.service';
-import { MAX_SECTIONS, createSection, sanitizeStoreDesign, sectionType, isTemporaryImage, withoutTemporaryImages, type SectionItem, type SectionSettings, type SectionTypeId, type StoreDesign, type StoreSection } from './store-design';
-import type { SectionColors, StoreColorRef, StoreLook, StoreMode, StorePart, StoreTheme } from './store-theme';
+import { MAX_SECTIONS, createSection, sanitizeStoreDesign, sectionType, isTemporaryImage, withoutTemporaryImages, type SectionItem, type SectionSettings, type SectionTypeId, type SizeRole, type StoreDesign, type StoreSection } from './store-design';
+import { followSystemMode, resolveStoreMode, switchModeInstantly, type SectionColors, type StoreColorRef, type StoreLook, type StoreMode, type StorePart, type StoreTheme } from './store-theme';
 
 const EMPTY: StoreDesign = sanitizeStoreDesign(undefined);
 
@@ -18,6 +18,7 @@ export class StoreDesignService implements DesignDocumentPart {
   readonly scope = 'store-appearance';
 
   private readonly themeService = inject(ThemeService);
+  private readonly document = inject(DOCUMENT);
   private readonly draft = signal<StoreDesign>(EMPTY);
   private readonly saved = signal<StoreDesign>(EMPTY);
   /** La imagen que había donde se puso cada foto temporal, por la dirección de la foto: es la que se guarda en su lugar. */
@@ -25,9 +26,10 @@ export class StoreDesignService implements DesignDocumentPart {
 
   readonly sections = () => this.draft().sections;
   readonly theme = () => this.draft().theme;
-  /** El modo que se elige ver; sin elegir, el modo con el que abre la tienda. */
+  /** El modo que se elige ver; sin elegir, el modo con el que abre la tienda (`system`: el de este navegador). */
   private readonly chosenMode = signal<StoreMode | null>(null);
-  readonly mode = computed<StoreMode>(() => this.chosenMode() ?? this.theme().defaultMode);
+  private readonly systemMode = signal<StoreMode>('light');
+  readonly mode = computed<StoreMode>(() => this.chosenMode() ?? resolveStoreMode(this.theme().defaultMode, this.systemMode()));
   /** Con qué se pinta la vista previa: los colores elegidos, el modo que se mira y la paleta de ahora. */
   readonly look = computed<StoreLook>(() => ({ theme: this.theme(), mode: this.mode(), palette: this.themeService.paletteColors() }));
   /** La portada llegó a su límite: no se agrega ni se duplica nada, para no perder la última sección. */
@@ -37,6 +39,9 @@ export class StoreDesignService implements DesignDocumentPart {
 
   constructor() {
     inject(DesignPreferencesService).register(this);
+    const system = followSystemMode(this.document.defaultView, (mode) => switchModeInstantly(this.document.documentElement, () => this.systemMode.set(mode)));
+    this.systemMode.set(system.mode);
+    inject(DestroyRef).onDestroy(system.stop);
   }
 
   load(stored: unknown): void {
@@ -123,8 +128,9 @@ export class StoreDesignService implements DesignDocumentPart {
     this.write(this.sections().map((section) => (section.id === id ? { ...section, settings: { ...section.settings, ...patch } } : section)));
   }
 
+  /** La vista previa pasa al otro modo en un solo frame, como la tienda. */
   showMode(mode: StoreMode): void {
-    this.chosenMode.set(mode);
+    switchModeInstantly(this.document.documentElement, () => this.chosenMode.set(mode));
   }
 
   setTheme(patch: Partial<Pick<StoreTheme, 'defaultMode' | 'visitorSwitch'>>): void {
@@ -134,6 +140,11 @@ export class StoreDesignService implements DesignDocumentPart {
   /** El color de una parte de la tienda en un modo; sin color, el de fábrica. */
   setPartColor(mode: StoreMode, part: StorePart, color: StoreColorRef | undefined): void {
     this.writeTheme({ ...this.theme(), [mode]: { ...this.theme()[mode], [part]: color } });
+  }
+
+  /** El tamaño de un rol de una sección (un token de tipografía o un tamaño de `sa-button`). */
+  setSectionSize(id: string, role: SizeRole, size: string): void {
+    this.write(this.sections().map((section) => (section.id === id ? { ...section, sizes: { ...section.sizes, [role]: size } } : section)));
   }
 
   /** El color propio de una sección; sin color, el de la tienda. */

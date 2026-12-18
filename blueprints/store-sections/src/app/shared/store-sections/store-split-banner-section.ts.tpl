@@ -33,7 +33,7 @@ import { settingText } from './section-content';
     .store-split-banner-text {
       align-self: center;
       padding: 2rem;
-      font-size: 1.75rem;
+      font-size: var(--store-heading-size, var(--font-size-subtitle-2));
       font-weight: 700;
       line-height: 1.15;
     }
@@ -45,7 +45,7 @@ import { settingText } from './section-content';
 
       .store-split-banner-text {
         padding: 1.25rem;
-        font-size: 1.375rem;
+        font-size: min(var(--store-heading-size, var(--font-size-subtitle-2)), var(--font-size-subtitle-2));
       }
     }
   `,

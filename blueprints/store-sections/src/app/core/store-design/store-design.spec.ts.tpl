@@ -1,5 +1,5 @@
 import { LucideIcons } from '@core/common/icons/lucide-icons';
-import { MAX_SECTIONS, SECTION_GROUPS, SECTION_TYPES, STORE_DESIGN_VERSION, createSection, sanitizeStoreDesign, sectionSummary, sectionType, type StoreSection } from './store-design';
+import { MAX_SECTIONS, SECTION_GROUPS, SECTION_TYPES, SIZE_ROLES, STORE_DESIGN_VERSION, createSection, sanitizeStoreDesign, sectionSize, sectionSizeVariables, sectionSummary, sectionType, type SizeRole, type StoreSection } from './store-design';
 import { DEFAULT_STORE_THEME } from './store-theme';
 
 describe('store design contract', () => {
@@ -158,6 +158,35 @@ describe('store design contract', () => {
     const crowded = sanitizeStoreDesign({ sections: [...full, createSection('header', 'h')] }).sections;
     expect(crowded).toHaveLength(MAX_SECTIONS);
     expect(crowded[0]?.id).toBe('h');
+  });
+
+  it('gives every type sizes from the typography tokens and the sizes of sa-button, each default among its options', () => {
+    const tokens = /^(tittle-[1-4]|subtitle-[1-3]|body-[12]|caption-[12])$/;
+    for (const type of SECTION_TYPES) {
+      for (const [role, size] of Object.entries(type.sizes) as [SizeRole, string][]) {
+        expect(SIZE_ROLES[role].options.map((option) => option.value), `${type.id} ${role}`).toContain(size);
+        if (role !== 'buttons') for (const option of SIZE_ROLES[role].options) expect(option.value).toMatch(tokens);
+      }
+    }
+    expect(SIZE_ROLES.buttons.options.map((option) => option.value)).toEqual(['xsmall', 'small', 'medium', 'high', 'large']);
+    expect(Object.keys(sectionType('header')?.sizes ?? {})).toEqual(['brand', 'links', 'buttons']);
+  });
+
+  it('keeps only the sizes of its type that are among their options', () => {
+    const design = sanitizeStoreDesign({ sections: [{ ...createSection('text', 'a'), sizes: { heading: 'tittle-1', text: 'huge', brand: 'body-1', buttons: 'large' } }, { ...createSection('gallery', 'b'), sizes: 'big' }] });
+    expect(design.sections[0]?.sizes).toEqual({ heading: 'tittle-1', buttons: 'large' });
+    expect(design.sections[1]?.sizes).toBeUndefined();
+  });
+
+  it('turns the sizes of a section into variables, with the default of its type for what was not chosen', () => {
+    const section = { type: 'text' as const, sizes: { heading: 'tittle-2', buttons: 'small' } };
+    expect(sectionSize(section, 'text')).toBe('caption-1');
+    expect(sectionSizeVariables(section)).toEqual({
+      '--store-heading-size': 'var(--font-size-tittle-2)',
+      '--store-text-size': 'var(--font-size-caption-1)',
+      '--store-button-height': 'calc(2.375rem * var(--sa-ui-button-scale, 1))',
+    });
+    expect(sectionSizeVariables({ type: 'gallery' })).toEqual({ '--store-title-size': 'var(--font-size-body-1)' });
   });
 
   it('summarises a section by its heading, or by its type when it has none', () => {

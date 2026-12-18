@@ -1,6 +1,7 @@
 /* Lo común de las secciones de la tienda. Los colores son los de la tienda, no los de la aplicación: las variables
-   `--store-*` las calcula `store-theme.ts`, para la página y para cada sección. Lo propio de cada tipo va en su componente.
-   Sin encapsulado: todas las clases empiezan por `store-`. */
+   `--store-*` las calcula `store-theme.ts`, para la página y para cada sección. Los tamaños (`--store-*-size` y
+   `--store-button-height`) los da `sectionSizeVariables` de `store-design.ts` con los tokens de tipografía y los altos de
+   `sa-button`. Lo propio de cada tipo va en su componente. Sin encapsulado: todas las clases empiezan por `store-`. */
 .store-sections {
   display: flex;
   flex: 1 0 auto;
@@ -34,6 +35,7 @@
   flex-direction: column;
   gap: 1rem;
   color: var(--store-text);
+  font-size: var(--store-text-size, inherit);
 }
 
 /* Cada sección es su propio contenedor; el header no, para que su menú se abra sobre la página. */
@@ -97,13 +99,13 @@
 }
 
 .store-heading {
-  font-size: 1.75rem;
+  font-size: var(--store-heading-size, var(--font-size-subtitle-2));
   font-weight: 700;
   line-height: 1.15;
 }
 
 .store-title {
-  font-size: 1.125rem;
+  font-size: var(--store-title-size, var(--font-size-body-1));
   font-weight: 700;
 }
 
@@ -116,11 +118,19 @@
   color: var(--store-muted);
 }
 
+/* El alto es el de un `sa-button` del tamaño elegido; la letra no cambia con el texto de la sección. */
 .store-button {
+  display: inline-flex;
+  box-sizing: border-box;
+  height: var(--store-button-height, calc(2.5rem * var(--sa-ui-button-scale, 1)));
+  align-items: center;
+  justify-content: center;
   margin-top: 0.5rem;
   border-radius: 999px;
-  padding: 0.625rem 1.25rem;
+  padding-inline: 1.25rem;
+  font-size: var(--font-size-caption-1);
   font-weight: 600;
+  white-space: nowrap;
   color: var(--store-on-primary);
   background: var(--store-primary);
   text-decoration: none;
@@ -185,7 +195,7 @@
 .store-banner figcaption {
   position: absolute;
   inset: auto 1rem 1rem;
-  font-size: 1.25rem;
+  font-size: var(--store-heading-size, var(--font-size-subtitle-3));
   font-weight: 700;
   color: #fff;
 }
@@ -228,8 +238,9 @@
 }
 
 @container store-section (width < 36rem) {
+  /* En un ancho de móvil un título no pasa de Subtitle 2. */
   .store-heading {
-    font-size: 1.375rem;
+    font-size: min(var(--store-heading-size, var(--font-size-subtitle-2)), var(--font-size-subtitle-2));
   }
 
   .store-grid {

@@ -122,6 +122,8 @@ describe('StoreDesignService', () => {
     service.setPartColor('dark', 'primary', 'primary:blue');
     service.setTheme({ defaultMode: 'dark', visitorSwitch: false });
     service.setSectionColor('a', 'background', 'surface:zinc');
+    service.setSectionColor('a', 'text', 'surface:slate');
+    service.setSectionColor('a', 'text', undefined);
     service.toggleVisible('b');
     expect(service.theme()).toEqual({ defaultMode: 'dark', visitorSwitch: false, light: { background: 'surface:slate' }, dark: { primary: 'primary:blue' } });
     expect(service.sections().map((section) => section.colors)).toEqual([{ background: 'surface:zinc' }, undefined]);
@@ -132,7 +134,17 @@ describe('StoreDesignService', () => {
     expect(service.sections()[0]?.colors).toBeUndefined();
     expect(service.theme().light).toEqual({});
     await preferences.reset('store-appearance');
-    expect(service.theme()).toEqual({ defaultMode: 'light', visitorSwitch: true, light: {}, dark: {} });
+    expect(service.theme()).toEqual({ defaultMode: 'system', visitorSwitch: true, light: {}, dark: {} });
+  });
+
+  it('keeps the size chosen for a role of a section, and saves it', async () => {
+    const service = await start({ version: 'v0', preferences: { storeDesign: { sections: [createSection('header', 'h')] } } });
+    service.setSectionSize('h', 'links', 'body-2');
+    service.setSectionSize('h', 'buttons', 'large');
+    service.setSectionSize('h', 'heading', 'tittle-1');
+    expect(service.sections()[0]?.sizes).toEqual({ links: 'body-2', buttons: 'large' });
+    await preferences.save();
+    expect(store.saves[0]).toMatchObject({ storeDesign: { sections: [{ sizes: { links: 'body-2', buttons: 'large' } }] } });
   });
 
   it('shows the mode the store opens with until another one is looked at', async () => {
@@ -141,7 +153,19 @@ describe('StoreDesignService', () => {
     expect(service.look().mode).toBe('dark');
     service.showMode('light');
     expect(service.look().mode).toBe('light');
+    // The preview changes in one frame: the colour transitions stay at 0 s meanwhile.
+    expect(document.documentElement.classList.contains('theme-switching')).toBe(true);
     expect(service.theme().defaultMode).toBe('dark');
+  });
+
+  it('shows the mode of this browser while the store follows the system', async () => {
+    const dark = vi.spyOn(window, 'matchMedia').mockReturnValue({ matches: true, addEventListener: vi.fn(), removeEventListener: vi.fn() } as unknown as MediaQueryList);
+    const service = await start();
+    expect(service.theme().defaultMode).toBe('system');
+    expect(service.look().mode).toBe('dark');
+    service.setTheme({ defaultMode: 'light' });
+    expect(service.look().mode).toBe('light');
+    dark.mockRestore();
   });
 
   describe('a photo that is not in a storage yet', () => {
