@@ -3,6 +3,8 @@ import {
   addStoreTabToPageClass,
   addStoreTabToPageSpec,
   addStoreTabToPageTemplate,
+  addStorePaletteToThemeTab,
+  initializeStorePaletteOnPreferencesPage,
 } from './store-design.js';
 
 const HTML = `<div>
@@ -65,5 +67,23 @@ describe('store design edits of the design preferences page (ADR-0030)', () => {
       addStoreTabToPageClass('export class PreferenceDesign { readonly tabs = []; }'),
     ).toThrow(/appearance/);
     expect(() => addStoreTabToPageTemplate('<p>mine</p>', 'app')).toThrow(/theme/);
+  });
+
+  it('adds the independent palette only to the ecommerce project theme tab', () => {
+    const theme = '<div>theme content</div>';
+    const edited = addStorePaletteToThemeTab(theme, 'shop');
+    expect(edited).toContain('<shop-store-palette-editor />');
+    expect(addStorePaletteToThemeTab(edited, 'shop')).toBe(edited);
+    expect(() => addStorePaletteToThemeTab('<p>custom</p>', 'shop')).toThrow(/root container/);
+  });
+
+  it('initializes the independent palette before a preferences tab can save', () => {
+    const source = `import { Component, inject } from '@angular/core';\nexport class PreferenceDesign { }`;
+    const edited = initializeStorePaletteOnPreferencesPage(source);
+    expect(edited).toContain(
+      "import { StorePaletteService } from '@core/store-design/store-palette.service';",
+    );
+    expect(edited).toContain('constructor() {\n    inject(StorePaletteService);\n  }');
+    expect(initializeStorePaletteOnPreferencesPage(edited)).toBe(edited);
   });
 });

@@ -51,7 +51,25 @@ describe('StorefrontService', () => {
     });
     expect(clean.storeDesign.sections.map((section) => section.id)).toEqual(['t']);
     expect(clean.storeDesign.theme.light).toEqual({});
-    expect(sanitizeStoreDocument({}).palette).toEqual(INITIAL_THEME_PALETTE);
+    expect(sanitizeStoreDocument({}).storePalette).toEqual(INITIAL_THEME_PALETTE);
+    expect(
+      sanitizeStoreDocument({ storePalette: 'invalid', palette: 'nope' }).backofficePalette,
+    ).toEqual(INITIAL_THEME_PALETTE);
+  });
+
+  it('uses separate ecommerce and backoffice palettes, with a legacy fallback for old documents', () => {
+    const storePalette = {
+      primary: { custom: [{ key: 'store-red', label: 'Tienda roja', hex: '#dc2626' }] },
+    };
+    const backofficePalette = {
+      primary: { custom: [{ key: 'bo-blue', label: 'Backoffice azul', hex: '#2563eb' }] },
+    };
+    const saved = sanitizeStoreDocument({ storeDesign: {}, storePalette, backofficePalette });
+    expect(saved.storePalette.primary.custom[0]?.hex).toBe('#dc2626');
+    expect(saved.backofficePalette.primary.custom[0]?.hex).toBe('#2563eb');
+    expect(
+      sanitizeStoreDocument({ palette: backofficePalette }).storePalette.primary.custom[0]?.hex,
+    ).toBe('#2563eb');
   });
 
   it('starts with the sample document, whose header offers the switch between light and dark', () => {

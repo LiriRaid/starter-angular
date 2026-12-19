@@ -2,7 +2,7 @@ import { DOCUMENT, DestroyRef, Injectable, PLATFORM_ID, TransferState, afterNext
 import { isPlatformServer } from '@angular/common';
 
 import { followSystemMode, resolveStoreMode, storeVariables, switchModeInstantly, type StoreLook, type StoreMode } from '@core/store-design/store-theme';
-import { allColors } from '@core/theme/theme-palette';
+import { allColors, enabledColors, sanitizePalette } from '@core/theme/theme-palette';
 import { SAMPLE_STORE_DOCUMENT, STORE_DOCUMENT_SOURCE, sanitizeStoreDocument, type StoreDocument } from './store-document';
 
 const DOCUMENT_KEY = makeStateKey<unknown>('store-document');
@@ -43,8 +43,8 @@ export class StorefrontService {
   readonly sections = computed(() => this.design().sections);
   readonly mode = computed<StoreMode>(() => (this.design().theme.visitorSwitch ? this.chosenMode() : null) ?? resolveStoreMode(this.design().theme.defaultMode, this.systemMode()));
   readonly look = computed<StoreLook>(() => {
-    const { palette } = this.published();
-    return { theme: this.design().theme, mode: this.mode(), palette: { primary: allColors(palette, 'primary'), surface: allColors(palette, 'surface') } };
+    const { storePalette, backofficePalette } = this.published();
+    return { theme: this.design().theme, mode: this.mode(), palette: { primary: allColors(storePalette, 'primary'), surface: allColors(storePalette, 'surface') }, backofficePalette: { primary: allColors(backofficePalette, 'primary'), surface: allColors(backofficePalette, 'surface') }, defaultControlAccent: enabledColors(sanitizePalette(storePalette), 'primary')[0]?.swatch };
   });
 
   constructor() {
