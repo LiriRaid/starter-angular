@@ -1,19 +1,19 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 
 import type { StoreSection } from '@core/store-design/store-design';
-import { SaIcon } from '@shared/components';
+import { SaButton } from '@shared/components';
 import { sampleProducts, settingNumber, settingText } from './section-content';
 import { StripScroller } from './strip-scroller';
 
 /** Una fila de productos que se recorre de lado con dos flechas; se ven cuatro, dos en un ancho de móvil. */
 @Component({
   selector: '__PREFIX__-store-product-carousel-section',
-  imports: [SaIcon, StripScroller],
+  imports: [SaButton, StripScroller],
   template: `
     <div class="store-row">
       <h2 class="store-title">{{ text('heading') }}</h2>
       @if (text('buttonLabel')) {
-        <a class="store-link" [attr.href]="text('buttonHref') || null">{{ text('buttonLabel') }} <sa-icon name="ArrowRight" size="14" /></a>
+        <sa-button styleClass="store-link" variant="text" [href]="text('buttonHref') || null" [disabled]="!text('buttonHref')" [label]="text('buttonLabel')" trailingIcon="ArrowRight" trailingIconSize="14" />
       }
     </div>
     <div class="store-strip-box">
@@ -26,12 +26,8 @@ import { StripScroller } from './strip-scroller';
           </div>
         }
       </div>
-      <button type="button" class="store-arrow" aria-label="Productos anteriores" [disabled]="row.atStart()" (click)="row.move(-1)">
-        <sa-icon name="ChevronLeft" size="18" />
-      </button>
-      <button type="button" class="store-arrow is-next" aria-label="Productos siguientes" [disabled]="row.atEnd()" (click)="row.move(1)">
-        <sa-icon name="ChevronRight" size="18" />
-      </button>
+      <sa-button class="store-arrow" [class.is-disabled]="row.atStart()" styleClass="store-arrow-button" icon="ChevronLeft" iconSize="18" ariaLabel="Productos anteriores" [disabled]="row.atStart()" (onClick)="row.move(-1)" />
+      <sa-button class="store-arrow is-next" [class.is-disabled]="row.atEnd()" styleClass="store-arrow-button" icon="ChevronRight" iconSize="18" ariaLabel="Productos siguientes" [disabled]="row.atEnd()" (onClick)="row.move(1)" />
     </div>
   `,
   styles: `
@@ -69,12 +65,12 @@ import { StripScroller } from './strip-scroller';
       background: var(--store-soft);
     }
 
-    .store-arrow:focus-visible {
+    .store-arrow:focus-within {
       outline: 2px solid var(--store-text);
       outline-offset: 2px;
     }
 
-    .store-arrow:disabled {
+    .store-arrow.is-disabled {
       opacity: 0;
       pointer-events: none;
     }

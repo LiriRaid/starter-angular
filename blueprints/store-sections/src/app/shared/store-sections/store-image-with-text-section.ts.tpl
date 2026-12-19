@@ -1,11 +1,13 @@
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 
 import type { StoreSection } from '@core/store-design/store-design';
+import { SaButton } from '@shared/components';
 import { settingParagraphs, settingText } from './section-content';
 
 /** Una imagen junto a un bloque de texto, a la izquierda o a la derecha; una debajo de otro en un ancho de móvil. */
 @Component({
   selector: '__PREFIX__-store-image-with-text-section',
+  imports: [SaButton],
   template: `
     <div class="store-split" [class.is-reversed]="text('imagePosition') === 'right'">
       @if (text('imageUrl')) {
@@ -22,7 +24,7 @@ import { settingParagraphs, settingText } from './section-content';
           <p class="store-body">{{ paragraph }}</p>
         }
         @if (text('buttonLabel') && text('buttonHref')) {
-          <a class="store-button self-start" [href]="text('buttonHref')">{{ text('buttonLabel') }}</a>
+          <sa-button class="self-start" styleClass="store-button" [href]="text('buttonHref')" [label]="text('buttonLabel')" />
         }
       </div>
     </div>

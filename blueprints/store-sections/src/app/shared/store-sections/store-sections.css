@@ -31,6 +31,10 @@
 }
 
 .store-section {
+  --app-control-surface-border: var(--store-border);
+  --app-control-focus-ring: color-mix(in srgb, var(--store-control-accent) 60%, transparent);
+  --app-textarea-border: var(--store-border);
+  --app-textarea-focus-outline: solid 3px color-mix(in srgb, var(--store-control-accent) 30%, transparent);
   display: flex;
   flex-direction: column;
   gap: 1rem;
@@ -143,6 +147,16 @@
   border-radius: 999px;
   color: var(--store-on-primary);
   background: var(--store-primary);
+}
+
+.store-arrow .store-arrow-button.sa-btn {
+  width: 100%;
+  min-width: 0;
+  height: 100%;
+  border: 0;
+  border-radius: inherit;
+  color: inherit;
+  background: transparent;
 }
 
 /* Sobre una foto. */

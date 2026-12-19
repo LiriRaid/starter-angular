@@ -95,6 +95,13 @@ describe('store design contract', () => {
     }
   });
 
+  it('includes a home link in new headers while keeping saved links', () => {
+    const header = sectionType('header');
+    expect(header?.defaults()['links']).toContainEqual({ label: 'Inicio', href: '/' });
+    const saved = sanitizeStoreDesign({ sections: [{ id: 'header', type: 'header', settings: { links: [{ label: 'Colección', href: '/coleccion' }] } }] });
+    expect(saved.sections[0]?.settings['links']).toEqual([{ label: 'Colección', href: '/coleccion' }]);
+  });
+
   it('keeps the product of a featured product only when it is a valid id, or empty', () => {
     const stored = (productId: unknown) => sanitizeStoreDesign({ sections: [{ id: 'a', type: 'featured-product', visible: true, settings: { productId } }] }).sections[0]?.settings['productId'];
     expect(stored('bolso-cuero_01')).toBe('bolso-cuero_01');

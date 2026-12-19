@@ -12,7 +12,7 @@
   @if (links().length > 0) {
     <nav class="sa-site-header-nav" [attr.aria-label]="ariaLabel()">
       @for (link of links(); track $index) {
-        <a class="sa-site-header-link" [href]="link.href" [attr.aria-current]="link.active ? 'page' : null" (click)="onNavigate(link.href, $event)">{{ link.label }}</a>
+        <sa-button styleClass="sa-site-header-link" variant="text" [href]="link.href" [label]="link.label" [ariaCurrent]="link.active ? 'page' : null" (onClick)="onNavigate(link.href, $event)" />
       }
     </nav>
   }
@@ -21,24 +21,22 @@
     <!-- Lo que se proyecta va primero entre los botones: un buscador que se expande hacia la izquierda. -->
     <ng-content />
     @for (action of actions(); track action.id) {
-      <button type="button" class="sa-site-header-action" [attr.aria-label]="action.count ? action.label + ' (' + action.count + ')' : action.label" (click)="actionClick.emit(action)">
-        <sa-icon [name]="action.icon" size="18" />
+      <span class="sa-site-header-action-wrap">
+        <sa-button styleClass="sa-site-header-action" variant="text" [icon]="action.icon" iconSize="18" [ariaLabel]="action.count ? action.label + ' (' + action.count + ')' : action.label" (onClick)="actionClick.emit(action)" />
         @if (action.count) {
           <span class="sa-site-header-count" aria-hidden="true">{{ action.count }}</span>
         }
-      </button>
+      </span>
     }
     @if (links().length > 0) {
-      <button type="button" class="sa-site-header-action sa-site-header-menu-button" [attr.aria-label]="menuOpen() ? 'Cerrar menú' : 'Abrir menú'" [attr.aria-expanded]="menuOpen()" [attr.aria-controls]="menuId" (click)="menuOpen.set(!menuOpen())">
-        <sa-icon [name]="menuOpen() ? 'X' : 'Menu'" size="18" />
-      </button>
+      <sa-button class="sa-site-header-menu-host" styleClass="sa-site-header-action sa-site-header-menu-button" variant="text" [icon]="menuOpen() ? 'X' : 'Menu'" iconSize="18" [ariaLabel]="menuOpen() ? 'Cerrar menú' : 'Abrir menú'" [ariaExpanded]="menuOpen()" [ariaControls]="menuId" (onClick)="menuOpen.set(!menuOpen())" />
     }
   </div>
 
   @if (links().length > 0) {
     <nav class="sa-site-header-menu" [id]="menuId" [attr.aria-label]="ariaLabel()" [attr.inert]="menuOpen() ? null : ''">
       @for (link of links(); track $index) {
-        <a class="sa-site-header-link" [href]="link.href" [attr.aria-current]="link.active ? 'page' : null" (click)="onNavigate(link.href, $event)">{{ link.label }}</a>
+        <sa-button styleClass="sa-site-header-link" variant="text" [href]="link.href" [label]="link.label" [ariaCurrent]="link.active ? 'page' : null" (onClick)="onNavigate(link.href, $event)" />
       }
     </nav>
   }

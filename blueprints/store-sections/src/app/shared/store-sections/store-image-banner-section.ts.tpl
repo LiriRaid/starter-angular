@@ -1,11 +1,13 @@
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 
 import type { StoreSection } from '@core/store-design/store-design';
+import { SaButton } from '@shared/components';
 import { settingNumber, settingParagraphs, settingText } from './section-content';
 
 /** Una imagen de borde a borde con un velo y el texto en cualquiera de sus nueve posiciones. */
 @Component({
   selector: '__PREFIX__-store-image-banner-section',
+  imports: [SaButton],
   template: `
     <div class="store-image-banner" [attr.data-height]="text('height')" [attr.data-position]="text('contentPosition')">
       @if (text('imageUrl')) {
@@ -20,7 +22,7 @@ import { settingNumber, settingParagraphs, settingText } from './section-content
           <p class="store-body">{{ paragraph }}</p>
         }
         @if (text('buttonLabel') && text('buttonHref')) {
-          <a class="store-button is-light" [href]="text('buttonHref')">{{ text('buttonLabel') }}</a>
+          <sa-button styleClass="store-button is-light" [href]="text('buttonHref')" [label]="text('buttonLabel')" />
         }
       </div>
     </div>

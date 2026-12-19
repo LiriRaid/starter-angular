@@ -63,6 +63,13 @@ describe('SaSiteHeader', () => {
       ['Nosotros', '/nosotros', null],
     ]);
     expect(Array.from(element().querySelectorAll('.sa-site-header-action')).map((action) => action.getAttribute('aria-label'))).toEqual(['Buscar', 'Carrito (2)', 'Abrir menú']);
+    expect(element().querySelectorAll('.sa-site-header-actions sa-button .sa-site-header-action')).toHaveLength(3);
+    expect(element().querySelectorAll('.sa-site-header-nav sa-button a.sa-site-header-link')).toHaveLength(2);
+    expect(element().querySelector('header > a.sa-site-header-brand')).not.toBeNull();
+    const cart = query<HTMLButtonElement>('button[aria-label="Carrito (2)"]');
+    const badge = query<HTMLElement>('.sa-site-header-count');
+    expect(cart.contains(badge)).toBe(false);
+    expect(cart.closest('.sa-site-header-action-wrap')?.contains(badge)).toBe(true);
   });
 
   it('shows the name next to the logo, and a screen reader reads it once', async () => {

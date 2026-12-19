@@ -69,6 +69,19 @@ describe('StoreSections', () => {
     }
   });
 
+  it('uses reusable buttons for section links and product carousel controls', async () => {
+    const element = await render([
+      createSection('text', 'text'),
+      createSection('image-banner', 'banner'),
+      createSection('image-with-text', 'image-text'),
+      createSection('product-carousel', 'products'),
+    ], true);
+    for (const id of ['text', 'banner', 'image-text']) {
+      expect(element.querySelector(`[data-store-section="${id}"] sa-button a[href]`), id).not.toBeNull();
+    }
+    expect(element.querySelectorAll('[data-store-section="products"] sa-button.store-arrow button').length).toBe(2);
+  });
+
   it('forwards newsletter addresses for the host application to subscribe', async () => {
     const element = await render([createSection('newsletter', 'newsletter')], true);
     const input = element.querySelector<HTMLInputElement>('sa-input input');
@@ -82,6 +95,16 @@ describe('StoreSections', () => {
     button.click();
 
     expect(subscribe).toHaveBeenCalledWith('reader@example.com');
+  });
+
+  it('emits the featured section when the reusable add-to-cart button is pressed', async () => {
+    const section = createSection('featured-product', 'featured');
+    const element = await render([section], true);
+    const add = vi.spyOn(fixture.componentInstance.addToCart, 'emit');
+    const button = element.querySelector<HTMLButtonElement>('[data-store-section="featured"] sa-button button');
+    expect(button?.disabled).toBe(false);
+    button?.click();
+    expect(add).toHaveBeenCalledWith(section);
   });
 
   it('paints the page with the colours of the store, and a section whose colour left the palette like the page', async () => {
@@ -117,5 +140,30 @@ describe('StoreSections', () => {
     };
     expect(click(await render([away], false))).toBe(false);
     expect(navigate).toHaveBeenCalledTimes(1);
+  });
+
+  it('scrolls the home to the top when the brand is clicked on home', async () => {
+    const scroll = vi.spyOn(window, 'scrollTo').mockImplementation(() => undefined);
+    const element = await render([createSection('header', 'header')], false);
+    const brand = element.querySelector<HTMLAnchorElement>('.sa-site-header-brand');
+    expect(brand).not.toBeNull();
+    brand?.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));
+    expect(scroll).toHaveBeenCalledWith(expect.objectContaining({ top: 0 }));
+    scroll.mockRestore();
+  });
+
+  it('navigates to home and scrolls to the top when the brand is clicked on another route', async () => {
+    const router = TestBed.inject(Router);
+    const current = vi.spyOn(router, 'url', 'get').mockReturnValue('/tienda');
+    const navigate = vi.spyOn(router, 'navigateByUrl').mockResolvedValue(true);
+    const scroll = vi.spyOn(window, 'scrollTo').mockImplementation(() => undefined);
+    const element = await render([createSection('header', 'header')], false);
+    element.querySelector<HTMLAnchorElement>('.sa-site-header-brand')?.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));
+    await Promise.resolve();
+    expect(navigate).toHaveBeenCalledWith('/');
+    expect(scroll).toHaveBeenCalledWith(expect.objectContaining({ top: 0 }));
+    current.mockRestore();
+    navigate.mockRestore();
+    scroll.mockRestore();
   });
 });
