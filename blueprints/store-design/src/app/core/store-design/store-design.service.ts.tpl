@@ -1,7 +1,6 @@
 import { DOCUMENT, DestroyRef, Injectable, computed, inject, signal } from '@angular/core';
 import { DesignPreferencesService, type DesignDocumentPart } from '@core/design-preferences/design-preferences.service';
 import { StorePaletteService } from './store-palette.service';
-import { ThemeService } from '@core/theme/theme.service';
 import { MAX_SECTIONS, createSection, sanitizeStoreDesign, sectionType, isTemporaryImage, withoutTemporaryImages, type SectionItem, type SectionSettings, type SectionTypeId, type SizeRole, type StoreDesign, type StoreSection } from './store-design';
 import { followSystemMode, resolveStoreMode, switchModeInstantly, type SectionColors, type StoreColorRef, type StoreLook, type StoreMode, type StorePart, type StoreTheme } from './store-theme';
 
@@ -19,7 +18,6 @@ export class StoreDesignService implements DesignDocumentPart {
   readonly scope = 'store-appearance';
 
   private readonly storePalette = inject(StorePaletteService);
-  private readonly backofficeTheme = inject(ThemeService);
   private readonly document = inject(DOCUMENT);
   private readonly draft = signal<StoreDesign>(EMPTY);
   private readonly saved = signal<StoreDesign>(EMPTY);
@@ -33,7 +31,7 @@ export class StoreDesignService implements DesignDocumentPart {
   private readonly systemMode = signal<StoreMode>('light');
   readonly mode = computed<StoreMode>(() => this.chosenMode() ?? resolveStoreMode(this.theme().defaultMode, this.systemMode()));
   /** Con qué se pinta la vista previa: los colores elegidos, el modo que se mira y la paleta de ahora. */
-  readonly look = computed<StoreLook>(() => ({ theme: this.theme(), mode: this.mode(), palette: this.storePalette.colors(), backofficePalette: this.backofficeTheme.paletteColors(), defaultControlAccent: this.storePalette.offeredColors().primary[0]?.swatch }));
+  readonly look = computed<StoreLook>(() => ({ theme: this.theme(), mode: this.mode(), palette: this.storePalette.colors(), defaultControlAccent: this.storePalette.offeredColors().primary[0]?.swatch }));
   /** La portada llegó a su límite: no se agrega ni se duplica nada, para no perder la última sección. */
   readonly isFull = computed(() => this.sections().length >= MAX_SECTIONS);
   /** La sección abierta en su tarjeta; una a la vez. */
@@ -136,6 +134,7 @@ export class StoreDesignService implements DesignDocumentPart {
   }
 
   setTheme(patch: Partial<Pick<StoreTheme, 'defaultMode' | 'visitorSwitch'>>): void {
+    if ('defaultMode' in patch) this.chosenMode.set(null);
     this.writeTheme({ ...this.theme(), ...patch });
   }
 

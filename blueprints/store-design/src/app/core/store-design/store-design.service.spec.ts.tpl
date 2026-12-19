@@ -156,6 +156,11 @@ describe('StoreDesignService', () => {
     // The preview changes in one frame: the colour transitions stay at 0 s meanwhile.
     expect(document.documentElement.classList.contains('theme-switching')).toBe(true);
     expect(service.theme().defaultMode).toBe('dark');
+    service.setTheme({ defaultMode: 'light' });
+    expect(service.look().mode).toBe('light');
+    service.showMode('dark');
+    service.setTheme({ defaultMode: 'dark' });
+    expect(service.look().mode).toBe('dark');
   });
 
   it('shows the mode of this browser while the store follows the system', async () => {
@@ -165,6 +170,9 @@ describe('StoreDesignService', () => {
     expect(service.look().mode).toBe('dark');
     service.setTheme({ defaultMode: 'light' });
     expect(service.look().mode).toBe('light');
+    service.showMode('light');
+    service.setTheme({ defaultMode: 'system' });
+    expect(service.look().mode).toBe('dark');
     dark.mockRestore();
   });
 
