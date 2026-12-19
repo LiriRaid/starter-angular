@@ -1,4 +1,5 @@
-import { ChangeDetectionStrategy, Component, ViewEncapsulation, input } from '@angular/core';
+import { NgTemplateOutlet } from '@angular/common';
+import { ChangeDetectionStrategy, Component, TemplateRef, ViewEncapsulation, input } from '@angular/core';
 
 export type SaTimelineLayout = 'stacked' | 'alternating';
 
@@ -21,6 +22,7 @@ export interface SaTimelineItem {
 @Component({
   selector: 'sa-timeline',
   standalone: true,
+  imports: [NgTemplateOutlet],
   templateUrl: './sa-timeline.html',
   styleUrl: './sa-timeline.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -31,4 +33,6 @@ export class SaTimeline {
   readonly items = input<readonly SaTimelineItem[]>([]);
   readonly layout = input<SaTimelineLayout>('stacked');
   readonly ariaLabel = input<string | undefined>(undefined);
+  /** Plantilla opcional para personalizar la imagen de cada hito. */
+  readonly imageTemplate = input<TemplateRef<{ $implicit: SaTimelineItem; index: number }> | null>(null);
 }

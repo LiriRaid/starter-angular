@@ -1,5 +1,5 @@
 <ol class="sa-timeline" [class.sa-timeline-stacked]="layout() === 'stacked'" [class.sa-timeline-alternating]="layout() === 'alternating'" [attr.aria-label]="ariaLabel() ?? null">
-  @for (item of items(); track $index; let odd = $odd) {
+  @for (item of items(); track $index; let odd = $odd; let index = $index) {
     <li class="sa-timeline-item" [class.is-end]="odd">
       <span class="sa-timeline-dot" aria-hidden="true"></span>
       <div class="sa-timeline-content">
@@ -11,7 +11,11 @@
           <p class="sa-timeline-body">{{ item.body }}</p>
         }
         @if (item.imageUrl) {
-          <img class="sa-timeline-image" [src]="item.imageUrl" [alt]="item.imageAlt ?? ''" loading="lazy" />
+          @if (imageTemplate(); as image) {
+            <ng-container [ngTemplateOutlet]="image" [ngTemplateOutletContext]="{ $implicit: item, index: index }" />
+          } @else {
+            <img class="sa-timeline-image" [src]="item.imageUrl" [alt]="item.imageAlt ?? ''" loading="lazy" />
+          }
         }
       </div>
     </li>

@@ -1,14 +1,15 @@
-import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
 
-import type { StoreSection } from '@core/store-design/store-design';
+import type { ImageFocus, StoreSection } from '@core/store-design/store-design';
 import { SaButton } from '@shared/components';
-import { sectionProducts, settingNumber, settingText } from './section-content';
+import { sectionProducts, settingItems, settingNumber, settingText } from './section-content';
 import { StripScroller } from './strip-scroller';
+import { StoreImageFraming } from './store-image-framing';
 
 /** Una fila de productos que se recorre de lado con dos flechas; se ven cuatro, dos en un ancho de móvil. */
 @Component({
   selector: '__PREFIX__-store-product-carousel-section',
-  imports: [SaButton, StripScroller],
+  imports: [SaButton, StripScroller, StoreImageFraming],
   template: `
     <div class="store-row">
       <h2 class="store-title">{{ text('heading') }}</h2>
@@ -18,9 +19,9 @@ import { StripScroller } from './strip-scroller';
     </div>
     <div class="store-strip-box">
       <div class="store-strip" saStripScroller #row="saStripScroller">
-        @for (product of products(); track $index) {
+        @for (product of products(); track $index; let index = $index) {
           <div class="store-product">
-            <img [src]="product.image" alt="" />
+            <img storeImageFraming [section]="section()" [image]="productImage(index)" [frameKey]="'product:' + index" [preview]="preview()" [device]="device()" (framingChange)="framingChange.emit($event)" [src]="product.image" alt="" />
             <span class="store-product-name">{{ product.name }}</span>
             <span class="store-product-price">{{ product.price }}</span>
           </div>
@@ -102,6 +103,10 @@ import { StripScroller } from './strip-scroller';
 })
 export class StoreProductCarouselSection {
   readonly section = input.required<StoreSection>();
+  readonly preview = input(false);
+  readonly device = input<'desktop' | 'mobile'>('desktop');
+  readonly framingChange = output<{ readonly image: string; readonly focus: ImageFocus }>();
+  protected productImage(index: number): string { return settingItems(this.section(), 'products')[index]?.['imageUrl'] ?? ''; }
 
   protected readonly products = computed(() => sectionProducts(this.section(), settingNumber(this.section(), 'limit', 0)));
 

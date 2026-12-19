@@ -26,6 +26,40 @@ describe('StoreSections', () => {
       (node) => node.dataset['storeSection'],
     );
 
+  it('emits independent framing keys for two appearances of the same gallery image', async () => {
+    const section = createSection('gallery', 'gallery');
+    const original = section.settings['images'] as readonly Record<string, string>[];
+    const images: readonly Record<string, string>[] = original.slice(0, 2).map((item) => ({ ...item, imageUrl: '/same.jpg' }));
+    const element = await render([{ ...section, settings: { ...section.settings, images } }], true);
+    const photos = element.querySelectorAll<HTMLElement>('[data-store-section="gallery"] img');
+    const emit = vi.spyOn(fixture.componentInstance.imageFramingChange, 'emit');
+    photos[0]?.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true, cancelable: true }));
+    photos[1]?.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowLeft', bubbles: true, cancelable: true }));
+    expect(emit).toHaveBeenNthCalledWith(1, expect.objectContaining({ image: `item:images:${images[0]?.['__frameId']}:imageUrl` }));
+    expect(emit).toHaveBeenNthCalledWith(2, expect.objectContaining({ image: `item:images:${images[1]?.['__frameId']}:imageUrl` }));
+  });
+
+  it.each(['catalog', 'product-carousel'] as const)('frames a product image in %s', async (type) => {
+    const section = createSection(type, type);
+    const settings = { ...section.settings, products: [{ imageUrl: '/product.jpg', name: 'A', price: '1' }] };
+    const element = await render([{ ...section, settings }], true);
+    const image = element.querySelector<HTMLElement>(`[data-store-section="${type}"] .store-product img`);
+    const emit = vi.spyOn(fixture.componentInstance.imageFramingChange, 'emit');
+    image?.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true, cancelable: true }));
+    expect(emit).toHaveBeenCalledWith(expect.objectContaining({ sectionId: type, image: 'product:0', focus: { x: 51, y: 50 } }));
+  });
+
+  it('frames timeline images without changing the timeline content', async () => {
+    const section = createSection('timeline', 'timeline');
+    const original = section.settings['items'] as readonly Record<string, string>[];
+    const items: readonly Record<string, string>[] = original.map((item) => ({ ...item, imageUrl: '/timeline.jpg' }));
+    const element = await render([{ ...section, settings: { ...section.settings, items } }], true);
+    const image = element.querySelector<HTMLElement>('[data-store-section="timeline"] .sa-timeline-image');
+    const emit = vi.spyOn(fixture.componentInstance.imageFramingChange, 'emit');
+    image?.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true, cancelable: true }));
+    expect(emit).toHaveBeenCalledWith(expect.objectContaining({ image: `item:items:${items[0]?.['__frameId']}:imageUrl`, focus: { x: 51, y: 50 } }));
+  });
+
   it('draws the visible sections in their order, each one with its own piece', async () => {
     const hidden = { ...createSection('gallery', 'g'), visible: false };
     const element = await render([
@@ -81,6 +115,17 @@ describe('StoreSections', () => {
     const image = element.querySelector<HTMLElement>('.store-image-banner img');
     expect(image?.style.getPropertyValue('--frame-desktop')).toBe('20% 80%');
     expect(image?.style.getPropertyValue('--frame-mobile')).toBe('75% 10%');
+  });
+
+  it.each(['image-with-text', 'split-banner', 'featured-product'] as const)('supports keyboard framing in %s', async (type) => {
+    const initial = createSection(type, type);
+    const section = { ...initial, settings: { ...initial.settings, imageUrl: '/test-image.jpg' } };
+    const element = await render([section], true);
+    const image = element.querySelector<HTMLElement>(`[data-store-section="${type}"] img`);
+    if (!image) throw new Error('The image was not rendered.');
+    const emit = vi.spyOn(fixture.componentInstance.imageFramingChange, 'emit');
+    image.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true, cancelable: true }));
+    expect(emit).toHaveBeenCalledWith(expect.objectContaining({ sectionId: type, device: 'desktop', focus: { x: 51, y: 50 } }));
   });
 
   it('draws one piece for every type of the contract', async () => {

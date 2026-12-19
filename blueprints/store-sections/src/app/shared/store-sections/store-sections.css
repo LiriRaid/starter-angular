@@ -297,3 +297,10 @@
     width: 100%;
   }
 }
+.store-sections img[storeImageFraming] { object-position: var(--frame-desktop, 50% 50%); }
+.store-sections img[storeImageFraming].is-framing { cursor: grab; }
+.store-sections img[storeImageFraming].is-framing:active { cursor: grabbing; }
+.store-sections img[storeImageFraming].is-framing:focus-visible { outline: 2px solid var(--sa-primary-color); outline-offset: 2px; }
+@container store-section (width < 36rem) {
+  .store-sections img[storeImageFraming] { object-position: var(--frame-mobile, 50% 50%); }
+}

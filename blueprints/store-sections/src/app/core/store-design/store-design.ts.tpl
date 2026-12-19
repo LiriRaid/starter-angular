@@ -59,6 +59,11 @@ export type SectionSizes = Readonly<Partial<Record<SizeRole, string>>>;
 export interface ImageFocus { readonly x: number; readonly y: number }
 export type ImageFraming = Readonly<Record<string, Readonly<Partial<Record<'desktop' | 'mobile', ImageFocus>>>>>;
 
+/** La identidad pertenece al elemento, no a su URL ni a su posición en la lista. */
+export function itemFramingKey(field: string, item: SectionItem, imageKey: string): string {
+  return `item:${field}:${item['__frameId']}:${imageKey}`;
+}
+
 export interface StoreSection {
   readonly id: string;
   readonly type: SectionTypeId;
@@ -554,7 +559,7 @@ export const sectionType = (id: string): SectionType | undefined => TYPES.get(id
 export function createSection(type: SectionTypeId, id: string): StoreSection {
   const definition = TYPES.get(type);
   if (!definition) throw new Error(`Unknown section type "${type}".`);
-  return { id, type, visible: true, settings: definition.defaults() };
+  return sanitizeSection({ id, type, visible: true, settings: definition.defaults() })!;
 }
 
 /** Lo que se lee de una sección en su tarjeta: su título, o el nombre de su tipo. */
@@ -616,12 +621,27 @@ function fieldValue(field: SectionField, value: unknown, fallback: SettingValue 
       return typeof value === 'number' && Number.isFinite(value) ? Math.min(field.max, Math.max(field.min, Math.round(value))) : fallback;
     case 'items': {
       const source = Array.isArray(value) ? value : Array.isArray(fallback) ? fallback : [];
+      const withImages = field.key !== 'slides' && field.fields.some((itemField) => itemField.kind === 'image');
+      const claimed = new Set<string>();
       const items = source.slice(0, field.max).map((item: unknown) => {
         const stored = (typeof item === 'object' && item !== null ? item : {}) as Record<string, unknown>;
-        return Object.fromEntries(field.fields.map((itemField) => [itemField.key, itemValue(itemField, stored[itemField.key])]));
+        const clean = Object.fromEntries(field.fields.map((itemField) => [itemField.key, itemValue(itemField, stored[itemField.key])]));
+        const id = stored['__frameId'];
+        if (withImages && typeof id === 'string' && /^[A-Za-z0-9_-]{1,40}$/.test(id) && !claimed.has(id)) {
+          clean['__frameId'] = id;
+          claimed.add(id);
+        }
+        return clean;
       });
       const blank = Object.fromEntries(field.fields.map((itemField) => [itemField.key, '']));
-      while (items.length < field.min) items.push(blank);
+      while (items.length < field.min) items.push({ ...blank });
+      if (withImages) for (const item of items) {
+        if (item['__frameId']) continue;
+        let index = 0;
+        while (claimed.has(`f${index}`)) index++;
+        item['__frameId'] = `f${index}`;
+        claimed.add(item['__frameId']);
+      }
       return items;
     }
     case 'products': {
@@ -639,19 +659,28 @@ function fieldValue(field: SectionField, value: unknown, fallback: SettingValue 
 function sanitizeFraming(stored: unknown, settings: SectionSettings, definition: SectionType): ImageFraming | undefined {
   if (typeof stored !== 'object' || stored === null || Array.isArray(stored)) return undefined;
   const imageValues = new Set<string>();
+  const itemKeys = new Set<string>();
   for (const field of definition.fields) {
     const value = settings[field.key];
     if (field.kind === 'image' && typeof value === 'string') imageValues.add(value);
     else if (field.kind === 'items' && Array.isArray(value)) {
       const imageKeys = field.fields.filter((itemField) => itemField.kind === 'image').map((itemField) => itemField.key);
-      for (const item of value) for (const key of imageKeys) if (typeof item[key] === 'string') imageValues.add(item[key]);
+      for (const item of value) for (const key of imageKeys) if (typeof item[key] === 'string' && safeImage(item[key])) {
+        imageValues.add(item[key]);
+        if (item['__frameId']) itemKeys.add(itemFramingKey(field.key, item, key));
+      }
     } else if (field.kind === 'products' && Array.isArray(value)) {
-      for (const item of value) if (typeof item['imageUrl'] === 'string') imageValues.add(item['imageUrl']);
+      value.forEach((item, index) => {
+        if (typeof item['imageUrl'] === 'string' && safeImage(item['imageUrl'])) {
+          imageValues.add(item['imageUrl']);
+          itemKeys.add(`product:${index}`);
+        }
+      });
     }
   }
   const result: Record<string, Partial<Record<'desktop' | 'mobile', ImageFocus>>> = {};
   for (const [url, value] of Object.entries(stored).slice(0, 24)) {
-    if (!imageValues.has(url) || !safeImage(url) || typeof value !== 'object' || value === null || Array.isArray(value)) continue;
+    if ((!itemKeys.has(url) && (!imageValues.has(url) || !safeImage(url))) || typeof value !== 'object' || value === null || Array.isArray(value)) continue;
     const entry = value as Record<string, unknown>;
     const modes: Partial<Record<'desktop' | 'mobile', ImageFocus>> = {};
     for (const mode of ['desktop', 'mobile'] as const) {
@@ -714,16 +743,31 @@ export function sectionSizeVariables(section: Pick<StoreSection, 'type' | 'sizes
  */
 export function withoutTemporaryImages(design: StoreDesign, replaced: ReadonlyMap<string, string>): StoreDesign {
   const clean = <T>(value: T): T | string => (isTemporaryImage(value) ? (replaced.get(String(value)) ?? '') : value);
-  const sections = design.sections.map((section) => ({
+  const sections = design.sections.map((section) => {
+    const temporaryKeys = new Set<string>();
+    for (const field of sectionType(section.type)?.fields ?? []) {
+      const value = section.settings[field.key];
+      if (!Array.isArray(value)) continue;
+      if (field.kind === 'items') {
+        const images = field.fields.filter((item) => item.kind === 'image');
+        for (const item of value) for (const image of images) {
+          if (item['__frameId'] && isTemporaryImage(item[image.key])) temporaryKeys.add(itemFramingKey(field.key, item, image.key));
+        }
+      } else if (field.kind === 'products') {
+        value.forEach((item, index) => { if (isTemporaryImage(item['imageUrl'])) temporaryKeys.add(`product:${index}`); });
+      }
+    }
+    return {
     ...section,
-    ...(section.framing ? { framing: Object.fromEntries(Object.entries(section.framing).filter(([url]) => !isTemporaryImage(url))) } : {}),
+    ...(section.framing ? { framing: Object.fromEntries(Object.entries(section.framing).filter(([url]) => !isTemporaryImage(url) && !temporaryKeys.has(url))) } : {}),
     settings: Object.fromEntries(
       Object.entries(section.settings).map(([key, value]) => [
         key,
         Array.isArray(value) ? (value as readonly SectionItem[]).map((item) => Object.fromEntries(Object.entries(item).map(([itemKey, text]) => [itemKey, clean(text)]))) : clean(value),
       ]),
     ),
-  }));
+    };
+  });
   return { ...design, sections };
 }
 

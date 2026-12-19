@@ -1,13 +1,14 @@
-import { ChangeDetectionStrategy, Component, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
 
-import type { StoreSection } from '@core/store-design/store-design';
+import { itemFramingKey, type ImageFocus, type StoreSection } from '@core/store-design/store-design';
 import { SaButton } from '@shared/components';
 import { settingItems, settingNumber, settingParagraphs, settingText } from './section-content';
+import { StoreImageFraming } from './store-image-framing';
 
 /** Columnas con imagen, título, texto y enlace, sueltas o en tarjetas; una debajo de otra en un ancho de móvil. */
 @Component({
   selector: '__PREFIX__-store-multicolumn-section',
-  imports: [SaButton],
+  imports: [SaButton, StoreImageFraming],
   template: `
     @if (text('heading')) {
       <h2 class="store-title">{{ text('heading') }}</h2>
@@ -19,7 +20,7 @@ import { settingItems, settingNumber, settingParagraphs, settingText } from './s
       @for (block of blocks(); track $index) {
         <div class="store-column" [class.is-card]="text('style') === 'card'">
           @if (block['imageUrl']) {
-            <img [src]="block['imageUrl']" alt="" />
+            <img storeImageFraming [section]="section()" [image]="block['imageUrl'] || ''" [frameKey]="frameKey('blocks', block, 'imageUrl')" [preview]="preview()" [device]="device()" (framingChange)="framingChange.emit($event)" [src]="block['imageUrl']" alt="" />
           }
           @if (block['title']) {
             <h3 class="store-column-title">{{ block['title'] }}</h3>
@@ -63,6 +64,10 @@ import { settingItems, settingNumber, settingParagraphs, settingText } from './s
 })
 export class StoreMulticolumnSection {
   readonly section = input.required<StoreSection>();
+  readonly preview = input(false);
+  readonly device = input<'desktop' | 'mobile'>('desktop');
+  readonly framingChange = output<{ readonly image: string; readonly focus: ImageFocus }>();
+  protected readonly frameKey = itemFramingKey;
 
   protected text(key: string): string {
     return settingText(this.section(), key);

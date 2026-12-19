@@ -3,6 +3,26 @@ import { MAX_SECTIONS, SECTION_GROUPS, SECTION_TYPES, SIZE_ROLES, STORE_DESIGN_V
 import { DEFAULT_STORE_THEME } from './store-theme';
 
 describe('store design contract', () => {
+  it('keeps separate framing identities when identical gallery images are reordered', () => {
+    const section = createSection('gallery', 'gallery');
+    const initial = sanitizeStoreDesign({ sections: [{ ...section, settings: { ...section.settings, images: [{ imageUrl: '/same.jpg', alt: 'A' }, { imageUrl: '/same.jpg', alt: 'B' }] } }] }).sections[0]!;
+    const images = initial.settings['images'] as readonly Record<string, string>[];
+    expect(images[0]?.['__frameId']).toBeTruthy();
+    expect(images[0]?.['__frameId']).not.toBe(images[1]?.['__frameId']);
+    const key = `item:images:${images[0]!['__frameId']}:imageUrl`;
+    const saved = sanitizeStoreDesign({ sections: [{ ...initial, settings: { ...initial.settings, images: [images[1], images[0]] }, framing: { [key]: { desktop: { x: 25, y: 70 } } } }] }).sections[0]!;
+    expect((saved.settings['images'] as readonly Record<string, string>[])[1]?.['__frameId']).toBe(images[0]?.['__frameId']);
+    expect(saved.framing?.[key]?.desktop).toEqual({ x: 25, y: 70 });
+  });
+  it('does not save framing for a temporary gallery image', () => {
+    const section = createSection('gallery', 'gallery');
+    const source = (section.settings['images'] as readonly Record<string, string>[])[0]!;
+    const key = `item:images:${source['__frameId']}:imageUrl`;
+    const imageUrl = 'blob:http://localhost/temp';
+    const design = sanitizeStoreDesign({ sections: [{ ...section, settings: { ...section.settings, images: [{ ...source, imageUrl }] }, framing: { [key]: { desktop: { x: 25, y: 70 } } } }] });
+    const saved = withoutTemporaryImages(design, new Map([[imageUrl, '/previous.jpg']]));
+    expect(saved.sections[0]?.framing?.[key]).toBeUndefined();
+  });
   it('has a closed registry of section types, each with a label, an icon and its fields', () => {
     expect(SECTION_TYPES.map((type) => type.id)).toEqual([
       'header',
@@ -214,8 +234,8 @@ describe('store design contract', () => {
       ],
     });
     const items = design.sections[0]?.settings['items'] as readonly Record<string, string>[];
-    expect(items[0]).toEqual({ imageUrl: '', heading: 'A', href: '' });
-    expect(items[1]).toEqual({ imageUrl: 'https://cdn.example/b.webp', heading: 'B', href: '/coleccion/b' });
+    expect(items[0]).toEqual({ imageUrl: '', heading: 'A', href: '', __frameId: 'f0' });
+    expect(items[1]).toEqual({ imageUrl: 'https://cdn.example/b.webp', heading: 'B', href: '/coleccion/b', __frameId: 'f1' });
   });
 
   it('keeps the number of items of a list between its limits', () => {
