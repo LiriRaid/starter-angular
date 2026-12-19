@@ -9,6 +9,7 @@
 
   <div class="flex flex-col gap-4" data-theme-settings-container>
     <div class="flex flex-col gap-4" data-backoffice-palette-group>
+      <h3 class="text-caption-1-bold text-(--app-text-color)">Paleta de colores para Backoffice</h3>
       <section class="flex flex-col gap-2">
         <div class="flex items-center justify-between gap-3">
           <span class="text-caption-1-semibold text-(--app-text-color)">Color principal</span>

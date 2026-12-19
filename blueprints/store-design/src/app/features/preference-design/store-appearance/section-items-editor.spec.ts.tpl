@@ -106,7 +106,7 @@ describe('the items of a section', () => {
     await fixture.whenStable();
     const [background] = fixture.debugElement.queryAll(By.directive(StoreColorSelect)).map((node) => node.componentInstance as StoreColorSelect);
     expect(background?.options()[0]?.label).toBe('El de la tienda');
-    expect(background?.options().some((option) => option.label.startsWith('El del backoffice'))).toBe(true);
+    expect(background?.options().some((option) => option.value.startsWith('backoffice:'))).toBe(false);
     background?.choose('surface:slate');
     expect(design.sections()[0]?.colors).toEqual({ background: 'surface:slate' });
     fixture.componentRef.setInput('section', design.sections()[0]);
@@ -118,6 +118,24 @@ describe('the items of a section', () => {
     expect(design.look().palette.surface.some((color) => color.key === 'slate')).toBe(true);
     background?.choose('auto');
     expect(design.sections()[0]?.colors).toBeUndefined();
+  });
+
+  it('offers only ecommerce surfaces for background and border, and primaries for principal and text', async () => {
+    await setUp();
+    const fixture = TestBed.createComponent(SectionFields);
+    fixture.componentRef.setInput('section', createSection('catalog', 'catalog'));
+    await fixture.whenStable();
+    const controls = fixture.debugElement.queryAll(By.directive(StoreColorSelect)).map((node) => node.componentInstance as StoreColorSelect);
+    expect(controls).toHaveLength(4);
+    for (const index of [0, 3]) {
+      expect(controls[index]?.options().some((option) => option.value.startsWith('primary:') || option.value.startsWith('backoffice:primary:'))).toBe(false);
+      expect(controls[index]?.options().some((option) => option.value.startsWith('surface:') || option.value.startsWith('backoffice:surface:'))).toBe(true);
+    }
+    for (const index of [1, 2]) {
+      expect(controls[index]?.options().some((option) => option.value.startsWith('surface:') || option.value.startsWith('backoffice:surface:'))).toBe(false);
+      expect(controls[index]?.options().some((option) => option.value.startsWith('primary:') || option.value.startsWith('backoffice:primary:'))).toBe(true);
+    }
+    fixture.destroy();
   });
 
   describe('SectionItemsEditor', () => {

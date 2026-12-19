@@ -11,11 +11,11 @@ export type StoreMode = 'light' | 'dark';
 export type StoreModeChoice = StoreMode | 'system';
 export type StorePart = 'primary' | 'background' | 'header' | 'sections';
 /** Dónde va un color: una parte de la tienda o el texto de una sección. */
-export type StorePlace = StorePart | 'text';
+export type StorePlace = StorePart | 'text' | 'border';
 /** Un color de la paleta: su grupo y su clave, `surface:marfil`. */
 export type StoreColorRef = `${PaletteGroup}:${string}` | `backoffice:${PaletteGroup}:${string}`;
 export type StoreColors = Readonly<Partial<Record<StorePart, StoreColorRef>>>;
-export type SectionColors = Readonly<Partial<Record<'background' | 'primary' | 'text', StoreColorRef>>>;
+export type SectionColors = Readonly<Partial<Record<'background' | 'primary' | 'text' | 'border', StoreColorRef>>>;
 
 export interface StoreTheme {
   /** El modo con el que abre la tienda. */
@@ -62,7 +62,7 @@ export function sanitizeStoreTheme(stored: unknown): StoreTheme {
 
 /** Los colores propios de una sección, o ninguno. */
 export function sanitizeSectionColors(stored: unknown): SectionColors | undefined {
-  const colors = refs(stored, ['background', 'primary', 'text']);
+  const colors = refs(stored, ['background', 'primary', 'text', 'border']);
   return Object.keys(colors).length > 0 ? colors : undefined;
 }
 
@@ -81,7 +81,7 @@ export function resolveStoreColor(ref: StoreColorRef | undefined, { mode, palett
   const key = parts[isBackoffice ? 2 : 1];
   const colors = isBackoffice ? backofficePalette : palette;
   const color = colors?.[group]?.find((candidate) => candidate.key === key);
-  if (!color || group === 'primary' || color.custom || place === 'primary') return color?.swatch;
+  if (!color || group === 'primary' || color.custom || place === 'primary' || place === 'border') return color?.swatch;
   const shade = place === 'sections' ? 'section' : place === 'text' ? 'text' : 'page';
   return color.palette[SURFACE_SHADES[mode][shade]] ?? color.swatch;
 }
@@ -134,14 +134,14 @@ function withText(tones: Tones, text: string | undefined): Tones {
   return { ...tones, text, muted: softened(text, tones.bg, 0.78), subtle: softened(text, tones.bg, 0.6) };
 }
 
-function variables(tones: Tones, chosen: string | undefined, defaultControlAccent?: string): Record<string, string> {
+function variables(tones: Tones, chosen: string | undefined, defaultControlAccent?: string, border?: string): Record<string, string> {
   const primary = chosen && contrastRatio(chosen, tones.bg) >= VISIBLE ? chosen : tones.text;
   return {
     '--store-bg': tones.bg,
     '--store-text': tones.text,
     '--store-muted': tones.muted,
     '--store-subtle': tones.subtle,
-    '--store-border': tones.border,
+    '--store-border': border ?? tones.border,
     '--store-card': tones.card,
     '--store-soft': tones.soft,
     '--store-primary': primary,
@@ -167,10 +167,20 @@ export function storeVariables(look: StoreLook): Record<string, string> {
 export function sectionVariables(look: StoreLook, section: { readonly type: string; readonly colors?: SectionColors }): { readonly filled: boolean; readonly variables: Record<string, string> } {
   const colors = look.theme[look.mode];
   const part = section.type === 'header' ? 'header' : 'sections';
-  const background = resolveStoreColor(section.colors?.background, look, part) ?? resolveStoreColor(colors[part], look, part);
-  const primary = resolveStoreColor(section.colors?.primary, look, 'primary') ?? resolveStoreColor(colors.primary, look, 'primary');
-  const tones = withText(background ? tonesOn(background) : pageTones(look), resolveStoreColor(section.colors?.text, look, 'text'));
-  return { filled: background !== undefined, variables: variables(tones, primary, look.defaultControlAccent) };
+  const background = sectionRoleColor(section.colors?.background, 'surface', look, part) ?? sectionRoleColor(colors[part], 'surface', look, part);
+  const primary = sectionRoleColor(section.colors?.primary, 'primary', look, 'primary') ?? sectionRoleColor(colors.primary, 'primary', look, 'primary');
+  const tones = withText(background ? tonesOn(background) : pageTones(look), sectionRoleColor(section.colors?.text, 'primary', look, 'text'));
+  const border = sectionRoleColor(section.colors?.border, 'surface', look, 'border');
+  return { filled: background !== undefined, variables: variables(tones, primary, look.defaultControlAccent, border) };
+}
+
+/** Un valor guardado con el grupo antiguo no se elimina, pero no se aplica al rol equivocado. */
+function sectionRoleColor(ref: StoreColorRef | undefined, expected: PaletteGroup, look: StoreLook, place: StorePlace): string | undefined {
+  if (!ref) return undefined;
+  const parts = ref.split(':');
+  if (parts[0] === 'backoffice') return undefined;
+  const group = parts[0];
+  return group === expected ? resolveStoreColor(ref, look, place) : undefined;
 }
 
 /** El modo que se ve con lo que eligió la tienda: el fijo o, con `system`, el del navegador. */

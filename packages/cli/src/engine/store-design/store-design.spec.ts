@@ -38,6 +38,21 @@ describe('store design profile (ADR-0030)', () => {
     for (const file of storeDesignProfile.requiredFiles) {
       await expect(read(file), file).resolves.toBeTypeOf('string');
     }
+    expect(storeDesignProfile.requiredFiles).toContain(
+      `${PAGE}/store-appearance/store-products-editor.ts`,
+    );
+    expect(storeDesignProfile.requiredFiles).toContain(
+      `${PAGE}/store-appearance/store-products-editor.html`,
+    );
+    expect(storeDesignProfile.requiredFiles).toContain(
+      `${PAGE}/store-appearance/store-products-editor.spec.ts`,
+    );
+    expect(await read(`${PAGE}/store-appearance/store-products-editor.ts`)).toContain(
+      "selector: 'shop-store-products-editor'",
+    );
+    expect(await read(`${PAGE}/store-appearance/section-fields.html`)).toContain(
+      '<shop-store-products-editor',
+    );
     expect(await read(`${PAGE}/tabs/store-appearance-tab.ts`)).toContain(
       "selector: 'shop-store-appearance-tab'",
     );
@@ -63,6 +78,8 @@ describe('store design profile (ADR-0030)', () => {
     const theme = await read('src/app/features/preference-design/tabs/theme-tab.html');
     expect(theme).toContain('data-theme-settings-container');
     expect(theme).toContain('data-backoffice-palette-group');
+    expect(theme).toContain('Paleta de colores para Backoffice');
+    expect(theme).toContain('<shop-store-palette-editor />');
     expect(theme).toContain(
       '<sa-divider class="!my-0 !px-0" data-store-palette-divider />\n    <shop-store-palette-editor />',
     );

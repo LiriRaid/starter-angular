@@ -94,7 +94,8 @@ export type SectionField =
       readonly min: number;
       readonly max: number;
       readonly fields: readonly ItemField[];
-    };
+    }
+  | { readonly kind: 'products'; readonly key: string; readonly label: string; readonly max: number };
 
 /** Un campo de lista: diapositivas, imágenes, columnas, hitos. */
 export type ItemsField = Extract<SectionField, { kind: 'items' }>;
@@ -464,10 +465,11 @@ export const SECTION_TYPES: readonly SectionType[] = [
       { kind: 'text', key: 'heading', label: 'Título' },
       { kind: 'select', key: 'source', label: 'Productos', options: PRODUCT_SOURCES },
       { kind: 'number', key: 'limit', label: 'Cantidad', min: 1, max: 24 },
+      { kind: 'products', key: 'products', label: 'Productos', max: 24 },
       { kind: 'text', key: 'buttonLabel', label: 'Texto del botón' },
       { kind: 'link', key: 'buttonHref', label: 'Enlace del botón' },
     ],
-    defaults: () => ({ heading: 'Más vendidos', source: 'featured', limit: 8, buttonLabel: 'Ver todo', buttonHref: '/tienda' }),
+    defaults: () => ({ heading: 'Más vendidos', source: 'featured', limit: 8, products: [], buttonLabel: 'Ver todo', buttonHref: '/tienda' }),
     sizes: TITLE_TEXT,
   },
   {
@@ -480,10 +482,11 @@ export const SECTION_TYPES: readonly SectionType[] = [
       { kind: 'text', key: 'heading', label: 'Título' },
       { kind: 'select', key: 'source', label: 'Productos', options: PRODUCT_SOURCES },
       { kind: 'number', key: 'limit', label: 'Cantidad', min: 2, max: 24 },
+      { kind: 'products', key: 'products', label: 'Productos', max: 24 },
       { kind: 'text', key: 'buttonLabel', label: 'Texto del botón' },
       { kind: 'link', key: 'buttonHref', label: 'Enlace del botón' },
     ],
-    defaults: () => ({ heading: 'Novedades', source: 'new', limit: 8, buttonLabel: 'Ver todo', buttonHref: '/tienda' }),
+    defaults: () => ({ heading: 'Novedades', source: 'new', limit: 8, products: [], buttonLabel: 'Ver todo', buttonHref: '/tienda' }),
     sizes: TITLE_TEXT,
   },
   {
@@ -614,6 +617,14 @@ function fieldValue(field: SectionField, value: unknown, fallback: SettingValue 
       const blank = Object.fromEntries(field.fields.map((itemField) => [itemField.key, '']));
       while (items.length < field.min) items.push(blank);
       return items;
+    }
+    case 'products': {
+      const source = Array.isArray(value) ? value : Array.isArray(fallback) ? fallback : [];
+      return source.slice(0, field.max).map((product: unknown) => {
+        const stored = (typeof product === 'object' && product !== null ? product : {}) as Record<string, unknown>;
+        const price = stored['price'] === '' ? '' : typeof stored['price'] === 'string' && /^\d{1,8}(?:\.\d{1,2})?$/.test(stored['price']) ? stored['price'] : '0.00';
+        return { name: text(stored['name'], MAX_TEXT) ?? '', price };
+      });
     }
   }
 }

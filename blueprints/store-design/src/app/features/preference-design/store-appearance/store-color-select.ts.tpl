@@ -25,6 +25,8 @@ export class StoreColorSelect {
   readonly inputId = input.required<string>();
   readonly label = input.required<string>();
   readonly place = input.required<StorePlace>();
+  /** Los selectores de secciones solo ofrecen la paleta propia de Ecommerce; el tema conserva la opción actual del Backoffice. */
+  readonly paletteSource = input<'all' | 'ecommerce'>('all');
   readonly value = input<StoreColorRef | undefined>(undefined);
   /** Cómo se llama no elegir ninguno. */
   readonly autoLabel = input('El de la tienda');
@@ -37,6 +39,7 @@ export class StoreColorSelect {
    */
   readonly options = computed(() => {
     const look = this.design.look();
+    const groupForPlace: PaletteGroup = this.place() === 'primary' || this.place() === 'text' ? 'primary' : 'surface';
     const enabled: Record<PaletteGroup, ReadonlySet<string>> = { primary: new Set(this.storePalette.colors().primary.filter((color) => this.storePalette.isEnabled('primary', color.key)).map((color) => color.key)), surface: new Set(this.storePalette.colors().surface.filter((color) => this.storePalette.isEnabled('surface', color.key)).map((color) => color.key)) };
     const group = (id: PaletteGroup, suffix: string) =>
       look.palette[id].flatMap((color) => {
@@ -46,6 +49,10 @@ export class StoreColorSelect {
         const label = color.custom ? color.label : `${color.label} · ${suffix}`;
         return [{ label: on ? label : `${label} (apagado)`, value: value as string, color: resolveStoreColor(value, look, this.place()) }];
       });
+    if (this.paletteSource() === 'ecommerce') {
+      const choices = group(groupForPlace, groupForPlace === 'primary' ? 'principal' : 'superficie');
+      return [{ label: this.autoLabel(), value: AUTO, color: undefined }, ...choices];
+    }
     const primary = group('primary', 'principal');
     const surface = group('surface', 'superficie');
     const backofficeGroup: PaletteGroup = this.place() === 'primary' ? 'primary' : 'surface';
@@ -53,7 +60,7 @@ export class StoreColorSelect {
     const backofficeColor = this.theme.paletteColors()[backofficeGroup].find((color) => color.key === backofficeKey);
     const backofficeValue = backofficeColor ? `backoffice:${backofficeGroup}:${backofficeColor.key}` as StoreColorRef : undefined;
     const backoffice = backofficeColor && backofficeValue ? [{ label: `El del backoffice · ${backofficeColor.label}`, value: backofficeValue, color: resolveStoreColor(backofficeValue, look, this.place()) }] : [];
-    return [{ label: this.autoLabel(), value: AUTO, color: undefined }, ...backoffice, ...(this.place() === 'primary' ? [...primary, ...surface] : [...surface, ...primary])];
+    return [{ label: this.autoLabel(), value: AUTO, color: undefined }, ...backoffice, ...(groupForPlace === 'primary' ? [...primary, ...surface] : [...surface, ...primary])];
   });
 
   /** Un color que se borró de la paleta se lee como lo que se pinta: el de fábrica. */

@@ -38,6 +38,7 @@ describe('ThemeTab', () => {
     const mode = container?.querySelector('[data-mode-group]');
 
     expect(container).not.toBeNull();
+    expect(backofficePalette?.textContent).toContain('Paleta de colores para Backoffice');
     expect(backofficePalette?.querySelectorAll('sa-divider')).toHaveLength(1);
     expect(container?.querySelectorAll(':scope > sa-divider').length).toBeGreaterThanOrEqual(1);
     expect(mode?.classList.contains('pt-4')).toBe(false);

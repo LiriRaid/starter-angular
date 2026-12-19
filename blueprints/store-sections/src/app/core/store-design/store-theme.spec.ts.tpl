@@ -27,7 +27,7 @@ describe('the theme of the store', () => {
     expect(sanitizeStoreTheme({ defaultMode: 'light' }).defaultMode).toBe('light');
     expect(sanitizeStoreTheme({ defaultMode: 'dark' }).defaultMode).toBe('dark');
     expect(sanitizeStoreTheme({ visitorSwitch: false }).visitorSwitch).toBe(false);
-    expect(sanitizeSectionColors({ background: 'surface:beige', primary: 'url(x)', text: 'primary:dorado' })).toEqual({ background: 'surface:beige', text: 'primary:dorado' });
+    expect(sanitizeSectionColors({ background: 'surface:beige', border: 'surface:negro', primary: 'url(x)', text: 'primary:dorado' })).toEqual({ background: 'surface:beige', border: 'surface:negro', text: 'primary:dorado' });
     expect(sanitizeSectionColors({})).toBeUndefined();
     expect(sanitizeSectionColors({ primary: 'backoffice:primary:angular' })).toEqual({ primary: 'backoffice:primary:angular' });
   });
@@ -51,8 +51,23 @@ describe('the theme of the store', () => {
     expect(storeVariables(brand)).toMatchObject({ '--store-bg': '#faf8f4', '--store-primary': '#d4b072' });
     expect(sectionVariables(brand, { type: 'header' })).toMatchObject({ filled: true, variables: { '--store-bg': '#141414', '--store-text': '#f5f1ea' } });
     expect(sectionVariables(brand, { type: 'text' }).variables['--store-bg']).toBe('#eee0cf');
-    const own = sectionVariables(brand, { type: 'text', colors: { background: 'surface:negro', primary: 'surface:beige' } });
-    expect(own.variables).toMatchObject({ '--store-bg': '#141414', '--store-primary': '#eee0cf' });
+    const own = sectionVariables(brand, { type: 'text', colors: { background: 'surface:negro', primary: 'primary:dorado', border: 'surface:beige' } });
+    expect(own.variables).toMatchObject({ '--store-bg': '#141414', '--store-primary': '#d4b072', '--store-border': '#eee0cf' });
+  });
+
+  it('does not apply a saved colour from the wrong group to a section role', () => {
+    const brand = look({ light: { primary: 'primary:dorado', background: 'surface:marfil' } });
+    const own = sectionVariables(brand, { type: 'text', colors: { background: 'primary:dorado', primary: 'surface:beige', text: 'surface:negro', border: 'primary:dorado' } });
+    const defaults = sectionVariables(brand, { type: 'text' }).variables;
+    expect(own.variables).toMatchObject({ '--store-bg': '#faf8f4', '--store-primary': '#d4b072', '--store-text': '#1f1d1a' });
+    expect(own.variables['--store-border']).toBe(defaults['--store-border']);
+  });
+
+  it('keeps a saved Backoffice palette choice out of the Ecommerce section', () => {
+    const brand = look({ light: { primary: 'primary:dorado', background: 'surface:marfil' } });
+    const own = sectionVariables(brand, { type: 'text', colors: { primary: 'backoffice:primary:angular', background: 'backoffice:surface:slate' } });
+    expect(own.variables['--store-bg']).toBe('#faf8f4');
+    expect(own.variables['--store-primary']).toBe('#d4b072');
   });
 
   it('chooses a readable badge foreground for both red and white primary colours', () => {
@@ -69,7 +84,7 @@ describe('the theme of the store', () => {
     expect(unconfigured['--store-control-accent']).toBe(palette.primary[0]?.swatch);
     const brand = look({ dark: { primary: 'primary:dorado' } }, 'dark');
     expect(storeVariables(brand)['--store-control-accent']).toBe('#d4b072');
-    expect(sectionVariables(brand, { type: 'newsletter', colors: { primary: 'surface:beige' } }).variables['--store-control-accent']).toBe('#eee0cf');
+    expect(sectionVariables(brand, { type: 'newsletter', colors: { primary: 'surface:beige' } }).variables['--store-control-accent']).toBe('#d4b072');
   });
 
   it('paints the texts of a section with its own text colour, softening the muted ones from it', () => {

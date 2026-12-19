@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, input } from '@angular/co
 
 import type { StoreSection } from '@core/store-design/store-design';
 import { SaButton } from '@shared/components';
-import { sampleProducts, settingNumber, settingText } from './section-content';
+import { sectionProducts, settingNumber, settingText } from './section-content';
 import { StripScroller } from './strip-scroller';
 
 /** Una fila de productos que se recorre de lado con dos flechas; se ven cuatro, dos en un ancho de móvil. */
@@ -103,7 +103,7 @@ import { StripScroller } from './strip-scroller';
 export class StoreProductCarouselSection {
   readonly section = input.required<StoreSection>();
 
-  protected readonly products = computed(() => sampleProducts(settingNumber(this.section(), 'limit', 0)));
+  protected readonly products = computed(() => sectionProducts(this.section(), settingNumber(this.section(), 'limit', 0)));
 
   protected text(key: string): string {
     return settingText(this.section(), key);

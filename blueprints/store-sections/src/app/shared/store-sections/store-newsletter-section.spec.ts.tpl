@@ -18,6 +18,9 @@ describe('StoreNewsletterSection', () => {
     expect(input?.type).toBe('email');
     expect(input?.autocomplete).toBe('email');
     expect(element.querySelector('label')?.textContent).not.toContain('*');
+    const styles = Array.from(document.querySelectorAll('style')).map((style) => style.textContent ?? '').join('\n');
+    expect(styles).toContain('--app-control-surface-border: var(--store-border)');
+    expect(styles).toContain('--app-control-focus-ring: color-mix(in srgb, var(--store-border) 60%, transparent)');
 
     const addresses: string[] = [];
     fixture.componentInstance.subscribe.subscribe((address) => addresses.push(address));

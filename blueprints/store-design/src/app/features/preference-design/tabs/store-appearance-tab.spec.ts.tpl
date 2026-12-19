@@ -147,9 +147,9 @@ describe('StoreAppearanceTab', () => {
 
     it('paints a section from edge to edge with its own colour, and the others stay on the page', async () => {
       await render([createSection('text', 'a'), createSection('text', 'b')]);
-      design.setSectionColor('a', 'background', 'primary:blue');
+      design.setSectionColor('a', 'background', 'surface:slate');
       await fixture.whenStable();
-      expect(variable('[data-store-section="a"]', '--store-bg')).toBe('#3b82f6');
+      expect(variable('[data-store-section="a"]', '--store-bg')).toBe('#f1f5f9');
       expect(element().querySelector('[data-store-section="a"]')?.classList).toContain('is-filled');
       expect(element().querySelector('[data-store-section="b"]')?.classList).not.toContain('is-filled');
     });
