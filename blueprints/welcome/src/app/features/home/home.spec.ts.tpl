@@ -19,6 +19,7 @@ describe('Home', () => {
 
   it('should show the project name', () => {
     expect(compiled.querySelector('h1')?.textContent).toContain('__PROJECT_NAME__');
+    expect(compiled.querySelector('.home')?.classList.contains('py-6')).toBe(false);
   });
 
   it('shows a card for each entry of the list', () => {
