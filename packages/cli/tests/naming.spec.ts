@@ -56,7 +56,7 @@ describe('the name of the project', () => {
   });
 
   it('is still 0.x: 1.0 waits for the author', () => {
-    expect(manifest.version).toBe('0.1.0');
+    expect(manifest.version).toBe('0.2.0');
   });
 
   it('installs `sa` and the full name `starter-angular`, and no other binary', () => {
