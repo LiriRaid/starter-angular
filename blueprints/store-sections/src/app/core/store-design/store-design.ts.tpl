@@ -233,6 +233,7 @@ export const SECTION_TYPES: readonly SectionType[] = [
       brand: 'Tu tienda',
       logoUrl: '',
       links: [
+        { label: 'Inicio', href: '/' },
         { label: 'Novedades', href: '/novedades' },
         { label: 'Tienda', href: '/tienda' },
         { label: 'Nosotros', href: '/nosotros' },

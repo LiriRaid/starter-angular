@@ -61,7 +61,7 @@ type NewsletterButtonSize = (typeof BUTTON_SIZE_VALUES)[number];
       --app-control-surface-border: var(--store-border);
       --app-control-surface-text: var(--store-text);
       --app-placeholder-color: var(--store-subtle);
-      --app-control-focus-ring: var(--store-primary);
+      --app-control-focus-ring: color-mix(in srgb, var(--store-control-accent) 60%, transparent);
     }
 
     .store-newsletter-form sa-button {

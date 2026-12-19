@@ -76,6 +76,8 @@ export class SaButton {
   readonly target = input<string | null | undefined>(null);
   readonly rel = input<string | null | undefined>(null);
   readonly ariaLabel = input<string | null>(null);
+  readonly ariaKeyShortcuts = input<string | null>(null);
+  readonly ariaCurrent = input<string | null>(null);
   readonly ariaControls = input<string | null>(null);
   readonly ariaExpanded = input<boolean | string | null>(null);
   /** Para botones de alternar (negrita, "Responder"/"Nota interna"): anuncia el estado a lectores de pantalla. `null` no emite el atributo. */

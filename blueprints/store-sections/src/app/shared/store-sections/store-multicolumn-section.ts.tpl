@@ -1,13 +1,13 @@
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 
 import type { StoreSection } from '@core/store-design/store-design';
-import { SaIcon } from '@shared/components';
+import { SaButton } from '@shared/components';
 import { settingItems, settingNumber, settingParagraphs, settingText } from './section-content';
 
 /** Columnas con imagen, título, texto y enlace, sueltas o en tarjetas; una debajo de otra en un ancho de móvil. */
 @Component({
   selector: '__PREFIX__-store-multicolumn-section',
-  imports: [SaIcon],
+  imports: [SaButton],
   template: `
     @if (text('heading')) {
       <h2 class="store-title">{{ text('heading') }}</h2>
@@ -28,7 +28,7 @@ import { settingItems, settingNumber, settingParagraphs, settingText } from './s
             <p class="store-body">{{ block['body'] }}</p>
           }
           @if (block['href']) {
-            <a class="store-link" [href]="block['href']">Ver más <sa-icon name="ArrowRight" size="14" /></a>
+            <sa-button styleClass="store-link" variant="text" [href]="block['href']" label="Ver más" trailingIcon="ArrowRight" trailingIconSize="14" />
           }
         </div>
       }

@@ -122,7 +122,7 @@ export const COMPONENTS: readonly ComponentDefinition[] = [
   component('timeline', [], ['SaTimeline', 'type SaTimelineItem', 'type SaTimelineLayout']),
   component(
     'site-header',
-    ['icon'],
+    ['button'],
     [
       'SaSiteHeader',
       'type SaSiteHeaderAction',

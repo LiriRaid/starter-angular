@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, ViewEncapsulation, afterNextRender, inject, input, output, signal } from '@angular/core';
 
-import { SaIcon } from '../sa-icon/sa-icon';
+import { SaButton } from '../sa-button/sa-button';
 
 /** `pill`: al bajar se separa de los bordes y se convierte en una pastilla, siempre a lo ancho. `fixed`: se queda arriba, de borde a borde. */
 export type SaSiteHeaderMode = 'pill' | 'fixed';
@@ -51,7 +51,7 @@ let nextSiteHeaderId = 0;
 @Component({
   selector: 'sa-site-header',
   standalone: true,
-  imports: [SaIcon],
+  imports: [SaButton],
   templateUrl: './sa-site-header.html',
   styleUrls: ['./sa-site-header.css', './sa-site-header-menu.css'],
   changeDetection: ChangeDetectionStrategy.OnPush,

@@ -1,6 +1,6 @@
 import { signal } from '@angular/core';
 import { TestBed, type ComponentFixture } from '@angular/core/testing';
-import { ThemePaletteService } from '@core/design-preferences/theme-palette.service';
+import { StorePaletteService } from '@core/store-design/store-palette.service';
 import { DesignPreferencesService } from '@core/design-preferences/design-preferences.service';
 import { DESIGN_PREFERENCES_STORE, type DesignPreferencesDocument, type DesignPreferencesStore } from '@core/design-preferences/design-preferences.store';
 import { MEDIA_UPLOADER } from '@core/media/media-uploader';
@@ -106,12 +106,13 @@ describe('the items of a section', () => {
     await fixture.whenStable();
     const [background] = fixture.debugElement.queryAll(By.directive(StoreColorSelect)).map((node) => node.componentInstance as StoreColorSelect);
     expect(background?.options()[0]?.label).toBe('El de la tienda');
+    expect(background?.options().some((option) => option.label.startsWith('El del backoffice'))).toBe(true);
     background?.choose('surface:slate');
     expect(design.sections()[0]?.colors).toEqual({ background: 'surface:slate' });
     fixture.componentRef.setInput('section', design.sections()[0]);
     await fixture.whenStable();
     expect(background?.selected()).toBe('surface:slate');
-    TestBed.inject(ThemePaletteService).toggle('surface', 'slate');
+    TestBed.inject(StorePaletteService).toggle('surface', 'slate');
     await fixture.whenStable();
     expect(background?.options().find((option) => option.value === 'surface:slate')?.label).toContain('(apagado)');
     expect(design.look().palette.surface.some((color) => color.key === 'slate')).toBe(true);
@@ -141,7 +142,8 @@ describe('the items of a section', () => {
       await open();
       expect(cards()).toHaveLength(4);
       for (const card of cards()) {
-        expect(card.querySelector('.store-section-grip')).not.toBeNull();
+        expect(card.querySelector('sa-button button.store-section-grip')).not.toBeNull();
+        expect(card.querySelector('sa-button button.store-section-grip')?.getAttribute('aria-keyshortcuts')).toBe('ArrowUp ArrowDown');
         expect(card.querySelectorAll('sa-input')).toHaveLength(3);
       }
       expect(document.querySelector('[data-items-preview] [data-store-section="grid"]')).not.toBeNull();
@@ -163,6 +165,16 @@ describe('the items of a section', () => {
       expect(captions()).toEqual(['Categoría 2', 'Categoría 3', 'Categoría 1', 'Categoría 4']);
       const tiles = Array.from(document.querySelectorAll('[data-items-preview] figcaption')).map((node) => node.textContent?.trim());
       expect(tiles).toEqual(['Categoría 2', 'Categoría 3', 'Categoría 1', 'Categoría 4']);
+    });
+
+    it('arms and disarms dragging from the reusable handle', async () => {
+      await open();
+      const grip = cards()[0]?.querySelector<HTMLButtonElement>('sa-button button.store-section-grip');
+      expect(grip).not.toBeNull();
+      grip?.dispatchEvent(new MouseEvent('mousedown', { bubbles: true, button: 0 }));
+      expect(fixture.componentInstance.drag.armedId()).toBe('0');
+      grip?.dispatchEvent(new MouseEvent('mouseup', { bubbles: true, button: 0 }));
+      expect(fixture.componentInstance.drag.armedId()).toBeNull();
     });
 
     it('moves an item one place with the arrow keys on its handle', async () => {

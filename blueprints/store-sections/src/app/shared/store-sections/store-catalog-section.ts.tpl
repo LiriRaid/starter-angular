@@ -1,18 +1,18 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 
 import type { StoreSection } from '@core/store-design/store-design';
-import { SaIcon } from '@shared/components';
+import { SaButton } from '@shared/components';
 import { sampleProducts, settingNumber, settingText } from './section-content';
 
 /** Una cuadrícula de productos con un enlace a ver todos; cuatro por fila, dos en un ancho de móvil. */
 @Component({
   selector: '__PREFIX__-store-catalog-section',
-  imports: [SaIcon],
+  imports: [SaButton],
   template: `
     <div class="store-row">
       <h2 class="store-title">{{ text('heading') }}</h2>
       @if (text('buttonLabel')) {
-        <a class="store-link" [attr.href]="text('buttonHref') || null">{{ text('buttonLabel') }} <sa-icon name="ArrowRight" size="14" /></a>
+        <sa-button styleClass="store-link" variant="text" [href]="text('buttonHref') || null" [disabled]="!text('buttonHref')" [label]="text('buttonLabel')" trailingIcon="ArrowRight" trailingIconSize="14" />
       }
     </div>
     <div class="store-grid" style="--columns: 4; --columns-mobile: 2">

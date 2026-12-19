@@ -78,7 +78,7 @@
         }
         @case ('featured-product') {
           @defer (on idle; when preview(); hydrate on viewport; hydrate when entry.eager; prefetch when interacted()) {
-            <__PREFIX__-store-featured-product-section [section]="entry.section" />
+            <__PREFIX__-store-featured-product-section [section]="entry.section" (addToCart)="addToCart.emit($event)" />
           }
         }
         @case ('newsletter') {

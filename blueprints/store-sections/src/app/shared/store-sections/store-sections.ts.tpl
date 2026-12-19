@@ -80,6 +80,8 @@ export class StoreSections {
   readonly modeChange = output<StoreMode>();
   /** Un visitante envió su correo desde el boletín; la app decide cómo suscribirlo. */
   readonly newsletterSubscribe = output<string>();
+  /** La aplicación decide cómo agregar el producto de la sección al carrito. */
+  readonly addToCart = output<StoreSection>();
 
   protected readonly pageStyle = computed(() => storeVariables(this.look()));
   protected readonly painted = computed<PaintedSection[]>(() => {
@@ -123,6 +125,16 @@ export class StoreSections {
     const own = href.startsWith('/') && !href.startsWith('//') && !link.target && !link.hasAttribute('download');
     if (!own || !this.router || event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
     event.preventDefault();
-    void this.router.navigateByUrl(href);
+    const scrollHome = (): void => {
+      const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+      window.scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' });
+    };
+    if (href === '/' && (this.router.url.split(/[?#]/, 1)[0] || '/') === '/') {
+      scrollHome();
+      return;
+    }
+    void this.router.navigateByUrl(href).then((navigated) => {
+      if (navigated && href === '/') scrollHome();
+    });
   }
 }

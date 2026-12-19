@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, ElementRef, Injector, ViewEncapsulation, afterNextRender, computed, effect, inject, input, output, signal, viewChild } from '@angular/core';
 import { FormControl } from '@angular/forms';
-import { Router } from '@angular/router';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { NavigationEnd, Router } from '@angular/router';
 
 import type { StoreSection } from '@core/store-design/store-design';
 import { FACTORY_STORE_LOOK, type StoreLook, type StoreMode } from '@core/store-design/store-theme';
@@ -15,6 +16,15 @@ const HEADER_ACTIONS: readonly (SaSiteHeaderAction & { readonly setting: string 
 ];
 
 const MODE_ACTION = 'mode';
+
+/** Marca rutas internas completas o descendientes, sin confundir /tienda con /tiendas. */
+export function isStoreLinkActive(href: string, currentUrl: string): boolean {
+  if (!href.startsWith('/') || href.startsWith('//')) return false;
+  const path = (value: string): string => value.split(/[?#]/, 1)[0]?.replace(/\/+$/, '') || '/';
+  const target = path(href);
+  const current = path(currentUrl);
+  return current === target || (target !== '/' && current.startsWith(`${target}/`));
+}
 
 /**
  * El header de la tienda: marca, enlaces y botones; con el cambio de modo si la tienda lo deja al visitante. El buscador va
@@ -61,6 +71,7 @@ const MODE_ACTION = 'mode';
       --sa-site-header-muted: var(--store-muted);
       --sa-site-header-border: var(--store-border);
       --sa-site-header-accent: var(--store-primary);
+      --sa-site-header-on-accent: var(--store-on-primary);
       --sa-site-header-brand-size: var(--store-brand-size, var(--font-size-body-1));
       --sa-site-header-link-size: var(--store-links-size, var(--font-size-caption-1));
       --sa-site-header-action-size: var(--store-button-height, 2.25rem);
@@ -71,12 +82,12 @@ const MODE_ACTION = 'mode';
       --sa-search-height: var(--sa-site-header-action-size);
       --sa-search-radius: 999px;
       --sa-search-panel-radius: var(--radius-2xl);
-      --app-search-input-bg: var(--store-card);
+      --app-search-input-bg: transparent;
       --app-search-input-border: var(--store-border);
       --app-search-input-text: var(--store-text);
       --app-placeholder-color: var(--store-subtle);
       --app-action-icon-color: var(--store-muted);
-      --app-control-focus-ring: var(--store-primary);
+      --app-control-focus-ring: color-mix(in srgb, var(--store-control-accent) 60%, transparent);
       --app-panel-bg: var(--store-card);
       --app-border-color: var(--store-border);
       --app-text-color: var(--store-text);
@@ -136,6 +147,7 @@ export class StoreHeaderSection {
   private openingSearch = false;
 
   private readonly router = inject(Router, { optional: true });
+  private readonly currentUrl = signal(this.router?.url ?? '/');
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly injector = inject(Injector);
   private readonly search = viewChild(SaSearch);
@@ -143,6 +155,9 @@ export class StoreHeaderSection {
   private readonly refocusSearch = signal(false);
 
   constructor() {
+    this.router?.events.pipe(takeUntilDestroyed()).subscribe((event) => {
+      if (event instanceof NavigationEnd) this.currentUrl.set(event.urlAfterRedirects);
+    });
     effect(() => {
       if (!this.refocusSearch() || !this.search()?.renderCollapsed()) return;
       this.refocusSearch.set(false);
@@ -153,7 +168,7 @@ export class StoreHeaderSection {
   protected readonly links = computed<SaSiteHeaderLink[]>(() =>
     settingItems(this.section(), 'links')
       .filter((item) => item['label']?.trim())
-      .map((item) => ({ label: item['label'] ?? '', href: item['href'] || '#' })),
+      .map((item) => ({ label: item['label'] ?? '', href: item['href'] || '#', active: isStoreLinkActive(item['href'] || '#', this.preview() ? '/' : this.currentUrl()) })),
   );
 
   protected readonly actions = computed<SaSiteHeaderAction[]>(() => {
