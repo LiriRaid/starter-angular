@@ -24,6 +24,7 @@ describe('Docs', () => {
     const { open } = await setup();
     const page = await open('/docs');
     expect(TestBed.inject(Router).url).toBe('/docs/getting-started');
+    expect(page.querySelector('.docs')?.classList.contains('py-6')).toBe(false);
     expect(page.querySelector('h1')?.textContent).toContain('Getting started');
   }, SLOW_RENDER_MS);
 
