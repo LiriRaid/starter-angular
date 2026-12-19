@@ -4,13 +4,14 @@ import { createSection } from '@core/store-design/store-design';
 import { StoreHeaderSection, isStoreLinkActive } from './store-header-section';
 
 describe('StoreHeaderSection', () => {
-  it('uses the store primary for the search focus instead of the neutral border', async () => {
+  it('keeps the search border and focus ring neutral', async () => {
     await TestBed.configureTestingModule({ imports: [StoreHeaderSection] }).compileComponents();
     const fixture = TestBed.createComponent(StoreHeaderSection);
     fixture.componentRef.setInput('section', createSection('header', 'header'));
     await fixture.whenStable();
     const styles = Array.from(document.querySelectorAll('style')).map((style) => style.textContent ?? '').join('\n');
-    expect(styles).toContain('--app-control-focus-ring: color-mix(in srgb, var(--store-control-accent) 60%, transparent)');
+    expect(styles).toContain('--app-search-input-border: var(--store-border)');
+    expect(styles).toContain('--app-control-focus-ring: color-mix(in srgb, var(--store-border) 60%, transparent)');
     fixture.destroy();
   });
 

@@ -110,6 +110,17 @@ describe('store design contract', () => {
     expect(stored('x'.repeat(65))).toBe('');
   });
 
+  it('sanitizes editable catalog names and non-negative prices within the section limit', () => {
+    const products = Array.from({ length: 26 }, (_, index) => ({ name: `Producto ${index}`, price: index === 0 ? '-1' : index === 1 ? '1.999' : `${index}.50` }));
+    const design = sanitizeStoreDesign({ sections: [{ id: 'catalog', type: 'catalog', settings: { limit: 3, products } }] });
+    expect(design.sections[0]?.settings['products']).toEqual([
+      { name: 'Producto 0', price: '0.00' },
+      { name: 'Producto 1', price: '0.00' },
+      { name: 'Producto 2', price: '2.50' },
+      ...products.slice(3, 24).map((product) => ({ ...product, price: product.price })),
+    ]);
+  });
+
   it('creates a section with the defaults of its type, visible and with the id it is given', () => {
     const section = createSection('text', 'a1');
     expect(section).toMatchObject({ id: 'a1', type: 'text', visible: true });

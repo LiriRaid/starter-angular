@@ -87,7 +87,7 @@ export function isStoreLinkActive(href: string, currentUrl: string): boolean {
       --app-search-input-text: var(--store-text);
       --app-placeholder-color: var(--store-subtle);
       --app-action-icon-color: var(--store-muted);
-      --app-control-focus-ring: color-mix(in srgb, var(--store-control-accent) 60%, transparent);
+      --app-control-focus-ring: color-mix(in srgb, var(--store-border) 60%, transparent);
       --app-panel-bg: var(--store-card);
       --app-border-color: var(--store-border);
       --app-text-color: var(--store-text);

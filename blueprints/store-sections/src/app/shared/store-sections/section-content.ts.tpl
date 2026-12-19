@@ -41,12 +41,26 @@ export function settingNumber(section: StoreSection, key: string, fallback: numb
   return Number(section.settings[key]) || fallback;
 }
 
-export function sampleProducts(limit: number): SampleProduct[] {
+export function sampleProducts(limit: number, overrides: readonly SectionItem[] = []): SampleProduct[] {
   return Array.from({ length: limit }, (_, index) => ({
     name: SAMPLE_NAMES[index % SAMPLE_NAMES.length] ?? 'Producto',
     price: `$${(19 + index * 7).toFixed(2)}`,
     image: sampleImage(30 + index * 40, ''),
-  }));
+  })).map((sample, index) => {
+    const override = overrides[index];
+    if (!override) return sample;
+    const price = Number(override['price']);
+    return {
+      ...sample,
+      name: override['name']?.trim() || sample.name,
+      price: override['price'] !== '' && Number.isFinite(price) && price >= 0 ? `$${price.toFixed(2)}` : sample.price,
+    };
+  });
+}
+
+/** Los productos de ejemplo con los nombres y precios que quedaron en el borrador del backoffice. */
+export function sectionProducts(section: StoreSection, limit: number): SampleProduct[] {
+  return sampleProducts(limit, settingItems(section, 'products'));
 }
 
 export function sampleCollections(source: string, limit: number): SampleCollection[] {

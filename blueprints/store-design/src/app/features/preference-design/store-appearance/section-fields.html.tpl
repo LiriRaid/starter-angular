@@ -58,6 +58,17 @@
           }
         </div>
       }
+      @case ('products') {
+        <div class="flex flex-col gap-2" data-product-field>
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-caption-1-bold text-(--app-text-color)">{{ field.label }} <span class="text-caption-2-regular text-(--app-text-subtle)">({{ productCount() }})</span></span>
+            <sa-button variant="outlined" size="xsmall" icon="Edit" iconSize="14" label="Editar nombres y precios" [disabled]="productCount() === 0" (onClick)="editing.set(field.key)" />
+          </div>
+          @if (editing() === field.key) {
+            <__PREFIX__-store-products-editor [section]="section()" [visible]="true" (visibleChange)="$event || editing.set(null)" />
+          }
+        </div>
+      }
       @case ('image') {
         <__PREFIX__-image-field [inputId]="inputId(field.key)" [label]="field.label" [hint]="field.hint" [value]="text(field.key)" (valueChange)="set(field.key, $event)" />
       }
@@ -81,8 +92,9 @@
 
   <fieldset class="flex flex-col gap-4 border-t border-(--app-border-color) pt-4" data-section-colors>
     <legend class="float-left mb-1 w-full text-caption-1-bold text-(--app-text-color)">Colores {{ section().type === 'header' ? 'del header' : 'de la sección' }}</legend>
-    <__PREFIX__-store-color-select [inputId]="inputId('color-background')" label="Fondo" [place]="section().type === 'header' ? 'header' : 'sections'" autoLabel="El de la tienda" [value]="section().colors?.background" (valueChange)="design.setSectionColor(section().id, 'background', $event)" />
-    <__PREFIX__-store-color-select [inputId]="inputId('color-primary')" label="Principal" place="primary" autoLabel="El de la tienda" [value]="section().colors?.primary" (valueChange)="design.setSectionColor(section().id, 'primary', $event)" />
-    <__PREFIX__-store-color-select [inputId]="inputId('color-text')" label="Texto" place="text" autoLabel="El de la tienda" [value]="section().colors?.text" (valueChange)="design.setSectionColor(section().id, 'text', $event)" />
+    <__PREFIX__-store-color-select paletteSource="ecommerce" [inputId]="inputId('color-background')" label="Fondo" [place]="section().type === 'header' ? 'header' : 'sections'" autoLabel="El de la tienda" [value]="section().colors?.background" (valueChange)="design.setSectionColor(section().id, 'background', $event)" />
+    <__PREFIX__-store-color-select paletteSource="ecommerce" [inputId]="inputId('color-primary')" label="Principal" place="primary" autoLabel="El de la tienda" [value]="section().colors?.primary" (valueChange)="design.setSectionColor(section().id, 'primary', $event)" />
+    <__PREFIX__-store-color-select paletteSource="ecommerce" [inputId]="inputId('color-text')" label="Texto" place="text" autoLabel="El de la tienda" [value]="section().colors?.text" (valueChange)="design.setSectionColor(section().id, 'text', $event)" />
+    <__PREFIX__-store-color-select paletteSource="ecommerce" [inputId]="inputId('color-border')" label="Borde" place="border" autoLabel="El de la tienda" [value]="section().colors?.border" (valueChange)="design.setSectionColor(section().id, 'border', $event)" />
   </fieldset>
 </div>

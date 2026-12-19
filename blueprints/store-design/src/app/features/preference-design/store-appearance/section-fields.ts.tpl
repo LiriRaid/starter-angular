@@ -8,6 +8,7 @@ import { ImageField } from './image-field';
 import { ImageTile, TEMPORARY_IMAGE_NOTICE } from './image-tile';
 import { SectionItemsEditor } from './section-items-editor';
 import { StoreColorSelect } from './store-color-select';
+import { StoreProductsEditor } from './store-products-editor';
 
 /**
  * El formulario de una sección: un control por campo de su tipo. Cada cambio pasa por el contrato y se ve al instante en
@@ -18,7 +19,7 @@ import { StoreColorSelect } from './store-color-select';
  */
 @Component({
   selector: '__PREFIX__-section-fields',
-  imports: [FormsModule, ImageField, ImageTile, SaButton, SaIcon, SaInput, SaSelect, SaTextarea, SaToggle, SectionItemsEditor, StoreColorSelect],
+  imports: [FormsModule, ImageField, ImageTile, SaButton, SaIcon, SaInput, SaSelect, SaTextarea, SaToggle, SectionItemsEditor, StoreColorSelect, StoreProductsEditor],
   templateUrl: './section-fields.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -52,6 +53,11 @@ export class SectionFields {
   items(key: string): readonly SectionItem[] {
     const value = this.section().settings[key];
     return Array.isArray(value) ? value : [];
+  }
+
+  productCount(): number {
+    const limit = this.section().settings['limit'];
+    return typeof limit === 'number' ? limit : 0;
   }
 
   inputId(key: string): string {
