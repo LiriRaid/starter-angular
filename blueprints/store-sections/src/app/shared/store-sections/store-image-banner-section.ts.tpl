@@ -3,6 +3,7 @@ import { ChangeDetectionStrategy, Component, input, output } from '@angular/core
 import type { ImageFocus, StoreSection } from '@core/store-design/store-design';
 import { SaButton } from '@shared/components';
 import { settingNumber, settingParagraphs, settingText } from './section-content';
+import { framingDragMovement, framingKeyMovement, framingPosition } from './image-framing';
 
 /** Una imagen de borde a borde con un velo y el texto en cualquiera de sus nueve posiciones. */
 @Component({
@@ -125,7 +126,7 @@ export class StoreImageBannerSection {
 
   protected position(device: 'desktop' | 'mobile'): string {
     const focus = this.section().framing?.[this.text('imageUrl')]?.[device] ?? { x: 50, y: 50 };
-    return `${focus.x}% ${focus.y}%`;
+    return framingPosition(focus);
   }
 
   protected startDrag(event: PointerEvent): void {
@@ -143,7 +144,7 @@ export class StoreImageBannerSection {
   protected moveDrag(event: PointerEvent): void {
     const drag = this.drag;
     if (!drag || drag.pointer !== event.pointerId) return;
-    this.framingChange.emit({ image: this.text('imageUrl'), focus: { x: drag.overflowX > 0 ? drag.focus.x - (event.clientX - drag.x) / drag.overflowX * 100 : drag.focus.x, y: drag.overflowY > 0 ? drag.focus.y - (event.clientY - drag.y) / drag.overflowY * 100 : drag.focus.y } });
+    this.framingChange.emit({ image: this.text('imageUrl'), focus: framingDragMovement(drag.focus, event.clientX - drag.x, event.clientY - drag.y, drag.overflowX, drag.overflowY) });
   }
 
   protected endDrag(event: PointerEvent): void {
@@ -152,12 +153,11 @@ export class StoreImageBannerSection {
 
   protected onKeydown(event: KeyboardEvent): void {
     if (!this.preview() || event.target !== event.currentTarget || !this.text('imageUrl')) return;
-    const movement: Record<string, ImageFocus> = { ArrowLeft: { x: -1, y: 0 }, ArrowRight: { x: 1, y: 0 }, ArrowUp: { x: 0, y: -1 }, ArrowDown: { x: 0, y: 1 } };
-    const delta = movement[event.key];
-    if (!delta) return;
-    event.preventDefault();
     const focus = this.section().framing?.[this.text('imageUrl')]?.[this.device()] ?? { x: 50, y: 50 };
-    this.framingChange.emit({ image: this.text('imageUrl'), focus: { x: focus.x + delta.x, y: focus.y + delta.y } });
+    const moved = framingKeyMovement(focus, event.key);
+    if (!moved) return;
+    event.preventDefault();
+    this.framingChange.emit({ image: this.text('imageUrl'), focus: moved });
   }
 
   protected text(key: string): string {
