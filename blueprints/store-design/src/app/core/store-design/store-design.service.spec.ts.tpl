@@ -147,6 +147,16 @@ describe('StoreDesignService', () => {
     expect(store.saves[0]).toMatchObject({ storeDesign: { sections: [{ sizes: { links: 'body-2', buttons: 'large' } }] } });
   });
 
+  it('saves separate image framing for desktop and mobile with the design', async () => {
+    const section = createSection('image-banner', 'hero');
+    const service = await start({ version: 'v0', preferences: { storeDesign: { sections: [section] } } });
+    const image = String(service.sections()[0]?.settings['imageUrl']);
+    service.setImageFocus('hero', image, 'desktop', { x: 20, y: 70 });
+    service.setImageFocus('hero', image, 'mobile', { x: 80, y: 30 });
+    await preferences.save();
+    expect(store.saves[0]).toMatchObject({ storeDesign: { sections: [{ framing: { [image]: { desktop: { x: 20, y: 70 }, mobile: { x: 80, y: 30 } } } }] } });
+  });
+
   it('shows the mode the store opens with until another one is looked at', async () => {
     const service = await start();
     service.setTheme({ defaultMode: 'dark' });
@@ -181,6 +191,15 @@ describe('StoreDesignService', () => {
     const savedSettings = (save: number, section: number): Record<string, unknown> | undefined =>
       (store.saves[save] as unknown as { storeDesign: { sections: { settings: Record<string, unknown> }[] } }).storeDesign.sections[section]?.settings;
     const banner = { ...createSection('image-banner', 'a'), settings: { imageUrl: 'https://cdn.test/a.webp' } };
+
+    it('keeps the saved image framing when a temporary replacement cannot be persisted', async () => {
+      const original = { ...banner, framing: { 'https://cdn.test/a.webp': { desktop: { x: 20, y: 80 } } } };
+      const service = await start({ version: 'v0', preferences: { storeDesign: { sections: [original] } } });
+      service.update('a', { imageUrl: 'blob:http://localhost/temporary' });
+      service.setImageFocus('a', 'blob:http://localhost/temporary', 'desktop', { x: 75, y: 25 });
+      await preferences.save();
+      expect(store.saves[0]).toMatchObject({ storeDesign: { sections: [{ settings: { imageUrl: 'https://cdn.test/a.webp' }, framing: { 'https://cdn.test/a.webp': { desktop: { x: 20, y: 80 } } } }] } });
+    });
 
     it('is shown, but the image it replaced is the one that is saved, however many times it changes', async () => {
       const service = await start({ version: 'v0', preferences: { storeDesign: { sections: [banner] } } });

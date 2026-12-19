@@ -1,5 +1,5 @@
 import { LucideIcons } from '@core/common/icons/lucide-icons';
-import { MAX_SECTIONS, SECTION_GROUPS, SECTION_TYPES, SIZE_ROLES, STORE_DESIGN_VERSION, createSection, sanitizeStoreDesign, sectionSize, sectionSizeVariables, sectionSummary, sectionType, type SizeRole, type StoreSection } from './store-design';
+import { MAX_SECTIONS, SECTION_GROUPS, SECTION_TYPES, SIZE_ROLES, STORE_DESIGN_VERSION, createSection, sanitizeStoreDesign, sectionSize, sectionSizeVariables, sectionSummary, sectionType, withoutTemporaryImages, type SizeRole, type StoreSection } from './store-design';
 import { DEFAULT_STORE_THEME } from './store-theme';
 
 describe('store design contract', () => {
@@ -131,6 +131,23 @@ describe('store design contract', () => {
     const section = createSection('text', 'a1');
     expect(section).toMatchObject({ id: 'a1', type: 'text', visible: true });
     expect(section.settings['heading']).toBe(sectionType('text')?.defaults()['heading']);
+  });
+
+  it('keeps bounded image framing separately for desktop and mobile', () => {
+    const imageUrl = 'https://example.com/a.webp';
+    const section = createSection('image-banner', 'hero');
+    const design = sanitizeStoreDesign({ sections: [{ ...section, settings: { ...section.settings, imageUrl }, framing: { [imageUrl]: { desktop: { x: 12, y: 75 }, mobile: { x: 120, y: -3 } } } }] });
+    expect(design.sections[0]?.framing).toEqual({ [imageUrl]: { desktop: { x: 12, y: 75 }, mobile: { x: 100, y: 0 } } });
+  });
+
+  it('does not save framing indexed by a temporary blob URL', () => {
+    const imageUrl = 'blob:http://localhost/temp';
+    const section = createSection('image-banner', 'hero');
+    const design = sanitizeStoreDesign({ sections: [{ ...section, settings: { ...section.settings, imageUrl }, framing: { [imageUrl]: { desktop: { x: 20, y: 70 } } } }] });
+    expect(design.sections[0]?.framing?.[imageUrl]?.desktop).toEqual({ x: 20, y: 70 });
+    const saved = withoutTemporaryImages(design, new Map([[imageUrl, 'https://example.com/old.webp']]));
+    expect(saved.sections[0]?.settings['imageUrl']).toBe('https://example.com/old.webp');
+    expect(saved.sections[0]?.framing?.[imageUrl]).toBeUndefined();
   });
 
   it('keeps a valid document as it is', () => {

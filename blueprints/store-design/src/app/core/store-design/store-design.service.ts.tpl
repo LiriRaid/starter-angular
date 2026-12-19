@@ -1,7 +1,7 @@
 import { DOCUMENT, DestroyRef, Injectable, computed, inject, signal } from '@angular/core';
 import { DesignPreferencesService, type DesignDocumentPart } from '@core/design-preferences/design-preferences.service';
 import { StorePaletteService } from './store-palette.service';
-import { MAX_SECTIONS, createSection, sanitizeStoreDesign, sectionType, isTemporaryImage, withoutTemporaryImages, type SectionItem, type SectionSettings, type SectionTypeId, type SizeRole, type StoreDesign, type StoreSection } from './store-design';
+import { MAX_SECTIONS, createSection, sanitizeStoreDesign, sectionType, isTemporaryImage, withoutTemporaryImages, type ImageFocus, type SectionItem, type SectionSettings, type SectionTypeId, type SizeRole, type StoreDesign, type StoreSection } from './store-design';
 import { followSystemMode, resolveStoreMode, switchModeInstantly, type SectionColors, type StoreColorRef, type StoreLook, type StoreMode, type StorePart, type StoreTheme } from './store-theme';
 
 const EMPTY: StoreDesign = sanitizeStoreDesign(undefined);
@@ -21,6 +21,7 @@ export class StoreDesignService implements DesignDocumentPart {
   private readonly document = inject(DOCUMENT);
   private readonly draft = signal<StoreDesign>(EMPTY);
   private readonly saved = signal<StoreDesign>(EMPTY);
+  private readonly persisted = signal<StoreDesign>(EMPTY);
   /** La imagen que había donde se puso cada foto temporal, por la dirección de la foto: es la que se guarda en su lugar. */
   private readonly replaced = new Map<string, string>();
 
@@ -46,12 +47,26 @@ export class StoreDesignService implements DesignDocumentPart {
 
   load(stored: unknown): void {
     this.saved.set(sanitizeStoreDesign(stored));
+    this.persisted.set(this.saved());
     this.draft.set(this.saved());
   }
 
   /** Lo que se guarda: lo que se ve, con la imagen anterior donde hay una foto que aún no está en un almacenamiento. */
   value(): StoreDesign {
-    return withoutTemporaryImages(this.draft(), this.replaced);
+    const clean = withoutTemporaryImages(this.draft(), this.replaced);
+    const original = new Map(this.persisted().sections.map((section) => [section.id, section]));
+    return { ...clean, sections: clean.sections.map((section, index) => {
+      const draft = this.draft().sections[index];
+      const saved = original.get(section.id);
+      if (!draft || !saved?.framing) return section;
+      const temporary = Object.values(draft.settings).flatMap((value) => Array.isArray(value) ? value.flatMap((item) => Object.values(item)) : [value]).filter(isTemporaryImage);
+      const restored: NonNullable<StoreSection['framing']> = Object.fromEntries(temporary.flatMap((url) => {
+        const previous = this.replaced.get(String(url));
+        const focus = previous && saved.framing?.[previous];
+        return previous && focus ? [[previous, focus]] : [];
+      }));
+      return Object.keys(restored).length ? { ...section, framing: { ...section.framing, ...restored } } : section;
+    }) };
   }
 
   hasChanges(): boolean {
@@ -59,6 +74,7 @@ export class StoreDesignService implements DesignDocumentPart {
   }
 
   markSaved(): void {
+    this.persisted.set(this.value());
     this.saved.set(this.draft());
   }
 
@@ -151,6 +167,11 @@ export class StoreDesignService implements DesignDocumentPart {
   /** El color propio de una sección; sin color, el de la tienda. */
   setSectionColor(id: string, key: keyof SectionColors, color: StoreColorRef | undefined): void {
     this.write(this.sections().map((section) => (section.id === id ? { ...section, colors: { ...section.colors, [key]: color } } : section)));
+  }
+
+  /** Conserva un punto focal por imagen y dispositivo dentro del borrador. */
+  setImageFocus(id: string, image: string, device: 'desktop' | 'mobile', focus: ImageFocus): void {
+    this.write(this.sections().map((section) => section.id === id ? { ...section, framing: { ...section.framing, [image]: { ...section.framing?.[image], [device]: focus } } } : section));
   }
 
   toggleOpen(id: string): void {

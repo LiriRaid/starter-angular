@@ -33,7 +33,7 @@
         }
         @case ('image-banner') {
           @defer (on idle; when preview(); hydrate on viewport; hydrate when entry.eager; prefetch when interacted()) {
-            <__PREFIX__-store-image-banner-section [section]="entry.section" />
+            <__PREFIX__-store-image-banner-section [section]="entry.section" [preview]="preview()" [device]="previewDevice()" (framingChange)="imageFramingChange.emit({ sectionId: entry.section.id, image: $event.image, device: previewDevice(), focus: $event.focus })" />
           }
         }
         @case ('image-with-text') {

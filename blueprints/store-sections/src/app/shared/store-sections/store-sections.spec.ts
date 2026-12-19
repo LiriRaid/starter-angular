@@ -41,6 +41,48 @@ describe('StoreSections', () => {
     expect(element.querySelector('[data-store-section="n"] .store-newsletter')).not.toBeNull();
   });
 
+  it('emits keyboard and pointer framing changes for the image banner in preview only', async () => {
+    const element = await render([createSection('image-banner', 'banner')], true);
+    const banner = element.querySelector<HTMLElement>('.store-image-banner');
+    if (!banner) throw new Error('The image banner was not rendered.');
+    const emit = vi.spyOn(fixture.componentInstance.imageFramingChange, 'emit');
+    banner.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true, cancelable: true }));
+    expect(emit).toHaveBeenCalledWith(expect.objectContaining({ sectionId: 'banner', device: 'desktop', focus: { x: 50, y: 51 } }));
+    Object.defineProperty(banner, 'setPointerCapture', { value: vi.fn() });
+    vi.spyOn(banner, 'getBoundingClientRect').mockReturnValue({ width: 200, height: 100 } as DOMRect);
+    const image = banner.querySelector('img');
+    if (!image) throw new Error('The banner image was not rendered.');
+    Object.defineProperty(image, 'naturalWidth', { value: 400 });
+    Object.defineProperty(image, 'naturalHeight', { value: 400 });
+    const pointer = (name: string, x: number, y: number): void => {
+      const event = new MouseEvent(name, { bubbles: true, cancelable: true, clientX: x, clientY: y, button: 0 });
+      Object.defineProperty(event, 'pointerId', { value: 1 });
+      banner.dispatchEvent(event);
+    };
+    pointer('pointerdown', 40, 40);
+    pointer('pointermove', 60, 60);
+    pointer('pointerup', 60, 60);
+    expect(emit).toHaveBeenCalledWith(expect.objectContaining({ sectionId: 'banner', device: 'desktop', focus: { x: 50, y: 30 } }));
+    fixture.componentRef.setInput('previewDevice', 'mobile');
+    fixture.detectChanges();
+    banner.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true, cancelable: true }));
+    expect(emit).toHaveBeenCalledWith(expect.objectContaining({ sectionId: 'banner', device: 'mobile', focus: { x: 51, y: 50 } }));
+    fixture.componentRef.setInput('preview', false);
+    fixture.detectChanges();
+    emit.mockClear();
+    banner.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true, cancelable: true }));
+    expect(emit).not.toHaveBeenCalled();
+  });
+
+  it('renders both persisted image focal points in the storefront', async () => {
+    const section = createSection('image-banner', 'banner');
+    const imageUrl = String(section.settings['imageUrl']);
+    const element = await render([{ ...section, framing: { [imageUrl]: { desktop: { x: 20, y: 80 }, mobile: { x: 75, y: 10 } } } }]);
+    const image = element.querySelector<HTMLElement>('.store-image-banner img');
+    expect(image?.style.getPropertyValue('--frame-desktop')).toBe('20% 80%');
+    expect(image?.style.getPropertyValue('--frame-mobile')).toBe('75% 10%');
+  });
+
   it('draws one piece for every type of the contract', async () => {
     const types = [
       'header',
