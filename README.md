@@ -10,6 +10,12 @@ The generated code belongs entirely to the developer. Starter Angular is not a r
 
 **Starter Angular and Starter for Angular.** The project, the CLI, the package and the repository are called **Starter Angular** (`sa`). The website uses **Starter for Angular** because that is what it is: a starter for Angular applications that is already built, with its architecture, structure, conventions, styles and native components, so a team only writes its business. The developer can change the styles, the colors and the properties of any component, but never has to build a button from scratch. It follows the conventions of Angular and the ones the community uses, and it never presents itself as Angular or as an official tool.
 
+## Ecommerce starters in 0.2.0
+
+Starter Angular can generate a **backoffice for ecommerce** and a separate **storefront**. The backoffice includes an appearance editor, a store-specific palette, reusable sections and a live preview. The storefront renders a sample design with the shared section components and Starter SSR. They are separate projects: no production backend, catalogue, authentication or connection between them is provided automatically. The design store is in memory until you connect your own persistence.
+
+See the [ecommerce guide](docs/ecommerce.md), [CLI reference](docs/cli-reference.md) and [documentation index](docs/README.md). For exact commands and current options use `sa --help`, `sa new --help` and `sa list`.
+
 ## Planned scope
 
 | Piece                                  | Purpose                                                                            |
@@ -31,7 +37,7 @@ The generated code belongs entirely to the developer. Starter Angular is not a r
 | Routing         | Starter Angular Routing                 | Default Angular Routing                                                                                                       |
 | Stylesheet      | **Tailwind CSS** (recommended)          | CSS, SCSS, Sass (indented), Less                                                                                              |
 | Rendering       | **Client-Side Rendering** (recommended) | Default Angular SSR; Starter Angular SSR + Incremental Hydration (Screaming only)                                             |
-| Starter SSR for | Backoffice (only with Starter SSR)      | Landing page, Ecommerce (under construction: listed, not selectable)                                                          |
+| Starter SSR for | Backoffice (only with Starter SSR)      | Ecommerce; Landing page (planned)                                                                                             |
 | App shell       | Starter Angular App Shell               | None (the default Angular look)                                                                                               |
 | Layout          | **Floating (wide)** (recommended)       | Wide sidebar, compact sidebar, floating compact, transparent (joined, floating): under construction                           |
 | Presence        | None (opt in with `--presence starter`) | Starter Angular Presence (needs the app shell)                                                                                |
@@ -45,7 +51,7 @@ What you get, without any business logic: the **Screaming Architecture** ([ADR-0
 
 ## Install the CLI
 
-The package is not published yet. Once it is, any package manager works:
+The CLI is available from npm. Any package manager works:
 
 | Package manager | Install globally                            | Run without installing                          |
 | --------------- | ------------------------------------------- | ----------------------------------------------- |
@@ -53,8 +59,7 @@ The package is not published yet. Once it is, any package manager works:
 | pnpm            | `pnpm add -g @liriraid/starter-angular`     | `pnpm dlx @liriraid/starter-angular new my-app` |
 | Yarn            | `yarn global add @liriraid/starter-angular` | `yarn dlx @liriraid/starter-angular new my-app` |
 
-Yarn 2 and later have no global installs; use `yarn dlx`. Then run `sa new my-app` (or `starter-angular new my-app`). Until
-the package is published, install it from a clone (see below). The package manager of the
+Yarn 2 and later have no global installs; use `yarn dlx`. Then run `sa new my-app` (or `starter-angular new my-app`). To work on the CLI itself, install it from a clone (see below). The package manager of the
 generated project is chosen separately, with `--package-manager` or in the wizard.
 
 ## Try the CLI (development)

@@ -1,9 +1,16 @@
 # Documentation
 
-This folder holds the decisions of Starter Angular (`adr/`) and the plans that carried them out (`plans/`).
+This folder contains practical guides alongside the decisions of Starter Angular (`adr/`) and the plans that carried them out (`plans/`).
 Both are records: an accepted ADR is never edited, it is superseded by a later one, and the names it uses
 are the ones of its time (the CLI was `as` and the package `angular-starter` before
 [ADR-0021](adr/0021-starter-angular-name-sa-command-and-prefix.md)). This page says how the CLI is today.
+
+## Guides
+
+- [Getting started](getting-started.md): requirements, installation and your first project.
+- [CLI reference](cli-reference.md): commands, configuration and safe previews.
+- [Ecommerce](ecommerce.md): the backoffice, storefront and integration boundaries.
+- [Development and releases](development.md): repository checks and package preparation.
 
 ## The CLI today
 
@@ -31,7 +38,7 @@ How `sa add` works, which is what a person trying a project piece by piece meets
   ([ADR-0023](adr/0023-sa-add-completes-what-a-capability-needs.md)).
 - `sa add architecture` adds only the structure and lists what it left for you to review
   ([ADR-0022](adr/0022-adding-an-architecture-to-an-existing-project.md)).
-- The components are always chosen by the developer: `sa add components` opens a checklist of the 26, with
+- The components are always chosen by the developer: `sa add components` opens a checklist of the available, with
   what the project has blocked and the recommended ones marked; the UI System needs them and is built from
   the ones the project has, and it is completed when more arrive
   ([ADR-0024](adr/0024-ui-system-by-installed-components-budgets-and-project-readme.md)).
