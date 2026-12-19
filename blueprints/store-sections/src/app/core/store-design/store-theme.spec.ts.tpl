@@ -17,7 +17,7 @@ const look = (theme: unknown = {}, mode: StoreLook['mode'] = 'light'): StoreLook
 describe('the theme of the store', () => {
   it('follows the system, with the switch for the visitor and with the factory colours, until something is chosen', () => {
     expect(sanitizeStoreTheme(undefined)).toEqual({ defaultMode: 'system', visitorSwitch: true, light: {}, dark: {} });
-    expect(storeVariables(look())).toMatchObject({ '--store-bg': '#fbfaf8', '--store-text': '#1f1d1a', '--store-primary': '#1f1d1a', '--store-on-primary': '#ffffff' });
+    expect(storeVariables(look())).toMatchObject({ '--store-bg': '#fbfaf8', '--store-text': '#1f1d1a', '--store-primary': palette.primary[0]?.swatch, '--store-on-primary': '#ffffff' });
     expect(storeVariables(look({}, 'dark'))).toMatchObject({ '--store-bg': '#161412', '--store-text': '#f5f1ea' });
   });
 
@@ -32,18 +32,17 @@ describe('the theme of the store', () => {
     expect(sanitizeSectionColors({ primary: 'backoffice:primary:angular' })).toEqual({ primary: 'backoffice:primary:angular' });
   });
 
-  it('keeps the ecommerce palette separate and resolves an explicit backoffice color from its published snapshot', () => {
+  it('keeps ecommerce colours independent from the backoffice palette, including legacy references', () => {
     const storeRed = sanitizePalette({ primary: { custom: [{ key: 'rojo-ecom', label: 'Rojo tienda', hex: '#dc2626' }] } });
-    const backofficeBlue = sanitizePalette({ primary: { custom: [{ key: 'azul-bo', label: 'Azul BO', hex: '#2563eb' }] } });
     const look: StoreLook = {
       theme: sanitizeStoreTheme({ light: { primary: 'backoffice:primary:azul-bo' } }),
       mode: 'light',
       palette: { primary: enabledColors(storeRed, 'primary'), surface: enabledColors(storeRed, 'surface') },
-      backofficePalette: { primary: enabledColors(backofficeBlue, 'primary'), surface: enabledColors(backofficeBlue, 'surface') },
+      defaultControlAccent: '#dc2626',
     };
     expect(resolveStoreColor('primary:rojo-ecom', look, 'primary')).toBe('#dc2626');
-    expect(resolveStoreColor('backoffice:primary:azul-bo', look, 'primary')).toBe('#2563eb');
-    expect(storeVariables(look)['--store-primary']).toBe('#2563eb');
+    expect(resolveStoreColor('backoffice:primary:azul-bo', look, 'primary')).toBeUndefined();
+    expect(storeVariables(look)['--store-primary']).toBe('#dc2626');
   });
 
   it('gives each part its colour, and a section its own over the one of its part', () => {
@@ -77,6 +76,8 @@ describe('the theme of the store', () => {
     const white: StoreLook = { theme: sanitizeStoreTheme({ dark: { primary: 'primary:blanco' } }), mode: 'dark', palette: withColors };
     expect(sectionVariables(red, { type: 'header' }).variables['--store-on-primary']).toBe('#ffffff');
     expect(sectionVariables(white, { type: 'header' }).variables['--store-on-primary']).toBe('#1f1d1a');
+    const whiteOnLight: StoreLook = { theme: sanitizeStoreTheme({ light: { primary: 'primary:blanco' } }), mode: 'light', palette: withColors, defaultControlAccent: '#ffffff' };
+    expect(storeVariables(whiteOnLight)['--store-on-primary']).toBe('#1f1d1a');
   });
 
   it('uses the selected primary for control focus and the component default when none is selected', () => {
@@ -85,6 +86,11 @@ describe('the theme of the store', () => {
     const brand = look({ dark: { primary: 'primary:dorado' } }, 'dark');
     expect(storeVariables(brand)['--store-control-accent']).toBe('#d4b072');
     expect(sectionVariables(brand, { type: 'newsletter', colors: { primary: 'surface:beige' } }).variables['--store-control-accent']).toBe('#d4b072');
+  });
+
+  it('uses the ecommerce default primary for component accents when the page primary is not configured', () => {
+    expect(storeVariables(look())['--store-primary']).toBe(palette.primary[0]?.swatch);
+    expect(storeVariables(look({ light: { primary: 'backoffice:primary:angular' } }))['--store-primary']).toBe(palette.primary[0]?.swatch);
   });
 
   it('paints the texts of a section with its own text colour, softening the muted ones from it', () => {
