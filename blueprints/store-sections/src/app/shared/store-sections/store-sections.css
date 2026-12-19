@@ -31,6 +31,12 @@
 }
 
 .store-section {
+  --sa-primary-color: var(--store-control-accent);
+  --app-primary-button-bg: var(--store-control-accent);
+  --app-primary-button-disabled-text: var(--store-on-primary);
+  --app-caret-color: var(--store-control-accent);
+  --app-text-primary: var(--store-primary);
+  --app-action-hover-color: var(--store-primary);
   --app-control-surface-border: var(--store-border);
   --app-control-focus-ring: color-mix(in srgb, var(--store-control-accent) 60%, transparent);
   --app-textarea-border: var(--store-border);

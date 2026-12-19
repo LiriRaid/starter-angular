@@ -34,8 +34,6 @@ export interface StoreLook {
   readonly theme: StoreTheme;
   readonly mode: StoreMode;
   readonly palette: StorePalette;
-  /** Snapshot de la paleta BO publicada, solo para referencias elegidas explícitamente. */
-  readonly backofficePalette?: StorePalette;
   /** Primer principal activo de la tienda, separado del tema de la aplicación. */
   readonly defaultControlAccent?: string;
 }
@@ -73,14 +71,12 @@ const SURFACE_SHADES: Readonly<Record<StoreMode, Readonly<Record<'page' | 'secti
 };
 
 /** El color que pinta una referencia, o `undefined` si la paleta ya no lo tiene. */
-export function resolveStoreColor(ref: StoreColorRef | undefined, { mode, palette, backofficePalette }: Pick<StoreLook, 'mode' | 'palette' | 'backofficePalette'>, place: StorePlace): string | undefined {
-  if (!ref) return undefined;
+export function resolveStoreColor(ref: StoreColorRef | undefined, { mode, palette }: Pick<StoreLook, 'mode' | 'palette'>, place: StorePlace): string | undefined {
+  if (!ref || ref.startsWith('backoffice:')) return undefined;
   const parts = ref.split(':');
-  const isBackoffice = parts[0] === 'backoffice';
-  const group = (isBackoffice ? parts[1] : parts[0]) as PaletteGroup;
-  const key = parts[isBackoffice ? 2 : 1];
-  const colors = isBackoffice ? backofficePalette : palette;
-  const color = colors?.[group]?.find((candidate) => candidate.key === key);
+  const group = parts[0] as PaletteGroup;
+  const key = parts[1];
+  const color = palette[group]?.find((candidate) => candidate.key === key);
   if (!color || group === 'primary' || color.custom || place === 'primary' || place === 'border') return color?.swatch;
   const shade = place === 'sections' ? 'section' : place === 'text' ? 'text' : 'page';
   return color.palette[SURFACE_SHADES[mode][shade]] ?? color.swatch;
@@ -135,7 +131,9 @@ function withText(tones: Tones, text: string | undefined): Tones {
 }
 
 function variables(tones: Tones, chosen: string | undefined, defaultControlAccent?: string, border?: string): Record<string, string> {
-  const primary = chosen && contrastRatio(chosen, tones.bg) >= VISIBLE ? chosen : tones.text;
+  const fallbackPrimary = defaultControlAccent && contrastRatio(defaultControlAccent, tones.bg) >= VISIBLE ? defaultControlAccent : tones.text;
+  const primary = chosen && contrastRatio(chosen, tones.bg) >= VISIBLE ? chosen : fallbackPrimary;
+  const controlAccent = chosen ?? defaultControlAccent ?? primary;
   return {
     '--store-bg': tones.bg,
     '--store-text': tones.text,
@@ -145,8 +143,8 @@ function variables(tones: Tones, chosen: string | undefined, defaultControlAccen
     '--store-card': tones.card,
     '--store-soft': tones.soft,
     '--store-primary': primary,
-    '--store-control-accent': chosen ?? defaultControlAccent ?? primary,
-    '--store-on-primary': readableOn(primary, FACTORY.light.text, '#ffffff'),
+    '--store-control-accent': controlAccent,
+    '--store-on-primary': readableOn(controlAccent, FACTORY.light.text, '#ffffff'),
     // Sobre una foto el botón es blanco, salvo que se haya elegido un principal.
     '--store-photo-button': chosen ?? '#ffffff',
     '--store-on-photo-button': readableOn(chosen ?? '#ffffff', FACTORY.light.text, '#ffffff'),

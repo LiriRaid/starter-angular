@@ -120,6 +120,18 @@ describe('the items of a section', () => {
     expect(design.sections()[0]?.colors).toBeUndefined();
   });
 
+  it('uses only the ecommerce palette for store-level colour selectors too', async () => {
+    await setUp();
+    const fixture = TestBed.createComponent(StoreColorSelect);
+    fixture.componentRef.setInput('inputId', 'store-primary');
+    fixture.componentRef.setInput('label', 'Principal');
+    fixture.componentRef.setInput('place', 'primary');
+    await fixture.whenStable();
+    expect(fixture.componentInstance.options()[0]?.label).toBe('El de la tienda');
+    expect(fixture.componentInstance.options().some((option) => option.value.startsWith('backoffice:'))).toBe(false);
+    fixture.destroy();
+  });
+
   it('offers only ecommerce surfaces for background and border, and primaries for principal and text', async () => {
     await setUp();
     const fixture = TestBed.createComponent(SectionFields);

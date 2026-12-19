@@ -43,8 +43,8 @@ export class StorefrontService {
   readonly sections = computed(() => this.design().sections);
   readonly mode = computed<StoreMode>(() => (this.design().theme.visitorSwitch ? this.chosenMode() : null) ?? resolveStoreMode(this.design().theme.defaultMode, this.systemMode()));
   readonly look = computed<StoreLook>(() => {
-    const { storePalette, backofficePalette } = this.published();
-    return { theme: this.design().theme, mode: this.mode(), palette: { primary: allColors(storePalette, 'primary'), surface: allColors(storePalette, 'surface') }, backofficePalette: { primary: allColors(backofficePalette, 'primary'), surface: allColors(backofficePalette, 'surface') }, defaultControlAccent: enabledColors(sanitizePalette(storePalette), 'primary')[0]?.swatch };
+    const { storePalette } = this.published();
+    return { theme: this.design().theme, mode: this.mode(), palette: { primary: allColors(storePalette, 'primary'), surface: allColors(storePalette, 'surface') }, defaultControlAccent: enabledColors(sanitizePalette(storePalette), 'primary')[0]?.swatch };
   });
 
   constructor() {

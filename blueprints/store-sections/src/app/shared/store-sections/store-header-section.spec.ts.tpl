@@ -10,8 +10,8 @@ describe('StoreHeaderSection', () => {
     fixture.componentRef.setInput('section', createSection('header', 'header'));
     await fixture.whenStable();
     const styles = Array.from(document.querySelectorAll('style')).map((style) => style.textContent ?? '').join('\n');
-    expect(styles).toContain('--app-search-input-border: var(--store-border)');
-    expect(styles).toContain('--app-control-focus-ring: color-mix(in srgb, var(--store-border) 60%, transparent)');
+    expect(styles).toContain('--app-search-input-border: var(--store-control-accent)');
+    expect(styles).toContain('--app-control-focus-ring: color-mix(in srgb, var(--store-control-accent) 60%, transparent)');
     fixture.destroy();
   });
 

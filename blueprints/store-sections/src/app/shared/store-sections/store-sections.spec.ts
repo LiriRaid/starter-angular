@@ -118,6 +118,16 @@ describe('StoreSections', () => {
     expect(section.classList).not.toContain('is-filled');
   });
 
+  it('scopes SA component accents, button foregrounds and carets to the ecommerce section palette', async () => {
+    await render([createSection('header', 'header')], true);
+    const styles = Array.from(document.querySelectorAll('style')).map((style) => style.textContent ?? '').join('\n');
+    expect(styles).toContain('--sa-primary-color: var(--store-control-accent)');
+    expect(styles).toContain('--app-primary-button-bg: var(--store-control-accent)');
+    expect(styles).toContain('--app-primary-button-disabled-text: var(--store-on-primary)');
+    expect(styles).toContain('--app-caret-color: var(--store-control-accent)');
+    expect(styles).toContain('--app-text-primary: var(--store-primary)');
+  });
+
   it('keeps the links still in a preview, and in the store opens its own pages without reloading', async () => {
     const navigate = vi.spyOn(TestBed.inject(Router), 'navigateByUrl').mockResolvedValue(true);
     const click = (element: HTMLElement, init: MouseEventInit = {}): boolean => {
