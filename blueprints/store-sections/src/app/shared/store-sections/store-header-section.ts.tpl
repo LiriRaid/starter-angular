@@ -83,11 +83,11 @@ export function isStoreLinkActive(href: string, currentUrl: string): boolean {
       --sa-search-radius: 999px;
       --sa-search-panel-radius: var(--radius-2xl);
       --app-search-input-bg: transparent;
-      --app-search-input-border: var(--store-control-accent);
+      --app-search-input-border: var(--store-control-border);
       --app-search-input-text: var(--store-text);
       --app-placeholder-color: var(--store-subtle);
       --app-action-icon-color: var(--store-muted);
-      --app-control-focus-ring: color-mix(in srgb, var(--store-control-accent) 60%, transparent);
+      --app-control-focus-ring: color-mix(in srgb, var(--store-control-border) 60%, transparent);
       --app-panel-bg: var(--store-card);
       --app-border-color: var(--store-border);
       --app-text-color: var(--store-text);
