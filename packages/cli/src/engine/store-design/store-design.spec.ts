@@ -58,10 +58,19 @@ describe('store design profile (ADR-0030)', () => {
       "import { StorePaletteEditor } from '../store-appearance/store-palette-editor';",
     );
     expect(await read('src/app/features/preference-design/tabs/theme-tab.ts')).toContain(
-      'imports: [ColorSwatches, ModeSwitch, PaletteEditor, SaButton, StorePaletteEditor]',
+      'imports: [ColorSwatches, ModeSwitch, PaletteEditor, SaButton, SaDivider, StorePaletteEditor]',
     );
-    expect(await read('src/app/features/preference-design/tabs/theme-tab.html')).toContain(
-      '<shop-store-palette-editor />',
+    const theme = await read('src/app/features/preference-design/tabs/theme-tab.html');
+    expect(theme).toContain('data-theme-settings-container');
+    expect(theme).toContain('data-backoffice-palette-group');
+    expect(theme).toContain(
+      '<sa-divider class="!my-0 !px-0" data-store-palette-divider />\n    <shop-store-palette-editor />',
+    );
+    expect(theme.indexOf('data-mode-group')).toBeLessThan(
+      theme.indexOf('data-store-palette-divider'),
+    );
+    expect(theme.indexOf('data-store-palette-divider')).toBeLessThan(
+      theme.indexOf('<shop-store-palette-editor />'),
     );
     expect(await read(`${PAGE}/preference-design.spec.ts`)).toContain(
       "'Apariencia para Backoffice', 'Apariencia para Ecommerce', 'Tema', 'UI', 'Otros'",

@@ -47,13 +47,15 @@ export function addStoreTabToPageSpec(source: string): string {
   return source.replace(SPEC_TABS, SPEC_STORE_TABS);
 }
 
-/** The ecommerce-only palette editor is appended inside Tema; a normal backoffice never receives it. */
+/** The ecommerce-only palette follows the color-mode section within the shared theme settings group. */
 export function addStorePaletteToThemeTab(source: string, prefix: string): string {
   const tag = `<${prefix}-store-palette-editor />`;
   if (source.includes(tag)) return source;
-  const end = source.lastIndexOf('</div>');
-  if (end < 0) throw new Error('The theme tab has no root container for the ecommerce palette.');
-  return `${source.slice(0, end)}  ${tag}\n${source.slice(end)}`;
+  const modeGroup = source.match(/<section\b[^>]*data-mode-group[^>]*>[\s\S]*?<\/section>/);
+  if (!modeGroup || modeGroup.index === undefined)
+    throw new Error('The theme tab has no color-mode group for the ecommerce palette.');
+  const end = modeGroup.index + modeGroup[0].length;
+  return `${source.slice(0, end)}\n    <sa-divider class="!my-0 !px-0" data-store-palette-divider />\n    ${tag}${source.slice(end)}`;
 }
 
 /** Initializes the independent palette when the ecommerce preferences page opens, before a tab can save. */

@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/cor
 
 import type { PaletteGroup } from '@core/theme/theme-palette';
 import { ThemeService } from '@core/theme/theme.service';
-import { SaButton } from '@shared/components';
+import { SaButton, SaDivider } from '@shared/components';
 import { PaletteEditor } from './palette-editor';
 import { ColorSwatches, ModeSwitch } from './theme-controls';
 
@@ -12,7 +12,7 @@ import { ColorSwatches, ModeSwitch } from './theme-controls';
  */
 @Component({
   selector: '__PREFIX__-theme-tab',
-  imports: [ColorSwatches, ModeSwitch, PaletteEditor, SaButton],
+  imports: [ColorSwatches, ModeSwitch, PaletteEditor, SaButton, SaDivider],
   templateUrl: './theme-tab.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

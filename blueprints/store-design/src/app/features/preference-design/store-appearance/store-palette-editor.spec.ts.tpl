@@ -27,8 +27,8 @@ describe('StorePaletteEditor', () => {
     const editSurface = (): HTMLButtonElement =>
       element.querySelector('[aria-label="Editar los colores de Superficie"]') as HTMLButtonElement;
 
-    expect(element.querySelectorAll('sa-divider')).toHaveLength(2);
-    expect(element.querySelector('[data-store-palette-divider]')).not.toBeNull();
+    expect(element.querySelectorAll('sa-divider')).toHaveLength(1);
+    expect(element.querySelector('[data-store-palette-divider]')).toBeNull();
     expect(
       element.querySelectorAll('[data-store-color="primary"] [role="listitem"]'),
     ).not.toHaveLength(0);
