@@ -1,4 +1,5 @@
 <section class="flex flex-col gap-4" aria-labelledby="store-palette-title">
+  <sa-divider class="!my-0 !px-0" data-store-palette-divider />
   <header>
     <h3 id="store-palette-title" class="text-caption-1-semibold text-(--app-text-color)">
       Paleta de colores para Ecommerce
