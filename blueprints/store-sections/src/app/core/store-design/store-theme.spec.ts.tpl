@@ -12,7 +12,7 @@ const BRAND = sanitizePalette({
   },
 });
 const palette: StorePalette = { primary: enabledColors(BRAND, 'primary'), surface: enabledColors(BRAND, 'surface') };
-const look = (theme: unknown = {}, mode: StoreLook['mode'] = 'light'): StoreLook => ({ theme: sanitizeStoreTheme(theme), mode, palette });
+const look = (theme: unknown = {}, mode: StoreLook['mode'] = 'light'): StoreLook => ({ theme: sanitizeStoreTheme(theme), mode, palette, defaultControlAccent: palette.primary[0]?.swatch });
 
 describe('the theme of the store', () => {
   it('follows the system, with the switch for the visitor and with the factory colours, until something is chosen', () => {
@@ -29,6 +29,21 @@ describe('the theme of the store', () => {
     expect(sanitizeStoreTheme({ visitorSwitch: false }).visitorSwitch).toBe(false);
     expect(sanitizeSectionColors({ background: 'surface:beige', primary: 'url(x)', text: 'primary:dorado' })).toEqual({ background: 'surface:beige', text: 'primary:dorado' });
     expect(sanitizeSectionColors({})).toBeUndefined();
+    expect(sanitizeSectionColors({ primary: 'backoffice:primary:angular' })).toEqual({ primary: 'backoffice:primary:angular' });
+  });
+
+  it('keeps the ecommerce palette separate and resolves an explicit backoffice color from its published snapshot', () => {
+    const storeRed = sanitizePalette({ primary: { custom: [{ key: 'rojo-ecom', label: 'Rojo tienda', hex: '#dc2626' }] } });
+    const backofficeBlue = sanitizePalette({ primary: { custom: [{ key: 'azul-bo', label: 'Azul BO', hex: '#2563eb' }] } });
+    const look: StoreLook = {
+      theme: sanitizeStoreTheme({ light: { primary: 'backoffice:primary:azul-bo' } }),
+      mode: 'light',
+      palette: { primary: enabledColors(storeRed, 'primary'), surface: enabledColors(storeRed, 'surface') },
+      backofficePalette: { primary: enabledColors(backofficeBlue, 'primary'), surface: enabledColors(backofficeBlue, 'surface') },
+    };
+    expect(resolveStoreColor('primary:rojo-ecom', look, 'primary')).toBe('#dc2626');
+    expect(resolveStoreColor('backoffice:primary:azul-bo', look, 'primary')).toBe('#2563eb');
+    expect(storeVariables(look)['--store-primary']).toBe('#2563eb');
   });
 
   it('gives each part its colour, and a section its own over the one of its part', () => {
@@ -38,6 +53,23 @@ describe('the theme of the store', () => {
     expect(sectionVariables(brand, { type: 'text' }).variables['--store-bg']).toBe('#eee0cf');
     const own = sectionVariables(brand, { type: 'text', colors: { background: 'surface:negro', primary: 'surface:beige' } });
     expect(own.variables).toMatchObject({ '--store-bg': '#141414', '--store-primary': '#eee0cf' });
+  });
+
+  it('chooses a readable badge foreground for both red and white primary colours', () => {
+    const colors = sanitizePalette({ primary: { custom: [{ key: 'rojo', label: 'Rojo', hex: '#dc2626' }, { key: 'blanco', label: 'Blanco', hex: '#ffffff' }] } });
+    const withColors: StorePalette = { primary: enabledColors(colors, 'primary'), surface: enabledColors(colors, 'surface') };
+    const red: StoreLook = { theme: sanitizeStoreTheme({ dark: { primary: 'primary:rojo' } }), mode: 'dark', palette: withColors };
+    const white: StoreLook = { theme: sanitizeStoreTheme({ dark: { primary: 'primary:blanco' } }), mode: 'dark', palette: withColors };
+    expect(sectionVariables(red, { type: 'header' }).variables['--store-on-primary']).toBe('#ffffff');
+    expect(sectionVariables(white, { type: 'header' }).variables['--store-on-primary']).toBe('#1f1d1a');
+  });
+
+  it('uses the selected primary for control focus and the component default when none is selected', () => {
+    const unconfigured = storeVariables(look({}, 'dark'));
+    expect(unconfigured['--store-control-accent']).toBe(palette.primary[0]?.swatch);
+    const brand = look({ dark: { primary: 'primary:dorado' } }, 'dark');
+    expect(storeVariables(brand)['--store-control-accent']).toBe('#d4b072');
+    expect(sectionVariables(brand, { type: 'newsletter', colors: { primary: 'surface:beige' } }).variables['--store-control-accent']).toBe('#eee0cf');
   });
 
   it('paints the texts of a section with its own text colour, softening the muted ones from it', () => {

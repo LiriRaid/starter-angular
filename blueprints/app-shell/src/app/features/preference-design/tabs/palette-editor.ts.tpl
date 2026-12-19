@@ -12,18 +12,18 @@ import { SaButton, SaInput, SaToggle } from '@shared/components';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class PaletteEditor {
-  protected readonly service = inject(ThemePaletteService);
+  private readonly backofficePalette = inject(ThemePaletteService);
+  /** Permite reutilizar el editor de componentes SA con otra paleta sin modificar el tema global. */
+  readonly source = input<PaletteEditorSource>();
+  protected readonly service = computed(() => this.source() ?? this.backofficePalette);
 
   readonly group = input.required<PaletteGroup>();
-  readonly colors = computed(() => this.service.colors()[this.group()]);
-  readonly isFull = computed(() => this.service.palette()[this.group()].custom.length >= MAX_CUSTOM_COLORS);
+  readonly colors = computed(() => this.service().colors()[this.group()]);
+  readonly isFull = computed(() => this.service().palette()[this.group()].custom.length >= MAX_CUSTOM_COLORS);
 
   readonly name = signal('');
   readonly hex = signal('');
   readonly error = signal('');
-  /** El color que enseña el selector del navegador mientras lo escrito no es uno. */
-  readonly picked = computed(() => normalizeHex(this.hex()) ?? '#888888');
-
   setHex(value: string): void {
     this.hex.set(value);
     this.error.set('');
@@ -36,13 +36,15 @@ export class PaletteEditor {
       this.error.set('Escribe un color como #d4b072 o elígelo en el cuadro.');
       return;
     }
-    const repeated = this.service.findCustom(this.group(), color);
+    const repeated = this.service().findCustom(this.group(), color);
     if (repeated) {
       this.error.set(`Ese color ya está agregado: ${repeated}.`);
       return;
     }
-    this.service.add(this.group(), this.name(), color);
+    this.service().add(this.group(), this.name(), color);
     this.name.set('');
     this.setHex('');
   }
 }
+
+export type PaletteEditorSource = Pick<ThemePaletteService, 'palette' | 'colors' | 'isEnabled' | 'isLast' | 'toggle' | 'findCustom' | 'add' | 'remove'>;

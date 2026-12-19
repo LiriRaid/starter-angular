@@ -52,7 +52,17 @@ describe('store design profile (ADR-0030)', () => {
     expect(page).toContain("label: 'Apariencia para Backoffice'");
     expect(page).toContain("label: 'Apariencia para Ecommerce'");
     expect(page).toContain("import { StoreAppearanceTab } from './tabs/store-appearance-tab';");
+    expect(page).toContain('inject(StorePaletteService);');
     expect(await read(`${PAGE}/preference-design.html`)).toContain('<shop-store-appearance-tab />');
+    expect(await read('src/app/features/preference-design/tabs/theme-tab.ts')).toContain(
+      "import { StorePaletteEditor } from '../store-appearance/store-palette-editor';",
+    );
+    expect(await read('src/app/features/preference-design/tabs/theme-tab.ts')).toContain(
+      'imports: [ColorSwatches, ModeSwitch, PaletteEditor, SaButton, StorePaletteEditor]',
+    );
+    expect(await read('src/app/features/preference-design/tabs/theme-tab.html')).toContain(
+      '<shop-store-palette-editor />',
+    );
     expect(await read(`${PAGE}/preference-design.spec.ts`)).toContain(
       "'Apariencia para Backoffice', 'Apariencia para Ecommerce', 'Tema', 'UI', 'Otros'",
     );

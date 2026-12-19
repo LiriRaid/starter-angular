@@ -26,10 +26,10 @@ describe('ThemeTab', () => {
   });
 
   it('opens the palette of one row at a time', async () => {
-    expect(element().querySelector('[data-palette-editor]')).toBeNull();
+    expect(element().querySelector('[data-palette-scope="backoffice"]')).toBeNull();
     await click('Editar los colores de Color principal');
     await click('Editar los colores de Superficie');
-    expect(element().querySelectorAll('[data-palette-editor]')).toHaveLength(1);
+    expect(element().querySelectorAll('[data-palette-scope="backoffice"]')).toHaveLength(1);
     expect(button('Editar los colores de Superficie').getAttribute('aria-expanded')).toBe('true');
     expect(button('Editar los colores de Color principal').getAttribute('aria-expanded')).toBe('false');
   });

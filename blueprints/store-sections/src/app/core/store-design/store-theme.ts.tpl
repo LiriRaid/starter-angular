@@ -13,7 +13,7 @@ export type StorePart = 'primary' | 'background' | 'header' | 'sections';
 /** Dónde va un color: una parte de la tienda o el texto de una sección. */
 export type StorePlace = StorePart | 'text';
 /** Un color de la paleta: su grupo y su clave, `surface:marfil`. */
-export type StoreColorRef = `${PaletteGroup}:${string}`;
+export type StoreColorRef = `${PaletteGroup}:${string}` | `backoffice:${PaletteGroup}:${string}`;
 export type StoreColors = Readonly<Partial<Record<StorePart, StoreColorRef>>>;
 export type SectionColors = Readonly<Partial<Record<'background' | 'primary' | 'text', StoreColorRef>>>;
 
@@ -34,6 +34,10 @@ export interface StoreLook {
   readonly theme: StoreTheme;
   readonly mode: StoreMode;
   readonly palette: StorePalette;
+  /** Snapshot de la paleta BO publicada, solo para referencias elegidas explícitamente. */
+  readonly backofficePalette?: StorePalette;
+  /** Primer principal activo de la tienda, separado del tema de la aplicación. */
+  readonly defaultControlAccent?: string;
 }
 
 export const DEFAULT_STORE_THEME: StoreTheme = { defaultMode: 'system', visitorSwitch: true, light: {}, dark: {} };
@@ -42,7 +46,7 @@ export const DEFAULT_STORE_THEME: StoreTheme = { defaultMode: 'system', visitorS
 export const FACTORY_STORE_LOOK: StoreLook = { theme: DEFAULT_STORE_THEME, mode: 'light', palette: { primary: [], surface: [] } };
 
 const STORE_PARTS: readonly StorePart[] = ['primary', 'background', 'header', 'sections'];
-const COLOR_REF = /^(?:primary|surface):[a-z0-9][a-z0-9-]{0,39}$/;
+const COLOR_REF = /^(?:(?:primary|surface):[a-z0-9][a-z0-9-]{0,39}|backoffice:(?:primary|surface):[a-z0-9][a-z0-9-]{0,39})$/;
 
 const record = (value: unknown): Record<string, unknown> => (typeof value === 'object' && value !== null ? (value as Record<string, unknown>) : {});
 
@@ -69,11 +73,14 @@ const SURFACE_SHADES: Readonly<Record<StoreMode, Readonly<Record<'page' | 'secti
 };
 
 /** El color que pinta una referencia, o `undefined` si la paleta ya no lo tiene. */
-export function resolveStoreColor(ref: StoreColorRef | undefined, { mode, palette }: Pick<StoreLook, 'mode' | 'palette'>, place: StorePlace): string | undefined {
+export function resolveStoreColor(ref: StoreColorRef | undefined, { mode, palette, backofficePalette }: Pick<StoreLook, 'mode' | 'palette' | 'backofficePalette'>, place: StorePlace): string | undefined {
   if (!ref) return undefined;
-  const separator = ref.indexOf(':');
-  const group = ref.slice(0, separator) as PaletteGroup;
-  const color = palette[group].find((candidate) => candidate.key === ref.slice(separator + 1));
+  const parts = ref.split(':');
+  const isBackoffice = parts[0] === 'backoffice';
+  const group = (isBackoffice ? parts[1] : parts[0]) as PaletteGroup;
+  const key = parts[isBackoffice ? 2 : 1];
+  const colors = isBackoffice ? backofficePalette : palette;
+  const color = colors?.[group]?.find((candidate) => candidate.key === key);
   if (!color || group === 'primary' || color.custom || place === 'primary') return color?.swatch;
   const shade = place === 'sections' ? 'section' : place === 'text' ? 'text' : 'page';
   return color.palette[SURFACE_SHADES[mode][shade]] ?? color.swatch;
@@ -127,7 +134,7 @@ function withText(tones: Tones, text: string | undefined): Tones {
   return { ...tones, text, muted: softened(text, tones.bg, 0.78), subtle: softened(text, tones.bg, 0.6) };
 }
 
-function variables(tones: Tones, chosen: string | undefined): Record<string, string> {
+function variables(tones: Tones, chosen: string | undefined, defaultControlAccent?: string): Record<string, string> {
   const primary = chosen && contrastRatio(chosen, tones.bg) >= VISIBLE ? chosen : tones.text;
   return {
     '--store-bg': tones.bg,
@@ -138,6 +145,7 @@ function variables(tones: Tones, chosen: string | undefined): Record<string, str
     '--store-card': tones.card,
     '--store-soft': tones.soft,
     '--store-primary': primary,
+    '--store-control-accent': chosen ?? defaultControlAccent ?? primary,
     '--store-on-primary': readableOn(primary, FACTORY.light.text, '#ffffff'),
     // Sobre una foto el botón es blanco, salvo que se haya elegido un principal.
     '--store-photo-button': chosen ?? '#ffffff',
@@ -152,7 +160,7 @@ const pageTones = (look: StoreLook): Tones => {
 
 /** Las variables CSS de la página. */
 export function storeVariables(look: StoreLook): Record<string, string> {
-  return variables(pageTones(look), resolveStoreColor(look.theme[look.mode].primary, look, 'primary'));
+  return variables(pageTones(look), resolveStoreColor(look.theme[look.mode].primary, look, 'primary'), look.defaultControlAccent);
 }
 
 /** Las de una sección: su color, el de su parte o, sin ninguno, el de la página. `filled` dice si tiene fondo propio. */
@@ -162,7 +170,7 @@ export function sectionVariables(look: StoreLook, section: { readonly type: stri
   const background = resolveStoreColor(section.colors?.background, look, part) ?? resolveStoreColor(colors[part], look, part);
   const primary = resolveStoreColor(section.colors?.primary, look, 'primary') ?? resolveStoreColor(colors.primary, look, 'primary');
   const tones = withText(background ? tonesOn(background) : pageTones(look), resolveStoreColor(section.colors?.text, look, 'text'));
-  return { filled: background !== undefined, variables: variables(tones, primary) };
+  return { filled: background !== undefined, variables: variables(tones, primary, look.defaultControlAccent) };
 }
 
 /** El modo que se ve con lo que eligió la tienda: el fijo o, con `system`, el del navegador. */

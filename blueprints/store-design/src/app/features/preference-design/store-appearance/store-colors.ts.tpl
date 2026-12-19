@@ -7,10 +7,10 @@ import { SaSelect, SaTabs, SaToggle, type SaTab } from '@shared/components';
 import { StoreColorSelect } from './store-color-select';
 
 const PARTS: readonly { readonly id: StorePart; readonly label: string; readonly auto: string }[] = [
-  { id: 'primary', label: 'Principal (botones)', auto: 'De fábrica' },
-  { id: 'background', label: 'Fondo de la página', auto: 'De fábrica' },
-  { id: 'header', label: 'Header', auto: 'Como la página' },
-  { id: 'sections', label: 'Secciones', auto: 'Como la página' },
+  { id: 'primary', label: 'Principal (botones)', auto: 'El de la tienda' },
+  { id: 'background', label: 'Fondo de la página', auto: 'El de la tienda' },
+  { id: 'header', label: 'Header', auto: 'El de la tienda' },
+  { id: 'sections', label: 'Secciones', auto: 'El de la tienda' },
 ];
 
 /** Los colores de la tienda: el de cada parte, en claro y en oscuro, y con qué modo abre. */

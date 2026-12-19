@@ -1,4 +1,4 @@
-import { addComponentImport } from './typescript.js';
+import { addComponentImport, addNamedImports, parseSource } from './typescript.js';
 
 const APPEARANCE_TAB = "{ id: 'appearance', label: 'Apariencia' },";
 const STORE_TABS =
@@ -45,4 +45,36 @@ const SPEC_STORE_TABS =
 /** The spec of the page expects the tabs it has; one the developer changed is left as it is. */
 export function addStoreTabToPageSpec(source: string): string {
   return source.replace(SPEC_TABS, SPEC_STORE_TABS);
+}
+
+/** The ecommerce-only palette editor is appended inside Tema; a normal backoffice never receives it. */
+export function addStorePaletteToThemeTab(source: string, prefix: string): string {
+  const tag = `<${prefix}-store-palette-editor />`;
+  if (source.includes(tag)) return source;
+  const end = source.lastIndexOf('</div>');
+  if (end < 0) throw new Error('The theme tab has no root container for the ecommerce palette.');
+  return `${source.slice(0, end)}  ${tag}\n${source.slice(end)}`;
+}
+
+/** Initializes the independent palette when the ecommerce preferences page opens, before a tab can save. */
+export function initializeStorePaletteOnPreferencesPage(source: string): string {
+  const file = parseSource(source);
+  const page = file.getClass('PreferenceDesign');
+  if (!page)
+    throw new Error(
+      'Could not find the PreferenceDesign class to initialize the ecommerce palette.',
+    );
+  const constructor = page.getConstructors()[0];
+  if (constructor) {
+    if (!constructor.getBodyText()?.includes('inject(StorePaletteService)'))
+      constructor.addStatements('inject(StorePaletteService);');
+  } else {
+    page.addConstructor({ statements: 'inject(StorePaletteService);' });
+  }
+  addNamedImports(file, { module: '@angular/core', names: ['inject'] });
+  addNamedImports(file, {
+    module: '@core/store-design/store-palette.service',
+    names: ['StorePaletteService'],
+  });
+  return file.getFullText();
 }
