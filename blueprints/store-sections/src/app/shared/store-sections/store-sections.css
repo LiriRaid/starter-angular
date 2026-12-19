@@ -9,6 +9,12 @@
   container: store-page / inline-size;
 }
 
+/* Solo el carrusel de la tienda muestra la imagen completa. */
+.store-carousel sa-carousel .carousel-img {
+  object-fit: contain;
+  background: var(--store-section-bg, var(--app-panel-muted-bg));
+}
+
 .store-page {
   --store-gap: 2.5rem;
   --store-edge: 1.5rem;
