@@ -520,8 +520,9 @@ export const SECTION_TYPES: readonly SectionType[] = [
     fields: [
       { kind: 'text', key: 'heading', label: 'Título' },
       { kind: 'id', key: 'productId', label: 'Producto', hint: 'El id del producto en el catálogo; la vista previa muestra uno de muestra.' },
+      { kind: 'image', key: 'imageUrl', label: 'Imagen del producto' },
     ],
-    defaults: () => ({ heading: 'El favorito de la temporada', productId: '' }),
+    defaults: () => ({ heading: 'El favorito de la temporada', productId: '', imageUrl: '' }),
     sizes: { ...TITLE_TEXT, buttons: 'medium' },
   },
   {
@@ -623,7 +624,8 @@ function fieldValue(field: SectionField, value: unknown, fallback: SettingValue 
       return source.slice(0, field.max).map((product: unknown) => {
         const stored = (typeof product === 'object' && product !== null ? product : {}) as Record<string, unknown>;
         const price = stored['price'] === '' ? '' : typeof stored['price'] === 'string' && /^\d{1,8}(?:\.\d{1,2})?$/.test(stored['price']) ? stored['price'] : '0.00';
-        return { name: text(stored['name'], MAX_TEXT) ?? '', price };
+        const imageUrl = safeImage(stored['imageUrl']);
+        return { name: text(stored['name'], MAX_TEXT) ?? '', price, ...(imageUrl ? { imageUrl } : {}) };
       });
     }
   }

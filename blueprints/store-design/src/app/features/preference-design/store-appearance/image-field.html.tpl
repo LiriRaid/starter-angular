@@ -7,6 +7,11 @@
     }
   </div>
 
+  <sa-button variant="outlined" size="xsmall" icon="Image" label="Agregar imagen del almacenamiento" (onClick)="libraryNotice.set(true)" />
+  @if (libraryNotice()) {
+    <p class="text-caption-2-regular text-(--app-text-subtle)" role="status">La biblioteca de imágenes se conectará cuando configures el almacenamiento de la aplicación.</p>
+  }
+
   @if (isTemporary() && showNotice()) {
     <p class="text-caption-2-regular text-(--app-text-subtle)" data-upload-notice>{{ notice }}</p>
   }

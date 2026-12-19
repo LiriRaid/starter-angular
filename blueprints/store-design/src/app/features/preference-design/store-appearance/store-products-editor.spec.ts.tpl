@@ -51,19 +51,27 @@ describe('StoreProductsEditor', () => {
 
   afterEach(() => fixture.destroy());
 
+  it('accepts an image for an existing product and shows it in the preview', async () => {
+    fixture.componentInstance.setProduct(0, 'imageUrl', 'https://example.com/photo.webp');
+    await fixture.whenStable();
+    const products = design.sections()[0]?.settings['products'] as readonly Record<string, string>[];
+    expect(products[0]?.['imageUrl']).toBe('https://example.com/photo.webp');
+    const editor = document.querySelector('[data-products-editor]') as HTMLElement;
+    expect(editor.querySelector('img[src="https://example.com/photo.webp"]')).not.toBeNull();
+  });
+
   it('edits existing product names and prices with reusable inputs, without add/remove actions', () => {
     const editor = document.querySelector('[data-products-editor]') as HTMLElement;
     expect(editor.querySelectorAll('[data-product-index]')).toHaveLength(2);
-    expect(editor.querySelectorAll('sa-input')).toHaveLength(4);
-    expect(editor.querySelectorAll('input')).toHaveLength(4);
+    expect(editor.querySelectorAll('sa-input')).toHaveLength(6);
+    expect(editor.querySelectorAll('[data-image-field]')).toHaveLength(2);
     expect(Array.from(editor.querySelectorAll('button')).some((button) => /agregar producto|quitar producto/i.test(button.getAttribute('aria-label') ?? button.textContent ?? ''))).toBe(false);
   });
 
   it('keeps name and price edits in the design draft', async () => {
     const editor = document.querySelector('[data-products-editor]') as HTMLElement;
-    const fields = editor.querySelectorAll<HTMLInputElement>('sa-input input');
-    const name = fields[0];
-    const price = fields[3];
+    const name = editor.querySelector<HTMLInputElement>('#product-catalog-0-name');
+    const price = editor.querySelector<HTMLInputElement>('#product-catalog-1-price');
     if (!name || !price) throw new Error('Product fields were not rendered.');
 
     name.value = 'Bolso artesanal';

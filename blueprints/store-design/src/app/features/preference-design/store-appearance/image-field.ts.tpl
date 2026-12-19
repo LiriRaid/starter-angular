@@ -31,6 +31,7 @@ export class ImageField {
 
   readonly uploading = signal(false);
   readonly error = signal('');
+  readonly libraryNotice = signal(false);
   readonly isTemporary = computed(() => isTemporaryImage(this.value()));
   protected readonly notice = TEMPORARY_IMAGE_NOTICE;
 
