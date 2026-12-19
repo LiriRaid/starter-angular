@@ -4,17 +4,15 @@ import { BLUEPRINTS_ROOT, copyBlueprint } from '../blueprint.js';
 import { pathExists } from '../fs.js';
 import type { FilePlan } from '../plan.js';
 import { planEdit, writeEdits } from '../edits/planned.js';
-import { addComponentImport } from '../edits/typescript.js';
+import { addComponentImport, addNavigationItem, addRoutes } from '../edits/typescript.js';
 import {
-  addStoreTabToPageClass,
-  addStoreTabToPageSpec,
-  addStoreTabToPageTemplate,
   addStorePaletteToThemeTab,
   initializeStorePaletteOnPreferencesPage,
 } from '../edits/store-design.js';
 import { storeSectionsProfile } from '../store-sections/store-sections.js';
 
 const PAGE = 'src/app/features/preference-design';
+const STORE_PAGE = 'src/app/features/store-appearance';
 const PAGE_FILE = `${PAGE}/preference-design`;
 const BLUEPRINT = join(BLUEPRINTS_ROOT, 'store-design');
 
@@ -33,29 +31,35 @@ export interface StoreDesignProject {
 export const storeDesignProfile = {
   requiredFiles: [
     ...storeSectionsProfile.requiredFiles,
+    'src/app/features/store-appearance/store-appearance.ts',
+    'src/app/features/store-appearance/store-appearance.html',
+    'src/app/features/store-appearance/store-appearance.routes.ts',
+    'src/app/features/image-library/image-library.ts',
+    'src/app/features/image-library/image-library.html',
+    'src/app/features/image-library/image-library.routes.ts',
     'src/app/features/preference-design/tabs/theme-tab.ts',
     'src/app/features/preference-design/tabs/theme-tab.html',
     'src/app/core/store-design/store-design.service.ts',
     'src/app/core/media/media-uploader.ts',
     'src/app/core/media/prepare-image.ts',
     'src/app/shared/utils/card-drag-reorder.ts',
-    `${PAGE}/tabs/store-appearance-tab.ts`,
-    `${PAGE}/tabs/store-appearance-tab.html`,
-    `${PAGE}/store-appearance/section-fields.ts`,
-    `${PAGE}/store-appearance/store-preview.ts`,
-    `${PAGE}/store-appearance/section-items-editor.ts`,
-    `${PAGE}/store-appearance/store-products-editor.ts`,
-    `${PAGE}/store-appearance/store-products-editor.html`,
-    `${PAGE}/store-appearance/store-products-editor.spec.ts`,
-    `${PAGE}/store-appearance/image-field.ts`,
-    `${PAGE}/store-appearance/image-tile.ts`,
-    `${PAGE}/store-appearance/store-colors.ts`,
-    `${PAGE}/store-appearance/store-color-select.ts`,
+    `${STORE_PAGE}/tabs/store-appearance-tab.ts`,
+    `${STORE_PAGE}/tabs/store-appearance-tab.html`,
+    `${STORE_PAGE}/store-appearance/section-fields.ts`,
+    `${STORE_PAGE}/store-appearance/store-preview.ts`,
+    `${STORE_PAGE}/store-appearance/section-items-editor.ts`,
+    `${STORE_PAGE}/store-appearance/store-products-editor.ts`,
+    `${STORE_PAGE}/store-appearance/store-products-editor.html`,
+    `${STORE_PAGE}/store-appearance/store-products-editor.spec.ts`,
+    `${STORE_PAGE}/store-appearance/image-field.ts`,
+    `${STORE_PAGE}/store-appearance/image-tile.ts`,
+    `${STORE_PAGE}/store-appearance/store-colors.ts`,
+    `${STORE_PAGE}/store-appearance/store-color-select.ts`,
     'src/app/core/store-design/store-palette.service.ts',
     'src/app/core/store-design/store-palette.service.spec.ts',
-    `${PAGE}/store-appearance/store-palette-editor.ts`,
-    `${PAGE}/store-appearance/store-palette-editor.html`,
-    `${PAGE}/store-appearance/store-palette-editor.spec.ts`,
+    `${STORE_PAGE}/store-appearance/store-palette-editor.ts`,
+    `${STORE_PAGE}/store-appearance/store-palette-editor.html`,
+    `${STORE_PAGE}/store-appearance/store-palette-editor.spec.ts`,
   ],
 
   async apply({ targetDir, name, prefix }: StoreDesignProject): Promise<void> {
@@ -74,21 +78,50 @@ export const storeDesignProfile = {
         );
     }
     const planned = [
-      await planEdit(targetDir, `${PAGE_FILE}.ts`, (text) =>
-        initializeStorePaletteOnPreferencesPage(addStoreTabToPageClass(text)),
+      await planEdit(targetDir, `${PAGE_FILE}.ts`, initializeStorePaletteOnPreferencesPage),
+      await planEdit(targetDir, 'src/app/app.routes.ts', (text) =>
+        addRoutes(text, [
+          {
+            path: 'store-appearance',
+            lazy: {
+              file: '@features/store-appearance/store-appearance.routes',
+              exportName: 'STORE_APPEARANCE_ROUTES',
+            },
+          },
+          {
+            path: 'image-library',
+            lazy: {
+              file: '@features/image-library/image-library.routes',
+              exportName: 'IMAGE_LIBRARY_ROUTES',
+            },
+          },
+        ]),
       ),
-      await planEdit(targetDir, `${PAGE_FILE}.html`, (text) =>
-        addStoreTabToPageTemplate(text, prefix),
+      await planEdit(
+        targetDir,
+        'src/app/features/app-shell/navigation/navigation.data.ts',
+        (text) =>
+          addNavigationItem(
+            addNavigationItem(text, {
+              id: 'store-appearance',
+              title: 'Apariencia Ecommerce',
+              icon: 'Palette',
+              link: '/store-appearance',
+            }),
+            {
+              id: 'image-library',
+              title: 'Biblioteca de imágenes',
+              icon: 'Image',
+              link: '/image-library',
+            },
+          ),
       ),
-      ...((await pathExists(join(targetDir, `${PAGE_FILE}.spec.ts`)))
-        ? [await planEdit(targetDir, `${PAGE_FILE}.spec.ts`, addStoreTabToPageSpec)]
-        : []),
       await planEdit(targetDir, 'src/app/features/preference-design/tabs/theme-tab.ts', (text) =>
         addComponentImport(
           text,
           'ThemeTab',
           'StorePaletteEditor',
-          '../store-appearance/store-palette-editor',
+          '@features/store-appearance/store-appearance/store-palette-editor',
         ),
       ),
       await planEdit(targetDir, 'src/app/features/preference-design/tabs/theme-tab.html', (text) =>
@@ -106,8 +139,8 @@ export const storeDesignProfile = {
 
   async plan(files: FilePlan): Promise<void> {
     await files.edit(`${PAGE_FILE}.ts`);
-    await files.edit(`${PAGE_FILE}.html`);
-    if (await files.exists(`${PAGE_FILE}.spec.ts`)) await files.edit(`${PAGE_FILE}.spec.ts`);
+    await files.edit('src/app/app.routes.ts');
+    await files.edit('src/app/features/app-shell/navigation/navigation.data.ts');
     await files.edit('src/app/features/preference-design/tabs/theme-tab.ts');
     await files.edit('src/app/features/preference-design/tabs/theme-tab.html');
     await storeSectionsProfile.plan(files);

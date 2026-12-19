@@ -11,6 +11,7 @@ import { starterRoutingProfile } from '../routing/starter.js';
 import { storeDesignProfile } from './store-design.js';
 
 const PAGE = 'src/app/features/preference-design';
+const STORE_PAGE = 'src/app/features/store-appearance';
 
 let project: string;
 
@@ -33,44 +34,68 @@ const read = (file: string): Promise<string> => readFile(join(project, file), 'u
 const apply = () => storeDesignProfile.apply({ targetDir: project, name: 'demo', prefix: 'shop' });
 
 describe('store design profile (ADR-0030)', () => {
+  it('does not generate the store feature in a normal backoffice', async () => {
+    await expect(
+      read('src/app/features/store-appearance/store-appearance.routes.ts'),
+    ).rejects.toMatchObject({ code: 'ENOENT' });
+    expect(await read('src/app/app.routes.ts')).not.toContain('store-appearance.routes');
+  });
+
+  it('adds a clearly unconnected image library only to the ecommerce backoffice', async () => {
+    await apply();
+    expect(await read('src/app/features/image-library/image-library.html')).toContain(
+      'cuando conectes el almacenamiento',
+    );
+    expect(await read('src/app/app.routes.ts')).toContain('image-library.routes');
+    expect(await read('src/app/features/app-shell/navigation/navigation.data.ts')).toContain(
+      "link: '/image-library'",
+    );
+  });
   it('brings the contract of the sections, its service, the drag of the cards and the tab', async () => {
     await apply();
     for (const file of storeDesignProfile.requiredFiles) {
       await expect(read(file), file).resolves.toBeTypeOf('string');
     }
     expect(storeDesignProfile.requiredFiles).toContain(
-      `${PAGE}/store-appearance/store-products-editor.ts`,
+      `${STORE_PAGE}/store-appearance/store-products-editor.ts`,
     );
     expect(storeDesignProfile.requiredFiles).toContain(
-      `${PAGE}/store-appearance/store-products-editor.html`,
+      `${STORE_PAGE}/store-appearance/store-products-editor.html`,
     );
     expect(storeDesignProfile.requiredFiles).toContain(
-      `${PAGE}/store-appearance/store-products-editor.spec.ts`,
+      `${STORE_PAGE}/store-appearance/store-products-editor.spec.ts`,
     );
-    expect(await read(`${PAGE}/store-appearance/store-products-editor.ts`)).toContain(
+    expect(await read(`${STORE_PAGE}/store-appearance/store-products-editor.ts`)).toContain(
       "selector: 'shop-store-products-editor'",
     );
-    expect(await read(`${PAGE}/store-appearance/section-fields.html`)).toContain(
+    expect(await read(`${STORE_PAGE}/store-appearance/section-fields.html`)).toContain(
       '<shop-store-products-editor',
     );
-    expect(await read(`${PAGE}/tabs/store-appearance-tab.ts`)).toContain(
+    expect(await read(`${STORE_PAGE}/tabs/store-appearance-tab.ts`)).toContain(
       "selector: 'shop-store-appearance-tab'",
     );
-    expect(await read(`${PAGE}/tabs/store-appearance-tab.html`)).toContain(
+    expect(await read(`${STORE_PAGE}/tabs/store-appearance-tab.html`)).toContain(
       '<shop-section-fields [section]="section" />',
     );
   });
 
-  it('puts the tab of the store next to the one of the backoffice in the page', async () => {
+  it('creates a separate store page and keeps the ecommerce palette in theme settings', async () => {
     await apply();
     const page = await read(`${PAGE}/preference-design.ts`);
-    expect(page).toContain("label: 'Apariencia para Backoffice'");
-    expect(page).toContain("label: 'Apariencia para Ecommerce'");
-    expect(page).toContain("import { StoreAppearanceTab } from './tabs/store-appearance-tab';");
+    expect(page).not.toContain("id: 'store-appearance'");
     expect(page).toContain('inject(StorePaletteService);');
-    expect(await read(`${PAGE}/preference-design.html`)).toContain('<shop-store-appearance-tab />');
+    expect(await read('src/app/features/store-appearance/store-appearance.html')).toContain(
+      '<shop-store-appearance-tab />',
+    );
+    expect(await read('src/app/features/store-appearance/store-appearance.routes.ts')).toContain(
+      'STORE_APPEARANCE_ROUTES',
+    );
+    expect(await read('src/app/app.routes.ts')).toContain('store-appearance.routes');
+    expect(await read('src/app/features/app-shell/navigation/navigation.data.ts')).toContain(
+      "link: '/store-appearance'",
+    );
     expect(await read('src/app/features/preference-design/tabs/theme-tab.ts')).toContain(
-      "import { StorePaletteEditor } from '../store-appearance/store-palette-editor';",
+      "import { StorePaletteEditor } from '@features/store-appearance/store-appearance/store-palette-editor';",
     );
     expect(await read('src/app/features/preference-design/tabs/theme-tab.ts')).toContain(
       'imports: [ColorSwatches, ModeSwitch, PaletteEditor, SaButton, SaDivider, StorePaletteEditor]',
@@ -88,9 +113,6 @@ describe('store design profile (ADR-0030)', () => {
     );
     expect(theme.indexOf('data-store-palette-divider')).toBeLessThan(
       theme.indexOf('<shop-store-palette-editor />'),
-    );
-    expect(await read(`${PAGE}/preference-design.spec.ts`)).toContain(
-      "'Apariencia para Backoffice', 'Apariencia para Ecommerce', 'Tema', 'UI', 'Otros'",
     );
   });
 

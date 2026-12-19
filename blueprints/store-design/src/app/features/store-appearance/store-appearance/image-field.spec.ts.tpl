@@ -41,10 +41,14 @@ describe('ImageField', () => {
     vi.restoreAllMocks();
   });
 
-  it('is uploaded from its square, with no other button than the one that removes it', async () => {
+  it('offers upload, removal and a clear notice when the image library is not connected', async () => {
     await render('/fotos/a.webp');
     expect(square().getAttribute('aria-label')).toBe('Cambiar imagen');
-    expect(Array.from(element().querySelectorAll('button')).filter((candidate) => candidate !== square()).map((candidate) => candidate.textContent?.trim())).toEqual(['Quitar']);
+    const buttons = Array.from(element().querySelectorAll('button')).filter((candidate) => candidate !== square());
+    expect(buttons.map((candidate) => candidate.textContent?.trim())).toEqual(['Quitar', 'Agregar imagen del almacenamiento']);
+    buttons[1]?.click();
+    await settled();
+    expect(element().querySelector('[role="status"]')?.textContent).toContain('se conectará');
   });
 
   it('with no storage connected, shows the photo for now and says that it is not kept', async () => {

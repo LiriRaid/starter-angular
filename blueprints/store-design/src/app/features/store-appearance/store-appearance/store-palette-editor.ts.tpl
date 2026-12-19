@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@a
 import type { PaletteGroup } from '@core/theme/theme-palette';
 import { StorePaletteService } from '@core/store-design/store-palette.service';
 import { SaButton, SaDivider } from '@shared/components';
-import { PaletteEditor } from '../tabs/palette-editor';
+import { PaletteEditor } from '@features/preference-design/tabs/palette-editor';
 
 @Component({
   selector: '__PREFIX__-store-palette-editor',
