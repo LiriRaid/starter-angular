@@ -52,6 +52,7 @@ export function sampleProducts(limit: number, overrides: readonly SectionItem[] 
     const price = Number(override['price']);
     return {
       ...sample,
+      image: override['imageUrl'] || sample.image,
       name: override['name']?.trim() || sample.name,
       price: override['price'] !== '' && Number.isFinite(price) && price >= 0 ? `$${price.toFixed(2)}` : sample.price,
     };

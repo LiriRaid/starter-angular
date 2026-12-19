@@ -110,6 +110,12 @@ describe('store design contract', () => {
     expect(stored('x'.repeat(65))).toBe('');
   });
 
+  it('keeps a safe sample image for the featured product', () => {
+    const stored = (imageUrl: string) => sanitizeStoreDesign({ sections: [{ id: 'a', type: 'featured-product', settings: { imageUrl } }] }).sections[0]?.settings['imageUrl'];
+    expect(stored('https://example.com/product.webp')).toBe('https://example.com/product.webp');
+    expect(stored('javascript:alert(1)')).toBe('');
+  });
+
   it('sanitizes editable catalog names and non-negative prices within the section limit', () => {
     const products = Array.from({ length: 26 }, (_, index) => ({ name: `Producto ${index}`, price: index === 0 ? '-1' : index === 1 ? '1.999' : `${index}.50` }));
     const design = sanitizeStoreDesign({ sections: [{ id: 'catalog', type: 'catalog', settings: { limit: 3, products } }] });

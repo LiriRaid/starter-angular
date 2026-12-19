@@ -13,7 +13,7 @@ import { settingText } from './section-content';
       <h2 class="store-title">{{ text('heading') }}</h2>
     }
     <div class="store-split">
-      <img [src]="image" alt="" />
+      <img [src]="text('imageUrl') || image" alt="" />
       <div class="store-text">
         <p class="store-eyebrow">Producto de muestra</p>
         <h3 class="store-heading">Bolso de cuero</h3>
