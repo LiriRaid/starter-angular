@@ -17,7 +17,7 @@ const look = (theme: unknown = {}, mode: StoreLook['mode'] = 'light'): StoreLook
 describe('the theme of the store', () => {
   it('follows the system, with the switch for the visitor and with the factory colours, until something is chosen', () => {
     expect(sanitizeStoreTheme(undefined)).toEqual({ defaultMode: 'system', visitorSwitch: true, light: {}, dark: {} });
-    expect(storeVariables(look())).toMatchObject({ '--store-bg': '#fbfaf8', '--store-text': '#1f1d1a', '--store-primary': palette.primary[0]?.swatch, '--store-on-primary': '#ffffff' });
+    expect(storeVariables(look())).toMatchObject({ '--store-bg': '#fbfaf8', '--store-text': '#1f1d1a', '--store-primary': '#1f1d1a', '--store-control-accent': '#1f1d1a', '--store-on-primary': '#ffffff' });
     expect(storeVariables(look({}, 'dark'))).toMatchObject({ '--store-bg': '#161412', '--store-text': '#f5f1ea' });
   });
 
@@ -42,7 +42,7 @@ describe('the theme of the store', () => {
     };
     expect(resolveStoreColor('primary:rojo-ecom', look, 'primary')).toBe('#dc2626');
     expect(resolveStoreColor('backoffice:primary:azul-bo', look, 'primary')).toBeUndefined();
-    expect(storeVariables(look)['--store-primary']).toBe('#dc2626');
+    expect(storeVariables(look)['--store-primary']).toBe('#1f1d1a');
   });
 
   it('gives each part its colour, and a section its own over the one of its part', () => {
@@ -82,15 +82,19 @@ describe('the theme of the store', () => {
 
   it('uses the selected primary for control focus and the component default when none is selected', () => {
     const unconfigured = storeVariables(look({}, 'dark'));
-    expect(unconfigured['--store-control-accent']).toBe(palette.primary[0]?.swatch);
+    expect(unconfigured['--store-control-accent']).toBe('#f5f1ea');
     const brand = look({ dark: { primary: 'primary:dorado' } }, 'dark');
     expect(storeVariables(brand)['--store-control-accent']).toBe('#d4b072');
     expect(sectionVariables(brand, { type: 'newsletter', colors: { primary: 'surface:beige' } }).variables['--store-control-accent']).toBe('#d4b072');
   });
 
-  it('uses the ecommerce default primary for component accents when the page primary is not configured', () => {
-    expect(storeVariables(look())['--store-primary']).toBe(palette.primary[0]?.swatch);
-    expect(storeVariables(look({ light: { primary: 'backoffice:primary:angular' } }))['--store-primary']).toBe(palette.primary[0]?.swatch);
+  it('uses neutral factory colours instead of the first offered primary when none is selected', () => {
+    expect(storeVariables(look())['--store-primary']).toBe('#1f1d1a');
+    expect(storeVariables(look({}, 'dark'))['--store-control-accent']).toBe('#f5f1ea');
+    expect(storeVariables(look({}, 'dark'))['--store-control-border']).toBe('#3a352f');
+    expect(storeVariables(look())['--store-control-border']).toBe('#e2dcd3');
+    expect(storeVariables(look({ dark: { primary: 'primary:dorado' } }, 'dark'))['--store-control-border']).toBe('#d4b072');
+    expect(storeVariables(look({ light: { primary: 'backoffice:primary:angular' } }))['--store-primary']).toBe('#1f1d1a');
   });
 
   it('paints the texts of a section with its own text colour, softening the muted ones from it', () => {

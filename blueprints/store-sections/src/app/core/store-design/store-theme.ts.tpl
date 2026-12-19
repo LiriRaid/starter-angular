@@ -130,10 +130,9 @@ function withText(tones: Tones, text: string | undefined): Tones {
   return { ...tones, text, muted: softened(text, tones.bg, 0.78), subtle: softened(text, tones.bg, 0.6) };
 }
 
-function variables(tones: Tones, chosen: string | undefined, defaultControlAccent?: string, border?: string): Record<string, string> {
-  const fallbackPrimary = defaultControlAccent && contrastRatio(defaultControlAccent, tones.bg) >= VISIBLE ? defaultControlAccent : tones.text;
-  const primary = chosen && contrastRatio(chosen, tones.bg) >= VISIBLE ? chosen : fallbackPrimary;
-  const controlAccent = chosen ?? defaultControlAccent ?? primary;
+function variables(tones: Tones, chosen: string | undefined, border?: string): Record<string, string> {
+  const primary = chosen && contrastRatio(chosen, tones.bg) >= VISIBLE ? chosen : tones.text;
+  const controlAccent = chosen ?? primary;
   return {
     '--store-bg': tones.bg,
     '--store-text': tones.text,
@@ -144,6 +143,7 @@ function variables(tones: Tones, chosen: string | undefined, defaultControlAccen
     '--store-soft': tones.soft,
     '--store-primary': primary,
     '--store-control-accent': controlAccent,
+    '--store-control-border': chosen ?? border ?? tones.border,
     '--store-on-primary': readableOn(controlAccent, FACTORY.light.text, '#ffffff'),
     // Sobre una foto el botón es blanco, salvo que se haya elegido un principal.
     '--store-photo-button': chosen ?? '#ffffff',
@@ -158,7 +158,7 @@ const pageTones = (look: StoreLook): Tones => {
 
 /** Las variables CSS de la página. */
 export function storeVariables(look: StoreLook): Record<string, string> {
-  return variables(pageTones(look), resolveStoreColor(look.theme[look.mode].primary, look, 'primary'), look.defaultControlAccent);
+  return variables(pageTones(look), resolveStoreColor(look.theme[look.mode].primary, look, 'primary'));
 }
 
 /** Las de una sección: su color, el de su parte o, sin ninguno, el de la página. `filled` dice si tiene fondo propio. */
@@ -169,7 +169,7 @@ export function sectionVariables(look: StoreLook, section: { readonly type: stri
   const primary = sectionRoleColor(section.colors?.primary, 'primary', look, 'primary') ?? sectionRoleColor(colors.primary, 'primary', look, 'primary');
   const tones = withText(background ? tonesOn(background) : pageTones(look), sectionRoleColor(section.colors?.text, 'primary', look, 'text'));
   const border = sectionRoleColor(section.colors?.border, 'surface', look, 'border');
-  return { filled: background !== undefined, variables: variables(tones, primary, look.defaultControlAccent, border) };
+  return { filled: background !== undefined, variables: variables(tones, primary, border) };
 }
 
 /** Un valor guardado con el grupo antiguo no se elimina, pero no se aplica al rol equivocado. */
