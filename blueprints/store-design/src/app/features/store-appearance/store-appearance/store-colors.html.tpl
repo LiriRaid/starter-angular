@@ -1,4 +1,5 @@
 <div class="flex flex-col gap-5" data-store-colors>
+  <__PREFIX__-store-palette-editor />
   <section class="flex flex-col gap-4 rounded-2xl border border-(--app-border-color) bg-(--app-panel-bg) p-4">
     <sa-tabs [tabs]="modes" [active]="design.mode()" (activeChange)="showMode($event)" size="compact" ariaLabel="Modo de la tienda" />
     @for (part of parts; track part.id) {

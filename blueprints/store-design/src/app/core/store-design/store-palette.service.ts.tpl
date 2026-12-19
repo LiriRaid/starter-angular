@@ -11,7 +11,7 @@ const newKey = (): string => `store-${Date.now().toString(36)}${Math.random().to
 @Injectable({ providedIn: 'root' })
 export class StorePaletteService implements DesignDocumentPart {
   readonly key = 'storePalette';
-  readonly scope = 'theme';
+  readonly scope = 'store-appearance';
 
   private readonly backoffice = inject(ThemePaletteService);
   private readonly draft = signal<ThemePalette>(EMPTY);

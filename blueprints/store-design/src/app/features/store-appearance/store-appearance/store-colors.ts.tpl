@@ -5,6 +5,7 @@ import { StoreDesignService } from '@core/store-design/store-design.service';
 import type { StoreModeChoice, StorePart } from '@core/store-design/store-theme';
 import { SaSelect, SaTabs, SaToggle, type SaTab } from '@shared/components';
 import { StoreColorSelect } from './store-color-select';
+import { StorePaletteEditor } from './store-palette-editor';
 
 const PARTS: readonly { readonly id: StorePart; readonly label: string; readonly auto: string }[] = [
   { id: 'primary', label: 'Principal (botones)', auto: 'El de la tienda' },
@@ -16,7 +17,7 @@ const PARTS: readonly { readonly id: StorePart; readonly label: string; readonly
 /** Los colores de la tienda: el de cada parte, en claro y en oscuro, y con qué modo abre. */
 @Component({
   selector: '__PREFIX__-store-colors',
-  imports: [FormsModule, SaSelect, SaTabs, SaToggle, StoreColorSelect],
+  imports: [FormsModule, SaSelect, SaTabs, SaToggle, StoreColorSelect, StorePaletteEditor],
   templateUrl: './store-colors.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
