@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, ViewEncapsulation, afterNextRender, computed, inject, input, output, signal } from '@angular/core';
 import { Router } from '@angular/router';
 
-import { sectionSizeVariables, type StoreSection } from '@core/store-design/store-design';
+import { sectionSizeVariables, type ImageFocus, type StoreSection } from '@core/store-design/store-design';
 import { FACTORY_STORE_LOOK, sectionVariables, storeVariables, type StoreLook, type StoreMode } from '@core/store-design/store-theme';
 import { StoreCarouselSection } from './store-carousel-section';
 import { StoreCatalogSection } from './store-catalog-section';
@@ -75,6 +75,8 @@ export class StoreSections {
   readonly look = input<StoreLook>(FACTORY_STORE_LOOK);
   /** En una vista previa los enlaces no llevan a ningún lado; en la tienda, uno propio (`/ruta`) cambia de página sin recargarla. */
   readonly preview = input(false);
+  readonly previewDevice = input<'desktop' | 'mobile'>('desktop');
+  readonly imageFramingChange = output<{ readonly sectionId: string; readonly image: string; readonly device: 'desktop' | 'mobile'; readonly focus: ImageFocus }>();
 
   /** Se pulsó el botón del header que cambia entre claro y oscuro. */
   readonly modeChange = output<StoreMode>();

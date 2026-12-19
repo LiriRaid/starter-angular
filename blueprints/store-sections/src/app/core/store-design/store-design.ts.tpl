@@ -55,11 +55,16 @@ export type SizeRole = 'heading' | 'title' | 'text' | 'brand' | 'links' | 'butto
 /** El tamaño de cada rol: un token de `typography-styles.css` (`subtitle-2`) o, en los botones, un tamaño de `sa-button`. */
 export type SectionSizes = Readonly<Partial<Record<SizeRole, string>>>;
 
+/** Punto focal en porcentaje, independiente para cada tamaño de pantalla. */
+export interface ImageFocus { readonly x: number; readonly y: number }
+export type ImageFraming = Readonly<Record<string, Readonly<Partial<Record<'desktop' | 'mobile', ImageFocus>>>>>;
+
 export interface StoreSection {
   readonly id: string;
   readonly type: SectionTypeId;
   readonly visible: boolean;
   readonly settings: SectionSettings;
+  readonly framing?: ImageFraming;
   /** Sus colores, si no lleva los de la tienda. */
   readonly colors?: SectionColors;
   /** Los tamaños que se le eligieron; los demás roles de su tipo llevan el de fábrica. */
@@ -631,9 +636,39 @@ function fieldValue(field: SectionField, value: unknown, fallback: SettingValue 
   }
 }
 
+function sanitizeFraming(stored: unknown, settings: SectionSettings, definition: SectionType): ImageFraming | undefined {
+  if (typeof stored !== 'object' || stored === null || Array.isArray(stored)) return undefined;
+  const imageValues = new Set<string>();
+  for (const field of definition.fields) {
+    const value = settings[field.key];
+    if (field.kind === 'image' && typeof value === 'string') imageValues.add(value);
+    else if (field.kind === 'items' && Array.isArray(value)) {
+      const imageKeys = field.fields.filter((itemField) => itemField.kind === 'image').map((itemField) => itemField.key);
+      for (const item of value) for (const key of imageKeys) if (typeof item[key] === 'string') imageValues.add(item[key]);
+    } else if (field.kind === 'products' && Array.isArray(value)) {
+      for (const item of value) if (typeof item['imageUrl'] === 'string') imageValues.add(item['imageUrl']);
+    }
+  }
+  const result: Record<string, Partial<Record<'desktop' | 'mobile', ImageFocus>>> = {};
+  for (const [url, value] of Object.entries(stored).slice(0, 24)) {
+    if (!imageValues.has(url) || !safeImage(url) || typeof value !== 'object' || value === null || Array.isArray(value)) continue;
+    const entry = value as Record<string, unknown>;
+    const modes: Partial<Record<'desktop' | 'mobile', ImageFocus>> = {};
+    for (const mode of ['desktop', 'mobile'] as const) {
+      const point = entry[mode];
+      if (typeof point !== 'object' || point === null || Array.isArray(point)) continue;
+      const { x, y } = point as Record<string, unknown>;
+      if (typeof x !== 'number' || !Number.isFinite(x) || typeof y !== 'number' || !Number.isFinite(y)) continue;
+      modes[mode] = { x: Math.max(0, Math.min(100, Math.round(x))), y: Math.max(0, Math.min(100, Math.round(y))) };
+    }
+    if (Object.keys(modes).length) result[url] = modes;
+  }
+  return Object.keys(result).length ? result : undefined;
+}
+
 function sanitizeSection(stored: unknown): StoreSection | undefined {
   if (typeof stored !== 'object' || stored === null) return undefined;
-  const { id, type, visible, settings, colors, sizes } = stored as Record<string, unknown>;
+  const { id, type, visible, settings, colors, sizes, framing } = stored as Record<string, unknown>;
   const definition = typeof type === 'string' ? sectionType(type) : undefined;
   if (!definition || typeof id !== 'string' || !SECTION_ID.test(id)) return undefined;
   const given = (typeof settings === 'object' && settings !== null ? settings : {}) as Record<string, unknown>;
@@ -645,7 +680,8 @@ function sanitizeSection(stored: unknown): StoreSection | undefined {
   }
   const own = sanitizeSectionColors(colors);
   const chosenSizes = sanitizeSectionSizes(definition, sizes);
-  return { id, type: definition.id, visible: typeof visible === 'boolean' ? visible : true, settings: clean, ...(own ? { colors: own } : {}), ...(chosenSizes ? { sizes: chosenSizes } : {}) };
+  const chosenFraming = sanitizeFraming(framing, clean, definition);
+  return { id, type: definition.id, visible: typeof visible === 'boolean' ? visible : true, settings: clean, ...(own ? { colors: own } : {}), ...(chosenSizes ? { sizes: chosenSizes } : {}), ...(chosenFraming ? { framing: chosenFraming } : {}) };
 }
 
 /** Los tamaños guardados que su tipo tiene y que están entre las opciones del rol, o ninguno. */
@@ -680,6 +716,7 @@ export function withoutTemporaryImages(design: StoreDesign, replaced: ReadonlyMa
   const clean = <T>(value: T): T | string => (isTemporaryImage(value) ? (replaced.get(String(value)) ?? '') : value);
   const sections = design.sections.map((section) => ({
     ...section,
+    ...(section.framing ? { framing: Object.fromEntries(Object.entries(section.framing).filter(([url]) => !isTemporaryImage(url))) } : {}),
     settings: Object.fromEntries(
       Object.entries(section.settings).map(([key, value]) => [
         key,
