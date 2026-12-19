@@ -6,6 +6,13 @@ import { INITIAL_THEME_PALETTE } from '@core/theme/theme-palette.initial';
 import { StorePaletteService } from './store-palette.service';
 
 describe('StorePaletteService', () => {
+  it('belongs to the ecommerce appearance reset scope', () => {
+    TestBed.configureTestingModule({ providers: [
+      { provide: ThemePaletteService, useValue: { value: () => sanitizePalette(undefined) } },
+      { provide: DesignPreferencesService, useValue: { register: (part: { load(value: unknown): void }) => part.load(undefined) } },
+    ] });
+    expect(TestBed.inject(StorePaletteService).scope).toBe('store-appearance');
+  });
   it('copies the backoffice palette once into its own draft and never writes back to it', () => {
     const source = sanitizePalette({ primary: { custom: [{ key: 'source-orange', label: 'Naranja BO', hex: '#f97316' }] } });
     const backoffice = { value: vi.fn(() => source) };

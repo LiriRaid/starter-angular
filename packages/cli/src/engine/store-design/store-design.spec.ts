@@ -100,7 +100,7 @@ describe('store design profile (ADR-0030)', () => {
     );
   });
 
-  it('creates a separate store page and keeps the ecommerce palette in theme settings', async () => {
+  it('keeps the ecommerce palette on its own store appearance page', async () => {
     await apply();
     const page = await read(`${PAGE}/preference-design.ts`);
     expect(page).not.toContain("id: 'store-appearance'");
@@ -108,6 +108,32 @@ describe('store design profile (ADR-0030)', () => {
     expect(await read('src/app/features/store-appearance/store-appearance.html')).toContain(
       '<shop-store-appearance-tab />',
     );
+    const appearance = await read('src/app/features/store-appearance/store-appearance.html');
+    expect(appearance).toMatch(
+      /<section[^>]*gap-5[^>]*>\s*<header>[\s\S]*?<\/header>\s*<shop-store-appearance-tab\s*\/>\s*<footer/,
+    );
+    expect(appearance).not.toContain('overflow-y-auto');
+    expect(appearance).not.toContain('-mr-4');
+    expect(await read('src/app/features/store-appearance/store-appearance.ts')).not.toContain(
+      'absolute inset-0',
+    );
+    const tabStyles = await read(`${STORE_PAGE}/tabs/store-appearance-tab.css`);
+    expect(tabStyles).toMatch(
+      /@media\s*\(min-width:\s*80rem\)[\s\S]*?div\.store-pane\s*\{[^}]*height:\s*var\(--store-pane-height/s,
+    );
+    expect(tabStyles).toMatch(
+      /div\.store-pane\s*>\s*\.store-pane-scroll\s*\{[^}]*overflow-y:\s*auto/s,
+    );
+    expect(tabStyles).toMatch(/aside\.store-pane\s*\{[^}]*height:\s*var\(--store-pane-height/s);
+    expect(tabStyles).toMatch(
+      /div\.store-pane\s*>\s*\.store-pane-scroll::-webkit-scrollbar\s*\{[^}]*width:\s*14px/s,
+    );
+    expect(tabStyles).toMatch(
+      /div\.store-pane\s*>\s*\.store-pane-scroll::-webkit-scrollbar-thumb\s*\{[^}]*border-left:\s*8px solid transparent/s,
+    );
+    expect(tabStyles).toMatch(/\.store-preview-stage\s*\{[^}]*flex:\s*1/s);
+    expect(await read('src/app/features/home/home.html')).not.toContain('gap-10 py-6');
+    expect(await read('src/app/features/docs/docs.html')).not.toContain('gap-8 py-6');
     expect(await read('src/app/features/store-appearance/store-appearance.routes.ts')).toContain(
       'STORE_APPEARANCE_ROUTES',
     );
@@ -115,25 +141,19 @@ describe('store design profile (ADR-0030)', () => {
     expect(await read('src/app/features/app-shell/navigation/navigation.data.ts')).toContain(
       "link: '/store-appearance'",
     );
-    expect(await read('src/app/features/preference-design/tabs/theme-tab.ts')).toContain(
-      "import { StorePaletteEditor } from '@features/store-appearance/store-appearance/store-palette-editor';",
-    );
-    expect(await read('src/app/features/preference-design/tabs/theme-tab.ts')).toContain(
-      'imports: [ColorSwatches, ModeSwitch, PaletteEditor, SaButton, SaDivider, StorePaletteEditor]',
+    expect(await read('src/app/features/preference-design/tabs/theme-tab.ts')).not.toContain(
+      'StorePaletteEditor',
     );
     const theme = await read('src/app/features/preference-design/tabs/theme-tab.html');
     expect(theme).toContain('data-theme-settings-container');
     expect(theme).toContain('data-backoffice-palette-group');
     expect(theme).toContain('Paleta de colores para Backoffice');
-    expect(theme).toContain('<shop-store-palette-editor />');
-    expect(theme).toContain(
-      '<sa-divider class="!my-0 !px-0" data-store-palette-divider />\n    <shop-store-palette-editor />',
+    expect(theme).not.toContain('<shop-store-palette-editor />');
+    expect(await read(`${STORE_PAGE}/store-appearance/store-colors.html`)).toContain(
+      '<shop-store-palette-editor />',
     );
-    expect(theme.indexOf('data-mode-group')).toBeLessThan(
-      theme.indexOf('data-store-palette-divider'),
-    );
-    expect(theme.indexOf('data-store-palette-divider')).toBeLessThan(
-      theme.indexOf('<shop-store-palette-editor />'),
+    expect(await read('src/app/core/store-design/store-palette.service.ts')).toContain(
+      "readonly scope = 'store-appearance'",
     );
   });
 

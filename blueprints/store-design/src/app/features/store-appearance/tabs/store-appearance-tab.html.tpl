@@ -5,7 +5,7 @@
     @if (panel() === 'colors') {
       <header class="flex min-w-0 flex-col gap-1">
         <h2 class="text-body-2-bold text-(--app-text-color)">Colores de la tienda</h2>
-        <p class="text-caption-1-regular text-(--app-text-muted)">Cada parte lleva un color de la paleta. Los colores se agregan, se apagan y se borran en la pestaña Tema.</p>
+        <p class="text-caption-1-regular text-(--app-text-muted)">Administra la paleta y elige el color de cada parte de la tienda.</p>
       </header>
       <div class="store-pane-scroll">
         <__PREFIX__-store-colors />

@@ -57,8 +57,7 @@ function contentBelow(host: HTMLElement, scroller: HTMLElement): number {
  * tipos, se reordenan arrastrando la tarjeta por su asa, se abren con su chevron para editar sus ajustes y se ven al
  * instante en la vista previa. Se guardan con "Guardar cambios", en el mismo documento que el resto del diseño.
  *
- * Las dos columnas miden el alto que queda en la pantalla y cada una hace su propio scroll: la lista de secciones y la
- * vista previa se recorren por separado, con el pie de la página siempre a la vista.
+ * En escritorio, editor y vista previa se ajustan al alto visible y se desplazan por separado; en pantallas estrechas el editor crece con la página.
  */
 @Component({
   selector: '__PREFIX__-store-appearance-tab',

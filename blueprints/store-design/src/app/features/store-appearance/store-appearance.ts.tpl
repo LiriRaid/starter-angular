@@ -9,7 +9,7 @@ import { StoreAppearanceTab } from './tabs/store-appearance-tab';
   imports: [SaButton, StoreAppearanceTab],
   templateUrl: './store-appearance.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  host: { class: 'absolute inset-0 flex min-h-128 flex-col' },
+  host: { class: 'block' },
 })
 export class StoreAppearance {
   readonly preferences = inject(DesignPreferencesService);

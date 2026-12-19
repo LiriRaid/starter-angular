@@ -6,17 +6,13 @@ import { pathExists } from '../fs.js';
 import type { FilePlan } from '../plan.js';
 import { planEdit, writeEdits } from '../edits/planned.js';
 import {
-  addComponentImport,
   addNavigationItem,
   addRoutes,
   parseSource,
   quote,
   stringProperty,
 } from '../edits/typescript.js';
-import {
-  addStorePaletteToThemeTab,
-  initializeStorePaletteOnPreferencesPage,
-} from '../edits/store-design.js';
+import { initializeStorePaletteOnPreferencesPage } from '../edits/store-design.js';
 import { storeSectionsProfile } from '../store-sections/store-sections.js';
 
 const PAGE = 'src/app/features/preference-design';
@@ -486,17 +482,6 @@ export const storeDesignProfile = {
             },
           ),
       ),
-      await planEdit(targetDir, 'src/app/features/preference-design/tabs/theme-tab.ts', (text) =>
-        addComponentImport(
-          text,
-          'ThemeTab',
-          'StorePaletteEditor',
-          '@features/store-appearance/store-appearance/store-palette-editor',
-        ),
-      ),
-      await planEdit(targetDir, 'src/app/features/preference-design/tabs/theme-tab.html', (text) =>
-        addStorePaletteToThemeTab(text, prefix),
-      ),
     ];
     await storeSectionsProfile.apply({ targetDir, prefix });
     await copyBlueprint({
@@ -513,8 +498,6 @@ export const storeDesignProfile = {
     await files.edit(`${PAGE_FILE}.ts`);
     await files.edit('src/app/app.routes.ts');
     await files.edit('src/app/features/app-shell/navigation/navigation.data.ts');
-    await files.edit('src/app/features/preference-design/tabs/theme-tab.ts');
-    await files.edit('src/app/features/preference-design/tabs/theme-tab.html');
     await storeSectionsProfile.plan(files);
     await files.blueprint(BLUEPRINT);
   },
