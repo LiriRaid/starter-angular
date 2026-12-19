@@ -57,7 +57,8 @@ export async function detectProject(root: string): Promise<Detection> {
     appShell: shell ? 'starter' : 'none',
     backofficeKind: !shell
       ? 'none'
-      : (await has('src/app/features/preference-design/tabs/store-appearance-tab.ts'))
+      : (await has('src/app/features/store-appearance/store-appearance.routes.ts')) ||
+          (await has('src/app/features/preference-design/tabs/store-appearance-tab.ts'))
         ? 'ecommerce'
         : 'backoffice',
     layout: shell ? 'floating-wide' : 'none',
