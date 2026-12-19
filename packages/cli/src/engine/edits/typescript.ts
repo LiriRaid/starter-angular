@@ -162,6 +162,8 @@ export interface NavigationItemSpec {
   title: string;
   link: string;
   icon?: string;
+  group?: string;
+  beforeId?: string;
 }
 
 /** Appends a page to the first group of the `APP_NAVIGATION` tree, unless its id is there. */
@@ -170,7 +172,12 @@ export function addNavigationItem(source: string, spec: NavigationItemSpec): str
   const tree = file
     .getVariableDeclaration('APP_NAVIGATION')
     ?.getInitializerIfKind(SyntaxKind.ArrayLiteralExpression);
-  const group = tree?.getElements().find(Node.isObjectLiteralExpression);
+  const group = tree
+    ?.getElements()
+    .filter(Node.isObjectLiteralExpression)
+    .find(
+      (candidate) => spec.group === undefined || stringProperty(candidate, 'label') === spec.group,
+    );
   const items = group
     ?.getProperty('items')
     ?.asKind(SyntaxKind.PropertyAssignment)
@@ -185,10 +192,16 @@ export function addNavigationItem(source: string, spec: NavigationItemSpec): str
     .some((element) => stringProperty(element, 'id') === spec.id);
   if (!declared) {
     const icon = spec.icon === undefined ? '' : ` icon: ${quote(spec.icon)},`;
-    items.addElement(
-      `{ id: ${quote(spec.id)}, title: ${quote(spec.title)},${icon} type: 'basic', link: ${quote(spec.link)} }`,
-      { useNewLines: true },
-    );
+    const entry = `{ id: ${quote(spec.id)}, title: ${quote(spec.title)},${icon} type: 'basic', link: ${quote(spec.link)} }`;
+    const before = items
+      .getElements()
+      .findIndex(
+        (element) =>
+          Node.isObjectLiteralExpression(element) &&
+          stringProperty(element, 'id') === spec.beforeId,
+      );
+    if (before < 0) items.addElement(entry, { useNewLines: true });
+    else items.insertElement(before, entry, { useNewLines: true });
   }
   return file.getFullText();
 }
