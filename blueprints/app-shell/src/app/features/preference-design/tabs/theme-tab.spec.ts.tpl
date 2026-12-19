@@ -6,8 +6,15 @@ describe('ThemeTab', () => {
   let fixture: ComponentFixture<ThemeTab>;
   let palette: ThemePaletteService;
   const element = (): HTMLElement => fixture.nativeElement as HTMLElement;
-  const button = (name: string): HTMLButtonElement => Array.from(element().querySelectorAll('button')).find((candidate) => (candidate.getAttribute('aria-label') ?? candidate.textContent)?.trim() === name) as HTMLButtonElement;
-  const swatches = (group: string): string[] => Array.from(element().querySelectorAll(`[role="group"][aria-label="${group}"] button`)).map((swatch) => swatch.getAttribute('aria-label') ?? '');
+  const button = (name: string): HTMLButtonElement =>
+    Array.from(element().querySelectorAll('button')).find(
+      (candidate) =>
+        (candidate.getAttribute('aria-label') ?? candidate.textContent)?.trim() === name,
+    ) as HTMLButtonElement;
+  const swatches = (group: string): string[] =>
+    Array.from(element().querySelectorAll(`[role="group"][aria-label="${group}"] button`)).map(
+      (swatch) => swatch.getAttribute('aria-label') ?? '',
+    );
   const click = async (name: string): Promise<void> => {
     button(name).click();
     await fixture.whenStable();
@@ -25,13 +32,27 @@ describe('ThemeTab', () => {
     await fixture.whenStable();
   });
 
+  it('groups the backoffice palette and color mode with dividers and gap, not padding', () => {
+    const container = element().querySelector('[data-theme-settings-container]');
+    const backofficePalette = container?.querySelector('[data-backoffice-palette-group]');
+    const mode = container?.querySelector('[data-mode-group]');
+
+    expect(container).not.toBeNull();
+    expect(backofficePalette?.querySelectorAll('sa-divider')).toHaveLength(1);
+    expect(container?.querySelectorAll(':scope > sa-divider').length).toBeGreaterThanOrEqual(1);
+    expect(mode?.classList.contains('pt-4')).toBe(false);
+    expect(mode?.classList.contains('border-t')).toBe(false);
+  });
+
   it('opens the palette of one row at a time', async () => {
     expect(element().querySelector('[data-palette-scope="backoffice"]')).toBeNull();
     await click('Editar los colores de Color principal');
     await click('Editar los colores de Superficie');
     expect(element().querySelectorAll('[data-palette-scope="backoffice"]')).toHaveLength(1);
     expect(button('Editar los colores de Superficie').getAttribute('aria-expanded')).toBe('true');
-    expect(button('Editar los colores de Color principal').getAttribute('aria-expanded')).toBe('false');
+    expect(button('Editar los colores de Color principal').getAttribute('aria-expanded')).toBe(
+      'false',
+    );
   });
 
   it('stops offering a colour that is turned off', async () => {
@@ -56,7 +77,8 @@ describe('ThemeTab', () => {
 
   it('says why a colour is not added', async () => {
     await click('Editar los colores de Superficie');
-    const alert = (): string | undefined => element().querySelector('[role="alert"]')?.textContent?.trim();
+    const alert = (): string | undefined =>
+      element().querySelector('[role="alert"]')?.textContent?.trim();
     await click('Agregar color');
     expect(alert()).toContain('#d4b072');
     palette.add('surface', 'Marfil', '#faf8f4');

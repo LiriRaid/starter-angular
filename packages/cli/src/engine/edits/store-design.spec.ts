@@ -70,11 +70,15 @@ describe('store design edits of the design preferences page (ADR-0030)', () => {
   });
 
   it('adds the independent palette only to the ecommerce project theme tab', () => {
-    const theme = '<div>theme content</div>';
+    const theme = `<div data-theme-settings-container>
+  <section data-mode-group><app-mode-switch label="Modo de color" /></section>
+</div>`;
     const edited = addStorePaletteToThemeTab(theme, 'shop');
-    expect(edited).toContain('<shop-store-palette-editor />');
+    expect(edited).toContain(
+      '<section data-mode-group><app-mode-switch label="Modo de color" /></section>\n    <sa-divider class="!my-0 !px-0" data-store-palette-divider />\n    <shop-store-palette-editor />',
+    );
     expect(addStorePaletteToThemeTab(edited, 'shop')).toBe(edited);
-    expect(() => addStorePaletteToThemeTab('<p>custom</p>', 'shop')).toThrow(/root container/);
+    expect(() => addStorePaletteToThemeTab('<p>custom</p>', 'shop')).toThrow(/color-mode group/);
   });
 
   it('initializes the independent palette before a preferences tab can save', () => {
