@@ -43,6 +43,9 @@
                 <span class="min-w-0 flex-1 truncate text-caption-1-regular text-(--app-text-color)" data-item-summary>{{ itemSummary(field, item, index) }}</span>
                 @if (key) {
                   <__PREFIX__-image-tile size="small" [showImage]="false" [label]="'imagen de ' + itemSummary(field, item, index)" [value]="item[key] ?? ''" (valueChange)="setItem(field.key, index, key, $event)" (uploadingChange)="onUploading($event)" (failed)="setItemError(field.key, $event)" />
+                  @if (item[key]) {
+                    <sa-button variant="text" severity="danger" size="xsmall" icon="Trash2" iconSize="14" [ariaLabel]="'Quitar imagen de ' + itemSummary(field, item, index)" [disabled]="uploads() > 0" (onClick)="setItem(field.key, index, key, '')" />
+                  }
                 }
               </li>
             }

@@ -45,8 +45,8 @@ describe('ImageField', () => {
     await render('/fotos/a.webp');
     expect(square().getAttribute('aria-label')).toBe('Cambiar imagen');
     const buttons = Array.from(element().querySelectorAll('button')).filter((candidate) => candidate !== square());
-    expect(buttons.map((candidate) => candidate.textContent?.trim())).toEqual(['Quitar', 'Agregar imagen del almacenamiento']);
-    buttons[1]?.click();
+    expect(buttons.map((candidate) => candidate.textContent?.trim())).toEqual(['Agregar imagen del almacenamiento', 'Quitar']);
+    buttons[0]?.click();
     await settled();
     expect(element().querySelector('[role="status"]')?.textContent).toContain('se conectará');
   });
