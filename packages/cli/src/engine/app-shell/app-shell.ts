@@ -78,6 +78,8 @@ export interface AppShellProject {
   name: string;
   /** Selector prefix of the application components. */
   prefix: string;
+  /** Initial layout for a newly generated application. */
+  layout?: 'compact-joined' | 'floating-wide';
 }
 
 /**
@@ -105,7 +107,12 @@ export const appShellProfile = {
     ...componentsProfile.requiredFilesFor(SHELL_COMPONENTS),
   ],
 
-  async apply({ targetDir, name, prefix }: AppShellProject): Promise<void> {
+  async apply({
+    targetDir,
+    name,
+    prefix,
+    layout = 'floating-wide',
+  }: AppShellProject): Promise<void> {
     // Plan every edit first: a file that does not have the expected shape stops the stage before
     // anything is written.
     await planEdits(targetDir);
@@ -116,6 +123,13 @@ export const appShellProfile = {
       source: join(BLUEPRINTS_ROOT, 'app-shell'),
       target: targetDir,
       variables: { PROJECT_NAME: name, PREFIX: prefix },
+      transform: (text, file) =>
+        file === 'src/app/core/design-preferences/layout-modes.ts'
+          ? text.replace(
+              "DEFAULT_LAYOUT_MODE: LayoutModeId = 'floating-wide'",
+              `DEFAULT_LAYOUT_MODE: LayoutModeId = '${layout}'`,
+            )
+          : text,
     });
     await componentsProfile.apply({ targetDir, name, prefix, set: SHELL_COMPONENTS });
     // Planned again: the components have added their own stylesheets to `styles.css` meanwhile.

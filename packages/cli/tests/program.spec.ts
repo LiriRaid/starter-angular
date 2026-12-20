@@ -196,7 +196,7 @@ describe('sa (program)', () => {
       expect(out).toContain(flag);
     }
     // Only what can be generated is listed as a value.
-    expect(out).toContain('Layout of the app shell (none, floating-wide)');
+    expect(out).toMatch(/Layout of the app shell \(none, compact-joined,\s+floating-wide\)/);
     expect(out).toContain('What the Starter SSR is for (none,');
     expect(out).toContain('(css, tailwind, scss, sass, less)');
     expect(out).toContain('--defaults');
@@ -279,13 +279,16 @@ describe('sa (program)', () => {
     expect(out).not.toMatch(/App Shell \(Recommended\)/);
   });
 
-  it('lists the layout modes of the shell: the one that exists and the ones under construction', async () => {
+  it('lists available layout modes and those under construction', async () => {
     const fake = createFakeIo({ columns: 160 });
     expect(await run(['list', 'layout'], fake.io)).toBe(0);
     const out = fake.out();
     expect(out).toContain('Layout modes of the application shell (layout)');
     expect(out).toMatch(/^ {2}floating-wide .* Floating \(wide\) \(Recommended\)/m);
-    expect(out).toMatch(/^ {2}compact-joined +Compact sidebar \(joined\) \(planned\)/m);
+    expect(out).toMatch(
+      /^ {2}compact-joined +sa new --layout compact-joined +Compact sidebar \(joined\)/m,
+    );
+    expect(out).not.toMatch(/^ {2}compact-joined .*\(planned\)/m);
     expect(out).toMatch(/^ {2}transparent-floating +Transparent \(floating\) \(planned\)/m);
   });
 
