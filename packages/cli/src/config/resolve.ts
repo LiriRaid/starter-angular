@@ -29,8 +29,8 @@ function pick<T extends string>(
  * components of its kind of backoffice (the essential ones without a shell). Each one is derived from what was already chosen so a default never
  * conflicts with a choice: with SCSS there is no Tailwind CSS, no shell and no component collection,
  * without the Screaming Architecture the project is Angular's own (no routing, shell, Lucide or
- * Starter SSR). Presence is never a default: a project opts into it. A backoffice brings its components
- * and the UI System unless it asks for other components (ADR-0030); the storefront brings every component and no UI
+ * Starter SSR). Presence is never a default: a project opts into it. A backoffice default brings its components
+ * and UI System; the interactive wizard includes the UI System for any non-empty selection (ADR-0030). The storefront brings every component and no UI
  * System, which lives in the application shell (ADR-0031).
  */
 function defaultsFor(given: Partial<StarterOptions>): StarterOptions {
@@ -50,7 +50,6 @@ function defaultsFor(given: Partial<StarterOptions>): StarterOptions {
   const context = { architecture, routing, rendering, style, tailwind, icons };
   const appShell = pick(given.appShell, 'appShell', context, 'none');
   const backofficeKind = pick(given.backofficeKind, 'backofficeKind', { appShell }, 'none');
-  const ecommerce = backofficeKind === 'ecommerce';
   const brought =
     backofficeKind !== 'none'
       ? COMPONENTS_OF_BACKOFFICE[backofficeKind]
@@ -59,8 +58,9 @@ function defaultsFor(given: Partial<StarterOptions>): StarterOptions {
         : undefined;
   const components = given.components ?? brought ?? pick(undefined, 'components', context, 'none');
   const bringsUiSystem =
-    ecommerce ||
-    (backofficeKind !== 'none' && brought !== undefined && given.components === undefined);
+    components !== 'none' &&
+    (backofficeKind === 'ecommerce' ||
+      (backofficeKind !== 'none' && brought !== undefined && given.components === undefined));
   return {
     architecture,
     routing,
