@@ -1,3 +1,26 @@
 :host {
   display: block;
 }
+
+.settings-compact__body {
+  display: grid;
+  grid-template-columns: minmax(12rem, 15rem) minmax(0, 1fr);
+  gap: 1.5rem;
+  align-items: start;
+}
+
+.settings-compact__nav,
+.settings-compact__content {
+  min-width: 0;
+}
+
+.settings-compact__nav a.is-active {
+  color: var(--sa-primary-color);
+  background: color-mix(in srgb, var(--sa-primary-color) 12%, transparent);
+}
+
+@media (max-width: 48rem) {
+  .settings-compact__body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
