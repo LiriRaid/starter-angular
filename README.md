@@ -10,9 +10,9 @@ The generated code belongs entirely to the developer. Starter Angular is not a r
 
 **Starter Angular and Starter for Angular.** The project, the CLI, the package and the repository are called **Starter Angular** (`sa`). The website uses **Starter for Angular** because that is what it is: a starter for Angular applications that is already built, with its architecture, structure, conventions, styles and native components, so a team only writes its business. The developer can change the styles, the colors and the properties of any component, but never has to build a button from scratch. It follows the conventions of Angular and the ones the community uses, and it never presents itself as Angular or as an official tool.
 
-## Ecommerce starters in 0.2.0
+## Ecommerce starters in 0.2.2
 
-Starter Angular can generate a **backoffice for ecommerce** and a separate **storefront**. The backoffice includes an appearance editor, a store-specific palette, reusable sections and a live preview. The storefront renders a sample design with the shared section components and Starter SSR. They are separate projects: no production backend, catalogue, authentication or connection between them is provided automatically. The design store is in memory until you connect your own persistence.
+Version 0.2.2 can generate a **CSR backoffice** for a regular application or ecommerce, and a separate **Starter SSR ecommerce storefront**. The ecommerce backoffice includes an appearance editor, a store-specific palette, reusable sections and a live preview. Starter SSR is only for the storefront, not for a backoffice; the storefront starts with a sample design and shared section components. They are separate projects: no production backend, catalogue, authentication or connection between them is provided automatically. The design store is in memory until you connect your own persistence.
 
 See the [ecommerce guide](docs/ecommerce.md), [CLI reference](docs/cli-reference.md) and [documentation index](docs/README.md). For exact commands and current options use `sa --help`, `sa new --help` and `sa list`.
 
