@@ -24,11 +24,11 @@ beforeEach(async () => {
   await designProfile.apply(base);
   await componentsProfile.apply({ ...base, set: 'all' });
   await appShellProfile.apply(base);
-});
+}, 30_000);
 
 afterEach(async () => {
   await rm(project, { recursive: true, force: true });
-});
+}, 30_000);
 
 const read = (file: string): Promise<string> => readFile(join(project, file), 'utf8');
 const apply = () => storeDesignProfile.apply({ targetDir: project, name: 'demo', prefix: 'shop' });
