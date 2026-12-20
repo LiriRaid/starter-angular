@@ -70,6 +70,34 @@ describe('SaCarousel', () => {
       expect(element().querySelector('.slide-nav')).toBeNull();
       expect(element().querySelector('.carousel-counter')).toBeNull();
     });
+
+    it('adjusts vertical focus only when the image overflows vertically in preview', async () => {
+      await render(['/tall.webp']);
+      fixture.componentRef.setInput('framingEnabled', true);
+      await fixture.whenStable();
+      const slide = element().querySelector<HTMLElement>('.carousel-slide')!;
+      const image = slide.querySelector('img')!;
+      Object.defineProperties(image, { naturalWidth: { configurable: true, value: 100 }, naturalHeight: { configurable: true, value: 200 } });
+      vi.spyOn(image, 'getBoundingClientRect').mockReturnValue({ width: 100, height: 100 } as DOMRect);
+      const changes: { index: number; y: number }[] = [];
+      fixture.componentInstance.imageFocusChange.subscribe((change) => changes.push(change));
+      slide.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true }));
+      expect(changes).toEqual([{ index: 0, y: 51 }]);
+      slide.setPointerCapture = vi.fn();
+      const pointer = (type: string, y: number): void => {
+        const event = new MouseEvent(type, { bubbles: true, button: 0, clientX: 10, clientY: y });
+        Object.defineProperties(event, { pointerId: { value: 1 }, pointerType: { value: 'mouse' } });
+        slide.dispatchEvent(event);
+      };
+      pointer('pointerdown', 10);
+      pointer('pointermove', 30);
+      pointer('pointerup', 30);
+      expect(changes.at(-1)).toEqual({ index: 0, y: 30 });
+      Object.defineProperty(image, 'naturalHeight', { configurable: true, value: 100 });
+      const count = changes.length;
+      slide.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true }));
+      expect(changes).toHaveLength(count);
+    });
   });
 
   describe('card mode', () => {

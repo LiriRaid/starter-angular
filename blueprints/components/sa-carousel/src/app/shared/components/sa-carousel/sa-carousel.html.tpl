@@ -25,8 +25,8 @@
     <div class="carousel-root carousel-root--screenshot relative w-full overflow-hidden" [class.carousel-root--screenshot-preview]="isScreenshotPreviewVisible()" (click)="onScreenshotRootInteraction($event)" (mousedown)="onScreenshotRootInteraction($event)" (mousemove)="onScreenshotRootInteraction($event)" (mouseup)="onScreenshotRootInteraction($event)" (mouseleave)="hideScreenshotPreview()" (touchstart)="onScreenshotRootInteraction($event)" (touchmove)="onScreenshotRootInteraction($event)" (touchend)="onScreenshotRootInteraction($event)">
       <div class="carousel-slides relative w-full h-full overflow-hidden cursor-grab select-none active:cursor-grabbing" (mousedown)="onMouseDown($event)" (mousemove)="onMouseMove($event)" (mouseup)="onMouseUp($event)" (mouseleave)="onTrackMouseLeave()" (touchstart)="onTouchStart($event)" (touchend)="onTouchEnd($event)">
         @for (img of images(); track $index) {
-          <div #slideRef class="carousel-slide absolute inset-0 w-full h-full overflow-hidden cursor-pointer" (click)="onSlideClick($event)" draggable="false">
-            <img [src]="img" [alt]="'Imagen ' + ($index + 1)" class="carousel-img block w-full h-full object-cover pointer-events-none select-none" draggable="false" loading="eager" decoding="async" (dragstart)="$event.preventDefault()" />
+          <div #slideRef class="carousel-slide absolute inset-0 w-full h-full overflow-hidden cursor-pointer" [attr.tabindex]="framingEnabled() && $index === currentIndex() ? 0 : null" [attr.aria-label]="framingEnabled() ? 'Ajustar imagen verticalmente con las flechas o arrastrando' : null" (pointerdown)="startImageFraming($event, $index)" (pointermove)="moveImageFraming($event)" (pointerup)="endImageFraming($event)" (pointercancel)="endImageFraming($event)" (keydown)="onImageFramingKey($event, $index)" (click)="onSlideClick($event)" draggable="false">
+            <img [src]="img" [alt]="'Imagen ' + ($index + 1)" [style.object-position]="'50% ' + (imageFocusY()[$index] ?? 50) + '%'" class="carousel-img block w-full h-full object-cover pointer-events-none select-none" draggable="false" loading="eager" decoding="async" (dragstart)="$event.preventDefault()" />
           </div>
         }
       </div>
@@ -57,12 +57,12 @@
 
 <ng-template #fullscreenTemplate>
   @if (fullscreenSrc()) {
-    <div class="fullscreen-overlay fixed inset-0 z-99999 flex items-center justify-center px-5 pt-16 pb-13" role="dialog" aria-modal="true" aria-label="Vista completa" tabindex="-1" (click)="closeFullscreen()" (keydown)="onFullscreenKeydown($event)">
+    <div class="fullscreen-overlay fixed inset-0 z-99999 flex items-center justify-center px-5 pt-16 pb-13" [class.store-carousel-fullscreen]="fullscreenCover()" role="dialog" aria-modal="true" aria-label="Vista completa" tabindex="-1" (click)="closeFullscreen()" (keydown)="onFullscreenKeydown($event)">
       <div class="fullscreen-inner" (click)="$event.stopPropagation()">
         <div class="fullscreen-slides absolute inset-0 z-1 overflow-hidden">
           @for (img of images(); track $index) {
             <div #fullscreenSlideRef class="fullscreen-slide absolute inset-0 w-full h-full overflow-hidden" draggable="false">
-              <img [src]="img" [alt]="'Vista completa ' + ($index + 1)" class="fullscreen-img block w-full h-full object-contain bg-(--app-panel-muted-bg) select-none" draggable="false" loading="eager" decoding="async" (dragstart)="$event.preventDefault()" />
+              <img [src]="img" [alt]="'Vista completa ' + ($index + 1)" [style.object-position]="'50% ' + (imageFocusY()[$index] ?? 50) + '%'" class="fullscreen-img block w-full h-full object-contain bg-(--app-panel-muted-bg) select-none" draggable="false" loading="eager" decoding="async" (dragstart)="$event.preventDefault()" />
             </div>
           }
         </div>

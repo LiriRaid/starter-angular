@@ -9,15 +9,25 @@
   container: store-page / inline-size;
 }
 
-/* Solo el carrusel de la tienda muestra la imagen completa. */
+/* La tienda llena el carrusel y su vista ampliada sin deformar las imágenes. */
 .store-carousel sa-carousel .carousel-img {
-  object-fit: contain;
+  object-fit: cover;
   background: var(--store-section-bg, var(--app-panel-muted-bg));
+}
+
+.store-carousel-fullscreen .fullscreen-img {
+  object-fit: cover;
+}
+
+.store-page[data-store-mode='dark'] .store-carousel sa-carousel .expand-btn {
+  background: var(--store-card);
+  color: #fff;
 }
 
 .store-page {
   --store-gap: 2.5rem;
   --store-edge: 1.5rem;
+  --app-scrollbar-thumb: var(--store-control-accent);
 
   display: flex;
   flex: 1 0 auto;
@@ -37,10 +47,18 @@
 }
 
 .store-section {
+  --app-scrollbar-thumb: var(--store-control-accent);
   --sa-primary-color: var(--store-control-accent);
   --app-primary-button-bg: var(--store-control-accent);
   --app-primary-button-disabled-text: var(--store-on-primary);
   --app-caret-color: var(--store-control-accent);
+  --app-panel-bg: var(--store-card);
+  --app-panel-muted-bg: var(--store-card);
+  --app-border-color: var(--store-border);
+  --app-text-color: var(--store-text);
+  --app-text-muted: var(--store-muted);
+  --app-text-subtle: var(--store-subtle);
+  --app-placeholder-color: var(--store-subtle);
   --app-text-primary: var(--store-primary);
   --app-action-hover-color: var(--store-primary);
   --app-control-surface-border: var(--store-border);

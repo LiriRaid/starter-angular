@@ -53,6 +53,10 @@ export class SaCarousel implements AfterViewInit, DoCheck {
 
   readonly mode = input<CarouselMode>('screenshot');
   readonly images = input<string[]>([]);
+  readonly fullscreenCover = input<boolean>(false);
+  readonly framingEnabled = input(false);
+  readonly imageFocusY = input<readonly number[]>([]);
+  readonly imageFocusChange = output<{ index: number; y: number }>();
   readonly itemsKey = input<string>('');
   readonly itemsStateKey = input<string>('');
   readonly activeItemKey = input<string>('');
@@ -97,6 +101,7 @@ export class SaCarousel implements AfterViewInit, DoCheck {
   private lastDirection: CarouselDirection = 'right';
 
   private isDragging = false;
+  private framingDrag: { pointer: number; index: number; x: number; y: number; start: number; overflow: number; active: boolean } | null = null;
   private wasDragging = false;
   private dragStartX = 0;
   private dragStartTime = 0;
@@ -1245,6 +1250,7 @@ export class SaCarousel implements AfterViewInit, DoCheck {
   }
 
   protected onMouseMove(event: MouseEvent): void {
+    if (this.framingDrag?.active) return;
     if (!this.isDragging) return;
 
     if (this.mode() === 'screenshot') {
@@ -1283,6 +1289,49 @@ export class SaCarousel implements AfterViewInit, DoCheck {
     if (this.mode() === 'screenshot') {
       this.hideScreenshotPreview();
     }
+  }
+
+  protected startImageFraming(event: PointerEvent, index: number): void {
+    if (!this.framingEnabled() || event.button !== 0 || event.pointerType !== 'mouse') return;
+    const slide = event.currentTarget as HTMLElement;
+    const image = slide.querySelector('img');
+    if (!image || !image.naturalWidth || !image.naturalHeight) return;
+    const rect = image.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
+    const scale = Math.max(rect.width / image.naturalWidth, rect.height / image.naturalHeight);
+    const overflow = image.naturalHeight * scale - rect.height;
+    if (overflow <= 0.5) return;
+    this.framingDrag = { pointer: event.pointerId, index, x: event.clientX, y: event.clientY, start: this.imageFocusY()[index] ?? 50, overflow, active: false };
+  }
+
+  protected moveImageFraming(event: PointerEvent): void {
+    const drag = this.framingDrag;
+    if (!drag || drag.pointer !== event.pointerId) return;
+    const dy = event.clientY - drag.y;
+    if (!drag.active && (Math.abs(dy) < 5 || Math.abs(dy) <= Math.abs(event.clientX - drag.x))) return;
+    if (!drag.active) (event.currentTarget as HTMLElement).setPointerCapture(event.pointerId);
+    drag.active = true;
+    this.isDragging = false;
+    this.wasDragging = true;
+    event.preventDefault();
+    this.imageFocusChange.emit({ index: drag.index, y: Math.max(0, Math.min(100, drag.start - dy / drag.overflow * 100)) });
+  }
+
+  protected endImageFraming(event: PointerEvent): void {
+    if (this.framingDrag?.pointer === event.pointerId) this.framingDrag = null;
+  }
+
+  protected onImageFramingKey(event: KeyboardEvent, index: number): void {
+    if (!this.framingEnabled() || (event.key !== 'ArrowUp' && event.key !== 'ArrowDown')) return;
+    const image = (event.currentTarget as HTMLElement).querySelector('img');
+    if (!image || !image.naturalWidth || !image.naturalHeight) return;
+    const rect = image.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
+    const scale = Math.max(rect.width / image.naturalWidth, rect.height / image.naturalHeight);
+    if (image.naturalHeight * scale - rect.height <= 0.5) return;
+    event.preventDefault();
+    const y = (this.imageFocusY()[index] ?? 50) + (event.key === 'ArrowUp' ? -1 : 1);
+    this.imageFocusChange.emit({ index, y: Math.max(0, Math.min(100, y)) });
   }
 
   protected onTouchStart(event: TouchEvent): void {
