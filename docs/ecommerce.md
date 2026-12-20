@@ -2,6 +2,8 @@
 
 Starter Angular generates two independent applications: a client-rendered ecommerce backoffice with an appearance editor, separate store palette, section catalog and live preview; and a Starter SSR storefront that renders a sample design using reusable sections, prerendering and incremental hydration.
 
+When creating either backoffice interactively, the component picker offers the same three choices: the recommended 16 components, all 30, or none; the follow-up checklist lets the developer customize a non-empty choice. `--defaults` keeps the existing kind-specific collection. For the Ecommerce backoffice, choosing none excludes optional components but retains the native components imported by its appearance editor, so that editor remains functional. The SSR storefront remains separate and includes all components automatically.
+
 ```sh
 sa new my-backoffice --defaults --backoffice-kind ecommerce --package-manager npm
 sa new my-storefront --defaults --rendering starter-ssr --ssr-purpose ecommerce --package-manager npm
