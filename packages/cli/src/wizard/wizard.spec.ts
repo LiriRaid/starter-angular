@@ -22,6 +22,8 @@ describe('runWizard', () => {
       'backoffice',
       'floating-wide',
       'none',
+      'recommended',
+      [...ESSENTIAL_COMPONENT_IDS],
       'npm',
       true,
       true,
@@ -37,13 +39,15 @@ describe('runWizard', () => {
       'backofficeKind',
       'layout',
       'presence',
+      'components',
+      'componentList',
       'packageManager',
       'git',
       'install',
     ]);
     // The architecture, the routing, the shell and presence are the user's call: nothing is
-    // preselected. The layout starts on the one that exists. The components and the UI System come
-    // with the backoffice.
+    // preselected. The layout starts on the one that exists. The recommended components start
+    // selected, and the backoffice gets the UI System when the selection is not empty.
     expect(asked.slice(0, 8).map((question) => question.default)).toEqual([
       undefined,
       undefined,
@@ -53,6 +57,12 @@ describe('runWizard', () => {
       'backoffice',
       'floating-wide',
       undefined,
+    ]);
+    expect(asked.find((question) => question.name === 'components')?.default).toBe('recommended');
+    expect(asked.find((question) => question.name === 'components')?.choices).toEqual([
+      'none',
+      'recommended',
+      'all',
     ]);
     expect(answers).toEqual({
       architecture: 'screaming',
@@ -64,13 +74,51 @@ describe('runWizard', () => {
       backofficeKind: 'backoffice',
       layout: 'floating-wide',
       presence: 'none',
-      components: 'backoffice',
+      components: 'recommended',
       uiSystem: 'starter',
       icons: 'lucide',
       packageManager: 'npm',
       git: true,
       install: true,
     });
+  });
+
+  it('offers the same three component choices for the Ecommerce backoffice', async () => {
+    const { prompter, asked } = createFakePrompter([
+      'starter',
+      'ecommerce',
+      'floating-wide',
+      'none',
+      'recommended',
+      [...ESSENTIAL_COMPONENT_IDS],
+    ]);
+    const answers = await runWizard(
+      {
+        ...SETTLED,
+        architecture: 'screaming',
+        routing: 'starter',
+        style: 'css',
+        tailwind: true,
+        rendering: 'csr',
+      },
+      prompter,
+      NO_ENV,
+      FULL,
+    );
+    expect(asked.find((question) => question.name === 'components')?.choices).toEqual([
+      'none',
+      'recommended',
+      'all',
+    ]);
+    expect(asked.map((question) => question.name)).toContain('componentList');
+    expect(answers).toMatchObject({ backofficeKind: 'ecommerce', components: 'recommended' });
+    const list = asked.find((question) => question.name === 'componentList');
+    expect(list?.disabled).toMatchObject({
+      'image-upload': 'Required by the Ecommerce editor',
+      button: 'Required by the Ecommerce editor',
+      input: 'Required by the Ecommerce editor',
+    });
+    expect(list?.checked).toEqual(expect.arrayContaining(['image-upload', 'button', 'input']));
   });
 
   it('has one stylesheet question and no separate Tailwind question', async () => {
@@ -210,6 +258,7 @@ describe('runWizard', () => {
       'backoffice',
       'floating-wide',
       'none',
+      'none',
     ]);
     const answers = await runWizard(
       {
@@ -229,6 +278,7 @@ describe('runWizard', () => {
       'backofficeKind',
       'layout',
       'presence',
+      'components',
     ]);
     expect(asked[0]?.choices).toEqual(['none', 'starter']);
     expect(asked[0]?.names?.[1]).toMatch(
@@ -239,8 +289,7 @@ describe('runWizard', () => {
       backofficeKind: 'backoffice',
       layout: 'floating-wide',
       presence: 'none',
-      components: 'backoffice',
-      uiSystem: 'starter',
+      components: 'none',
       icons: 'lucide',
     });
   });
@@ -362,6 +411,7 @@ describe('runWizard', () => {
         tailwind: true,
         rendering: 'csr',
         appShell: 'starter',
+        backofficeKind: 'backoffice',
         layout: 'floating-wide',
         presence: 'none',
         components: 'recommended',
@@ -384,6 +434,7 @@ describe('runWizard', () => {
       'starter',
       'backoffice',
       'floating-wide',
+      'none',
       'none',
       'npm',
       true,
@@ -672,12 +723,14 @@ describe('runWizard', () => {
     expect(kind?.default).toBe('backoffice');
   });
 
-  it('brings every component and the UI System to a backoffice for ecommerce without asking', async () => {
+  it('lets an ecommerce backoffice choose all components and adds its UI System', async () => {
     const { prompter, asked } = createFakePrompter([
       'starter',
       'ecommerce',
       'floating-wide',
       'none',
+      'all',
+      [...ALL_COMPONENT_IDS],
     ]);
     const answers = await runWizard(
       {
@@ -697,7 +750,13 @@ describe('runWizard', () => {
       'backofficeKind',
       'layout',
       'presence',
+      'components',
+      'componentList',
     ]);
+    const components = asked.find((question) => question.name === 'components');
+    expect(components?.default).toBe('recommended');
+    expect(components?.choices).toEqual(['none', 'recommended', 'all']);
+    expect(components?.names?.[1]).toMatch(/Recommended/);
     expect(answers).toMatchObject({
       backofficeKind: 'ecommerce',
       components: 'all',
@@ -725,48 +784,63 @@ describe('runWizard', () => {
     expect(answers.layout).toBeUndefined();
   });
 
-  it('asks for the UI System only with the shell and a component collection', async () => {
-    const withCollection = createFakePrompter(['starter']);
-    const answers = await runWizard(
-      {
-        ...SETTLED,
-        architecture: 'screaming',
-        routing: 'starter',
-        style: 'css',
-        tailwind: true,
-        rendering: 'csr',
-        appShell: 'starter',
-        layout: 'floating-wide',
-        presence: 'none',
+  it('auto-selects the UI System for either backoffice kind unless components are none', async () => {
+    for (const backofficeKind of ['backoffice', 'ecommerce'] as const) {
+      const selected = createFakePrompter([
+        backofficeKind,
+        'recommended',
+        [...ESSENTIAL_COMPONENT_IDS],
+      ]);
+      const answers = await runWizard(
+        {
+          ...SETTLED,
+          architecture: 'screaming',
+          routing: 'starter',
+          style: 'css',
+          tailwind: true,
+          rendering: 'csr',
+          appShell: 'starter',
+          layout: 'floating-wide',
+          presence: 'none',
+        },
+        selected.prompter,
+        NO_ENV,
+        FULL,
+      );
+      expect(selected.asked.map((question) => question.name)).toEqual([
+        'backofficeKind',
+        'components',
+        'componentList',
+      ]);
+      expect(answers).toMatchObject({
+        backofficeKind,
         components: 'recommended',
-      },
-      withCollection.prompter,
-      NO_ENV,
-      FULL,
-    );
-    expect(withCollection.asked.map((question) => question.name)).toEqual(['uiSystem']);
-    expect(withCollection.asked[0]?.choices).toEqual(['none', 'starter']);
-    expect(answers).toEqual({ uiSystem: 'starter', icons: 'lucide' });
+        uiSystem: 'starter',
+      });
+    }
 
-    const withoutCollection = createFakePrompter([]);
-    await runWizard(
-      {
-        ...SETTLED,
-        architecture: 'screaming',
-        routing: 'starter',
-        style: 'css',
-        tailwind: true,
-        rendering: 'csr',
-        appShell: 'starter',
-        layout: 'floating-wide',
-        presence: 'none',
-        components: 'none',
-      },
-      withoutCollection.prompter,
-      NO_ENV,
-      FULL,
-    );
-    expect(withoutCollection.asked).toEqual([]);
+    for (const backofficeKind of ['backoffice', 'ecommerce'] as const) {
+      const none = createFakePrompter([backofficeKind, 'none']);
+      const answers = await runWizard(
+        {
+          ...SETTLED,
+          architecture: 'screaming',
+          routing: 'starter',
+          style: 'css',
+          tailwind: true,
+          rendering: 'csr',
+          appShell: 'starter',
+          layout: 'floating-wide',
+          presence: 'none',
+        },
+        none.prompter,
+        NO_ENV,
+        FULL,
+      );
+      expect(none.asked.map((question) => question.name)).toEqual(['backofficeKind', 'components']);
+      expect(answers).toMatchObject({ backofficeKind, components: 'none' });
+      expect(answers).not.toHaveProperty('uiSystem');
+    }
   });
 
   describe('the components picker (ADR-0011)', () => {

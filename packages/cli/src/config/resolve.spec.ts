@@ -159,7 +159,7 @@ describe('resolveOptions', () => {
     );
   });
 
-  it('brings its components and the UI System to a backoffice, unless it asks for others', () => {
+  it('defaults a backoffice to its components and UI System, preserving explicit CLI choices', () => {
     expect(resolveOptions({ flags: { components: 'recommended' } })).toMatchObject({
       components: 'recommended',
       uiSystem: 'none',
@@ -174,12 +174,15 @@ describe('resolveOptions', () => {
     });
   });
 
-  it('brings every component and the UI System to a backoffice for ecommerce', () => {
+  it('defaults ecommerce backoffices to all components and lets an explicit selection override that', () => {
     const ecommerce = resolveOptions({ flags: { backofficeKind: 'ecommerce' } });
     expect(ecommerce).toMatchObject({ components: 'all', uiSystem: 'starter' });
-    expect(() =>
+    expect(
       resolveOptions({ flags: { backofficeKind: 'ecommerce', components: 'recommended' } }),
-    ).toThrow(/backofficeKind: "ecommerce" requires the components: all/);
+    ).toMatchObject({ components: 'recommended', uiSystem: 'starter' });
+    expect(
+      resolveOptions({ flags: { backofficeKind: 'ecommerce', components: 'none' } }),
+    ).toMatchObject({ components: 'none', uiSystem: 'none' });
   });
 
   it('defaults Starter SSR to the ecommerce storefront and refuses the landing page, under construction', () => {
