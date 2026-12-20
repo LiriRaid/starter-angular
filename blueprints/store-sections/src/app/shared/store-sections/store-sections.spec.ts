@@ -29,35 +29,71 @@ describe('StoreSections', () => {
   it('emits independent framing keys for two appearances of the same gallery image', async () => {
     const section = createSection('gallery', 'gallery');
     const original = section.settings['images'] as readonly Record<string, string>[];
-    const images: readonly Record<string, string>[] = original.slice(0, 2).map((item) => ({ ...item, imageUrl: '/same.jpg' }));
+    const images: readonly Record<string, string>[] = original
+      .slice(0, 2)
+      .map((item) => ({ ...item, imageUrl: '/same.jpg' }));
     const element = await render([{ ...section, settings: { ...section.settings, images } }], true);
     const photos = element.querySelectorAll<HTMLElement>('[data-store-section="gallery"] img');
     const emit = vi.spyOn(fixture.componentInstance.imageFramingChange, 'emit');
-    photos[0]?.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true, cancelable: true }));
-    photos[1]?.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowLeft', bubbles: true, cancelable: true }));
-    expect(emit).toHaveBeenNthCalledWith(1, expect.objectContaining({ image: `item:images:${images[0]?.['__frameId']}:imageUrl` }));
-    expect(emit).toHaveBeenNthCalledWith(2, expect.objectContaining({ image: `item:images:${images[1]?.['__frameId']}:imageUrl` }));
+    photos[0]?.dispatchEvent(
+      new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true, cancelable: true }),
+    );
+    photos[1]?.dispatchEvent(
+      new KeyboardEvent('keydown', { key: 'ArrowLeft', bubbles: true, cancelable: true }),
+    );
+    expect(emit).toHaveBeenNthCalledWith(
+      1,
+      expect.objectContaining({ image: `item:images:${images[0]?.['__frameId']}:imageUrl` }),
+    );
+    expect(emit).toHaveBeenNthCalledWith(
+      2,
+      expect.objectContaining({ image: `item:images:${images[1]?.['__frameId']}:imageUrl` }),
+    );
   });
 
-  it.each(['catalog', 'product-carousel'] as const)('frames a product image in %s', async (type) => {
-    const section = createSection(type, type);
-    const settings = { ...section.settings, products: [{ imageUrl: '/product.jpg', name: 'A', price: '1' }] };
-    const element = await render([{ ...section, settings }], true);
-    const image = element.querySelector<HTMLElement>(`[data-store-section="${type}"] .store-product img`);
-    const emit = vi.spyOn(fixture.componentInstance.imageFramingChange, 'emit');
-    image?.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true, cancelable: true }));
-    expect(emit).toHaveBeenCalledWith(expect.objectContaining({ sectionId: type, image: 'product:0', focus: { x: 51, y: 50 } }));
-  });
+  it.each(['catalog', 'product-carousel'] as const)(
+    'frames a product image in %s',
+    async (type) => {
+      const section = createSection(type, type);
+      const settings = {
+        ...section.settings,
+        products: [{ imageUrl: '/product.jpg', name: 'A', price: '1' }],
+      };
+      const element = await render([{ ...section, settings }], true);
+      const image = element.querySelector<HTMLElement>(
+        `[data-store-section="${type}"] .store-product img`,
+      );
+      const emit = vi.spyOn(fixture.componentInstance.imageFramingChange, 'emit');
+      image?.dispatchEvent(
+        new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true, cancelable: true }),
+      );
+      expect(emit).toHaveBeenCalledWith(
+        expect.objectContaining({ sectionId: type, image: 'product:0', focus: { x: 51, y: 50 } }),
+      );
+    },
+  );
 
   it('frames timeline images without changing the timeline content', async () => {
     const section = createSection('timeline', 'timeline');
     const original = section.settings['items'] as readonly Record<string, string>[];
-    const items: readonly Record<string, string>[] = original.map((item) => ({ ...item, imageUrl: '/timeline.jpg' }));
+    const items: readonly Record<string, string>[] = original.map((item) => ({
+      ...item,
+      imageUrl: '/timeline.jpg',
+    }));
     const element = await render([{ ...section, settings: { ...section.settings, items } }], true);
-    const image = element.querySelector<HTMLElement>('[data-store-section="timeline"] .sa-timeline-image');
+    const image = element.querySelector<HTMLElement>(
+      '[data-store-section="timeline"] .sa-timeline-image',
+    );
     const emit = vi.spyOn(fixture.componentInstance.imageFramingChange, 'emit');
-    image?.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true, cancelable: true }));
-    expect(emit).toHaveBeenCalledWith(expect.objectContaining({ image: `item:items:${items[0]?.['__frameId']}:imageUrl`, focus: { x: 51, y: 50 } }));
+    image?.dispatchEvent(
+      new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true, cancelable: true }),
+    );
+    expect(emit).toHaveBeenCalledWith(
+      expect.objectContaining({
+        image: `item:items:${items[0]?.['__frameId']}:imageUrl`,
+        focus: { x: 51, y: 50 },
+      }),
+    );
   });
 
   it('draws the visible sections in their order, each one with its own piece', async () => {
@@ -80,53 +116,89 @@ describe('StoreSections', () => {
     const banner = element.querySelector<HTMLElement>('.store-image-banner');
     if (!banner) throw new Error('The image banner was not rendered.');
     const emit = vi.spyOn(fixture.componentInstance.imageFramingChange, 'emit');
-    banner.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true, cancelable: true }));
-    expect(emit).toHaveBeenCalledWith(expect.objectContaining({ sectionId: 'banner', device: 'desktop', focus: { x: 50, y: 51 } }));
+    banner.dispatchEvent(
+      new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true, cancelable: true }),
+    );
+    expect(emit).toHaveBeenCalledWith(
+      expect.objectContaining({ sectionId: 'banner', device: 'desktop', focus: { x: 50, y: 51 } }),
+    );
     Object.defineProperty(banner, 'setPointerCapture', { value: vi.fn() });
-    vi.spyOn(banner, 'getBoundingClientRect').mockReturnValue({ width: 200, height: 100 } as DOMRect);
+    vi.spyOn(banner, 'getBoundingClientRect').mockReturnValue({
+      width: 200,
+      height: 100,
+    } as DOMRect);
     const image = banner.querySelector('img');
     if (!image) throw new Error('The banner image was not rendered.');
     Object.defineProperty(image, 'naturalWidth', { value: 400 });
     Object.defineProperty(image, 'naturalHeight', { value: 400 });
     const pointer = (name: string, x: number, y: number): void => {
-      const event = new MouseEvent(name, { bubbles: true, cancelable: true, clientX: x, clientY: y, button: 0 });
+      const event = new MouseEvent(name, {
+        bubbles: true,
+        cancelable: true,
+        clientX: x,
+        clientY: y,
+        button: 0,
+      });
       Object.defineProperty(event, 'pointerId', { value: 1 });
       banner.dispatchEvent(event);
     };
     pointer('pointerdown', 40, 40);
     pointer('pointermove', 60, 60);
     pointer('pointerup', 60, 60);
-    expect(emit).toHaveBeenCalledWith(expect.objectContaining({ sectionId: 'banner', device: 'desktop', focus: { x: 50, y: 30 } }));
+    expect(emit).toHaveBeenCalledWith(
+      expect.objectContaining({ sectionId: 'banner', device: 'desktop', focus: { x: 50, y: 30 } }),
+    );
     fixture.componentRef.setInput('previewDevice', 'mobile');
     fixture.detectChanges();
-    banner.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true, cancelable: true }));
-    expect(emit).toHaveBeenCalledWith(expect.objectContaining({ sectionId: 'banner', device: 'mobile', focus: { x: 51, y: 50 } }));
+    banner.dispatchEvent(
+      new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true, cancelable: true }),
+    );
+    expect(emit).toHaveBeenCalledWith(
+      expect.objectContaining({ sectionId: 'banner', device: 'mobile', focus: { x: 51, y: 50 } }),
+    );
     fixture.componentRef.setInput('preview', false);
     fixture.detectChanges();
     emit.mockClear();
-    banner.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true, cancelable: true }));
+    banner.dispatchEvent(
+      new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true, cancelable: true }),
+    );
     expect(emit).not.toHaveBeenCalled();
   });
 
   it('renders both persisted image focal points in the storefront', async () => {
     const section = createSection('image-banner', 'banner');
     const imageUrl = String(section.settings['imageUrl']);
-    const element = await render([{ ...section, framing: { [imageUrl]: { desktop: { x: 20, y: 80 }, mobile: { x: 75, y: 10 } } } }]);
+    const element = await render([
+      {
+        ...section,
+        framing: { [imageUrl]: { desktop: { x: 20, y: 80 }, mobile: { x: 75, y: 10 } } },
+      },
+    ]);
     const image = element.querySelector<HTMLElement>('.store-image-banner img');
     expect(image?.style.getPropertyValue('--frame-desktop')).toBe('20% 80%');
     expect(image?.style.getPropertyValue('--frame-mobile')).toBe('75% 10%');
   });
 
-  it.each(['image-with-text', 'split-banner', 'featured-product'] as const)('supports keyboard framing in %s', async (type) => {
-    const initial = createSection(type, type);
-    const section = { ...initial, settings: { ...initial.settings, imageUrl: '/test-image.jpg' } };
-    const element = await render([section], true);
-    const image = element.querySelector<HTMLElement>(`[data-store-section="${type}"] img`);
-    if (!image) throw new Error('The image was not rendered.');
-    const emit = vi.spyOn(fixture.componentInstance.imageFramingChange, 'emit');
-    image.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true, cancelable: true }));
-    expect(emit).toHaveBeenCalledWith(expect.objectContaining({ sectionId: type, device: 'desktop', focus: { x: 51, y: 50 } }));
-  });
+  it.each(['image-with-text', 'split-banner', 'featured-product'] as const)(
+    'supports keyboard framing in %s',
+    async (type) => {
+      const initial = createSection(type, type);
+      const section = {
+        ...initial,
+        settings: { ...initial.settings, imageUrl: '/test-image.jpg' },
+      };
+      const element = await render([section], true);
+      const image = element.querySelector<HTMLElement>(`[data-store-section="${type}"] img`);
+      if (!image) throw new Error('The image was not rendered.');
+      const emit = vi.spyOn(fixture.componentInstance.imageFramingChange, 'emit');
+      image.dispatchEvent(
+        new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true, cancelable: true }),
+      );
+      expect(emit).toHaveBeenCalledWith(
+        expect.objectContaining({ sectionId: type, device: 'desktop', focus: { x: 51, y: 50 } }),
+      );
+    },
+  );
 
   it('draws one piece for every type of the contract', async () => {
     const types = [
@@ -157,16 +229,25 @@ describe('StoreSections', () => {
   });
 
   it('uses reusable buttons for section links and product carousel controls', async () => {
-    const element = await render([
-      createSection('text', 'text'),
-      createSection('image-banner', 'banner'),
-      createSection('image-with-text', 'image-text'),
-      createSection('product-carousel', 'products'),
-    ], true);
+    const element = await render(
+      [
+        createSection('text', 'text'),
+        createSection('image-banner', 'banner'),
+        createSection('image-with-text', 'image-text'),
+        createSection('product-carousel', 'products'),
+      ],
+      true,
+    );
     for (const id of ['text', 'banner', 'image-text']) {
-      expect(element.querySelector(`[data-store-section="${id}"] sa-button a[href]`), id).not.toBeNull();
+      expect(
+        element.querySelector(`[data-store-section="${id}"] sa-button a[href]`),
+        id,
+      ).not.toBeNull();
     }
-    expect(element.querySelectorAll('[data-store-section="products"] sa-button.store-arrow button').length).toBe(2);
+    expect(
+      element.querySelectorAll('[data-store-section="products"] sa-button.store-arrow button')
+        .length,
+    ).toBe(2);
   });
 
   it('forwards newsletter addresses for the host application to subscribe', async () => {
@@ -188,7 +269,9 @@ describe('StoreSections', () => {
     const section = createSection('featured-product', 'featured');
     const element = await render([section], true);
     const add = vi.spyOn(fixture.componentInstance.addToCart, 'emit');
-    const button = element.querySelector<HTMLButtonElement>('[data-store-section="featured"] sa-button button');
+    const button = element.querySelector<HTMLButtonElement>(
+      '[data-store-section="featured"] sa-button button',
+    );
     expect(button?.disabled).toBe(false);
     button?.click();
     expect(add).toHaveBeenCalledWith(section);
@@ -207,7 +290,9 @@ describe('StoreSections', () => {
 
   it('scopes SA component accents, button foregrounds and carets to the ecommerce section palette', async () => {
     await render([createSection('header', 'header')], true);
-    const styles = Array.from(document.querySelectorAll('style')).map((style) => style.textContent ?? '').join('\n');
+    const styles = Array.from(document.querySelectorAll('style'))
+      .map((style) => style.textContent ?? '')
+      .join('\n');
     expect(styles).toContain('--sa-primary-color: var(--store-control-accent)');
     expect(styles).toContain('--app-primary-button-bg: var(--store-control-accent)');
     expect(styles).toContain('--app-primary-button-disabled-text: var(--store-on-primary)');
@@ -255,7 +340,9 @@ describe('StoreSections', () => {
     const navigate = vi.spyOn(router, 'navigateByUrl').mockResolvedValue(true);
     const scroll = vi.spyOn(window, 'scrollTo').mockImplementation(() => undefined);
     const element = await render([createSection('header', 'header')], false);
-    element.querySelector<HTMLAnchorElement>('.sa-site-header-brand')?.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));
+    element
+      .querySelector<HTMLAnchorElement>('.sa-site-header-brand')
+      ?.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));
     await Promise.resolve();
     expect(navigate).toHaveBeenCalledWith('/');
     expect(scroll).toHaveBeenCalledWith(expect.objectContaining({ top: 0 }));
