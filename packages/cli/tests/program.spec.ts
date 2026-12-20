@@ -297,7 +297,7 @@ describe('sa (program)', () => {
     expect(await run(['list', 'ssrPurpose'], fake.io)).toBe(0);
     const out = fake.out();
     expect(out).toContain('Purposes of the Starter SSR (ssrPurpose)');
-    expect(out).toMatch(/^ {2}backoffice .* Backoffice(?! \(planned\))/m);
+    expect(out).not.toMatch(/^ {2}backoffice .* Backoffice/m);
     expect(out).toMatch(/^ {2}landing +Landing page \(planned\)/m);
     expect(out).toMatch(/^ {2}ecommerce +sa new --ssr-purpose ecommerce/m);
     expect(out).not.toContain('Ecommerce (planned)');

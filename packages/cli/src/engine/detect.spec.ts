@@ -110,7 +110,7 @@ describe('detectProject', () => {
     });
     expect((await detectProject(starter)).options).toMatchObject({
       rendering: 'starter-ssr',
-      ssrPurpose: 'backoffice',
+      ssrPurpose: 'ecommerce',
     });
   });
 
