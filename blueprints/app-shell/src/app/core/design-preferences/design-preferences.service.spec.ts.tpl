@@ -1,8 +1,9 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { ComponentDefaultsService } from '@core/component-defaults/component-defaults';
 import { ThemeService } from '@core/theme/theme.service';
 import { DESIGN_CHANGE_NOTIFIER, type DesignChange, type DesignChangeNotifier } from './design-change-notifier';
-import { DEFAULT_DESIGN_PREFERENCES, DesignPreferencesService, LOAD_TIMEOUT_MS, type DesignPreferences } from './design-preferences.service';
+import { DEFAULT_DESIGN_PREFERENCES, DESIGN_SCOPES, DesignPreferencesService, LOAD_TIMEOUT_MS, type DesignPreferences } from './design-preferences.service';
 import { DESIGN_PREFERENCES_STORE, type DesignPreferencesDocument, type DesignPreferencesStore } from './design-preferences.store';
 import { DEFAULT_LAYOUT_MODE, ENABLED_LAYOUT_MODES, layoutTraits } from './layout-modes';
 
@@ -202,6 +203,149 @@ describe('DesignPreferencesService', () => {
     });
   });
 
+  describe('component defaults', () => {
+    const defaults = { button: { size: 'small', severity: 'danger' }, input: { variant: 'in' } };
+
+    it('start empty: every component keeps its own', async () => {
+      await start();
+      expect(DEFAULT_DESIGN_PREFERENCES.componentDefaults).toEqual({});
+      expect(TestBed.inject(ComponentDefaultsService).defaults()).toEqual({});
+    });
+
+    it('are applied to the components at once, with no save', async () => {
+      await start();
+      service.set('componentDefaults', defaults);
+      expect(TestBed.inject(ComponentDefaultsService).defaults()).toEqual(defaults);
+      expect(service.hasChanges()).toBe(true);
+      expect(store.save).not.toHaveBeenCalled();
+    });
+
+    it('keep only the valid ones when they are set from the page', async () => {
+      await start();
+      service.set('componentDefaults', { button: { size: 'gigantic', severity: 'danger' }, ghost: { size: 'small' } });
+      expect(TestBed.inject(ComponentDefaultsService).defaults()).toEqual({ button: { severity: 'danger' } });
+      expect(service.preferences().componentDefaults).toEqual({ button: { severity: 'danger' } });
+    });
+
+    it('are saved with the rest of the preferences, in the same document', async () => {
+      await start();
+      service.set('componentDefaults', defaults);
+      await service.save();
+      expect(store.saves[0].componentDefaults).toEqual(defaults);
+      expect(service.hasChanges()).toBe(false);
+    });
+
+    it('count as a change only when their value differs from the saved one, not their reference', async () => {
+      await start({ version: 'v1', preferences: { ...DEFAULT_DESIGN_PREFERENCES, componentDefaults: defaults } });
+      service.set('componentDefaults', { input: { variant: 'in' }, button: { severity: 'danger', size: 'small' } });
+      expect(service.hasChanges()).toBe(false);
+      service.set('componentDefaults', { ...defaults, button: { size: 'large' } });
+      expect(service.hasChanges()).toBe(true);
+    });
+
+    it('are brought back from the store when the application starts', async () => {
+      await start({ version: 'v7', preferences: { ...DEFAULT_DESIGN_PREFERENCES, componentDefaults: defaults } });
+      expect(service.preferences().componentDefaults).toEqual(defaults);
+      expect(service.hasChanges()).toBe(false);
+      expect(TestBed.inject(ComponentDefaultsService).defaults()).toEqual(defaults);
+    });
+
+    it('are empty in a document that was saved before they existed', async () => {
+      await start({ version: 'v1', preferences: { radius: 'sharp' } });
+      expect(service.preferences().componentDefaults).toEqual({});
+    });
+
+    it('drop what a document that is not valid says about them', async () => {
+      await start({ version: 'v1', preferences: { componentDefaults: { button: { size: 'gigantic', severity: 'danger' }, constructor: { size: 'small' }, input: 'in' } } });
+      expect(service.preferences().componentDefaults).toEqual({ button: { severity: 'danger' } });
+      await start({ version: 'v1', preferences: { componentDefaults: 'button' } });
+      expect(service.preferences().componentDefaults).toEqual({});
+      await start({ version: 'v1', preferences: { componentDefaults: ['button'] } });
+      expect(service.preferences().componentDefaults).toEqual({});
+    });
+
+    it('go back to the component when the preferences are reset', async () => {
+      await start();
+      service.set('componentDefaults', defaults);
+      await service.save();
+      await service.reset();
+      expect(service.preferences().componentDefaults).toEqual({});
+      expect(TestBed.inject(ComponentDefaultsService).defaults()).toEqual({});
+      expect(store.saves.at(-1)?.componentDefaults).toEqual({});
+    });
+  });
+
+  describe('parts of the document kept by other services', () => {
+    /** A part like the sections of the store: a value of its own under one key of the document. */
+    const part = (key = 'storeDesign') => {
+      const value = signal<unknown>({ sections: [] });
+      const saved = signal<unknown>({ sections: [] });
+      return {
+        key,
+        load: vi.fn((stored: unknown) => {
+          value.set(stored ?? { sections: [] });
+          saved.set(stored ?? { sections: [] });
+        }),
+        value: () => value(),
+        hasChanges: () => JSON.stringify(value()) !== JSON.stringify(saved()),
+        markSaved: vi.fn(() => saved.set(value())),
+        reset: vi.fn(() => value.set({ sections: [] })),
+        change: (next: unknown) => value.set(next),
+      };
+    };
+
+    it('keeps the keys of the document it does not know when it saves', async () => {
+      await start({ version: 'v0', preferences: { radius: 'soft', storeDesign: { sections: ['a'] } } });
+      service.set('radius', 'sharp');
+      await service.save();
+      expect(store.saves[0]).toMatchObject({ radius: 'sharp', storeDesign: { sections: ['a'] } });
+    });
+
+    it('hands a part its key of the document when it registers, before or after the load', async () => {
+      await start({ version: 'v0', preferences: { storeDesign: { sections: ['a'] } } });
+      const late = part();
+      service.register(late);
+      expect(late.load).toHaveBeenCalledWith({ sections: ['a'] });
+    });
+
+    it('counts the changes of a part, saves its value and marks it saved', async () => {
+      await start();
+      const sections = part();
+      service.register(sections);
+      expect(service.hasChanges()).toBe(false);
+      sections.change({ sections: ['b'] });
+      expect(service.hasChanges()).toBe(true);
+      await service.save();
+      expect(store.saves[0]).toMatchObject({ storeDesign: { sections: ['b'] } });
+      expect(sections.markSaved).toHaveBeenCalled();
+      expect(service.hasChanges()).toBe(false);
+    });
+
+    it('resets a part only from its own scope, and the reset of another one saves nothing of it', async () => {
+      await start();
+      const sections = { ...part(), scope: 'store-appearance' };
+      service.register(sections);
+      sections.change({ sections: ['b'] });
+      await service.reset('ui');
+      expect(sections.reset).not.toHaveBeenCalled();
+      expect(store.saves.at(-1)).not.toHaveProperty('storeDesign');
+      expect(service.hasChanges()).toBe(true);
+
+      await service.reset('store-appearance');
+      expect(sections.reset).toHaveBeenCalled();
+      expect(store.saves.at(-1)).toMatchObject({ storeDesign: { sections: [] } });
+      expect(service.hasChanges()).toBe(false);
+    });
+
+    it('resets every part with the rest of the preferences', async () => {
+      await start();
+      const sections = part();
+      service.register(sections);
+      await service.reset();
+      expect(sections.reset).toHaveBeenCalled();
+    });
+  });
+
   describe('save and reset', () => {
     it('lets the store decide who saves', async () => {
       await start();
@@ -242,6 +386,46 @@ describe('DesignPreferencesService', () => {
       expect(theme.applyColor).toHaveBeenCalled();
       expect(theme.applySurface).toHaveBeenCalled();
       expect(document.documentElement.style.getPropertyValue('--sa-ui-radius-scale')).toBe('1');
+    });
+
+    it('resets only what its scope covers, saves only that and leaves the rest of the changes on screen', async () => {
+      await start();
+      service.set('radius', 'sharp');
+      service.set('animations', false);
+      await service.save();
+      service.set('density', 'compact');
+      service.set('showBreadcrumb', false);
+
+      await service.reset('other');
+      expect(service.preferences()).toMatchObject({ animations: true, showBreadcrumb: true, radius: 'sharp', density: 'compact' });
+      expect(store.saves.at(-1)).toMatchObject({ animations: true, showBreadcrumb: true, radius: 'sharp', density: 'normal' });
+      expect(service.hasChanges()).toBe(true);
+      expect(theme.setMode).not.toHaveBeenCalled();
+      expect(theme.applyColor).not.toHaveBeenCalled();
+    });
+
+    it('waits for a save in flight, so a reset never brings back what it was saving', async () => {
+      await start();
+      service.set('radius', 'sharp');
+      const saving = service.save();
+      await service.reset('other');
+      await saving;
+      expect(store.saves.at(-1)).toMatchObject({ radius: 'sharp', animations: true });
+      expect(service.hasChanges()).toBe(false);
+    });
+
+    it('resets the theme only from its own scope, without touching nor saving the document', async () => {
+      await start();
+      service.set('radius', 'sharp');
+      await service.reset('theme');
+      expect(theme.setMode).toHaveBeenCalledWith('light');
+      expect(theme.applyColor).toHaveBeenCalled();
+      expect(service.preferences().radius).toBe('sharp');
+      expect(store.save).not.toHaveBeenCalled();
+    });
+
+    it('covers every preference with one scope and only one', () => {
+      expect(Object.values(DESIGN_SCOPES).flat().sort()).toEqual(Object.keys(DEFAULT_DESIGN_PREFERENCES).sort());
     });
 
     it('resets only what is on screen when the store does not allow saving', async () => {

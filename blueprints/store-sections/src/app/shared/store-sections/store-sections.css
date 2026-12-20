@@ -1,0 +1,339 @@
+/* Lo común de las secciones de la tienda. Los colores son los de la tienda, no los de la aplicación: las variables
+   `--store-*` las calcula `store-theme.ts`, para la página y para cada sección. Los tamaños (`--store-*-size` y
+   `--store-button-height`) los da `sectionSizeVariables` de `store-design.ts` con los tokens de tipografía y los altos de
+   `sa-button`. Lo propio de cada tipo va en su componente. Sin encapsulado: todas las clases empiezan por `store-`. */
+.store-sections {
+  display: flex;
+  flex: 1 0 auto;
+  flex-direction: column;
+  container: store-page / inline-size;
+}
+
+/* La tienda llena el carrusel y su vista ampliada sin deformar las imágenes. */
+.store-carousel sa-carousel .carousel-img {
+  object-fit: cover;
+  background: var(--store-section-bg, var(--app-panel-muted-bg));
+}
+
+.store-carousel-fullscreen .fullscreen-img {
+  object-fit: cover;
+}
+
+.store-page[data-store-mode='dark'] .store-carousel sa-carousel .expand-btn {
+  background: var(--store-card);
+  color: #fff;
+}
+
+.store-page {
+  --store-gap: 2.5rem;
+  --store-edge: 1.5rem;
+  --app-scrollbar-thumb: var(--store-control-accent);
+
+  display: flex;
+  flex: 1 0 auto;
+  flex-direction: column;
+  gap: var(--store-gap);
+  padding: var(--store-edge);
+  color: var(--store-text);
+  background: var(--store-bg);
+  font-size: 0.875rem;
+}
+
+@container store-page (width < 36rem) {
+  .store-page {
+    --store-gap: 1.75rem;
+    --store-edge: 1rem;
+  }
+}
+
+.store-section {
+  --app-scrollbar-thumb: var(--store-control-accent);
+  --sa-primary-color: var(--store-control-accent);
+  --app-primary-button-bg: var(--store-control-accent);
+  --app-primary-button-disabled-text: var(--store-on-primary);
+  --app-caret-color: var(--store-control-accent);
+  --app-panel-bg: var(--store-card);
+  --app-panel-muted-bg: var(--store-card);
+  --app-border-color: var(--store-border);
+  --app-text-color: var(--store-text);
+  --app-text-muted: var(--store-muted);
+  --app-text-subtle: var(--store-subtle);
+  --app-placeholder-color: var(--store-subtle);
+  --app-text-primary: var(--store-primary);
+  --app-action-hover-color: var(--store-primary);
+  --app-control-surface-border: var(--store-border);
+  --app-control-focus-ring: color-mix(in srgb, var(--store-control-accent) 60%, transparent);
+  --app-textarea-border: var(--store-border);
+  --app-textarea-focus-outline: solid 3px
+    color-mix(in srgb, var(--store-control-accent) 30%, transparent);
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  color: var(--store-text);
+  font-size: var(--store-text-size, inherit);
+}
+
+/* Cada sección es su propio contenedor; el header no, para que su menú se abra sobre la página. */
+.store-section:not(.is-header) {
+  container: store-section / inline-size;
+}
+
+/* Una sección con fondo propio es una franja de borde a borde; dos seguidas se tocan, y la que va tras el header también. */
+.store-section.is-filled:not(.is-header) {
+  margin-inline: calc(var(--store-edge) * -1);
+  padding: var(--store-gap) var(--store-edge);
+  background: var(--store-bg);
+}
+
+:is(.is-filled, .is-header) + .store-section.is-filled {
+  margin-top: calc(var(--store-gap) * -1);
+}
+
+.store-section.is-filled:not(.is-header):first-child {
+  margin-top: calc(var(--store-edge) * -1);
+}
+
+.store-section.is-filled:not(.is-header):last-child {
+  margin-bottom: calc(var(--store-edge) * -1);
+}
+
+/* El header llega a los bordes de la página y se queda arriba mientras la portada baja. */
+.store-section.is-header {
+  position: sticky;
+  top: 0;
+  z-index: 60;
+  margin: calc(var(--store-edge) * -1) calc(var(--store-edge) * -1) 0;
+}
+
+/* Nada se estira a lo ancho: el botón mide lo que su texto en las tres alineaciones. */
+.store-text {
+  display: flex;
+  max-width: 36rem;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.5rem;
+}
+
+.store-text.is-right {
+  align-items: flex-end;
+  margin-inline-start: auto;
+  text-align: right;
+}
+
+.store-text.is-centered {
+  align-items: center;
+  margin-inline: auto;
+  text-align: center;
+}
+
+.store-eyebrow {
+  font-size: 0.75rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--store-subtle);
+}
+
+.store-heading {
+  font-size: var(--store-heading-size, var(--font-size-subtitle-2));
+  font-weight: 700;
+  line-height: 1.15;
+}
+
+.store-title {
+  font-size: var(--store-title-size, var(--font-size-body-1));
+  font-weight: 700;
+}
+
+.store-title.is-centered {
+  text-align: center;
+}
+
+.store-body {
+  line-height: 1.5;
+  color: var(--store-muted);
+}
+
+/* El alto es el de un `sa-button` del tamaño elegido; la letra no cambia con el texto de la sección. */
+.store-button {
+  display: inline-flex;
+  box-sizing: border-box;
+  height: var(--store-button-height, calc(2.5rem * var(--sa-ui-button-scale, 1)));
+  align-items: center;
+  justify-content: center;
+  margin-top: 0.5rem;
+  border-radius: 999px;
+  padding-inline: 1.25rem;
+  font-size: var(--font-size-caption-1);
+  font-weight: 600;
+  white-space: nowrap;
+  color: var(--store-on-primary);
+  background: var(--store-primary);
+  text-decoration: none;
+}
+
+.store-newsletter-form .store-button.sa-btn {
+  height: var(--store-button-height, calc(2.5rem * var(--sa-ui-button-scale, 1)));
+  margin-top: 0;
+  border-color: var(--store-primary);
+  border-radius: 999px;
+  color: var(--store-on-primary);
+  background: var(--store-primary);
+}
+
+.store-arrow .store-arrow-button.sa-btn {
+  width: 100%;
+  min-width: 0;
+  height: 100%;
+  border: 0;
+  border-radius: inherit;
+  color: inherit;
+  background: transparent;
+}
+
+/* Sobre una foto. */
+.store-button.is-light {
+  color: var(--store-on-photo-button);
+  background: var(--store-photo-button);
+}
+
+.store-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  font-weight: 600;
+  color: inherit;
+  text-decoration: underline;
+}
+
+.store-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+/* `--columns` en un ancho de escritorio, `--columns-mobile` en uno de móvil. */
+.store-grid {
+  display: grid;
+  grid-template-columns: repeat(var(--columns, 3), minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+.store-tile,
+.store-banner {
+  position: relative;
+  overflow: hidden;
+  border-radius: 0.75rem;
+}
+
+.store-tile img,
+.store-photo,
+.store-product img {
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  border-radius: 0.75rem;
+  object-fit: cover;
+}
+
+.store-tile figcaption {
+  padding-top: 0.5rem;
+  font-weight: 600;
+}
+
+.store-banner img {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+}
+
+.store-banner figcaption {
+  position: absolute;
+  inset: auto 1rem 1rem;
+  font-size: var(--store-heading-size, var(--font-size-subtitle-3));
+  font-weight: 700;
+  color: #fff;
+}
+
+.store-photo {
+  aspect-ratio: 1;
+}
+
+.store-product {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.store-product-name {
+  font-weight: 600;
+}
+
+.store-product-price {
+  color: var(--store-muted);
+}
+
+/* Una imagen junto a un texto: la de imagen con texto y la del producto destacado. */
+.store-split {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: center;
+  gap: 2rem;
+}
+
+.store-split > img {
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  border-radius: 1rem;
+  object-fit: cover;
+}
+
+.store-split.is-reversed > img {
+  order: 2;
+}
+
+@container store-section (width < 36rem) {
+  /* En un ancho de móvil un título no pasa de Subtitle 2. */
+  .store-heading {
+    font-size: min(
+      var(--store-heading-size, var(--font-size-subtitle-2)),
+      var(--font-size-subtitle-2)
+    );
+  }
+
+  .store-grid {
+    grid-template-columns: repeat(var(--columns-mobile, 2), minmax(0, 1fr));
+  }
+
+  .store-split {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1rem;
+  }
+
+  .store-split > img,
+  .store-split.is-reversed > img {
+    order: 0;
+    aspect-ratio: 4 / 3;
+  }
+
+  .store-newsletter-form .store-button.sa-btn {
+    width: 100%;
+  }
+}
+.store-sections img[storeImageFraming] {
+  object-position: var(--frame-desktop, 50% 50%);
+}
+.store-sections img[storeImageFraming].is-framing {
+  cursor: grab;
+}
+.store-sections img[storeImageFraming].is-framing:active {
+  cursor: grabbing;
+}
+.store-sections img[storeImageFraming].is-framing:focus-visible {
+  outline: 2px solid var(--sa-primary-color);
+  outline-offset: 2px;
+}
+@container store-section (width < 36rem) {
+  .store-sections img[storeImageFraming] {
+    object-position: var(--frame-mobile, 50% 50%);
+  }
+}

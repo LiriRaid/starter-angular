@@ -1,0 +1,139 @@
+.store-section-type {
+  cursor: pointer;
+  transition:
+    border-color 0.15s ease,
+    background 0.15s ease;
+}
+
+.store-section-type:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.store-section-type.is-selected {
+  border-color: color-mix(in srgb, var(--app-text-primary) 35%, var(--app-border-color));
+  background: color-mix(in srgb, var(--app-text-primary) 12%, var(--app-panel-bg));
+}
+
+.store-section-type:not(:disabled, .is-selected):is(:hover, :focus-visible, .is-previewed) {
+  border-color: color-mix(in srgb, var(--app-text-primary) 40%, var(--app-border-color));
+  background: var(--app-panel-muted-bg);
+}
+
+/* En pantallas estrechas la lista crece con la página. */
+.store-pane-scroll {
+  min-height: 0;
+}
+
+/* El escenario no hace scroll: lo hace el marco, que en móvil es el teléfono. */
+.store-preview-stage {
+  display: flex;
+  height: var(--store-pane-height, 40rem);
+  justify-content: center;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+}
+
+@media (min-width: 80rem) {
+  div.store-pane {
+    height: var(--store-pane-height, 40rem);
+    min-height: 0;
+  }
+
+  div.store-pane > .store-pane-scroll {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  /* La separación ocupa parte del carril y solo aparece cuando hay barra. */
+  div.store-pane > .store-pane-scroll::-webkit-scrollbar {
+    width: 14px;
+  }
+
+  div.store-pane > .store-pane-scroll::-webkit-scrollbar-thumb {
+    border-left: 8px solid transparent;
+  }
+
+  aside.store-pane {
+    height: var(--store-pane-height, 40rem);
+    min-height: 0;
+  }
+
+  .store-preview-stage {
+    flex: 1;
+    height: auto;
+    min-height: 0;
+    overflow: hidden;
+  }
+}
+
+/* De escritorio a móvil el marco se encoge hacia el centro hasta el tamaño de un teléfono (390×844, o el alto que haya
+   si es menos), y de móvil a escritorio crece desde el centro con la misma curva. */
+.store-preview-frame {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border: 1px solid var(--app-border-color);
+  border-radius: 1rem;
+  transition:
+    width 0.35s cubic-bezier(0.4, 0, 0.2, 1),
+    height 0.35s cubic-bezier(0.4, 0, 0.2, 1),
+    border-radius 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.store-preview-frame.is-mobile {
+  width: min(100%, 390px);
+  height: min(100%, 844px);
+  border-radius: 1.75rem;
+}
+
+/* El catálogo: la lista y la vista previa hacen scroll cada una, dentro del alto del modal. */
+.store-catalog {
+  height: calc(90vh - 8rem);
+}
+
+.store-catalog-list,
+.store-catalog-preview {
+  min-height: 0;
+}
+
+.store-catalog-list {
+  overflow-y: auto;
+  padding-right: 0.75rem;
+}
+
+.store-catalog-frame {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  border: 1px solid var(--app-border-color);
+  border-radius: 1rem;
+}
+
+@media (max-width: 47.99rem) {
+  .store-catalog {
+    height: auto;
+  }
+
+  .store-catalog-list {
+    max-height: 45vh;
+  }
+
+  .store-catalog-frame {
+    max-height: 50vh;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .store-preview-frame {
+    transition: none;
+  }
+}

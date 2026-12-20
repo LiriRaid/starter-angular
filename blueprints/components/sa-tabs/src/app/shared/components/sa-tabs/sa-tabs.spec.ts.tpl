@@ -1,5 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
+import { ComponentDefaultsService } from '@core/component-defaults/component-defaults';
 import { SaTabs, type SaTab } from './sa-tabs';
 
 const TABS: readonly SaTab[] = [
@@ -205,5 +206,47 @@ describe('SaTabs · contador (template real)', () => {
     expect(second.textContent?.trim()).toBe('5');
     expect(second.classList.contains('bg-(--app-status-busy)')).toBe(true);
     expect(second.classList.contains('bg-(--color-primary-500)')).toBe(false);
+  });
+});
+
+describe('SaTabs default of the application', () => {
+  let fixture: ComponentFixture<SaTabs>;
+  let component: SaTabs;
+  let defaults: ComponentDefaultsService;
+
+  beforeEach(async () => {
+    TestBed.overrideComponent(SaTabs, { set: { imports: [], template: '' } });
+    await TestBed.configureTestingModule({ imports: [SaTabs] }).compileComponents();
+    defaults = TestBed.inject(ComponentDefaultsService);
+    fixture = TestBed.createComponent(SaTabs);
+    component = fixture.componentInstance;
+    fixture.componentRef.setInput('tabs', TABS);
+    fixture.componentRef.setInput('active', 'info');
+    fixture.detectChanges();
+  });
+
+  it('looks the same as always while no default is set', () => {
+    expect(component.resolvedVariant()).toBe('default');
+    expect(component.resolvedSize()).toBe('default');
+    expect(fixture.nativeElement.classList.contains('sa-tabs--pills')).toBe(false);
+    expect(fixture.nativeElement.classList.contains('sa-tabs--compact')).toBe(false);
+  });
+
+  it('takes the variant and the size of the default, on the host too', () => {
+    defaults.set({ tabs: { variant: 'pills', size: 'compact' } });
+    fixture.detectChanges();
+    expect(component.resolvedVariant()).toBe('pills');
+    expect(component.resolvedSize()).toBe('compact');
+    expect(fixture.nativeElement.classList.contains('sa-tabs--pills')).toBe(true);
+    expect(fixture.nativeElement.classList.contains('sa-tabs--compact')).toBe(true);
+  });
+
+  it('keeps what the tabs say over the default', () => {
+    defaults.set({ tabs: { variant: 'pills', size: 'compact' } });
+    fixture.componentRef.setInput('variant', 'default');
+    fixture.componentRef.setInput('size', 'default');
+    fixture.detectChanges();
+    expect(fixture.nativeElement.classList.contains('sa-tabs--pills')).toBe(false);
+    expect(fixture.nativeElement.classList.contains('sa-tabs--compact')).toBe(false);
   });
 });

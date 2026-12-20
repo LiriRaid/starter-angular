@@ -41,6 +41,7 @@ const LISTS: readonly (readonly [category: string, text: string])[] = [
   ['rendering', 'Lists how a project renders: in the browser or on the server.'],
   ['ssr-purpose', 'Lists what the Starter SSR can be built for.'],
   ['app-shell', 'Lists the application shells with sidebar, header and breadcrumb.'],
+  ['backoffice-kind', 'Lists the kinds of backoffice: the plain one and the one for an ecommerce.'],
   ['layout', 'Lists the layout modes of the application shell.'],
   ['presence', 'Lists the presence options for the application shell.'],
   ['components', 'Lists every native sa- component and the collections that group them.'],
@@ -172,7 +173,7 @@ export function createProgram(io: CliIo, deps: ProgramDeps): Command {
     )
     .argument(
       '[category]',
-      'architecture, routing, style, rendering, ssrPurpose, appShell, layout, presence, components, uiSystem, icons or packageManager',
+      'architecture, routing, style, rendering, ssrPurpose, appShell, backofficeKind, layout, presence, components, uiSystem, icons or packageManager',
     )
     .addHelpText(
       'after',
@@ -264,6 +265,7 @@ function registerNewCommand(program: Command, io: CliIo, deps: ProgramDeps): voi
     .option('--rendering <strategy>', `Rendering strategy (${valuesOf('rendering')})`)
     .option('--ssr-purpose <id>', `What the Starter SSR is for (${valuesOf('ssrPurpose')})`)
     .option('--app-shell <id>', `Application shell (${valuesOf('appShell')})`)
+    .option('--backoffice-kind <id>', `What the backoffice is for (${valuesOf('backofficeKind')})`)
     .option('--layout <id>', `Layout of the app shell (${valuesOf('layout')})`)
     .option('--presence <id>', `Real-time presence (${valuesOf('presence')})`)
     .option(

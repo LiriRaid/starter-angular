@@ -105,9 +105,11 @@ sa-tabs {
   }
 
   /* ── Tamaño Compact ─────────────────────────────────────────────────────── */
+  /* Más bajo que el default (que fija `min-h-9`, 2.25rem): sin bajar también el mínimo, el padding no se notaba. */
   &.sa-tabs--compact .sa-tab {
     padding-inline: 10px !important;
-    padding-block: 6px !important;
+    padding-block: 4px !important;
+    min-height: 1.75rem;
   }
 
   /* ── Variante Pills ─────────────────────────────────────────────────────── */
@@ -158,6 +160,18 @@ sa-tabs {
           background: color-mix(in srgb, var(--sa-tabs-tint) 18%, transparent);
         }
       }
+    }
+  }
+
+  /* Pills compact: la píldora baja de 28px a 22px. */
+  &.sa-tabs--pills.sa-tabs--compact .sa-tab {
+    height: 22px;
+    padding-inline: 4px !important;
+    padding-block: 2px !important;
+
+    &.sa-tab--icon-only {
+      width: 22px;
+      height: 22px;
     }
   }
 }

@@ -1,4 +1,4 @@
-<div class="home mx-auto flex w-full max-w-5xl flex-col gap-10 py-6">
+<div class="home mx-auto flex w-full max-w-5xl flex-col gap-10">
   <header class="flex flex-col items-center gap-4 text-center">
     <svg class="size-16" viewBox="0 0 64 64" role="img" aria-label="Starter Angular">
       <rect width="64" height="64" rx="16" fill="var(--sa-primary-color)" />

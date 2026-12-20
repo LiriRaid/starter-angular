@@ -1,12 +1,13 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, output } from '@angular/core';
 
+import { readableOn } from '@core/theme/theme-palette';
 import { type ThemeColor } from '@core/theme/theme-palettes';
 import { ThemeService } from '@core/theme/theme.service';
 import { SaIcon } from '@shared/components';
 
 /** Una muestra: un círculo con un contorno tenue; la elegida lleva un anillo del color del panel y otro del color principal, con un check (como los formularios de marcas y roles de la aplicación de referencia). */
-const SWATCH = 'flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-full transition-transform hover:scale-110 shadow-[inset_0_0_0_1px_color-mix(in_srgb,white_18%,transparent)]';
-const SWATCH_ACTIVE = 'flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-full transition-transform hover:scale-110 shadow-[inset_0_0_0_1px_color-mix(in_srgb,white_18%,transparent),0_0_0_2px_var(--app-panel-bg),0_0_0_4px_var(--sa-primary-color)]';
+const SWATCH = 'flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-full transition-transform hover:scale-110 shadow-[inset_0_0_0_1px_color-mix(in_srgb,var(--app-text-color)_22%,transparent)]';
+const SWATCH_ACTIVE = 'flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-full transition-transform hover:scale-110 shadow-[inset_0_0_0_1px_color-mix(in_srgb,var(--app-text-color)_22%,transparent),0_0_0_2px_var(--app-panel-bg),0_0_0_4px_var(--sa-primary-color)]';
 
 /** Los colores de una paleta como muestras; la página de preferencias la usa para el color principal y la superficie. */
 @Component({
@@ -18,7 +19,7 @@ const SWATCH_ACTIVE = 'flex size-7 shrink-0 cursor-pointer items-center justify-
       @for (color of colors(); track color.key) {
         <button type="button" [class]="current() === color.key ? activeClass : baseClass" [style.background]="color.swatch" [attr.aria-label]="itemLabel() + ' ' + color.label" [attr.aria-pressed]="current() === color.key" (click)="chosen.emit(color.key)">
           @if (current() === color.key) {
-            <sa-icon name="CheckCircle" size="12" color="white" />
+            <sa-icon name="CheckCircle" size="12" [color]="checkColor(color)" />
           }
         </button>
       }
@@ -35,6 +36,11 @@ export class ColorSwatches {
 
   protected readonly baseClass = SWATCH;
   protected readonly activeClass = SWATCH_ACTIVE;
+
+  /** Blanco en los colores de la aplicación; en uno agregado, que puede ser claro, el que se ve. */
+  protected checkColor(color: ThemeColor): string {
+    return color.custom ? readableOn(color.swatch) : 'white';
+  }
 }
 
 /** El interruptor Claro / Oscuro de `ThemeService`. */

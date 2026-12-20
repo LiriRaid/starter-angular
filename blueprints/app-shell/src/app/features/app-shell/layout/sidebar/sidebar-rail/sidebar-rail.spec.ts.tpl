@@ -19,12 +19,21 @@ const TREE: readonly NavigationGroup[] = [
     label: 'Sistema',
     items: [
       {
-        id: 'settings',
+        id: 'configuration',
         title: 'Configuración',
         icon: 'Settings',
         children: [
           { id: 'general', title: 'General', link: '/settings/general' },
           { id: 'notifications', title: 'Notificaciones', link: '/settings/notifications', children: [{ id: 'email', title: 'Correo', link: '/settings/notifications/email' }] },
+        ],
+      },
+      {
+        id: 'settings',
+        title: 'Ajustes',
+        icon: 'Settings',
+        children: [
+          { id: 'settings-hidden', title: 'Oculto', link: '/settings/hidden', hidden: () => true },
+          { id: 'settings-general', title: 'General', link: '/settings/general' },
         ],
       },
     ],
@@ -65,7 +74,7 @@ describe('SidebarRail', () => {
   });
 
   it('shows every visible item of the navigation, with its icon above its label', () => {
-    expect(items().map((button) => button.querySelector('.rail-label')?.textContent?.trim())).toEqual(['Inicio', 'Usuarios', 'Facturas', 'Configuración']);
+    expect(items().map((button) => button.querySelector('.rail-label')?.textContent?.trim())).toEqual(['Inicio', 'Usuarios', 'Facturas', 'Configuración', 'Ajustes']);
     expect(item('Inicio')?.querySelector('sa-icon')).not.toBeNull();
     const children = Array.from(item('Inicio')?.children ?? []).map((element) => element.tagName.toLowerCase());
     expect(children.indexOf('sa-icon')).toBeLessThan(children.indexOf('span'));
@@ -81,6 +90,14 @@ describe('SidebarRail', () => {
   });
 
   describe('a folder', () => {
+    it('navigates to the first available settings route and marks the parent active', async () => {
+      item('Ajustes')?.click();
+      expect(router.navigateByUrl).toHaveBeenCalledWith('/settings/general');
+      expect(host().querySelector('.rail-subnav')).toBeNull();
+      fixture.componentInstance.currentUrl.set('/settings/general');
+      await fixture.whenStable();
+      expect(item('Ajustes')?.getAttribute('aria-current')).toBe('true');
+    });
     it('opens a small navigation next to the rail with what it holds', async () => {
       expect(item('Configuración')?.getAttribute('aria-expanded')).toBe('false');
       item('Configuración')?.click();

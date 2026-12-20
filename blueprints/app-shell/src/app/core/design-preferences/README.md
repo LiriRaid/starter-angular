@@ -4,15 +4,17 @@ The design of the platform: one document for every user, changed in real time fr
 `features/preference-design` (the "Preferencias de Diseño" button of the user menu) and loaded before the first
 render by `provideDesignPreferences()` in `app.config.ts`.
 
-| Preference       | What it changes                                            | How                                                              |
-| ---------------- | ---------------------------------------------------------- | ---------------------------------------------------------------- |
-| `layout`         | the look of the shell: sidebar, header and content         | `data-layout` and `data-layout-traits` on `html`, and the traits |
-| `radius`         | every `rounded-*`, buttons, selects, popovers and tooltips | `--sa-ui-radius-scale` × `--radius-*`                            |
-| `buttonSize`     | the height of the `sa-button` sizes                        | `--sa-ui-button-scale`                                           |
-| `density`        | every spacing utility (padding, gaps, sizes)               | `--sa-ui-density-scale` × `--spacing`                            |
-| `fontSize`       | everything sized in `rem`                                  | `--sa-ui-font-scale` on `html`                                   |
-| `showBreadcrumb` | the breadcrumb of the header                               | read by the header                                               |
-| `animations`     | transitions and animations                                 | `data-animations` attribute on `html`                            |
+| Preference          | What it changes                                                | How                                                              |
+| ------------------- | -------------------------------------------------------------- | ---------------------------------------------------------------- |
+| `layout`            | the look of the shell: sidebar, header and content             | `data-layout` and `data-layout-traits` on `html`, and the traits |
+| `radius`            | every `rounded-*`, buttons, selects, popovers and tooltips     | `--sa-ui-radius-scale` × `--radius-*`                            |
+| `buttonSize`        | the height of the `sa-button` sizes                            | `--sa-ui-button-scale`                                           |
+| `density`           | every spacing utility (padding, gaps, sizes)                   | `--sa-ui-density-scale` × `--spacing`                            |
+| `fontSize`          | everything sized in `rem`                                      | `--sa-ui-font-scale` on `html`                                   |
+| `showBreadcrumb`    | the breadcrumb of the header                                   | read by the header                                               |
+| `animations`        | transitions and animations                                     | `data-animations` attribute on `html`                            |
+| `componentDefaults` | the default of each `sa-` component (size, severity, variant…) | `ComponentDefaultsService` (`core/component-defaults`)           |
+| `palette`           | the colours on offer: which are on and the added ones          | `ThemePaletteService`, which tells `ThemeService` (`core/theme`) |
 
 The variables are consumed by `src/styles/features/design-preferences-styles.css`.
 
@@ -57,9 +59,12 @@ provideDesignPreferences({
 
 Or your own: `store: () => inject(MyDesignStore)` with any class that implements the interfaces.
 
-"Restablecer" brings back the defaults, also the theme and the colours, and saves them when the store allows it.
+"Restablecer" brings back the defaults of the open tab only, and saves just that when the store allows it: the unsaved
+changes of the other tabs stay on screen. `DESIGN_SCOPES` says which preferences each tab covers; the tab of the theme
+brings back the theme and the colours. `reset()` without a tab brings back everything.
 The theme (light or dark) and the colours are stored by `ThemeService` (`core/theme`) in the browser as soon as they
 change; they are not part of the document of the platform.
 
-To add a preference: add it to `DesignPreferences` and its defaults, validate it in `sanitize()`, apply it in
-`apply()`, and give it a control in the page.
+To add a preference: add it to `DesignPreferences` and its defaults, to the tab that edits it in `DESIGN_SCOPES`,
+validate it in `sanitize()`, apply it in `apply()`, and give it a control in the page. A service that keeps a part of
+the document (`DesignDocumentPart`) names its tab in `scope`.

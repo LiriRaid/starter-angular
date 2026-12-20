@@ -6,6 +6,7 @@ import { AbstractControl, ControlValueAccessor, FormsModule, NG_VALUE_ACCESSOR, 
 import { SaButton } from '../sa-button/sa-button';
 import { SaIcon } from '../sa-icon/sa-icon';
 import { getSelectPanelLayout } from '../sa-select/sa-select.config';
+import { injectComponentDefaults } from '@core/component-defaults/component-defaults';
 import { LucideIconName } from '@core/common/icons/lucide-icons';
 import { PHONE_COUNTRIES, type PhoneCountry } from '@shared/data/phone-countries';
 import { groupNationalDigits, matchDialCode } from '@shared/utils/format-phone-number';
@@ -35,7 +36,10 @@ export class SaInput implements ControlValueAccessor {
   readonly tagPlaceholder = input<string>('Escribe para agregar un Tag');
   readonly currencySymbol = input<string>('$');
 
-  readonly variant = input<SaVariant>('on');
+  /** Sin valor, el del default de la aplicación (ADR-0030) y, sin default, `on`: lo que se aplica es `resolvedVariant`. */
+  readonly variant = input<SaVariant | undefined>(undefined);
+  private readonly defaults = injectComponentDefaults<{ variant: SaVariant }>('input');
+  readonly resolvedVariant = computed<SaVariant>(() => this.variant() ?? this.defaults().variant ?? 'on');
   /** Marca visual (*) junto al label — no valida nada por sí solo, solo indica visualmente que
    *  el campo es requerido (el `Validators.required` real vive en el `FormControl`). */
   readonly required = input<boolean>(false);
@@ -198,7 +202,7 @@ export class SaInput implements ControlValueAccessor {
     readonly: this.readonly,
     isFocused: this.isFocused,
     isInputFocused: this.isInputFocused,
-    variant: this.variant,
+    variant: this.resolvedVariant,
     hasIcon: this.hasIcon,
     iconPosition: this.iconPosition,
     showStepper: this.showStepper,
@@ -238,7 +242,7 @@ export class SaInput implements ControlValueAccessor {
   readonly labelColor = this.presentation.labelColor;
   readonly labelClass = this.presentation.labelClass;
   /** En `in` el label vive dentro, arriba, y las etiquetas empiezan debajo: 21px + el borde y el relleno de abajo dan los 54px de un input en `in`. */
-  readonly tagsPaddingTop = computed(() => (this.variant() === 'in' && !!this.label() ? '1.3125rem' : null));
+  readonly tagsPaddingTop = computed(() => (this.resolvedVariant() === 'in' && !!this.label() ? '1.3125rem' : null));
 
   writeValue(value: unknown): void {
     this.formBound.set(true);

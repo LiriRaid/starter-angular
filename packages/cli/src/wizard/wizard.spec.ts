@@ -6,7 +6,7 @@ import {
   ESSENTIAL_COMPONENT_IDS,
   EXTRA_COMPONENT_IDS,
 } from '../config/components.js';
-import { detectPackageManager, runWizard } from './wizard.js';
+import { describeComponent, detectPackageManager, runWizard } from './wizard.js';
 
 const NO_ENV = {};
 const SETTLED = { packageManager: 'npm', git: true, install: true } as const;
@@ -19,10 +19,8 @@ describe('runWizard', () => {
       'tailwind',
       'csr',
       'starter',
+      'backoffice',
       'floating-wide',
-      'none',
-      'recommended',
-      [...ESSENTIAL_COMPONENT_IDS],
       'none',
       'npm',
       true,
@@ -36,27 +34,24 @@ describe('runWizard', () => {
       'style',
       'rendering',
       'appShell',
+      'backofficeKind',
       'layout',
       'presence',
-      'components',
-      'componentList',
-      'uiSystem',
       'packageManager',
       'git',
       'install',
     ]);
-    // The architecture, the routing, the shell, presence, the components and the UI System are the
-    // user's call: nothing is preselected. The layout starts on the one that exists.
-    expect(asked.slice(0, 10).map((question) => question.default)).toEqual([
+    // The architecture, the routing, the shell and presence are the user's call: nothing is
+    // preselected. The layout starts on the one that exists. The components and the UI System come
+    // with the backoffice.
+    expect(asked.slice(0, 8).map((question) => question.default)).toEqual([
       undefined,
       undefined,
       'tailwind',
       'csr',
       undefined,
+      'backoffice',
       'floating-wide',
-      undefined,
-      undefined,
-      undefined,
       undefined,
     ]);
     expect(answers).toEqual({
@@ -66,10 +61,11 @@ describe('runWizard', () => {
       tailwind: true,
       rendering: 'csr',
       appShell: 'starter',
+      backofficeKind: 'backoffice',
       layout: 'floating-wide',
       presence: 'none',
-      components: 'recommended',
-      uiSystem: 'none',
+      components: 'backoffice',
+      uiSystem: 'starter',
       icons: 'lucide',
       packageManager: 'npm',
       git: true,
@@ -209,7 +205,12 @@ describe('runWizard', () => {
   });
 
   it('asks for the application shell after the rendering and implies Lucide with it', async () => {
-    const { prompter, asked } = createFakePrompter(['starter', 'floating-wide', 'none', 'none']);
+    const { prompter, asked } = createFakePrompter([
+      'starter',
+      'backoffice',
+      'floating-wide',
+      'none',
+    ]);
     const answers = await runWizard(
       {
         ...SETTLED,
@@ -225,9 +226,9 @@ describe('runWizard', () => {
     );
     expect(asked.map((question) => question.name)).toEqual([
       'appShell',
+      'backofficeKind',
       'layout',
       'presence',
-      'components',
     ]);
     expect(asked[0]?.choices).toEqual(['none', 'starter']);
     expect(asked[0]?.names?.[1]).toMatch(
@@ -235,15 +236,23 @@ describe('runWizard', () => {
     );
     expect(answers).toEqual({
       appShell: 'starter',
+      backofficeKind: 'backoffice',
       layout: 'floating-wide',
       presence: 'none',
-      components: 'none',
+      components: 'backoffice',
+      uiSystem: 'starter',
       icons: 'lucide',
     });
   });
 
   it('asks for presence right after the shell, with the link to its decision', async () => {
-    const { prompter, asked } = createFakePrompter(['starter', 'floating-wide', 'starter', 'none']);
+    const { prompter, asked } = createFakePrompter([
+      'starter',
+      'backoffice',
+      'floating-wide',
+      'starter',
+      'none',
+    ]);
     const answers = await runWizard(
       {
         ...SETTLED,
@@ -257,7 +266,7 @@ describe('runWizard', () => {
       NO_ENV,
       FULL,
     );
-    const presence = asked[2];
+    const presence = asked[3];
     expect(presence?.name).toBe('presence');
     expect(presence?.message).toBe('Which real-time presence would you like to use?');
     expect(presence?.choices).toEqual(['none', 'starter']);
@@ -373,10 +382,8 @@ describe('runWizard', () => {
       'tailwind',
       'csr',
       'starter',
+      'backoffice',
       'floating-wide',
-      'none',
-      'recommended',
-      [...ESSENTIAL_COMPONENT_IDS],
       'none',
       'npm',
       true,
@@ -390,7 +397,7 @@ describe('runWizard', () => {
     expect(everyChoice).not.toContain('modular');
     expect(everyChoice).not.toContain('heroicons');
     expect(everyChoice).toEqual(
-      expect.arrayContaining(['screaming', 'starter', 'tailwind', 'starter-ssr', 'all']),
+      expect.arrayContaining(['screaming', 'starter', 'tailwind', 'starter-ssr', 'ecommerce']),
     );
   });
 
@@ -525,7 +532,7 @@ describe('runWizard', () => {
     expect(asked[3]?.choices).toEqual(['csr', 'ssr', 'starter-ssr']);
   });
 
-  it('asks what Starter SSR is for, listing the purposes under construction disabled', async () => {
+  it('asks what Starter SSR is for, listing the purpose under construction disabled', async () => {
     const { prompter, asked } = createFakePrompter([
       'screaming',
       'starter',
@@ -548,11 +555,31 @@ describe('runWizard', () => {
     const purpose = asked[4];
     expect(purpose?.message).toBe('What is the Starter SSR for?');
     expect(purpose?.choices).toEqual(['landing', 'ecommerce', 'backoffice']);
-    expect(Object.keys(purpose?.disabled ?? {})).toEqual(['landing', 'ecommerce']);
+    expect(Object.keys(purpose?.disabled ?? {})).toEqual(['landing']);
     expect(purpose?.disabled?.['landing']).toMatch(/Under construction/);
     expect(purpose?.default).toBeUndefined();
     // The shell needs client-side rendering (ADR-0008): a server-rendered backoffice has none yet.
     expect(answers).toMatchObject({ rendering: 'starter-ssr', ssrPurpose: 'backoffice' });
+    expect(answers.appShell).toBeUndefined();
+  });
+
+  it('brings every component to the storefront without asking', async () => {
+    const { prompter, asked } = createFakePrompter([
+      'screaming',
+      'starter',
+      'tailwind',
+      'starter-ssr',
+      'ecommerce',
+    ]);
+    const answers = await runWizard({ ...SETTLED }, prompter, NO_ENV, FULL);
+    expect(asked.map((question) => question.name)).toEqual([
+      'architecture',
+      'routing',
+      'style',
+      'rendering',
+      'ssrPurpose',
+    ]);
+    expect(answers).toMatchObject({ ssrPurpose: 'ecommerce', components: 'all', icons: 'lucide' });
     expect(answers.appShell).toBeUndefined();
   });
 
@@ -577,7 +604,13 @@ describe('runWizard', () => {
   });
 
   it('asks the layout of the shell, with the one that exists preselected and the rest disabled', async () => {
-    const { prompter, asked } = createFakePrompter(['starter', 'floating-wide', 'none', 'none']);
+    const { prompter, asked } = createFakePrompter([
+      'starter',
+      'backoffice',
+      'floating-wide',
+      'none',
+      'none',
+    ]);
     await runWizard(
       {
         ...SETTLED,
@@ -591,7 +624,7 @@ describe('runWizard', () => {
       NO_ENV,
       FULL,
     );
-    const layout = asked[1];
+    const layout = asked[2];
     expect(layout?.name).toBe('layout');
     expect(layout?.message).toBe('Which layout mode would you like for the application shell?');
     expect(layout?.choices).toEqual([
@@ -612,6 +645,68 @@ describe('runWizard', () => {
       'transparent-floating',
     ]);
     expect(layout?.disabled?.['compact-joined']).toBe('Under construction');
+  });
+
+  it('asks the kind of backoffice after the shell, with the plain backoffice preselected (ADR-0030)', async () => {
+    const { prompter, asked } = createFakePrompter([
+      'starter',
+      'backoffice',
+      'floating-wide',
+      'none',
+      'none',
+    ]);
+    await runWizard(
+      {
+        ...SETTLED,
+        architecture: 'screaming',
+        routing: 'starter',
+        style: 'css',
+        tailwind: true,
+        rendering: 'csr',
+      },
+      prompter,
+      NO_ENV,
+      FULL,
+    );
+    const kind = asked[1];
+    expect(kind?.name).toBe('backofficeKind');
+    expect(kind?.message).toBe('Which kind of backoffice is it?');
+    expect(kind?.choices).toEqual(['backoffice', 'ecommerce']);
+    expect(kind?.default).toBe('backoffice');
+  });
+
+  it('brings every component and the UI System to a backoffice for ecommerce without asking', async () => {
+    const { prompter, asked } = createFakePrompter([
+      'starter',
+      'ecommerce',
+      'floating-wide',
+      'none',
+    ]);
+    const answers = await runWizard(
+      {
+        ...SETTLED,
+        architecture: 'screaming',
+        routing: 'starter',
+        style: 'css',
+        tailwind: true,
+        rendering: 'csr',
+      },
+      prompter,
+      NO_ENV,
+      FULL,
+    );
+    expect(asked.map((question) => question.name)).toEqual([
+      'appShell',
+      'backofficeKind',
+      'layout',
+      'presence',
+    ]);
+    expect(answers).toMatchObject({
+      backofficeKind: 'ecommerce',
+      components: 'all',
+      uiSystem: 'starter',
+      icons: 'lucide',
+    });
   });
 
   it('does not ask for a layout when there is no shell', async () => {
@@ -761,24 +856,10 @@ describe('runWizard', () => {
       expect(answers).toMatchObject({ components: 'none', icons: 'lucide' });
     });
 
-    it('says which components the app shell brings anyway', async () => {
-      const { prompter, asked } = createFakePrompter(['recommended', [...ESSENTIAL_COMPONENT_IDS]]);
-      await runWizard(
-        {
-          ...KNOWN,
-          appShell: 'starter',
-          layout: 'floating-wide',
-          presence: 'none',
-          uiSystem: 'none',
-        },
-        prompter,
-        NO_ENV,
-        FULL,
-      );
-      const list = asked.find((question) => question.name === 'componentList');
-      const text = (id: string) => list?.descriptions?.[list.choices?.indexOf(id) ?? -1] ?? '';
-      expect(text('tabs')).toContain('The app shell brings it anyway.');
-      expect(text('textarea')).not.toContain('app shell');
+    it('says which components the app shell brings anyway', () => {
+      expect(describeComponent('tabs', true)).toContain('The app shell brings it anyway.');
+      expect(describeComponent('textarea', true)).not.toContain('app shell');
+      expect(describeComponent('tabs', false)).not.toContain('app shell');
     });
 
     it('never offers the custom selection as an answer of its own', async () => {

@@ -43,6 +43,17 @@ sa new my-app --dry-run   # draws the files it would create as a tree and writes
 
 `sa --help` lists every command and `sa <command> --help` shows the flags and examples of each one.
 
+## Ecommerce projects
+
+Version 0.2.0 can generate two separate applications: a backoffice for ecommerce, with an appearance editor and live preview, and a Starter SSR ecommerce storefront that starts with a sample design. The generated projects do not automatically share a backend or persistence; connect your own services before using them as a production system.
+
+```sh
+sa new my-backoffice --defaults --backoffice-kind ecommerce
+sa new my-storefront --defaults --rendering starter-ssr --ssr-purpose ecommerce
+```
+
+Preview either command with `--dry-run`. See the [ecommerce guide](https://github.com/LiriRaid/starter-angular/blob/main/docs/ecommerce.md) for setup and integration boundaries.
+
 ## More
 
 - Full documentation, options and examples: the [repository README](https://github.com/LiriRaid/starter-angular#readme).

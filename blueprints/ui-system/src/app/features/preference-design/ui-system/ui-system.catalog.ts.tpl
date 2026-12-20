@@ -35,6 +35,10 @@ export interface UiOption {
   readonly on?: string | number | boolean;
   readonly off?: string | number | boolean;
   readonly startsOn?: boolean;
+  /** El grupo de variantes en el que se ve el interruptor, y el único al que le cuenta; sin él, se ve en todos. */
+  readonly section?: string;
+  /** Las variantes (por id) a las que les cambia algo; con otra elegida, el interruptor no se ve ni cuenta. Sin él, vale para todas las del grupo. */
+  readonly appliesTo?: readonly string[];
 }
 
 export interface UiComponentEntry {
@@ -55,10 +59,13 @@ export interface UiComponentEntry {
   readonly baseProps?: UiProps;
   readonly options?: readonly UiOption[];
   /**
-   * Los modos del componente (`variant`), como ajuste general de la tarjeta: todas las variantes que no fijan el suyo se ven en el modo
-   * elegido. El primero es el que el componente tiene por defecto y no se escribe en el código.
+   * Verdadero cuando la tarjeta muestra una sección a la vez, como la documentación de PrimeNG: un selector con los grupos de variantes y,
+   * debajo, solo la vista previa del que se elige. Esas vistas previas no llevan los defaults de la aplicación (cada una muestra solo lo suyo,
+   * y tocarlas no cambia nada del proyecto).
    */
-  readonly modes?: readonly string[];
+  readonly bySection?: boolean;
+  /** La altura mínima de la caja del vista previa de esta tarjeta cuando sus secciones son más altas que las de las demás (`min-h-48`). */
+  readonly boxMinHeight?: string;
   /** Las entradas del componente que el catálogo no muestra a propósito (plantillas, clases, nombres accesibles). */
   readonly notShown?: readonly string[];
   /** Verdadero cuando el componente aún no tiene vista previa en el catálogo: la tarjeta da su selector y cómo se usa. */
@@ -102,6 +109,60 @@ const ACTIONS = [
 
 /** Una imagen cualquiera para el avatar: un SVG en línea, sin pedir nada a la red. */
 const AVATAR_IMAGE = `data:image/svg+xml;utf8,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"><rect width="40" height="40" fill="#6366f1"/><circle cx="20" cy="16" r="7" fill="#fff"/><path d="M6 40c2-10 9-14 14-14s12 4 14 14z" fill="#fff"/></svg>')}`;
+
+// uis:begin(table)
+const TABLE_USERS = [
+  { id: 1, name: 'Ana Pérez', email: 'ana@tienda.com', role: 'Administradora' },
+  { id: 2, name: 'Luis Gómez', email: 'luis@tienda.com', role: 'Ventas' },
+  { id: 3, name: 'Marta Ruiz', email: 'marta@tienda.com', role: 'Soporte' },
+  { id: 4, name: 'Jorge Díaz', email: 'jorge@tienda.com', role: 'Ventas' },
+];
+
+const TABLE_COLUMNS = [
+  { field: 'name', header: 'Nombre' },
+  { field: 'email', header: 'Correo' },
+  { field: 'role', header: 'Rol' },
+];
+
+/** Lo que llevan todas las tablas de ejemplo: los datos, las columnas y un ancho que entra en la tarjeta. */
+const TABLE_BASE = { value: asRef('users', TABLE_USERS), columns: asRef('columns', TABLE_COLUMNS), dataKey: 'id', rows: 10, tableMinWidth: '0' } as const;
+// uis:end
+
+// uis:begin(section-nav)
+const NAV_SECTIONS = [
+  { id: 'profile', icon: 'User', title: 'Perfil' },
+  { id: 'security', icon: 'Lock', title: 'Seguridad', summary: '2FA activo' },
+  { id: 'notifications', icon: 'Bell', title: 'Notificaciones', summary: '3 canales' },
+];
+// uis:end
+
+/** Una imagen de muestra en línea, con su degradado y su texto. */
+const sampleImage = (hue: number, text: string): string =>
+  `data:image/svg+xml;utf8,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450"><rect width="800" height="450" fill="hsl(${hue} 65% 52%)"/><text x="400" y="240" font-family="sans-serif" font-size="48" fill="#fff" text-anchor="middle">${text}</text></svg>`)}`;
+
+const SAMPLE_PHOTO = sampleImage(220, 'Portada'); // uis(media-preview)
+const CAROUSEL_IMAGES = [sampleImage(210, 'Imagen 1'), sampleImage(330, 'Imagen 2'), sampleImage(140, 'Imagen 3')]; // uis(carousel)
+
+// uis:begin(timeline)
+const TIMELINE_ITEMS = [
+  { label: '2018', title: 'El primer taller', body: 'Una mesa y dos herramientas.' },
+  { label: '2021', title: 'La primera tienda', body: 'Abrimos las puertas en el centro.' },
+  { label: '2024', title: 'En línea', body: 'Ahora llegamos a todo el país.' },
+];
+// uis:end
+
+// uis:begin(site-header)
+const SITE_LINKS = [
+  { label: 'Novedades', href: '/novedades', active: true },
+  { label: 'Tienda', href: '/tienda' },
+  { label: 'Nosotros', href: '/nosotros' },
+];
+const SITE_ACTIONS = [
+  { id: 'search', icon: 'Search', label: 'Buscar' },
+  { id: 'account', icon: 'User', label: 'Tu cuenta' },
+  { id: 'cart', icon: 'ShoppingCart', label: 'Carrito', count: 2 },
+];
+// uis:end
 
 const TOAST_TEXTS: Readonly<Record<string, readonly [string, string]>> = {
   showSuccess: ['Guardado', 'Los cambios se guardaron.'],
@@ -151,6 +212,7 @@ export const UI_COMPONENTS: readonly UiComponentEntry[] = [
     selector: 'sa-icon',
     description: 'Un icono de Lucide por su nombre; hereda el color del texto.',
     affects: ['Tamaño de fuente'],
+    bySection: true,
     code: `<sa-icon name="Palette" size="24" />`,
     variants: [
       ...[16, 24, 32, 48].map((size) => named(`size-${size}`, `${size}`, 'Tamaños', { name: 'Palette', size })),
@@ -163,7 +225,7 @@ export const UI_COMPONENTS: readonly UiComponentEntry[] = [
       named('fill-color', 'fillColor', 'Relleno', { name: 'Star', size: 24, color: '#b45309', fillColor: '#fde68a' }),
       variant('spin', 'Animado', { name: 'Loader', size: 24, spin: true }),
       named('extra-class', 'extraClass', 'Animado', { name: 'Bell', size: 24, extraClass: 'opacity-40' }),
-      ...['Check', 'Search', 'User', 'Bell'].map((name) => named(`name-${name.toLowerCase()}`, name, 'Nombres', { name, size: 24 })),
+      ...['CheckCircle', 'Search', 'User', 'Bell'].map((name) => named(`name-${name.toLowerCase()}`, name, 'Nombres', { name, size: 24 })),
     ],
   },
   // uis:end
@@ -175,8 +237,9 @@ export const UI_COMPONENTS: readonly UiComponentEntry[] = [
     description: 'Acción principal, secundaria o de contorno, con icono, tamaños y estados.',
     affects: ['Tamaño de botones', 'Radio de bordes', 'Tamaño de fuente'],
     // `outlined` y `text` son la forma corta de `variant`; el resto son clases, nombres accesibles o atributos del enlace.
+    bySection: true,
     notShown: ['outlined', 'text', 'type', 'target', 'rel', 'ariaControls', 'ariaExpanded', 'ariaPressed', 'styleClass', 'labelClass', 'badgeClass', 'iconExtraClass', 'trailingIconExtraClass', 'loadingIcon'],
-    code: `<sa-button label="Guardar" icon="Check" size="medium" (onClick)="save()" />
+    code: `<sa-button label="Guardar" icon="CheckCircle" size="medium" (onClick)="save()" />
 <sa-button label="Cancelar" variant="outlined" />`,
     variants: [
       ...BUTTON_SIZES.map((size) => named(`size-${size}`, size, 'Tamaños', { label: size, size })),
@@ -187,7 +250,7 @@ export const UI_COMPONENTS: readonly UiComponentEntry[] = [
       variant('raised', 'Variantes', { label: 'Elevado', raised: true }),
       ...BUTTON_SEVERITIES.map((severity) => named(`outlined-${severity}`, `outlined ${severity}`, 'Contorno por severidad', { label: severity, severity, variant: 'outlined' })),
       ...BUTTON_SEVERITIES.map((severity) => named(`text-${severity}`, `text ${severity}`, 'Texto por severidad', { label: severity, severity, variant: 'text' })),
-      named('icon-left', 'icono a la izquierda', 'Iconos', { label: 'Guardar', icon: 'Check' }),
+      named('icon-left', 'icono a la izquierda', 'Iconos', { label: 'Guardar', icon: 'CheckCircle' }),
       named('icon-right', 'icono a la derecha', 'Iconos', { label: 'Siguiente', icon: 'ChevronRight', iconPos: 'right' }),
       named('icon-top', 'icono arriba', 'Iconos', { label: 'Inicio', icon: 'Home', iconPos: 'top' }),
       named('icon-bottom', 'icono abajo', 'Iconos', { label: 'Inicio', icon: 'Home', iconPos: 'bottom' }),
@@ -212,7 +275,8 @@ export const UI_COMPONENTS: readonly UiComponentEntry[] = [
     selector: 'sa-input',
     description: 'Un campo con etiqueta flotante, validación y tipos (texto, número, teléfono con banderas, precio, contraseña con ojo, etiquetas), en sus tres modos.',
     affects: ['Densidad', 'Tamaño de fuente'],
-    modes: MODES,
+    bySection: true,
+    boxMinHeight: 'min-h-64',
     // `showErrorMessage` solo cambia con un control inválido; el `id` lo pone quien lo usa.
     notShown: ['inputId', 'showErrorMessage'],
     code: `<sa-input label="Nombre" placeholder="Escribe aquí" [formControl]="name" />`,
@@ -252,7 +316,8 @@ export const UI_COMPONENTS: readonly UiComponentEntry[] = [
     selector: 'sa-textarea',
     description: 'Un campo de varias líneas que crece con el contenido, en sus tres modos.',
     affects: ['Densidad', 'Tamaño de fuente'],
-    modes: MODES,
+    bySection: true,
+    boxMinHeight: 'min-h-64',
     notShown: ['inputId', 'showErrorMessage'],
     code: `<sa-textarea label="Comentario" [rows]="2" [formControl]="comment" />`,
     previewClass: 'w-64',
@@ -278,6 +343,7 @@ export const UI_COMPONENTS: readonly UiComponentEntry[] = [
     selector: 'sa-checkbox',
     description: 'Una casilla de verificación que funciona con formularios.',
     affects: ['Tamaño de fuente'],
+    bySection: true,
     // El `id` y la etiqueta externa dependen de quien la usa.
     notShown: ['inputId', 'ariaLabelledBy'],
     code: `<sa-checkbox ariaLabel="Acepto los términos" [formControl]="accepted" />`,
@@ -297,6 +363,7 @@ export const UI_COMPONENTS: readonly UiComponentEntry[] = [
     selector: 'sa-toggle',
     description: 'Un interruptor de encendido y apagado.',
     affects: ['Tamaño de fuente'],
+    bySection: true,
     code: `<sa-toggle [checked]="enabled()" (changed)="enabled.set($event)" ariaLabel="Activar" />`,
     variants: [
       variant('off', 'Estados', { checked: false, ariaLabel: 'Apagado' }),
@@ -313,7 +380,8 @@ export const UI_COMPONENTS: readonly UiComponentEntry[] = [
     selector: 'sa-select',
     description: 'Una lista desplegable con búsqueda, selección múltiple y opciones con icono, color o avatar, en sus tres modos.',
     affects: ['Radio de bordes', 'Densidad', 'Tamaño de fuente'],
-    modes: MODES,
+    bySection: true,
+    boxMinHeight: 'min-h-64',
     // El `id`, el mensaje de error y la clase del panel dependen de quien lo usa.
     notShown: ['inputId', 'showErrorMessage', 'panelStyleClass'],
     code: `<sa-select label="Plan" [options]="plans" optionLabel="label" optionValue="value" [formControl]="plan" />`,
@@ -337,6 +405,7 @@ export const UI_COMPONENTS: readonly UiComponentEntry[] = [
         named('shape-dot', 'optionShape="dot"', 'Opciones con color', { label: 'Estado', optionShape: 'dot', ...statuses }),
         named('shape-chip', 'optionShape="chip"', 'Opciones con color', { label: 'Estado', optionShape: 'chip', ...statuses }),
         named('shape-bar', 'optionShape="bar"', 'Opciones con color', { label: 'Estado', optionShape: 'bar', ...statuses }),
+        named('shape-swatch', 'optionShape="swatch"', 'Opciones con color', { label: 'Estado', optionShape: 'swatch', options: statuses.options, optionLabel: 'label', optionValue: 'value', optionColor: 'color', searchable: false }),
         named('shape-box', 'optionShape="box"', 'Opciones con color', { label: 'Estado', optionShape: 'box', ...statuses }),
         named('icon-only', 'hideOptionLabel', 'Opciones con color', { label: 'Estado', hideOptionLabel: true, optionIconSize: 18, accentColor: '#6366f1', ...statuses }),
         named('avatar', 'optionAvatar', 'Opciones con avatar', { label: 'Agente', ...agents }),
@@ -352,6 +421,7 @@ export const UI_COMPONENTS: readonly UiComponentEntry[] = [
     selector: 'sa-avatar',
     description: 'Una imagen o las iniciales de una persona, circular o con esquinas redondeadas, con su estado de presencia.',
     affects: [],
+    bySection: true,
     // El texto alternativo y el icono y el fondo del punto de presencia salen del estado.
     notShown: ['alt', 'dotIconSize', 'dotBackground'],
     code: `<sa-avatar label="AB" [size]="40" />`,
@@ -377,6 +447,8 @@ export const UI_COMPONENTS: readonly UiComponentEntry[] = [
     selector: 'sa-divider',
     description: 'Una línea horizontal o vertical, sólida, punteada o de puntos, con texto opcional.',
     affects: [],
+    bySection: true,
+    boxMinHeight: 'min-h-64',
     code: `<sa-divider />`,
     variants: [
       ...(['solid', 'dashed', 'dotted'] as const).map((type) => named(`horizontal-${type}`, `${type}`, 'Horizontal', { layout: 'horizontal', type }, { boxClass: 'w-48' })),
@@ -395,6 +467,8 @@ export const UI_COMPONENTS: readonly UiComponentEntry[] = [
     selector: 'sa-skeleton',
     description: 'El marcador de un contenido que todavía se está cargando.',
     affects: [],
+    bySection: true,
+    boxMinHeight: 'min-h-64',
     // Las clases de texto de cada zona y el interruptor `loading` (con él apagado se ve el contenido) no tienen vista propia.
     notShown: ['valueClass', 'metaClass', 'titleClass', 'subtitleClass', 'loading'],
     code: `<sa-skeleton layout="line" [lines]="2" />`,
@@ -430,6 +504,7 @@ export const UI_COMPONENTS: readonly UiComponentEntry[] = [
     tag: 'sa-button',
     description: 'Un texto flotante que aparece al pasar el cursor por cualquier elemento: sobre todo el botón (host) o solo sobre su texto.',
     affects: ['Radio de bordes', 'Tamaño de fuente'],
+    bySection: true,
     code: `<sa-button label="Ayuda" saTooltip="Texto de ayuda" tooltipPosition="top" />`,
     variants: [...(['host', 'text'] as const).flatMap((anchor) =>
       (['top', 'bottom', 'left', 'right'] as const).map((position) =>
@@ -449,6 +524,7 @@ export const UI_COMPONENTS: readonly UiComponentEntry[] = [
     selector: 'sa-modal',
     description: 'Un diálogo sobre toda la página, con título, pie y cierre con Escape o al hacer clic fuera. El contenido pone su propio relleno, así la barra de desplazamiento queda en el borde.',
     affects: ['Densidad', 'Tamaño de fuente'],
+    bySection: true,
     // La clase del consumidor.
     notShown: ['styleClass'],
     code: `<sa-modal [(visible)]="open" title="Título" flush>\n  <div class="p-5">Contenido</div>\n</sa-modal>`,
@@ -457,16 +533,18 @@ export const UI_COMPONENTS: readonly UiComponentEntry[] = [
       named('width-24', 'width="24rem"', 'Tamaño', { width: '24rem' }),
       named('width-34', 'width="34rem"', 'Tamaño', { width: '34rem' }),
       named('width-48', 'width="48rem"', 'Tamaño', { width: '48rem' }),
-      named('preview', 'variant="preview"', 'Forma', { variant: 'preview' }),
+      named('variant-default', 'variant="default"', 'Variante', { variant: 'default' }),
+      named('preview', 'variant="preview"', 'Variante', { variant: 'preview' }),
     ],
     options: [
-      { id: 'footer', label: 'Con pie', prop: 'showFooter', on: true },
-      { id: 'long', label: 'Contenido largo' },
-      { id: 'closable', label: 'Botón de cerrar', prop: 'closable', on: true, off: false, startsOn: true },
-      { id: 'dismissableMask', label: 'Cierra al hacer clic fuera', prop: 'dismissableMask', on: true, off: false, startsOn: true },
-      { id: 'draggable', label: 'Se puede mover', prop: 'draggable', on: true, off: false, startsOn: true },
-      { id: 'icon', label: 'Icono en el título', prop: 'titleIcon', on: 'User' },
-      { id: 'dot', label: 'Punto de color en el título', prop: 'titleDotColor', on: '#10b981' },
+      { id: 'footer', label: 'Con pie', prop: 'showFooter', on: true, section: 'Tamaño' },
+      { id: 'long', label: 'Contenido largo', section: 'Tamaño' },
+      { id: 'closable', label: 'Botón de cerrar', prop: 'closable', on: true, off: false, startsOn: true, section: 'Variante' },
+      { id: 'dismissableMask', label: 'Cierra al hacer clic fuera', prop: 'dismissableMask', on: true, off: false, startsOn: true, section: 'Variante' },
+      { id: 'draggable', label: 'Se puede mover', prop: 'draggable', on: true, off: false, startsOn: true, section: 'Variante' },
+      // El título solo lo tiene la variante `default`: con `preview` no hay dónde ponerles icono ni punto.
+      { id: 'icon', label: 'Icono en el título', prop: 'titleIcon', on: 'User', section: 'Variante', appliesTo: ['variant-default'] },
+      { id: 'dot', label: 'Punto de color en el título', prop: 'titleDotColor', on: '#10b981', section: 'Variante', appliesTo: ['variant-default'] },
     ],
     content: (zones) => [`<div class="p-5">${previewContent(zones)}</div>`, ...(zones.has('footer') ? ['<div modal-footer>…</div>'] : [])].join('\n'),
   },
@@ -478,6 +556,7 @@ export const UI_COMPONENTS: readonly UiComponentEntry[] = [
     selector: 'sa-drawer',
     description: 'Un panel que entra por un lado y se pinta sobre toda la página, con cabecera, contenido y pie. El contenido pone su propio relleno, así la barra de desplazamiento queda en el borde.',
     affects: ['Tamaño de fuente'],
+    bySection: true,
     // Las plantillas de la cabecera y del ícono de cierre, y la clase del consumidor.
     notShown: ['headerTemplate', 'closeIconTemplate', 'styleClass'],
     code: `<sa-drawer [(visible)]="open" position="right" flush>\n  <div class="p-5">Contenido</div>\n</sa-drawer>`,
@@ -488,14 +567,14 @@ export const UI_COMPONENTS: readonly UiComponentEntry[] = [
       named('width-45', 'width="45rem"', 'Ancho', { position: 'right', width: '45rem' }),
     ],
     options: [
-      { id: 'footer', label: 'Con pie' },
-      { id: 'long', label: 'Contenido largo' },
-      { id: 'closable', label: 'Botón de cerrar', prop: 'closable', on: true, off: false, startsOn: true },
-      { id: 'dismissible', label: 'Cierra al hacer clic fuera', prop: 'dismissible', on: true, off: false, startsOn: true },
-      { id: 'closeOnEscape', label: 'Cierra con Escape', prop: 'closeOnEscape', on: true, off: false, startsOn: true },
-      { id: 'compact', label: 'Densidad compacta', prop: 'density', on: 'compact' },
-      { id: 'closeIcon', label: 'Icono de cierre propio', prop: 'closeIcon', on: 'ChevronRight' },
-      { id: 'closeLabel', label: 'Nombre del cierre propio', prop: 'closeLabel', on: 'Volver' },
+      { id: 'footer', label: 'Con pie', section: 'Posición' },
+      { id: 'closable', label: 'Botón de cerrar', prop: 'closable', on: true, off: false, startsOn: true, section: 'Posición' },
+      { id: 'dismissible', label: 'Cierra al hacer clic fuera', prop: 'dismissible', on: true, off: false, startsOn: true, section: 'Posición' },
+      { id: 'closeOnEscape', label: 'Cierra con Escape', prop: 'closeOnEscape', on: true, off: false, startsOn: true, section: 'Posición' },
+      { id: 'closeIcon', label: 'Icono de cierre propio', prop: 'closeIcon', on: 'ChevronRight', section: 'Posición' },
+      { id: 'closeLabel', label: 'Nombre del cierre propio', prop: 'closeLabel', on: 'Volver', section: 'Posición' },
+      { id: 'long', label: 'Contenido largo', section: 'Ancho' },
+      { id: 'compact', label: 'Densidad compacta', prop: 'density', on: 'compact', section: 'Ancho' },
     ],
     content: (zones) => ['<h3 drawer-header>Título</h3>', `<div class="p-5">${previewContent(zones)}</div>`, ...(zones.has('footer') ? ['<sa-button drawer-footer label="Guardar" />'] : [])].join('\n'),
   },
@@ -507,6 +586,7 @@ export const UI_COMPONENTS: readonly UiComponentEntry[] = [
     selector: 'sa-toast',
     description: 'Avisos breves de cada tipo y en cada posición; se muestran con AlertService y se alojan en el layout.',
     affects: ['Tamaño de fuente'],
+    bySection: true,
     language: 'ts',
     code: `private readonly alerts = inject(AlertService);
 
@@ -530,6 +610,8 @@ this.alerts.showSuccess('Guardado', 'Los cambios se guardaron.');`,
     selector: 'sa-tabs',
     description: 'Pestañas con desplazamiento y flechas cuando no caben, en dos estilos y dos tamaños, con iconos y contadores.',
     affects: ['Tamaño de fuente'],
+    bySection: true,
+    boxMinHeight: 'min-h-64',
     // El nombre accesible y la clase del texto de cada pestaña.
     notShown: ['ariaLabel', 'tabLabelClass'],
     code: `<sa-tabs [tabs]="tabs" [(active)]="active" ariaLabel="Secciones" />`,
@@ -539,9 +621,13 @@ this.alerts.showSuccess('Guardado', 'Los cambios se guardaron.');`,
       named('pills', 'variant="pills"', 'Estilos', { variant: 'pills', '[tabs]': 'tabs', '[(active)]': 'active' }, { boxClass: 'w-72' }),
       named('default-icons', 'default con iconos', 'Estilos', { variant: 'default', '[tabs]': 'iconTabs', '[(active)]': 'active' }, { boxClass: 'w-72' }),
       named('pills-icons', 'pills con iconos', 'Estilos', { variant: 'pills', '[tabs]': 'iconTabs', '[(active)]': 'active' }, { boxClass: 'w-72' }),
+      named('size-default', 'size="default"', 'Tamaños', { size: 'default', '[tabs]': 'tabs', '[(active)]': 'active' }, { boxClass: 'w-72' }),
       named('compact', 'size="compact"', 'Tamaños', { size: 'compact', '[tabs]': 'tabs', '[(active)]': 'active' }, { boxClass: 'w-72' }),
+      named('pills-default', 'pills + default', 'Tamaños', { variant: 'pills', size: 'default', '[tabs]': 'tabs', '[(active)]': 'active' }, { boxClass: 'w-72' }),
       named('pills-compact', 'pills + compact', 'Tamaños', { variant: 'pills', size: 'compact', '[tabs]': 'tabs', '[(active)]': 'active' }, { boxClass: 'w-72' }),
+      named('size-default-icons', 'default con iconos', 'Tamaños', { size: 'default', '[tabs]': 'iconTabs', '[(active)]': 'active' }, { boxClass: 'w-72' }),
       named('compact-icons', 'compact con iconos', 'Tamaños', { size: 'compact', '[tabs]': 'iconTabs', '[(active)]': 'active' }, { boxClass: 'w-72' }),
+      named('pills-default-icons', 'pills + default con iconos', 'Tamaños', { variant: 'pills', size: 'default', '[tabs]': 'iconTabs', '[(active)]': 'active' }, { boxClass: 'w-72' }),
       named('pills-compact-icons', 'pills + compact con iconos', 'Tamaños', { variant: 'pills', size: 'compact', '[tabs]': 'iconTabs', '[(active)]': 'active' }, { boxClass: 'w-72' }),
       named('overflow-icons', 'no caben · con iconos (flechas)', 'Contenido', { '[tabs]': 'manyIconTabs', '[(active)]': 'active' }, { boxClass: 'w-72' }),
       named('overflow-counts', 'no caben · con contador (flechas)', 'Contenido', { '[tabs]': 'manyCountTabs', '[(active)]': 'active' }, { boxClass: 'w-72' }),
@@ -557,6 +643,7 @@ this.alerts.showSuccess('Guardado', 'Los cambios se guardaron.');`,
     selector: 'sa-popover',
     description: 'Un panel anclado a un botón, en cada posición, tamaño y estilo, que se cierra al hacer clic fuera.',
     affects: ['Radio de bordes', 'Tamaño de fuente'],
+    bySection: true,
     // Las clases del consumidor y el nombre accesible del botón.
     notShown: ['triggerStyleClass', 'triggerActiveClass', 'triggerAriaLabel', 'optionStyleClass', 'triggerTooltipStyleClass', 'popoverStyleClass'],
     code: `<sa-popover triggerIcon="Ellipsis">Contenido del popover</sa-popover>`,
@@ -581,6 +668,7 @@ this.alerts.showSuccess('Guardado', 'Los cambios se guardaron.');`,
     selector: 'sa-search',
     description: 'Un campo de búsqueda que se puede colapsar a un botón, en tres modos.',
     affects: ['Tamaño de botones', 'Densidad', 'Tamaño de fuente'],
+    bySection: true,
     // Las clases del campo interno.
     notShown: ['inputClass'],
     code: `<sa-search [control]="query" placeholder="Buscar..." (searchEnter)="search($event)" />`,
@@ -597,11 +685,13 @@ this.alerts.showSuccess('Guardado', 'Los cambios se guardaron.');`,
     selector: 'sa-theme-color-picker',
     description: 'Un botón que abre el panel para elegir el color primario y el de la superficie del tema.',
     affects: ['Tamaño de botones'],
+    bySection: true,
     // Las clases del consumidor y las del tooltip.
     notShown: ['triggerClass', 'triggerTooltipStyleClass'],
     code: `<sa-theme-color-picker triggerTooltip="Colores del tema" />`,
     variants: [
       ...(['small', 'medium', 'high'] as const).map((size) => named(`size-${size}`, `size="${size}"`, 'Tamaños', { size })),
+      ...(['top', 'bottom', 'left', 'right'] as const).map((position) => named(`panel-${position}`, `panelPosition="${position}"`, 'Posición del panel', { panelPosition: position })),
       ...(['top', 'bottom', 'left', 'right'] as const).map((position) => named(`tooltip-${position}`, `tooltip ${position}`, 'Tooltip', { triggerTooltip: 'Colores del tema', triggerTooltipPosition: position })),
     ],
   },
@@ -611,16 +701,23 @@ this.alerts.showSuccess('Guardado', 'Los cambios se guardaron.');`,
     id: 'table',
     label: 'Tabla',
     selector: 'sa-table',
-    description: 'Tabla de datos con paginación, carga diferida, esqueletos de carga, filas expandibles y plantillas.',
-    affects: [],
-    noPreview: true,
+    description: 'Tabla de datos con paginación, carga diferida, esqueletos de carga, filas seleccionables y plantillas.',
+    affects: ['Densidad'],
+    bySection: true,
+    boxMinHeight: 'min-h-80',
+    previewClass: 'w-[40rem] max-w-full',
+    // Las plantillas y las clases por fila son código de quien la usa; el total diferido va con `lazy`.
+    notShown: ['cellTemplates', 'skeletonCellTemplates', 'rowExpansionTemplate', 'footerTemplate', 'rowClass', 'pageReset', 'lazyTotalRecords', 'expandable', 'expandTrigger', 'lazy', 'itemLabel'],
     code: `<sa-table [value]="users" [columns]="columns" dataKey="id" [rows]="10" />`,
-    variants: [variant('usage', 'Uso', {}, { code: `const columns: SaTableColumn[] = [
-  { field: 'name', header: 'Nombre' },
-  { field: 'email', header: 'Correo' },
-];
-
-<sa-table [value]="users" [columns]="columns" dataKey="id" [rows]="10" [selectable]="true" />` })],
+    variants: [
+      named('basic', 'datos', 'Datos', { ...TABLE_BASE }),
+      named('empty', 'sin datos', 'Datos', { ...TABLE_BASE, value: asRef('[]', []), emptyMessage: 'Aún no hay usuarios.' }),
+      named('loading', 'loading', 'Carga', { ...TABLE_BASE, loading: true, skeletonRows: 3 }),
+      named('no-paginator', 'sin paginador', 'Paginación', { ...TABLE_BASE, paginator: false }),
+      named('rows', 'rows 2', 'Paginación', { ...TABLE_BASE, rows: 2, rowsPerPageOptions: asRef('[2, 5]', [2, 5]) }),
+      named('selectable', 'selectable', 'Selección', { ...TABLE_BASE, selectable: true }),
+      named('clickable', 'clickableRows', 'Selección', { ...TABLE_BASE, clickableRows: true }),
+    ],
   },
   // uis:end
   // uis:begin(datepicker)
@@ -629,10 +726,18 @@ this.alerts.showSuccess('Guardado', 'Los cambios se guardaron.');`,
     label: 'Selector de fecha',
     selector: 'sa-datepicker',
     description: 'Un campo de fecha con calendario, límites de rango y hora opcional.',
-    affects: [],
-    noPreview: true,
+    affects: ['Radio de bordes', 'Tamaño de fuente'],
+    bySection: true,
+    previewClass: 'w-64',
+    notShown: ['inputId', 'showErrorMessage', 'maxDate', 'showCurrentTime'],
     code: `<sa-datepicker label="Fecha" [formControl]="date" />`,
-    variants: [variant('usage', 'Uso', {}, { code: `<sa-datepicker label="Entrega" variant="in" [minDate]="today" [formControl]="date" />` })],
+    variants: [
+      ...MODES.map((mode) => named(`mode-${mode}`, `variant="${mode}"`, 'Modos', { label: 'Entrega', variant: mode })),
+      named('placeholder', 'placeholder', 'Opciones', { label: 'Entrega', placeholder: 'Elige un día' }),
+      named('required', 'required', 'Opciones', { label: 'Entrega', required: true }),
+      named('min-date', 'minDate', 'Opciones', { label: 'Desde hoy', minDate: asRef('today', new Date()) }),
+      named('manual-time', 'allowManualTime', 'Opciones', { label: 'Con hora', allowManualTime: true }),
+    ],
   },
   // uis:end
   // uis:begin(section-nav)
@@ -642,14 +747,15 @@ this.alerts.showSuccess('Guardado', 'Los cambios se guardaron.');`,
     selector: 'sa-section-nav',
     description: 'Una lista vertical de secciones para páginas de ajustes.',
     affects: [],
-    noPreview: true,
-    code: `<sa-section-nav title="Ajustes" [items]="sections" />`,
-    variants: [variant('usage', 'Uso', {}, { code: `const sections: SaSectionNavItem[] = [
-  { id: 'profile', icon: 'User', title: 'Perfil' },
-  { id: 'security', icon: 'Lock', title: 'Seguridad', summary: '2FA activo' },
-];
-
-<sa-section-nav title="Ajustes" description="Tu cuenta" [items]="sections" />` })],
+    bySection: true,
+    boxMinHeight: 'min-h-64',
+    previewClass: 'w-[40rem] max-w-full',
+    code: `<sa-section-nav title="Ajustes" [items]="sections" [(active)]="section" />`,
+    variants: [
+      named('basic', 'title', 'Navegación', { title: 'Ajustes', items: asRef('sections', NAV_SECTIONS), active: 'profile' }),
+      named('description', 'description', 'Navegación', { title: 'Ajustes', description: 'Tu cuenta', items: asRef('sections', NAV_SECTIONS), active: 'profile' }),
+      named('summary', 'summary', 'Resumen', { title: 'Ajustes', items: asRef('sections', NAV_SECTIONS), active: 'security' }),
+    ],
   },
   // uis:end
   // uis:begin(selectable-item)
@@ -659,9 +765,15 @@ this.alerts.showSuccess('Guardado', 'Los cambios se guardaron.');`,
     selector: 'sa-selectable-item',
     description: 'Una fila de una lista que se elige, con título, subtítulo y un color de acento.',
     affects: [],
-    noPreview: true,
+    bySection: true,
+    previewClass: 'w-72',
     code: `<sa-selectable-item title="Ana Pérez" [selected]="true" (itemClick)="open(ana)" />`,
-    variants: [variant('usage', 'Uso', {}, { code: `<sa-selectable-item title="Ana Pérez" subtitle="Hace 5 minutos" accentColor="#10b981" [selected]="selected()" (itemClick)="select(ana)" />` })],
+    variants: [
+      named('default', 'title', 'Estados', { title: 'Ana Pérez', subtitle: 'Hace 5 minutos' }),
+      named('selected', 'selected', 'Estados', { title: 'Ana Pérez', subtitle: 'Hace 5 minutos', selected: true }),
+      named('dimmed', 'dimmed', 'Estados', { title: 'Ana Pérez', subtitle: 'Hace 5 minutos', dimmed: true }),
+      ...STATUSES.map((status) => named(`accent-${status.value}`, status.label.toLowerCase(), 'Acento', { title: status.label, subtitle: 'Ticket #1042', selected: true, accentColor: status.color })),
+    ],
   },
   // uis:end
   // uis:begin(reorder-list)
@@ -669,12 +781,18 @@ this.alerts.showSuccess('Guardado', 'Los cambios se guardaron.');`,
     id: 'reorder-list',
     label: 'Lista reordenable',
     selector: 'sa-reorder-list',
-    description: 'Una lista cuyos elementos se reordenan arrastrándolos.',
+    description: 'Una lista cuyos elementos se reordenan arrastrándolos, desde cualquier parte de la fila o solo desde su asa de seis puntos, que también responde a las flechas.',
     affects: [],
-    noPreview: true,
+    bySection: true,
+    boxMinHeight: 'min-h-64',
+    previewClass: 'w-64',
+    notShown: ['itemTemplate', 'trackBy', 'items'],
     code: `<sa-reorder-list [items]="items" [itemTemplate]="row" [trackBy]="byId" (reordered)="items = $event" />`,
-    variants: [variant('usage', 'Uso', {}, { code: `<sa-reorder-list [items]="items" [itemTemplate]="row" [trackBy]="byId" (reordered)="items = $event" />
-<ng-template #row let-item>{{ item.name }}</ng-template>` })],
+    variants: [
+      named('basic', 'lista', 'Lista', { '[items]': 'items', '[itemTemplate]': 'row', '[trackBy]': 'byId', '(reordered)': 'items = $event' }),
+      named('styled', 'styleClass', 'Lista', { '[items]': 'items', '[itemTemplate]': 'row', '[trackBy]': 'byId', styleClass: 'gap-1', '(reordered)': 'items = $event' }),
+      named('handle', 'handle', 'Con asa', { '[items]': 'items', '[itemTemplate]': 'row', '[trackBy]': 'byId', handle: true, '(reordered)': 'items = $event' }),
+    ],
   },
   // uis:end
   // uis:begin(preview)
@@ -684,9 +802,35 @@ this.alerts.showSuccess('Guardado', 'Los cambios se guardaron.');`,
     selector: 'sa-preview',
     description: 'Subida de una imagen con su vista previa y la acción de quitarla.',
     affects: [],
-    noPreview: true,
+    bySection: true,
+    previewClass: 'w-72',
     code: `<sa-preview label="logotipo" [imageUrl]="url" (fileSelected)="upload($event)" (removed)="url = null" />`,
-    variants: [variant('usage', 'Uso', {}, { code: `<sa-preview label="logotipo" hint="PNG o JPG, hasta 2 MB" [imageUrl]="url" (fileSelected)="upload($event)" (removed)="url = null" />` })],
+    variants: [
+      named('empty', 'sin imagen', 'Estados', { label: 'logotipo' }),
+      named('image', 'imageUrl', 'Estados', { label: 'logotipo', imageUrl: asRef('url', AVATAR_IMAGE) }),
+      named('disabled', 'disabled', 'Estados', { label: 'logotipo', disabled: true }),
+      named('hint', 'hint', 'Textos', { label: 'portada', hint: 'PNG o JPG, hasta 2 MB' }),
+      named('icon', 'placeholderIcon', 'Textos', { label: 'foto', placeholderIcon: 'Camera' }),
+    ],
+  },
+  // uis:end
+  // uis:begin(image-upload)
+  {
+    id: 'image-upload',
+    label: 'Subir imagen',
+    selector: 'sa-image-upload',
+    description: 'Un cuadro que es la miniatura de una imagen y el botón para subirla o cambiarla, para formularios y listas.',
+    affects: [],
+    bySection: true,
+    notShown: ['accept'],
+    code: `<sa-image-upload label="logo" [imageUrl]="url" [loading]="uploading()" (fileSelected)="upload($event)" />`,
+    variants: [
+      named('empty', 'sin imagen', 'Estados', { label: 'logo' }),
+      named('image', 'imageUrl', 'Estados', { label: 'logo', imageUrl: asRef('url', AVATAR_IMAGE) }),
+      named('loading', 'loading', 'Estados', { label: 'logo', loading: true }),
+      named('disabled', 'disabled', 'Estados', { label: 'logo', disabled: true }),
+      ...(['small', 'medium', 'large'] as const).map((size) => named(`size-${size}`, size, 'Tamaños', { label: 'foto', size, imageUrl: asRef('url', AVATAR_IMAGE) })),
+    ],
   },
   // uis:end
   // uis:begin(media-preview)
@@ -696,9 +840,12 @@ this.alerts.showSuccess('Guardado', 'Los cambios se guardaron.');`,
     selector: 'sa-media-preview',
     description: 'Un visor de imágenes y documentos dentro de un modal.',
     affects: [],
-    noPreview: true,
+    bySection: true,
     code: `<sa-media-preview [(visible)]="open" kind="image" [url]="url" />`,
-    variants: [variant('usage', 'Uso', {}, { code: `<sa-media-preview [(visible)]="open" kind="pdf" [url]="url" fileName="contrato.pdf" />` })],
+    variants: [
+      named('image', 'kind="image"', 'Tipos', { '[(visible)]': 'open', kind: 'image', url: asRef('url', SAMPLE_PHOTO) }),
+      named('file-name', 'fileName', 'Tipos', { '[(visible)]': 'open', kind: 'image', url: asRef('url', SAMPLE_PHOTO), fileName: 'portada.svg' }),
+    ],
   },
   // uis:end
   // uis:begin(weekly-schedule)
@@ -708,9 +855,82 @@ this.alerts.showSuccess('Guardado', 'Los cambios se guardaron.');`,
     selector: 'sa-weekly-schedule',
     description: 'El editor de las horas de atención de cada día de la semana.',
     affects: [],
-    noPreview: true,
+    bySection: true,
+    boxMinHeight: 'min-h-96',
+    previewClass: 'w-[30rem] max-w-full',
     code: `<sa-weekly-schedule label="Horario de atención" [(value)]="schedule" />`,
-    variants: [variant('usage', 'Uso', {}, { code: `<sa-weekly-schedule label="Horario de atención" [(value)]="schedule" />` })],
+    variants: [
+      named('empty', 'vacío', 'Horario', { label: 'Horario de atención', value: '' }),
+      named('workweek', 'lunes a viernes', 'Horario', { label: 'Horario de atención', value: 'Lun-Vie 8:00-17:00 · Sáb 9:00-13:00' }),
+      named('all-day', '24 horas', 'Horario', { label: 'Soporte', value: 'Todos los días 24 horas' }),
+    ],
+  },
+  // uis:end
+  // uis:begin(carousel)
+  {
+    id: 'carousel',
+    label: 'Carrusel',
+    selector: 'sa-carousel',
+    description: 'Imágenes o tarjetas que pasan solas con su barra de progreso, se arrastran y se abren en pantalla completa.',
+    affects: [],
+    bySection: true,
+    boxMinHeight: 'min-h-80',
+    previewClass: 'w-[28rem] max-w-full',
+    notShown: ['itemsKey', 'itemsStateKey', 'activeItemKey', 'active'],
+    code: `<sa-carousel [images]="images" />`,
+    variants: [
+      named('autoplay', 'autoPlay', 'Imágenes', { images: asRef('images', CAROUSEL_IMAGES) }),
+      named('duration', 'autoPlayDuration', 'Imágenes', { images: asRef('images', CAROUSEL_IMAGES), autoPlayDuration: 2000 }),
+      named('manual', 'sin autoPlay', 'Imágenes', { images: asRef('images', CAROUSEL_IMAGES), autoPlay: false }),
+      named('single', 'una imagen', 'Imágenes', { images: asRef('images', CAROUSEL_IMAGES.slice(0, 1)) }),
+      named('cards', 'mode="card"', 'Tarjetas', { mode: 'card', autoPlay: false }, {
+        code: `<sa-carousel mode="card" [autoPlay]="false">
+  @for (product of products; track product.id) {
+    <article saCarouselItem [attr.data-carousel-key]="product.id">
+      <h3 data-carousel-title>{{ product.name }}</h3>
+    </article>
+  }
+</sa-carousel>`,
+      }),
+    ],
+  },
+  // uis:end
+  // uis:begin(timeline)
+  {
+    id: 'timeline',
+    label: 'Línea de tiempo',
+    selector: 'sa-timeline',
+    description: 'Hitos en orden sobre una línea, en una columna o alternados a los dos lados; en un contenedor estrecho, la alternada vuelve a la columna.',
+    affects: [],
+    bySection: true,
+    boxMinHeight: 'min-h-80',
+    previewClass: 'w-[36rem] max-w-full',
+    notShown: ['ariaLabel'],
+    code: `<sa-timeline [items]="items" />`,
+    variants: [
+      named('stacked', 'stacked', 'En columna', { items: asRef('items', TIMELINE_ITEMS) }),
+      named('stacked-image', 'con imagen', 'En columna', { items: asRef('items', TIMELINE_ITEMS.slice(0, 2).map((item, index) => ({ ...item, imageUrl: sampleImage(40 + index * 160, item.label) }))) }),
+      named('alternating', 'alternating', 'Alternada', { items: asRef('items', TIMELINE_ITEMS), layout: 'alternating' }),
+    ],
+  },
+  // uis:end
+  // uis:begin(site-header)
+  {
+    id: 'site-header',
+    label: 'Header de sitio',
+    selector: 'sa-site-header',
+    description: 'El header de una tienda o una página pública: al bajar se convierte en una pastilla a lo ancho, o se queda fijo arriba con el fondo translúcido. En un contenedor estrecho, los enlaces pasan a un menú.',
+    affects: [],
+    bySection: true,
+    boxMinHeight: 'min-h-80',
+    previewClass: 'w-[56rem] max-w-full',
+    notShown: ['logoUrl', 'homeHref', 'ariaLabel'],
+    code: `<sa-site-header brand="Tu tienda" [links]="links" [actions]="actions" (navigate)="go($event)" (actionClick)="open($event)" />`,
+    variants: [
+      named('pill', 'pill', 'Pastilla', { brand: 'Tu tienda', links: asRef('links', SITE_LINKS), actions: asRef('actions', SITE_ACTIONS), mode: 'pill' }),
+      named('fixed', 'fixed', 'Fijo', { brand: 'Tu tienda', links: asRef('links', SITE_LINKS), actions: asRef('actions', SITE_ACTIONS), mode: 'fixed' }),
+      named('narrow', 'en móvil', 'Móvil', { brand: 'Tu tienda', links: asRef('links', SITE_LINKS), actions: asRef('actions', SITE_ACTIONS), mode: 'pill' }, { boxClass: 'w-[22rem] max-w-full' }),
+    ],
   },
   // uis:end
 ];

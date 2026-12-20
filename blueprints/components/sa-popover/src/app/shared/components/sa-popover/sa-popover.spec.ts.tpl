@@ -1,5 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
+import { ComponentDefaultsService } from '@core/component-defaults/component-defaults';
 import { SaPopover, type SaPopoverActionItem } from './sa-popover';
 import { getOppositePopoverPosition } from './sa-popover.config';
 
@@ -180,5 +181,45 @@ describe('SaPopover', () => {
   it('returns the opposite side for a position', () => {
     expect(getOppositePopoverPosition('top')).toBe('bottom');
     expect(getOppositePopoverPosition('left')).toBe('right');
+  });
+});
+
+describe('SaPopover default of the application', () => {
+  let fixture: ComponentFixture<SaPopover>;
+  let component: SaPopover;
+  let defaults: ComponentDefaultsService;
+
+  beforeEach(async () => {
+    TestBed.overrideComponent(SaPopover, { set: { imports: [], template: '' } });
+    await TestBed.configureTestingModule({ imports: [SaPopover] }).compileComponents();
+    defaults = TestBed.inject(ComponentDefaultsService);
+    fixture = TestBed.createComponent(SaPopover);
+    component = fixture.componentInstance;
+    fixture.componentRef.setInput('items', SAMPLE_ITEMS);
+    fixture.detectChanges();
+  });
+
+  it('keeps what it always had while no default is set', () => {
+    expect(component.resolvedPosition()).toBe('top');
+    expect(component.resolvedTriggerSize()).toBe('high');
+    expect(component.resolvedTriggerVariant()).toBe('outlined');
+  });
+
+  it('takes the position, the size and the variant of its trigger from the default', () => {
+    defaults.set({ popover: { position: 'bottom', triggerSize: 'small', triggerVariant: 'text' } });
+    expect(component.resolvedPosition()).toBe('bottom');
+    expect(component.resolvedTriggerSize()).toBe('small');
+    expect(component.resolvedTriggerVariant()).toBe('text');
+  });
+
+  it('keeps what the popover says over the default', () => {
+    defaults.set({ popover: { position: 'bottom', triggerSize: 'small', triggerVariant: 'text' } });
+    fixture.componentRef.setInput('position', 'left');
+    fixture.componentRef.setInput('triggerSize', 'medium');
+    fixture.componentRef.setInput('triggerVariant', 'outlined');
+    fixture.detectChanges();
+    expect(component.resolvedPosition()).toBe('left');
+    expect(component.resolvedTriggerSize()).toBe('medium');
+    expect(component.resolvedTriggerVariant()).toBe('outlined');
   });
 });

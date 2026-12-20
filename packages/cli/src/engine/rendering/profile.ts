@@ -1,9 +1,12 @@
+import type { StarterOptions } from '../../config/schema.js';
 import type { ArchitectureProject } from '../architectures/profile.js';
 import type { FilePlan } from '../plan.js';
 
 export interface RenderingProject extends ArchitectureProject {
   /** The architecture that was applied; some pieces only exist on some architectures. */
   architecture: string;
+  /** What the Starter SSR is for; the storefront of an ecommerce brings its own home page. */
+  ssrPurpose?: StarterOptions['ssrPurpose'];
 }
 
 /**
@@ -13,8 +16,15 @@ export interface RenderingProject extends ArchitectureProject {
  */
 export interface RenderingProfile {
   /** Project files (forward slashes) that must exist once the profile has been applied. */
-  requiredFilesFor(architecture: string): readonly string[];
+  requiredFilesFor(
+    architecture: string,
+    ssrPurpose?: StarterOptions['ssrPurpose'],
+  ): readonly string[];
   apply(project: RenderingProject): Promise<void>;
   /** The files `apply` would create and change, recorded in `files` without writing anything. */
-  plan(files: FilePlan, architecture: string): Promise<void>;
+  plan(
+    files: FilePlan,
+    architecture: string,
+    ssrPurpose?: StarterOptions['ssrPurpose'],
+  ): Promise<void>;
 }

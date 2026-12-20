@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, TemplateRef, ViewContainerRef, ViewEncapsulation, computed, effect, inject, input, model, output, signal, viewChild } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
+import { injectComponentDefaults } from '@core/component-defaults/component-defaults';
 import { Overlay, type OverlayRef } from '@angular/cdk/overlay';
 import { TemplatePortal } from '@angular/cdk/portal';
 
@@ -36,7 +37,8 @@ const CLOSE_TRANSITION_MS = 320;
 })
 export class SaDrawer {
   readonly visible = model(false);
-  readonly position = input<SaDrawerPosition>('left');
+  /** Sin valor, el del default de la aplicación (ADR-0030) y, sin default, `left`: lo que se aplica es `resolvedPosition`. */
+  readonly position = input<SaDrawerPosition | undefined>(undefined);
   readonly dismissible = input(true);
   readonly closeOnEscape = input(true);
   readonly closable = input(true);
@@ -47,7 +49,11 @@ export class SaDrawer {
   /** Ancho de los paneles laterales (`30rem`, `40vw`…); sin valor se usa el predeterminado. Nunca pasa del ancho de la ventana. */
   readonly width = input<string | null>(null);
   /** Aire de las tres zonas. */
-  readonly density = input<SaDrawerDensity>('comfortable');
+  /** Sin valor, el del default de la aplicación y, sin default, `comfortable`: lo que se aplica es `resolvedDensity`. */
+  readonly density = input<SaDrawerDensity | undefined>(undefined);
+  private readonly defaults = injectComponentDefaults<{ position: SaDrawerPosition; density: SaDrawerDensity }>('drawer');
+  readonly resolvedPosition = computed<SaDrawerPosition>(() => this.position() ?? this.defaults().position ?? 'left');
+  readonly resolvedDensity = computed<SaDrawerDensity>(() => this.density() ?? this.defaults().density ?? 'comfortable');
   /** El contenido maneja su propio espaciado (y su propio desplazamiento): el cuerpo no le pone padding. */
   readonly flush = input(false);
   /** Ícono del botón de cerrar (un `X` normal, o el que corresponda a lo que hace cerrar este panel). */
@@ -64,7 +70,7 @@ export class SaDrawer {
    *  no algo que cada feature (call-widget, user-preferences, etc.) deba reimplementar. */
   protected readonly mounted = signal(false);
 
-  protected readonly panelClass = computed(() => ['sa-drawer', `sa-drawer-${this.position()}`, this.density() === 'compact' ? 'sa-drawer--compact' : '', this.flush() ? 'sa-drawer--flush' : '', this.styleClass().trim()].filter(Boolean).join(' '));
+  protected readonly panelClass = computed(() => ['sa-drawer', `sa-drawer-${this.resolvedPosition()}`, this.resolvedDensity() === 'compact' ? 'sa-drawer--compact' : '', this.flush() ? 'sa-drawer--flush' : '', this.styleClass().trim()].filter(Boolean).join(' '));
 
   private readonly drawerTemplate = viewChild<TemplateRef<unknown>>('drawerTemplate');
   private readonly dialogRef = viewChild<ElementRef<HTMLDialogElement>>('dialogRef');
