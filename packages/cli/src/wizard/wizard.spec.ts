@@ -538,7 +538,7 @@ describe('runWizard', () => {
       'starter',
       'tailwind',
       'starter-ssr',
-      'backoffice',
+      'ecommerce',
       'none',
       'none',
     ]);
@@ -549,17 +549,14 @@ describe('runWizard', () => {
       'style',
       'rendering',
       'ssrPurpose',
-      'components',
-      'icons',
     ]);
     const purpose = asked[4];
     expect(purpose?.message).toBe('What is the Starter SSR for?');
-    expect(purpose?.choices).toEqual(['landing', 'ecommerce', 'backoffice']);
+    expect(purpose?.choices).toEqual(['landing', 'ecommerce']);
     expect(Object.keys(purpose?.disabled ?? {})).toEqual(['landing']);
     expect(purpose?.disabled?.['landing']).toMatch(/Under construction/);
-    expect(purpose?.default).toBeUndefined();
-    // The shell needs client-side rendering (ADR-0008): a server-rendered backoffice has none yet.
-    expect(answers).toMatchObject({ rendering: 'starter-ssr', ssrPurpose: 'backoffice' });
+    expect(purpose?.default).toBe('ecommerce');
+    expect(answers).toMatchObject({ rendering: 'starter-ssr', ssrPurpose: 'ecommerce' });
     expect(answers.appShell).toBeUndefined();
   });
 

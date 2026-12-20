@@ -53,7 +53,7 @@ export async function detectProject(root: string): Promise<Detection> {
     style: await styleOf(root),
     tailwind: 'tailwindcss' in dependencies,
     rendering: starterSsr ? 'starter-ssr' : '@angular/ssr' in dependencies ? 'ssr' : 'csr',
-    ssrPurpose: starterSsr ? 'backoffice' : 'none',
+    ssrPurpose: starterSsr ? 'ecommerce' : 'none',
     appShell: shell ? 'starter' : 'none',
     backofficeKind: !shell
       ? 'none'
@@ -76,7 +76,7 @@ export async function detectProject(root: string): Promise<Detection> {
 
   if (starterSsr)
     notes.push(
-      'Starter SSR recognised by its incremental hydration; its purpose is assumed to be the backoffice.',
+      'Starter SSR recognised by its incremental hydration; its purpose is assumed to be the ecommerce storefront.',
     );
   if (shell) notes.push('The application shell is assumed to use the floating wide layout.');
   if (folders && !aliased) {

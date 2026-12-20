@@ -531,6 +531,16 @@ describe('sa new (non-interactive)', () => {
     expect(runner.calls).toEqual([]);
   });
 
+  it('shows Tailwind CSS, not CSS, as the selected stylesheet in the summary', async () => {
+    const fake = createFakeIo({ cwd });
+    await run(['new', 'my-app', '--defaults', '--style', 'tailwind', '--dry-run'], fake.io, {
+      run: createFakeRunner().run,
+    });
+    expect(fake.out()).toMatch(/^ {2}Stylesheet +Tailwind CSS$/m);
+    expect(fake.out()).not.toMatch(/^ {2}Stylesheet +CSS$/m);
+    expect(fake.out()).not.toMatch(/^ {2}Tailwind CSS +Enabled$/m);
+  });
+
   it('shows the components and the icons in the summary', async () => {
     const fake = createFakeIo({ cwd });
     await run(['new', 'my-app', '--defaults', '--dry-run'], fake.io, {
@@ -796,12 +806,12 @@ export const appConfig: ApplicationConfig = {
     });
   });
 
-  it('records the purpose of Starter SSR and refuses the ones under construction', async () => {
-    const backoffice = createFakeIo({ cwd });
+  it('records the ecommerce purpose of Starter SSR and refuses the ones under construction', async () => {
+    const storefront = createFakeIo({ cwd });
     expect(
       await run(
         ['new', 'my-app', '--defaults', '--rendering', 'starter-ssr', '--no-install', '--no-git'],
-        backoffice.io,
+        storefront.io,
         {
           run: createFakeRunner({
             files: {
@@ -817,12 +827,12 @@ export const appConfig: ApplicationConfig = {
           }).run,
         },
       ),
-      backoffice.err(),
+      storefront.err(),
     ).toBe(0);
     const config = JSON.parse(
       await readFile(join(cwd, 'my-app', 'starter-angular.config.json'), 'utf8'),
     );
-    expect(config.options).toMatchObject({ rendering: 'starter-ssr', ssrPurpose: 'backoffice' });
+    expect(config.options).toMatchObject({ rendering: 'starter-ssr', ssrPurpose: 'ecommerce' });
 
     const landing = createFakeIo({ cwd });
     const runner = createFakeRunner();

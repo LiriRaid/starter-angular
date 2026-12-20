@@ -495,7 +495,12 @@ function dependentChoices(category: CapabilityCategory, choice: string): Partial
   }
   if (category === 'rendering') {
     const ssrPurpose = defaultOption('ssrPurpose', { rendering: choice })?.id;
-    return ssrPurpose ? { ssrPurpose: ssrPurpose as StarterOptions['ssrPurpose'] } : {};
+    return ssrPurpose
+      ? {
+          ssrPurpose: ssrPurpose as StarterOptions['ssrPurpose'],
+          ...(ssrPurpose === 'ecommerce' ? { components: 'all' as const } : {}),
+        }
+      : {};
   }
   return {};
 }

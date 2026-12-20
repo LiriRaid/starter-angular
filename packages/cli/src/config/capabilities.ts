@@ -242,17 +242,9 @@ export const CAPABILITIES: Registry = {
         'The storefront: its home draws the sections a Backoffice for Ecommerce designs, with the same pieces its preview uses, prerendered with incremental hydration as in the maintainer portfolio. It starts with a sample design; the API, the catalog and the deployment are added in the project. Brings every component, with no application shell.',
       docs: STARTER_STOREFRONT_DOCS,
       available: true,
-      requires: { rendering: ['starter-ssr'], components: ['all'] },
-    },
-    {
-      id: 'backoffice',
-      label: 'Backoffice',
-      description:
-        'An administration application with tables, forms and dashboards, with incremental hydration. The application shell is client-side for now.',
-      docs: STARTER_ROUTED_DOCS,
-      available: true,
+      recommended: true,
       default: true,
-      requires: { rendering: ['starter-ssr'] },
+      requires: { rendering: ['starter-ssr'], components: ['all'] },
     },
   ],
   appShell: [
