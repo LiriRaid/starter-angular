@@ -55,7 +55,7 @@ describe('capability registry', () => {
       routing: [],
       style: ['tailwind'],
       rendering: ['csr'],
-      ssrPurpose: [],
+      ssrPurpose: ['ecommerce'],
       appShell: [],
       backofficeKind: ['backoffice'],
       layout: ['floating-wide'],
@@ -113,16 +113,13 @@ describe('capability registry', () => {
       'none',
       'landing',
       'ecommerce',
-      'backoffice',
     ]);
-    expect(availableIds('ssrPurpose')).toEqual(['none', 'ecommerce', 'backoffice']);
+    expect(availableIds('ssrPurpose')).toEqual(['none', 'ecommerce']);
     expect(CAPABILITIES.ssrPurpose.find((option) => option.id === 'ecommerce')?.requires).toEqual({
       rendering: ['starter-ssr'],
       components: ['all'],
     });
-    const backoffice = CAPABILITIES.ssrPurpose.find((option) => option.id === 'backoffice');
-    expect(backoffice?.default).toBe(true);
-    expect(backoffice?.requires).toEqual({ rendering: ['starter-ssr'] });
+    expect(CAPABILITIES.ssrPurpose.find((option) => option.id === 'ecommerce')?.default).toBe(true);
     expect(CAPABILITIES.ssrPurpose.find((option) => option.id === 'none')?.requires).toEqual({
       rendering: ['csr', 'ssr'],
     });

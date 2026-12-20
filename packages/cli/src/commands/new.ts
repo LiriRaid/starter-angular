@@ -197,8 +197,7 @@ function printSummary(io: CliIo, name: string, options: StarterOptions): void {
     ['Angular CLI', ANGULAR_CLI_VERSION],
     ['Architecture', labelOf('architecture', options.architecture)],
     ['Routing', labelOf('routing', options.routing)],
-    ['Stylesheet', labelOf('style', options.style)],
-    ['Tailwind CSS', toggle(options.tailwind)],
+    ['Stylesheet', labelOf('style', options.tailwind ? 'tailwind' : options.style)],
     ['Rendering', labelOf('rendering', options.rendering)],
     ...(options.ssrPurpose === 'none'
       ? []

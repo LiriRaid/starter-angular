@@ -37,7 +37,7 @@ See the [ecommerce guide](docs/ecommerce.md), [CLI reference](docs/cli-reference
 | Routing         | Starter Angular Routing                 | Default Angular Routing                                                                                                       |
 | Stylesheet      | **Tailwind CSS** (recommended)          | CSS, SCSS, Sass (indented), Less                                                                                              |
 | Rendering       | **Client-Side Rendering** (recommended) | Default Angular SSR; Starter Angular SSR + Incremental Hydration (Screaming only)                                             |
-| Starter SSR for | Backoffice (only with Starter SSR)      | Ecommerce; Landing page (planned)                                                                                             |
+| Starter SSR for | Ecommerce (with Starter SSR)            | Landing page (planned)                                                                                                        |
 | App shell       | Starter Angular App Shell               | None (the default Angular look)                                                                                               |
 | Layout          | **Floating (wide)** (recommended)       | Compact sidebar (joined); wide joined, floating compact and transparent modes are under construction                          |
 | Presence        | None (opt in with `--presence starter`) | Starter Angular Presence (needs the app shell)                                                                                |
