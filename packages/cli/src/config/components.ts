@@ -48,6 +48,24 @@ export const EXTRA_COMPONENT_IDS: readonly string[] = [
  */
 export const UI_SYSTEM_COMPONENT_IDS: readonly string[] = ['button', 'toggle'];
 
+/** Components used by the Ecommerce backoffice's appearance editor and its store-section previews. */
+export const ECOMMERCE_EDITOR_COMPONENT_IDS: readonly string[] = [
+  'button',
+  'image-upload',
+  'input',
+  'icon',
+  'select',
+  'textarea',
+  'toggle',
+  'modal',
+  'tabs',
+  'divider',
+  'carousel',
+  'search',
+  'site-header',
+  'timeline',
+];
+
 /** Every component (30), in the order of the list the wizard shows. */
 export const ALL_COMPONENT_IDS: readonly string[] = [
   ...ESSENTIAL_COMPONENT_IDS,
@@ -115,4 +133,14 @@ export function componentSetOf(choice: {
   if (choice.components === 'all') return 'all';
   if (choice.components === 'recommended') return 'recommended';
   return componentIdsOf(choice);
+}
+
+/** Components needed by generated features, in addition to the developer's optional selection. */
+export function componentSetForProject(
+  choice: { components: string; componentList?: readonly string[] | undefined },
+  backofficeKind: string,
+): 'recommended' | 'all' | readonly string[] {
+  const selected = componentSetOf(choice);
+  if (backofficeKind !== 'ecommerce' || selected === 'all') return selected;
+  return [...new Set([...componentIdsOf(choice), ...ECOMMERCE_EDITOR_COMPONENT_IDS])];
 }

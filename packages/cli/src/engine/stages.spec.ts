@@ -32,6 +32,11 @@ describe('new project stages', () => {
       expect(stage.enabled?.(contextWith('recommended'))).toBe(true);
       expect(stage.enabled?.(contextWith('all'))).toBe(true);
     }
+    expect(
+      applyComponents.enabled?.({
+        options: { ...DEFAULT_OPTIONS, components: 'none', backofficeKind: 'ecommerce' },
+      } as GenerationContext),
+    ).toBe(true);
   });
 
   it('adds the design base for the application shell too, and the shell only when chosen', () => {

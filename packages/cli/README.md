@@ -45,7 +45,7 @@ sa new my-app --dry-run   # draws the files it would create as a tree and writes
 
 ## Ecommerce projects
 
-Version 0.2.2 can generate two separate applications: a CSR backoffice for ecommerce, with an appearance editor and live preview, and a Starter SSR ecommerce storefront that starts with a sample design. Starter SSR is for the storefront; choose CSR for a regular or ecommerce backoffice. The generated projects do not automatically share a backend or persistence; connect your own services before using them as a production system.
+Version 0.2.3 can generate two separate applications: a CSR backoffice for ecommerce, with an appearance editor and live preview, and a Starter SSR ecommerce storefront that starts with a sample design. Starter SSR is for the storefront; choose CSR for a regular or ecommerce backoffice. In the interactive wizard, both backoffice kinds offer the same three component choices: recommended, all, or none, followed by a customizable checklist for non-empty choices. `--defaults` keeps each kind's existing default collection. Choosing none in the Ecommerce backoffice still includes components required by its editor. The generated projects do not automatically share a backend or persistence; connect your own services before using them as a production system.
 
 ```sh
 sa new my-backoffice --defaults --backoffice-kind ecommerce
