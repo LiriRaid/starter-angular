@@ -1,6 +1,6 @@
-import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
 
-import type { StoreSection } from '@core/store-design/store-design';
+import { itemFramingKey, type ImageFocus, type StoreSection } from '@core/store-design/store-design';
 import { SaCarousel } from '@shared/components';
 import { settingItems, settingNumber, settingText } from './section-content';
 
@@ -10,7 +10,7 @@ import { settingItems, settingNumber, settingText } from './section-content';
   imports: [SaCarousel],
   template: `
     <div class="store-carousel" [attr.data-height]="text('height')">
-      <sa-carousel [images]="images()" [autoPlay]="section().settings['autoplay'] === true" [autoPlayDuration]="intervalMs()" />
+      <sa-carousel [images]="images()" [fullscreenCover]="true" [framingEnabled]="preview()" [imageFocusY]="focusY()" (imageFocusChange)="setFocus($event)" [autoPlay]="section().settings['autoplay'] === true" [autoPlayDuration]="intervalMs()" />
       @if (slides()[0]; as slide) {
         <div class="store-carousel-overlay">
           @if (slide['heading']) {
@@ -60,10 +60,24 @@ import { settingItems, settingNumber, settingText } from './section-content';
 })
 export class StoreCarouselSection {
   readonly section = input.required<StoreSection>();
+  readonly preview = input(false);
+  readonly device = input<'desktop' | 'mobile'>('desktop');
+  readonly framingChange = output<{ readonly image: string; readonly focus: ImageFocus }>();
 
   protected readonly slides = computed(() => settingItems(this.section(), 'slides'));
   /** La misma lista mientras las diapositivas no cambian: el carrusel compara por referencia. */
-  protected readonly images = computed(() => this.slides().map((slide) => slide['imageUrl'] ?? '').filter(Boolean));
+  protected readonly visibleSlides = computed(() => this.slides().filter((slide) => !!slide['imageUrl']));
+  protected readonly images = computed(() => this.visibleSlides().map((slide) => slide['imageUrl'] ?? ''), {
+    equal: (left, right) => left.length === right.length && left.every((image, index) => image === right[index]),
+  });
+  protected readonly focusY = computed(() => this.visibleSlides().map((slide) => this.section().framing?.[itemFramingKey('slides', slide, 'imageUrl')]?.[this.device()]?.y ?? 50));
+  protected setFocus(change: { index: number; y: number }): void {
+    const slide = this.visibleSlides()[change.index];
+    if (!slide) return;
+    const image = itemFramingKey('slides', slide, 'imageUrl');
+    const current = this.section().framing?.[image]?.[this.device()] ?? { x: 50, y: 50 };
+    this.framingChange.emit({ image, focus: { ...current, y: change.y } });
+  }
   protected readonly intervalMs = computed(() => settingNumber(this.section(), 'interval', 5) * 1000);
 
   protected text(key: string): string {

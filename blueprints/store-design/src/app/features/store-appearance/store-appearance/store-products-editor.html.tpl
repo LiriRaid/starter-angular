@@ -1,5 +1,5 @@
 <sa-modal [(visible)]="visible" [title]="title()" titleIcon="Tag" width="min(94vw, 120rem)">
-  <div class="grid min-w-0 grid-cols-1 gap-5 md:grid-cols-[minmax(0,24rem)_minmax(0,1fr)]" data-products-editor>
+  <div class="grid min-w-0 grid-cols-1 gap-5 md:grid-cols-[minmax(0,26rem)_minmax(0,1fr)]" data-products-editor>
     <div class="flex min-w-0 flex-col gap-3">
       <p class="text-caption-2-regular text-(--app-text-muted)">Edita la imagen, el nombre y el precio de cada producto de muestra.</p>
       @for (product of products(); track $index; let index = $index) {

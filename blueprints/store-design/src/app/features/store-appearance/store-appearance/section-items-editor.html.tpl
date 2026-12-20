@@ -1,5 +1,5 @@
 <sa-modal [(visible)]="visible" [title]="title()" titleIcon="Edit" width="min(94vw, 120rem)" [closable]="uploads() === 0">
-  <div class="store-items grid min-w-0 grid-cols-1 gap-5 md:grid-cols-[minmax(0,24rem)_minmax(0,1fr)]" data-items-editor>
+  <div class="store-items grid min-w-0 grid-cols-1 gap-5 md:grid-cols-[minmax(0,26rem)_minmax(0,1fr)]" data-items-editor>
     <div class="store-items-list flex min-w-0 flex-col gap-3">
       <p class="text-caption-2-regular text-(--app-text-muted)">Arrastra cada {{ field().itemLabel.toLowerCase() }} por su asa para cambiar su lugar, o enfoca el asa y usa las flechas.</p>
       @for (item of items(); track $index; let index = $index) {
