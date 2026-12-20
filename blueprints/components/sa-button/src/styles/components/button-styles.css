@@ -39,6 +39,10 @@
     gap: 0.5rem;
   }
 
+  .sa-btn-xsmall {
+    font-size: var(--font-size-caption-1);
+  }
+
   .sa-btn:not(:disabled):hover {
     background: var(--sa-sev-hover, var(--sa-primary-hover-color));
     border: 1px solid var(--sa-sev-hover, var(--sa-primary-hover-color));

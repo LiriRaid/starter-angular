@@ -40,6 +40,18 @@
   background: transparent;
 }
 
+/* En un contenedor con esquinas redondeadas la barra va pegada al borde, como las demás, y la curva de cada esquina la
+   recorta. La máscara no tapa nada: obliga al navegador a recortar el contenido de una vez, porque un hijo con
+   `backdrop-filter` (un header translúcido) se salía de las esquinas al bajar. */
+.sa-scroll-inset {
+  mask: linear-gradient(#000 0 0);
+}
+
+/* El contorno va por dentro: fuera lo quitaría la máscara. */
+.sa-scroll-inset:focus-visible {
+  outline-offset: -2px;
+}
+
 @media (max-width: 640px) {
   ::-webkit-scrollbar {
     width: 5px;

@@ -1,5 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
+import { ComponentDefaultsService } from '@core/component-defaults/component-defaults';
 import { SaDatepicker } from './sa-datepicker';
 
 describe('SaDatepicker', () => {
@@ -172,5 +173,62 @@ describe('SaDatepicker', () => {
       expect(closeSpy).toHaveBeenCalled();
       expect(panel.dataset['positioned']).toBeUndefined();
     });
+  });
+});
+
+describe('SaDatepicker default of the application', () => {
+  let fixture: ComponentFixture<SaDatepicker>;
+  let component: SaDatepicker;
+  let defaults: ComponentDefaultsService;
+
+  beforeEach(async () => {
+    TestBed.overrideComponent(SaDatepicker, { set: { imports: [], template: '' } });
+    await TestBed.configureTestingModule({ imports: [SaDatepicker] }).compileComponents();
+    defaults = TestBed.inject(ComponentDefaultsService);
+    fixture = TestBed.createComponent(SaDatepicker);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+  });
+
+  it('is `over`, as always, while no default is set', () => {
+    expect(component.resolvedVariant()).toBe('over');
+  });
+
+  it('takes the variant of the default, and the one the datepicker says wins', () => {
+    defaults.set({ datepicker: { variant: 'in' } });
+    expect(component.resolvedVariant()).toBe('in');
+    fixture.componentRef.setInput('variant', 'on');
+    fixture.detectChanges();
+    expect(component.resolvedVariant()).toBe('on');
+  });
+});
+
+describe('SaDatepicker: the label and the placeholder', () => {
+  const render = async (variant: 'on' | 'in' | 'over', label: string | undefined = 'Entrega') => {
+    await TestBed.configureTestingModule({ imports: [SaDatepicker] }).compileComponents();
+    const fixture = TestBed.createComponent(SaDatepicker);
+    fixture.componentRef.setInput('label', label);
+    fixture.componentRef.setInput('placeholder', 'Elige un día');
+    fixture.componentRef.setInput('variant', variant);
+    await fixture.whenStable();
+    return { fixture, text: () => (fixture.nativeElement as HTMLElement).querySelector('button.sa-datepicker-input')?.textContent?.trim() ?? '' };
+  };
+
+  for (const variant of ['on', 'in'] as const) {
+    it(`never paints the placeholder under the label in \`${variant}\`: it shows once the label has moved up`, async () => {
+      const { fixture, text } = await render(variant);
+      expect(text()).toBe('');
+      fixture.componentInstance.onFocusInput();
+      await fixture.whenStable();
+      expect(text()).toBe('Elige un día');
+    });
+  }
+
+  it('always shows the placeholder in `over`, whose label is outside of the field', async () => {
+    expect((await render('over')).text()).toBe('Elige un día');
+  });
+
+  it('always shows the placeholder without a label', async () => {
+    expect((await render('on', '')).text()).toBe('Elige un día');
   });
 });

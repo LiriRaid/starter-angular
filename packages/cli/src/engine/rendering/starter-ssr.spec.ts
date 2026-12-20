@@ -85,6 +85,19 @@ describe('Starter Angular SSR profile', () => {
       );
     });
 
+    it('leaves the home of the storefront to the storefront', async () => {
+      await starterSsrProfile.apply({
+        targetDir: project,
+        name: 'demo',
+        prefix: 'acme',
+        architecture: 'screaming',
+        ssrPurpose: 'ecommerce',
+      });
+      expect(await read('src/app/features/home/home.html')).not.toContain('@defer');
+      await expect(read('src/app/features/home/home-details/home-details.ts')).rejects.toThrow();
+      expect(starterSsrProfile.requiredFilesFor('screaming', 'ecommerce')).toEqual([]);
+    });
+
     it('declares files that exist once it has been applied', async () => {
       await apply('screaming');
       for (const file of starterSsrProfile.requiredFilesFor('screaming')) {

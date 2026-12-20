@@ -16,7 +16,7 @@ const APP_ROUTES = 'src/app/app.routes.ts';
 const STYLES = 'src/styles.css';
 const TREE = 'src/app/features/app-shell/navigation/navigation.data.ts';
 
-/** The components the shell draws with (ADR-0008); what they import comes with them. */
+/** The components the shell and its design-preferences page draw with (ADR-0008); their imports come with them. */
 export const SHELL_COMPONENTS: readonly string[] = [
   'icon',
   'button',
@@ -28,7 +28,9 @@ export const SHELL_COMPONENTS: readonly string[] = [
   'toggle',
   'avatar',
   'theme-color-picker',
+  'divider',
   'toast',
+  'modal',
 ];
 
 /** The example pages that give the navigation something to show: `home` already exists. */

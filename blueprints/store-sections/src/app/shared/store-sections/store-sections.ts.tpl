@@ -1,0 +1,142 @@
+import { ChangeDetectionStrategy, Component, DestroyRef, ViewEncapsulation, afterNextRender, computed, inject, input, output, signal } from '@angular/core';
+import { Router } from '@angular/router';
+
+import { sectionSizeVariables, type ImageFocus, type StoreSection } from '@core/store-design/store-design';
+import { FACTORY_STORE_LOOK, sectionVariables, storeVariables, type StoreLook, type StoreMode } from '@core/store-design/store-theme';
+import { StoreCarouselSection } from './store-carousel-section';
+import { StoreCatalogSection } from './store-catalog-section';
+import { StoreCollectionListSection } from './store-collection-list-section';
+import { StoreFeaturedProductSection } from './store-featured-product-section';
+import { StoreFourImagesSection } from './store-four-images-section';
+import { StoreGallerySection } from './store-gallery-section';
+import { StoreHeaderSection } from './store-header-section';
+import { StoreImageBannerSection } from './store-image-banner-section';
+import { StoreImageWithTextSection } from './store-image-with-text-section';
+import { StoreMulticolumnSection } from './store-multicolumn-section';
+import { StoreNewsletterSection } from './store-newsletter-section';
+import { StoreProductCarouselSection } from './store-product-carousel-section';
+import { StoreSplitBannerSection } from './store-split-banner-section';
+import { StoreTextSection } from './store-text-section';
+import { StoreTimelineSection } from './store-timeline-section';
+import { StoreTwoImagesSection } from './store-two-images-section';
+
+const INTERACTION_EVENTS = ['pointerdown', 'pointerover', 'wheel', 'touchstart', 'keydown', 'scroll'] as const;
+
+/** Una sección visible con los colores y los tamaños con que se pinta. */
+interface PaintedSection {
+  readonly section: StoreSection;
+  readonly filled: boolean;
+  readonly variables: Record<string, string>;
+  /** La primera sección tras el header: se hidrata de una vez, sin esperar a que se vea. */
+  readonly eager: boolean;
+}
+
+/**
+ * La portada de la tienda: las secciones visibles en orden, cada una con sus colores. La dibujan la tienda y la vista
+ * previa del backoffice, así lo que se ve al editar es lo que muestra la tienda.
+ *
+ * El header se dibuja con la página. Cada otro tipo va en su propio `@defer`, así su código es un archivo aparte: en la
+ * tienda llega en el HTML del servidor y se hidrata al entrar en pantalla (la primera sección, de una vez), y el
+ * navegador lo pide antes, cuando el visitante interactúa por primera vez. Dibujado en el navegador, cada uno se pide en
+ * cuanto el navegador queda libre, y en la vista previa, al momento. Un tipo que este código no conoce no se dibuja.
+ *
+ * Cada sección es un contenedor (`store-section`): su aspecto de móvil depende de su propio ancho, no del de la ventana.
+ */
+@Component({
+  selector: '__PREFIX__-store-sections',
+  imports: [
+    StoreCarouselSection,
+    StoreCatalogSection,
+    StoreCollectionListSection,
+    StoreFeaturedProductSection,
+    StoreFourImagesSection,
+    StoreGallerySection,
+    StoreHeaderSection,
+    StoreImageBannerSection,
+    StoreImageWithTextSection,
+    StoreMulticolumnSection,
+    StoreNewsletterSection,
+    StoreProductCarouselSection,
+    StoreSplitBannerSection,
+    StoreTextSection,
+    StoreTimelineSection,
+    StoreTwoImagesSection,
+  ],
+  templateUrl: './store-sections.html',
+  styleUrl: './store-sections.css',
+  // Las clases `store-*` son de todas las secciones: se cargan una vez con la portada y no salen de ella.
+  encapsulation: ViewEncapsulation.None,
+  host: { class: 'store-sections', '(click)': 'onClick($event)' },
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class StoreSections {
+  readonly sections = input.required<readonly StoreSection[]>();
+  /** Los colores con que se pinta; sin ellos, los de fábrica en claro. */
+  readonly look = input<StoreLook>(FACTORY_STORE_LOOK);
+  /** En una vista previa los enlaces no llevan a ningún lado; en la tienda, uno propio (`/ruta`) cambia de página sin recargarla. */
+  readonly preview = input(false);
+  readonly previewDevice = input<'desktop' | 'mobile'>('desktop');
+  readonly imageFramingChange = output<{ readonly sectionId: string; readonly image: string; readonly device: 'desktop' | 'mobile'; readonly focus: ImageFocus }>();
+
+  /** Se pulsó el botón del header que cambia entre claro y oscuro. */
+  readonly modeChange = output<StoreMode>();
+  /** Un visitante envió su correo desde el boletín; la app decide cómo suscribirlo. */
+  readonly newsletterSubscribe = output<string>();
+  /** La aplicación decide cómo agregar el producto de la sección al carrito. */
+  readonly addToCart = output<StoreSection>();
+
+  protected readonly pageStyle = computed(() => storeVariables(this.look()));
+  protected readonly painted = computed<PaintedSection[]>(() => {
+    const visible = this.sections().filter((section) => section.visible);
+    const first = visible.find((section) => section.type !== 'header');
+    return visible.map((section) => {
+      const { filled, variables } = sectionVariables(this.look(), section);
+      return { section, eager: section === first, filled, variables: { ...variables, ...sectionSizeVariables(section) } };
+    });
+  });
+
+  /** El visitante ya hizo algo: desde entonces se piden por adelantado las secciones que faltan. */
+  protected readonly interacted = signal(false);
+
+  private readonly router = inject(Router, { optional: true });
+
+  constructor() {
+    const destroyRef = inject(DestroyRef);
+    afterNextRender(() => {
+      const stopListening = (): void => {
+        for (const name of INTERACTION_EVENTS) window.removeEventListener(name, onFirstInteraction);
+      };
+      const onFirstInteraction = (): void => {
+        this.interacted.set(true);
+        stopListening();
+      };
+      for (const name of INTERACTION_EVENTS) window.addEventListener(name, onFirstInteraction, { once: true, passive: true });
+      destroyRef.onDestroy(stopListening);
+    });
+  }
+
+  protected onClick(event: MouseEvent): void {
+    const link = event.target instanceof Element ? event.target.closest('a') : null;
+    if (!link) return;
+    if (this.preview()) {
+      event.preventDefault();
+      return;
+    }
+    // Un clic que abre otra pestaña, o un enlace a otro sitio, se deja al navegador.
+    const href = link.getAttribute('href') ?? '';
+    const own = href.startsWith('/') && !href.startsWith('//') && !link.target && !link.hasAttribute('download');
+    if (!own || !this.router || event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    const scrollHome = (): void => {
+      const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+      window.scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' });
+    };
+    if (href === '/' && (this.router.url.split(/[?#]/, 1)[0] || '/') === '/') {
+      scrollHome();
+      return;
+    }
+    void this.router.navigateByUrl(href).then((navigated) => {
+      if (navigated && href === '/') scrollHome();
+    });
+  }
+}

@@ -1,0 +1,6 @@
+/* La portada ocupa al menos el alto de la ventana, con el fondo de la tienda hasta abajo. */
+.home {
+  display: flex;
+  min-height: 100dvh;
+  flex-direction: column;
+}

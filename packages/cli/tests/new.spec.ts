@@ -536,7 +536,7 @@ describe('sa new (non-interactive)', () => {
     await run(['new', 'my-app', '--defaults', '--dry-run'], fake.io, {
       run: createFakeRunner().run,
     });
-    expect(fake.out()).toMatch(/^ {2}Components +Essential component collection$/m);
+    expect(fake.out()).toMatch(/^ {2}Components +Backoffice components$/m);
     expect(fake.out()).toMatch(/^ {2}Icons +Lucide Icons$/m);
   });
 
@@ -784,14 +784,15 @@ export const appConfig: ApplicationConfig = {
     });
     expect(code, fake.err()).toBe(0);
     expect(fake.out()).toMatch(/^ {2}Layout +Floating \(wide\)$/m);
-    expect(fake.out()).toMatch(/^ {2}UI System +None$/m);
+    expect(fake.out()).toMatch(/^ {2}UI System +Starter Angular UI System$/m);
     const config = JSON.parse(
       await readFile(join(cwd, 'my-app', 'starter-angular.config.json'), 'utf8'),
     );
     expect(config.options).toMatchObject({
       ssrPurpose: 'none',
       layout: 'floating-wide',
-      uiSystem: 'none',
+      components: 'backoffice',
+      uiSystem: 'starter',
     });
   });
 
@@ -863,7 +864,9 @@ export const appConfig: ApplicationConfig = {
       { run: createFakeRunner().run },
     );
     expect(code).toBe(2);
-    expect(fake.err()).toContain('uiSystem: "starter" requires the components: recommended, all');
+    expect(fake.err()).toContain(
+      'uiSystem: "starter" requires the components: recommended, backoffice, all',
+    );
   });
 
   it('generates only the components of --components with their ids, plus what they import', async () => {
@@ -914,11 +917,11 @@ export const appConfig: ApplicationConfig = {
 
     const unknown = createFakeIo({ cwd });
     expect(
-      await run(['new', 'b-app', '--defaults', '--components', 'button,carousel'], unknown.io, {
+      await run(['new', 'b-app', '--defaults', '--components', 'button,hologram'], unknown.io, {
         run: createFakeRunner().run,
       }),
     ).toBe(2);
-    expect(unknown.err()).toContain('"carousel"');
+    expect(unknown.err()).toContain('"hologram"');
   });
 
   it('refuses a layout mode that is under construction before doing anything', async () => {

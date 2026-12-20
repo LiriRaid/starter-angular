@@ -39,24 +39,28 @@ function adaptAppConfig(source: string): string {
   );
 }
 
+/** The example section goes on the home page of the Screaming Architecture; the storefront has a home of its own. */
+const hasExample = (architecture: string, ssrPurpose: string | undefined): boolean =>
+  architecture === 'screaming' && ssrPurpose !== 'ecommerce';
+
 /**
  * Starter Angular SSR: the default Angular SSR plus incremental hydration, event replay and view
  * transitions, with a section of the home page that hydrates when it scrolls into view.
  */
 export const starterSsrProfile: RenderingProfile = {
-  requiredFilesFor: (architecture) =>
-    architecture === 'screaming'
+  requiredFilesFor: (architecture, ssrPurpose) =>
+    hasExample(architecture, ssrPurpose)
       ? [
           'src/app/features/home/home-details/home-details.ts',
           'src/app/features/home/home-details/home-details.html',
         ]
       : [],
 
-  async apply({ targetDir, prefix, architecture }) {
+  async apply({ targetDir, prefix, architecture, ssrPurpose }) {
     // Plan every edit first: a file that does not have the expected shape stops the stage before
     // anything is written.
     const edits = [await planEdit(targetDir, APP_CONFIG, adaptAppConfig)];
-    const onHomePage = architecture === 'screaming';
+    const onHomePage = hasExample(architecture, ssrPurpose);
     if (onHomePage) {
       edits.push(
         await planEdit(targetDir, HOME_TS, (text) =>
@@ -75,9 +79,9 @@ export const starterSsrProfile: RenderingProfile = {
     await writeEdits(edits);
   },
 
-  async plan(files, architecture) {
+  async plan(files, architecture, ssrPurpose) {
     await files.edit(APP_CONFIG);
-    if (architecture !== 'screaming') return;
+    if (!hasExample(architecture, ssrPurpose)) return;
     await files.edit(HOME_TS);
     await files.edit(HOME_HTML);
     await files.blueprint(join(BLUEPRINTS_ROOT, 'rendering', 'starter-ssr'));

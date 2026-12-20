@@ -1,6 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { DOCUMENT } from '@angular/common';
 import { describe, expect, it, vi, beforeEach, afterEach } from 'vitest';
+import { contrastRatio, sanitizePalette } from './theme-palette';
 import { ThemeService } from './theme.service';
 
 describe('ThemeService', () => {
@@ -60,6 +61,49 @@ describe('ThemeService', () => {
     document.documentElement.classList.add('dark');
     service.setMode('light');
     expect(document.documentElement.classList.contains('dark')).toBe(false);
+  });
+
+  describe('the palette', () => {
+    const gold = { key: 'dorado', label: 'Dorado', hex: '#d4b072' };
+    const property = (name: string): string => document.documentElement.style.getPropertyValue(name);
+
+    it('offers the colours that are on and applies an added one, with a text that is read on it', () => {
+      service.setPalette(sanitizePalette({ primary: { disabled: ['angular'], custom: [gold] } }));
+      expect(service.primaryColors().map((color) => color.key)).not.toContain('angular');
+      service.applyColor('dorado');
+      expect(property('--sa-primary-color')).toBe('#d4b072');
+      service.setMode('light');
+      expect(property('--sa-primary-contrast-color')).toBe('#171717');
+      service.applyColor('blue');
+      expect(property('--sa-primary-contrast-color')).toBe('#ffffff');
+    });
+
+    it('paints a dark added colour so it is seen in dark, and as it is in light', () => {
+      service.setPalette(sanitizePalette({ primary: { custom: [{ key: 'negro', label: 'Negro', hex: '#141414' }] } }));
+      service.applyColor('negro');
+      service.setMode('dark');
+      expect(contrastRatio(property('--sa-primary-color'), '#171717')).toBeGreaterThanOrEqual(3);
+      expect(property('--sa-primary-500')).toBe(property('--sa-primary-color'));
+      service.setMode('light');
+      expect(property('--sa-primary-color')).toBe('#141414');
+    });
+
+    it('leaves the chosen colour when it is turned off, and gives it back when it is on again', () => {
+      service.applyColor('blue');
+      service.setPalette(sanitizePalette({ primary: { disabled: ['blue'] } }));
+      expect(service.primaryColorKey()).toBe('black');
+      expect(localStorage.getItem('__PROJECT_NAME__:primary-color')).toBe('blue');
+      service.setPalette(sanitizePalette(undefined));
+      expect(service.primaryColorKey()).toBe('blue');
+    });
+
+    it('finds an added colour the user had chosen once the palette of the platform arrives', () => {
+      localStorage.setItem('__PROJECT_NAME__:primary-color', 'dorado');
+      service.initialize();
+      expect(service.primaryColorKey()).toBe('black');
+      service.setPalette(sanitizePalette({ primary: { custom: [gold] } }));
+      expect(service.primaryColorKey()).toBe('dorado');
+    });
   });
 
   it('initialize reads stored mode from localStorage', () => {

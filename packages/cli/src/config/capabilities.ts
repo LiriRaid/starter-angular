@@ -5,6 +5,7 @@ export type CapabilityCategory =
   | 'rendering'
   | 'ssrPurpose'
   | 'appShell'
+  | 'backofficeKind'
   | 'layout'
   | 'presence'
   | 'components'
@@ -68,6 +69,8 @@ const STARTER_DOCS = 'https://github.com/LiriRaid/starter-angular/blob/main/docs
 const STARTER_PRESENCE_DOCS = `${STARTER_DOCS}/0009-presence-documentation-and-welcome-home.md`;
 const STARTER_COMPONENTS_DOCS = `${STARTER_DOCS}/0011-components-picker-and-design-preferences-tabs.md`;
 const STARTER_ROUTED_DOCS = `${STARTER_DOCS}/0010-routed-wizard-layout-modes-and-design-preferences.md`;
+const STARTER_ECOMMERCE_DOCS = `${STARTER_DOCS}/0030-backoffice-for-ecommerce-and-component-defaults.md`;
+const STARTER_STOREFRONT_DOCS = `${STARTER_DOCS}/0032-the-storefront-follows-the-portfolio.md`;
 
 /**
  * The categories whose options that cannot be generated yet are still listed by the wizard, disabled
@@ -236,10 +239,10 @@ export const CAPABILITIES: Registry = {
       id: 'ecommerce',
       label: 'Ecommerce',
       description:
-        'A storefront with catalog, product pages and cart, rendered on the server. Under construction.',
-      docs: STARTER_ROUTED_DOCS,
-      available: false,
-      requires: { rendering: ['starter-ssr'] },
+        'The storefront: its home draws the sections a Backoffice for Ecommerce designs, with the same pieces its preview uses, prerendered with incremental hydration as in the maintainer portfolio. It starts with a sample design; the API, the catalog and the deployment are added in the project. Brings every component, with no application shell.',
+      docs: STARTER_STOREFRONT_DOCS,
+      available: true,
+      requires: { rendering: ['starter-ssr'], components: ['all'] },
     },
     {
       id: 'backoffice',
@@ -276,6 +279,36 @@ export const CAPABILITIES: Registry = {
         tailwind: true,
         icons: ['lucide'],
       },
+    },
+  ],
+  backofficeKind: [
+    {
+      id: 'none',
+      label: 'None',
+      description: 'No application shell, so there is no backoffice.',
+      docs: STARTER_ECOMMERCE_DOCS,
+      available: true,
+      requires: { appShell: ['none'] },
+    },
+    {
+      id: 'backoffice',
+      label: 'Backoffice',
+      description:
+        'An administration application: the design preferences page has its Apariencia tab for the layout of the backoffice. Brings the UI System and every component but the ones of a store (timeline and site-header).',
+      docs: STARTER_ECOMMERCE_DOCS,
+      available: true,
+      recommended: true,
+      default: true,
+      requires: { appShell: ['starter'] },
+    },
+    {
+      id: 'ecommerce',
+      label: 'Backoffice for Ecommerce',
+      description:
+        'The same backoffice, plus the tab Apariencia para Ecommerce: the sections of the home of the store, added from a catalog of types, ordered by dragging and shown in a live preview. Brings every component and the UI System.',
+      docs: STARTER_ECOMMERCE_DOCS,
+      available: true,
+      requires: { appShell: ['starter'], components: ['all'] },
     },
   ],
   layout: [
@@ -383,10 +416,20 @@ export const CAPABILITIES: Registry = {
       offeredWith: { architecture: ['screaming'] },
     },
     {
+      id: 'backoffice',
+      label: 'Backoffice components',
+      description:
+        'The 28 sa- components a backoffice brings: all of them but timeline and site-header, which are sections of a store. With the design base. Needs Tailwind CSS.',
+      docs: STARTER_ECOMMERCE_DOCS,
+      available: true,
+      requires: { tailwind: true, icons: ['lucide'] },
+      offeredWith: { architecture: ['screaming'], appShell: ['starter'] },
+    },
+    {
       id: 'all',
       label: 'All available components',
       description:
-        'All 26 sa- components: the 16 of the essential collection plus ten more (table, search, datepicker, section-nav, selectable-item, reorder-list, preview, media-preview, theme-color-picker and weekly-schedule), with the design base. Needs Tailwind CSS.',
+        'All 30 sa- components: the 16 of the essential collection plus fourteen more (table, search, datepicker, section-nav, selectable-item, reorder-list, preview, image-upload, media-preview, theme-color-picker, weekly-schedule, carousel, timeline and site-header), with the design base. Needs Tailwind CSS.',
       docs: `${STARTER_DOCS}/0007-omni-structure-design-and-components.md`,
       available: true,
       requires: { tailwind: true, icons: ['lucide'] },
@@ -422,7 +465,7 @@ export const CAPABILITIES: Registry = {
       requires: {
         architecture: ['screaming'],
         appShell: ['starter'],
-        components: ['recommended', 'all', 'custom'],
+        components: ['recommended', 'backoffice', 'all', 'custom'],
         tailwind: true,
       },
     },

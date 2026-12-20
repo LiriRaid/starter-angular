@@ -1,0 +1,114 @@
+/* Las tarjetas que se reordenan arrastrándolas por su asa: las secciones de la portada y los elementos de una lista.
+   Las comparten la pestaña y el editor de elementos. */
+.store-section-card {
+  transition: border-color 0.2s ease;
+}
+
+.store-section-card:hover {
+  border-color: color-mix(in srgb, var(--app-text-primary) 25%, var(--app-border-color));
+}
+
+.store-section-card.is-hidden {
+  background: var(--app-panel-muted-bg);
+}
+
+/* El asa: arriba a la izquierda, casi pegada al borde. */
+.store-section-grip {
+  position: absolute;
+  top: 1.375rem;
+  left: 0.1875rem;
+  z-index: 10;
+  display: flex;
+  cursor: grab;
+  align-items: center;
+  justify-content: center;
+  color: var(--app-text-subtle);
+}
+
+.store-section-grip:hover {
+  color: var(--app-text-color);
+}
+
+/* Las acciones se ven siempre en la tarjeta abierta; en la cerrada, al pasar el puntero o al llegar con el teclado. Un clic
+   deja el foco dentro sin `:focus-visible`, así que no las retiene. */
+.store-section-actions {
+  opacity: 0;
+  transition: opacity 0.15s ease;
+}
+
+.store-section-card:is(:hover, :has(:focus-visible), :has(> .sa-collapse-grid:not(.is-collapsed)))
+  .store-section-actions {
+  opacity: 1;
+}
+
+/* En una pantalla estrecha, mientras no se ven no guardan su sitio: el nombre de la tarjeta lo necesita. */
+@media (max-width: 39.99rem) {
+  .store-section-card:not(
+      :hover,
+      :has(:focus-visible),
+      :has(> .sa-collapse-grid:not(.is-collapsed))
+    )
+    .store-section-actions {
+    display: none;
+  }
+}
+
+.store-section-action {
+  display: inline-flex;
+  width: 1.75rem;
+  height: 1.75rem;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--app-border-color);
+  border-radius: 999px;
+  color: var(--app-text-muted);
+  background: var(--app-panel-bg);
+  cursor: pointer;
+}
+
+.store-section-action:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+.store-section-action:not(:disabled):hover {
+  color: var(--app-text-color);
+  background: var(--app-action-hover-bg);
+}
+
+.store-section-action--danger:hover {
+  color: var(--app-error-color);
+}
+
+/* La tarjeta que se arrastra se queda en su lugar, atenuada y con el contorno punteado; el fantasma lo pinta el navegador. */
+.store-section-slot.is-dragging {
+  opacity: 0.4;
+}
+
+.store-section-slot.is-dragging > .store-section-card {
+  outline: 2px dashed var(--app-text-primary);
+  outline-offset: -2px;
+}
+
+/* La línea de dónde cae: las tarjetas van una debajo de la otra, así que es horizontal (arriba o abajo de la sobrevolada). */
+.store-section-drop-line {
+  position: absolute;
+  top: -9px;
+  right: 8px;
+  left: 8px;
+  height: 3px;
+  border-radius: 3px;
+  background: var(--app-text-primary);
+  pointer-events: none;
+}
+
+.store-section-drop-line--after {
+  top: auto;
+  bottom: -9px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .store-section-card {
+    transition: none;
+  }
+}

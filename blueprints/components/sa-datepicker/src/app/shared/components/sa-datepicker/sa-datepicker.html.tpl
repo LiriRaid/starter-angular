@@ -1,10 +1,10 @@
 <div
   class="flex w-full flex-col gap-1"
   [class]="{
-    'sa-datepicker-on': variant() === 'on',
-    'sa-datepicker-in': variant() === 'in',
-    'sa-datepicker-over': variant() === 'over',
-    'sa-datepicker-over-float': variant() === 'over' && !!label(),
+    'sa-datepicker-on': resolvedVariant() === 'on',
+    'sa-datepicker-in': resolvedVariant() === 'in',
+    'sa-datepicker-over': resolvedVariant() === 'over',
+    'sa-datepicker-over-float': resolvedVariant() === 'over' && !!label(),
   }"
 >
   <ng-template #fieldContent>
@@ -50,7 +50,7 @@
         (focus)="onFocusInput()"
         (blur)="onBlurInput()"
       >
-        <span class="truncate" [class]="{ 'text-(--app-placeholder-color)': !inputValue() }">{{ inputValue() || placeholder() }}</span>
+        <span class="truncate" [class]="{ 'text-(--app-placeholder-color)': !inputValue() }">{{ buttonText() }}</span>
 
         <span class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-3 transition-colors duration-150" [class]="isDisabled() ? 'text-(--app-control-disabled-text)' : 'text-(--app-action-icon-color) group-hover:text-(--app-text-primary)'">
           <sa-icon name="Calendar" size="18" />
@@ -60,7 +60,7 @@
   </ng-template>
 
   <div class="relative w-full">
-    @if (label() && variant() === 'on') {
+    @if (label() && resolvedVariant() === 'on') {
       <fieldset #triggerRef class="relative w-full rounded-lg border-0 text-caption-1-medium transition-all duration-180" style="padding: 0; margin: 0; min-inline-size: 0" [class]="fieldsetClasses()" [style.box-shadow]="fieldsetBoxShadow()">
         <legend class="h-0 invisible overflow-hidden whitespace-nowrap block leading-none" style="padding: 0" [style.margin-left]="legendOffset()" [style.max-width]="legendMaxWidth()" [style.transition]="legendTransition()">
           <span class="px-2 text-caption-2-bold">{{ label() }}</span>

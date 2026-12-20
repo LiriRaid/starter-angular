@@ -6,6 +6,6 @@
     }
   </div>
   @if (selected()) {
-    <sa-icon name="Check" size="18" [color]="accentColor()" />
+    <sa-icon name="CheckCircle" size="18" [color]="accentColor()" />
   }
 </button>

@@ -1,5 +1,6 @@
 import { NgClass, NgTemplateOutlet } from '@angular/common';
 import { ChangeDetectionStrategy, Component, booleanAttribute, computed, input, output } from '@angular/core';
+import { injectComponentDefaults } from '@core/component-defaults/component-defaults';
 
 import { SaIcon } from '../sa-icon/sa-icon';
 import { SaRipple } from './sa-ripple';
@@ -47,10 +48,12 @@ export class SaButton {
   readonly trailingIconSize = input<string | number>('18');
   readonly trailingIconExtraClass = input<string>('');
 
-  readonly size = input<ButtonSize>('medium');
+  /** Sin valor, el del default de la aplicación (ADR-0030) y, sin default, `medium`: lo que se aplica es `resolvedSize`. */
+  readonly size = input<ButtonSize | undefined>(undefined);
   /** Radio del borde: `default` (el de siempre), `lg` (1rem) o `full` (píldora). */
   readonly rounded = input<ButtonRounded>('default');
 
+  /** Sin valor, el del default de la aplicación; lo que se aplica es `resolvedSeverity`. */
   readonly severity = input<ButtonSeverity | undefined>(undefined);
   readonly outlined = input(false, { transform: booleanAttribute });
   readonly raised = input(false, { transform: booleanAttribute });
@@ -65,6 +68,7 @@ export class SaButton {
    *  feature necesita repetir esa regla a mano (ver button-styles.css). El FONDO que distingue
    *  cuál opción es cuál (ej. tinte primary vs ámbar) sigue siendo cosa del consumidor. */
   readonly selected = input(false, { transform: booleanAttribute });
+  /** Sin valor (y sin `outlined` ni `text`), el del default de la aplicación; lo que se aplica es `resolvedVariant`. */
   readonly variant = input<ButtonVariant>(undefined);
   readonly type = input<ButtonType>('button');
 
@@ -72,6 +76,8 @@ export class SaButton {
   readonly target = input<string | null | undefined>(null);
   readonly rel = input<string | null | undefined>(null);
   readonly ariaLabel = input<string | null>(null);
+  readonly ariaKeyShortcuts = input<string | null>(null);
+  readonly ariaCurrent = input<string | null>(null);
   readonly ariaControls = input<string | null>(null);
   readonly ariaExpanded = input<boolean | string | null>(null);
   /** Para botones de alternar (negrita, "Responder"/"Nota interna"): anuncia el estado a lectores de pantalla. `null` no emite el atributo. */
@@ -84,6 +90,14 @@ export class SaButton {
   readonly iconColor = input<string | undefined>(undefined);
 
   readonly onClick = output<MouseEvent>();
+
+  private readonly defaults = injectComponentDefaults<{ size: ButtonSize; severity: ButtonSeverity; variant: Exclude<ButtonVariant, undefined> }>('button');
+
+  /** Lo que dice el botón gana al default de la aplicación; sin ninguno de los dos, lo de siempre. */
+  readonly resolvedSize = computed<ButtonSize>(() => this.size() ?? this.defaults().size ?? 'medium');
+  readonly resolvedSeverity = computed(() => this.severity() ?? this.defaults().severity);
+  /** El modo del default solo cuenta si el botón no fijó el suyo, ni con `variant` ni con `outlined` o `text`. */
+  readonly resolvedVariant = computed<ButtonVariant>(() => this.variant() ?? (this.outlined() || this.text() ? undefined : this.defaults().variant));
 
   private readonly classParts = computed<ButtonClassParts>(() => {
     const tokens = this.toClassList(this.styleClass());
@@ -106,12 +120,12 @@ export class SaButton {
 
   /** Clases base del botón (sa-btn, sa-btn-outlined, sa-btn-{severity}, etc.), separadas
    *  del resto para poder combinarlas con las de tamaño/forma en buttonClass. */
-  private readonly baseClasses = computed(() => this.joinClasses('sa-btn', this.severity() ? `sa-btn-${this.severity()}` : '', this.isOutlined() ? 'sa-btn-outlined' : '', this.isTextVariant() ? 'sa-btn-text' : '', this.isDashed() ? 'sa-btn-dashed' : '', this.raised() ? 'sa-btn-raised' : '', this.selected() ? 'sa-btn-selected' : ''));
+  private readonly baseClasses = computed(() => this.joinClasses('sa-btn', this.resolvedSeverity() ? `sa-btn-${this.resolvedSeverity()}` : '', this.isOutlined() ? 'sa-btn-outlined' : '', this.isTextVariant() ? 'sa-btn-text' : '', this.isDashed() ? 'sa-btn-dashed' : '', this.raised() ? 'sa-btn-raised' : '', this.selected() ? 'sa-btn-selected' : ''));
 
   /** sa-btn-{size} fija un height pensado para una sola línea (icono+label en fila) — no
    *  aplica cuando el ícono va apilado arriba/abajo, porque ahí el alto lo debe dar el
    *  contenido (2 líneas), no un valor fijo pensado para la variante horizontal. */
-  readonly buttonClass = computed(() => this.joinClasses(this.baseClasses(), this.classParts().button, this.isStackedIcon() ? '' : `sa-btn-${this.size()}`, this.isIconOnly() ? 'sa-btn-icon' : '', this.isStackedIcon() ? 'sa-btn-icon-stacked' : '', this.rounded() !== 'default' ? `sa-btn-r-${this.rounded()}` : ''));
+  readonly buttonClass = computed(() => this.joinClasses(this.baseClasses(), this.classParts().button, this.isStackedIcon() ? '' : `sa-btn-${this.resolvedSize()}`, this.isIconOnly() ? 'sa-btn-icon' : '', this.isStackedIcon() ? 'sa-btn-icon-stacked' : '', this.rounded() !== 'default' ? `sa-btn-r-${this.rounded()}` : ''));
 
   readonly hostClass = computed(() => {
     const widthTokens = this.toClassList(this.styleClass()).filter((token) => this.isWidthClass(token));
@@ -128,9 +142,9 @@ export class SaButton {
   readonly computedBadgeClass = computed(() => this.joinClasses('sa-button__badge', this.badgeClass()));
 
   readonly hasIcon = computed(() => Boolean(this.icon()));
-  readonly isOutlined = computed(() => this.outlined() || this.variant() === 'outlined');
-  readonly isTextVariant = computed(() => this.text() || this.variant() === 'text');
-  readonly isDashed = computed(() => this.variant() === 'dashed');
+  readonly isOutlined = computed(() => this.outlined() || this.resolvedVariant() === 'outlined');
+  readonly isTextVariant = computed(() => this.text() || this.resolvedVariant() === 'text');
+  readonly isDashed = computed(() => this.resolvedVariant() === 'dashed');
 
   readonly isDisabled = computed(() => this.disabled() || this.loading());
 

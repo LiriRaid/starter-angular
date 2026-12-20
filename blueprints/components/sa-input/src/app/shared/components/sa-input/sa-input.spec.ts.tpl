@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentDefaultsService } from '@core/component-defaults/component-defaults';
 import { SaInput } from './sa-input';
 
 describe('SaInput', () => {
@@ -259,5 +260,51 @@ describe('SaInput', () => {
       expect(label().classList.contains('rounded-md')).toBe(true);
       expect(label().classList.contains('rounded-bl-none')).toBe(false);
     });
+  });
+});
+
+describe('SaInput default of the application', () => {
+  let fixture: ComponentFixture<SaInput>;
+  let component: SaInput;
+  let defaults: ComponentDefaultsService;
+  const wrapper = (): HTMLElement => fixture.nativeElement.querySelector('.sa-input-wrapper');
+
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({ imports: [SaInput] }).compileComponents();
+    defaults = TestBed.inject(ComponentDefaultsService);
+    fixture = TestBed.createComponent(SaInput);
+    component = fixture.componentInstance;
+  });
+
+  it('is `on`, as always, while no default is set', () => {
+    fixture.detectChanges();
+    expect(component.resolvedVariant()).toBe('on');
+    expect(wrapper().classList.contains('sa-input-on')).toBe(true);
+  });
+
+  it('takes the variant of the default when the input does not say one', () => {
+    defaults.set({ input: { variant: 'in' } });
+    fixture.detectChanges();
+    expect(component.resolvedVariant()).toBe('in');
+    expect(wrapper().classList.contains('sa-input-in')).toBe(true);
+    expect(wrapper().classList.contains('sa-input-on')).toBe(false);
+  });
+
+  it('keeps the variant the input says over the default', () => {
+    defaults.set({ input: { variant: 'in' } });
+    fixture.componentRef.setInput('variant', 'over');
+    fixture.detectChanges();
+    expect(component.resolvedVariant()).toBe('over');
+    expect(wrapper().classList.contains('sa-input-over')).toBe(true);
+  });
+
+  it('follows a change of the default while it is shown', () => {
+    fixture.detectChanges();
+    defaults.set({ input: { variant: 'over' } });
+    fixture.detectChanges();
+    expect(wrapper().classList.contains('sa-input-over')).toBe(true);
+    defaults.set({});
+    fixture.detectChanges();
+    expect(wrapper().classList.contains('sa-input-on')).toBe(true);
   });
 });

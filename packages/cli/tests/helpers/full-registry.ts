@@ -15,7 +15,6 @@ const PLANNED = new Set([
   'tabler',
   'bootstrap-icons',
   'landing',
-  'ecommerce',
   'wide-joined',
   'compact-joined',
   'floating-compact',
@@ -27,6 +26,9 @@ const PLANNED = new Set([
 export const FULL: Registry = Object.fromEntries(
   Object.entries(CAPABILITIES).map(([category, options]) => [
     category,
-    options.map((option: CapabilityOption) => ({ ...option, available: !PLANNED.has(option.id) })),
+    options.map((option: CapabilityOption) => ({
+      ...option,
+      available: !PLANNED.has(option.id),
+    })),
   ]),
 ) as unknown as Registry;

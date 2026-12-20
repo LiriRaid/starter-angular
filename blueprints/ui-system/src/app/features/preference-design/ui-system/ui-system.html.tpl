@@ -2,7 +2,7 @@
   <header class="flex flex-wrap items-end justify-between gap-3">
     <div>
       <h3 class="text-body-2-bold text-(--app-text-color)">UI System</h3>
-      <p class="text-caption-2-regular text-(--app-text-subtle)">Los componentes instalados con todas sus variantes, su código y los tokens que los cambian. Pulsa el nombre de una variante para ver su código; mueve los tokens arriba y mira cómo responden.</p>
+      <p class="text-caption-2-regular text-(--app-text-subtle)">Los componentes instalados con todas sus variantes, su código y los tokens que los cambian. Pulsa el nombre de una variante para ver su código; mueve los tokens arriba y mira cómo responden. En «Por defecto» eliges cómo se comporta cada componente en toda la aplicación.</p>
     </div>
     <input type="search" class="w-56 rounded-lg border border-(--app-border-color) bg-(--app-panel-bg) px-3 py-1.5 text-caption-1-medium text-(--app-text-color)" placeholder="Buscar componente" aria-label="Buscar componente" [value]="query()" (input)="query.set($any($event.target).value)" />
   </header>
@@ -28,34 +28,35 @@
         }
       </p>
 
-      <div class="sa-collapse-grid" data-preview [class.is-collapsed]="!isShown(entry.id)" [attr.inert]="isShown(entry.id) ? null : ''">
+      <div class="sa-collapse-grid grid-cols-[minmax(0,1fr)]" data-preview [class.is-collapsed]="!isShown(entry.id)" [attr.inert]="isShown(entry.id) ? null : ''">
         <div class="flex flex-col gap-3">
-          <div class="flex flex-col gap-4 rounded-lg border border-dashed border-(--app-border-color) bg-(--app-panel-muted-bg) p-4">
-            @if (entry.modes; as modes) {
-              <div class="flex flex-wrap items-center gap-2" role="group" aria-label="Modo">
-                <h5 class="text-caption-2-semibold text-(--app-text-subtle)">Modo <code>variant</code></h5>
-                @for (mode of modes; track mode) {
-                  <button type="button" data-mode-chip class="rounded-full border bg-(--app-control-surface-bg) px-2 py-0.5 text-caption-2-semibold transition-colors" [class]="modeOf(entry) === mode ? 'border-(--app-badge-soft-text) text-(--app-badge-soft-text)' : 'border-(--app-border-color) text-(--app-text-subtle) hover:text-(--app-text-color)'" [attr.aria-pressed]="modeOf(entry) === mode" (click)="setMode(entry, mode)">{{ mode }}</button>
-                }
-              </div>
-            }
+          @if (entry.bySection) {
+            <div class="flex flex-wrap items-center gap-2" role="group" aria-label="Secciones">
+              @for (group of groupsOf(entry); track group.name) {
+                <button type="button" data-section-chip class="rounded-full border bg-(--app-control-surface-bg) px-2.5 py-1 text-caption-2-semibold transition-colors" [class]="isSection(entry, group.name) ? 'border-(--app-badge-soft-text) text-(--app-badge-soft-text)' : 'border-(--app-border-color) text-(--app-text-subtle) hover:text-(--app-text-color)'" [attr.aria-pressed]="isSection(entry, group.name)" (click)="setSection(entry, group.name)">{{ group.name }}</button>
+              }
+            </div>
+          }
+          <div class="flex flex-col gap-4 rounded-lg border border-dashed border-(--app-border-color) bg-(--app-panel-muted-bg) p-4" [class]="entry.bySection ? (entry.boxMinHeight ?? 'min-h-48') + ' justify-center' : ''">
             @if (entry.noPreview) {
               <p class="text-caption-2-regular text-(--app-text-subtle)">Este componente todavía no tiene vista previa en el catálogo: aquí están su selector y cómo se usa.</p>
             } @else {
-              @for (group of groupsOf(entry); track group.name) {
-                <section class="flex flex-col gap-2" [attr.aria-label]="group.name">
-                  <h5 class="text-caption-2-semibold text-(--app-text-subtle)">{{ group.name }}</h5>
-                  <div class="flex flex-wrap items-end gap-x-5 gap-y-4">
+              @for (group of groupsShown(entry); track group.name) {
+                <section data-group class="flex flex-col gap-2" [attr.aria-label]="group.name">
+                  @if (!entry.bySection) {
+                    <h5 class="text-caption-2-semibold text-(--app-text-subtle)">{{ group.name }}</h5>
+                  }
+                  <div class="flex flex-wrap items-end" [class]="entry.bySection ? 'justify-center gap-8' : 'gap-5'">
                     @for (item of group.variants; track item.id) {
-                      <figure class="m-0 flex flex-col items-start gap-1.5" [attr.data-variant]="item.id">
+                      <figure class="m-0 flex max-w-full flex-col items-start gap-1.5" [attr.data-variant]="item.id">
                         <div [class]="item.boxClass ?? entry.previewClass ?? ''">
                           @switch (entry.id) {
                             <!-- uis:begin(input) -->
                             @case ('input') {
                               @if (item.inputs['type'] === 'password') {
-                                <sa-input [label]="$any(item.inputs['label'])" [variant]="$any(previewOf(entry, item)['variant'] ?? 'on')" [type]="isPasswordShown(item) ? 'text' : 'password'" [lucideIcon]="isPasswordShown(item) ? 'EyeOff' : 'Eye'" iconPosition="right" [iconClickable]="true" (iconClick)="togglePassword(item)" />
+                                <sa-input [label]="$any(item.inputs['label'])" [variant]="$any(item.inputs['variant'] ?? 'on')" [type]="isPasswordShown(item) ? 'text' : 'password'" [lucideIcon]="isPasswordShown(item) ? 'EyeOff' : 'Eye'" iconPosition="right" [iconClickable]="true" (iconClick)="togglePassword(item)" />
                               } @else {
-                                <ng-container *ngComponentOutlet="outlets[entry.id]; inputs: previewOf(entry, item)" />
+                                <ng-container *ngComponentOutlet="outlets[entry.id]; inputs: item.inputs" />
                               }
                             }
                             <!-- uis:end -->
@@ -76,9 +77,9 @@
                             <!-- uis:begin(select) -->
                             @case ('select') {
                               @if (readonlySelects[item.id]; as control) {
-                                <sa-select [formControl]="control" [label]="$any(item.inputs['label'])" [variant]="$any(previewOf(entry, item)['variant'])" [options]="$any(item.inputs['options'])" optionLabel="label" optionValue="value" [readonlyInput]="true" />
+                                <sa-select [formControl]="control" [label]="$any(item.inputs['label'])" [variant]="$any(item.inputs['variant'])" [options]="$any(item.inputs['options'])" optionLabel="label" optionValue="value" [readonlyInput]="true" />
                               } @else {
-                                <ng-container *ngComponentOutlet="outlets[entry.id]; inputs: previewOf(entry, item)" />
+                                <ng-container *ngComponentOutlet="outlets[entry.id]; inputs: item.inputs" />
                               }
                             }
                             <!-- uis:end -->
@@ -107,8 +108,47 @@
                               <sa-search [control]="searchControlOf(item)" [mode]="$any(searchModeOf(item))" [placeholder]="$any(item.inputs['placeholder'] ?? 'Buscar...')" (collapsedSearchClick)="expandSearch(item)" (keydown.escape)="collapseSearch(item, true)" (focusout)="onSearchFocusOut(item, $event)" />
                             }
                             <!-- uis:end -->
+                            <!-- uis:begin(reorder-list) -->
+                            @case ('reorder-list') {
+                              <sa-reorder-list [items]="reorderItemsOf(item)" [itemTemplate]="reorderRow" [trackBy]="byText" [styleClass]="$any(item.inputs['styleClass'] ?? '')" [handle]="item.inputs['handle'] === true" (reordered)="setReorderItems(item, $event)" />
+                            }
+                            <!-- uis:end -->
+                            <!-- uis:begin(media-preview) -->
+                            @case ('media-preview') {
+                              <sa-button label="Abrir" variant="outlined" size="small" (onClick)="openMedia.set(item.id)" />
+                              <sa-media-preview [visible]="openMedia() === item.id" (visibleChange)="$event || openMedia.set(null)" [kind]="$any(item.inputs['kind'])" [url]="$any(item.inputs['url'])" [fileName]="$any(item.inputs['fileName'] ?? null)" />
+                            }
+                            <!-- uis:end -->
+                            <!-- uis:begin(site-header) -->
+                            @case ('site-header') {
+                              <div class="sa-scroll-inset h-72 overflow-y-auto rounded-xl border border-(--app-border-color) bg-(--app-panel-bg)" tabindex="0" role="group" [attr.aria-label]="'Página de ejemplo, ' + item.label">
+                                <sa-site-header [brand]="$any(item.inputs['brand'])" [links]="$any(item.inputs['links'])" [actions]="$any(item.inputs['actions'])" [mode]="$any(item.inputs['mode'] ?? 'pill')" [ariaLabel]="'Navegación de ejemplo, ' + item.label" (navigate)="$event.event.preventDefault()" />
+                                <div class="flex flex-col gap-4 p-6">
+                                  <p class="text-caption-1-regular text-(--app-text-subtle)">Baja dentro de este recuadro para ver cómo cambia el header.</p>
+                                  @for (block of siteHeaderBlocks; track block) {
+                                    <div class="h-32 shrink-0 rounded-xl bg-(--app-panel-muted-bg)"></div>
+                                  }
+                                </div>
+                              </div>
+                            }
+                            <!-- uis:end -->
+                            <!-- uis:begin(carousel) -->
+                            @case ('carousel') {
+                              @if (item.inputs['mode'] === 'card') {
+                                <sa-carousel mode="card" [autoPlay]="false" class="[--carousel-card-height:14rem] [--carousel-card-width:12rem]">
+                                  @for (card of carouselCards; track card) {
+                                    <article saCarouselItem [attr.data-carousel-key]="card" class="flex flex-col justify-end rounded-xl border border-(--app-border-color) bg-(--app-panel-bg) p-4">
+                                      <h3 data-carousel-title class="text-caption-1-bold text-(--app-text-color)">{{ card }}</h3>
+                                    </article>
+                                  }
+                                </sa-carousel>
+                              } @else {
+                                <ng-container *ngComponentOutlet="outlets[entry.id]; inputs: item.inputs" />
+                              }
+                            }
+                            <!-- uis:end -->
                             @default {
-                              <ng-container *ngComponentOutlet="outlets[entry.id]; inputs: previewOf(entry, item); content: contentOf(entry, item)" />
+                              <ng-container *ngComponentOutlet="outlets[entry.id]; inputs: item.inputs; injector: defaultsInjectorOf(entry); content: contentOf(entry, item)" />
                             }
                           }
                         </div>
@@ -120,15 +160,17 @@
               }
             }
 
-            @if (entry.options; as options) {
-              <div class="flex flex-wrap gap-x-5 gap-y-2 border-t border-(--app-border-color) pt-3" role="group" aria-label="Opciones">
-                @for (option of options; track option.id) {
-                  <label class="flex items-center gap-2 text-caption-2-regular text-(--app-text-color)">
-                    <sa-toggle [checked]="isOptionOn(entry, option)" (changed)="setOption(entry, option, $event)" [ariaLabel]="option.label" />
-                    {{ option.label }}
-                  </label>
-                }
-              </div>
+            @if (optionsShown(entry); as options) {
+              @if (options.length > 0) {
+                <div class="flex flex-wrap gap-5 border-t border-(--app-border-color) pt-3" role="group" aria-label="Opciones">
+                  @for (option of options; track option.id) {
+                    <label class="flex items-center gap-2 text-caption-2-regular text-(--app-text-color)">
+                      <sa-toggle [checked]="isOptionOn(entry, option)" (changed)="setOption(entry, option, $event)" [ariaLabel]="option.label" />
+                      {{ option.label }}
+                    </label>
+                  }
+                </div>
+              }
             }
 
             <!-- uis:begin(modal|drawer) -->
@@ -187,7 +229,7 @@
               <span aria-hidden="true" class="inline-block transition-transform duration-200" [class.rotate-90]="isCodeOpen(entry.id)">▸</span>
               Código de todas las variantes
             </button>
-            <div class="sa-collapse-grid" data-all-code [class.is-collapsed]="!isCodeOpen(entry.id)" [attr.inert]="isCodeOpen(entry.id) ? null : ''">
+            <div class="sa-collapse-grid grid-cols-[minmax(0,1fr)]" data-all-code [class.is-collapsed]="!isCodeOpen(entry.id)" [attr.inert]="isCodeOpen(entry.id) ? null : ''">
               <div>
                 <pre class="overflow-x-auto rounded-lg bg-(--app-panel-muted-bg) p-3 text-caption-2-regular text-(--app-text-color)"><code>{{ entry.code }}
 
@@ -202,3 +244,9 @@
     <p class="text-caption-1-regular text-(--app-text-subtle)">Ningún componente coincide con la búsqueda.</p>
   }
 </section>
+
+<!-- uis:begin(reorder-list) -->
+<ng-template #reorderRow let-item>
+  <div class="flex items-center gap-2 rounded-lg border border-(--app-border-color) bg-(--app-panel-bg) px-3 py-2 text-caption-1-regular text-(--app-text-color)">{{ item }}</div>
+</ng-template>
+<!-- uis:end -->

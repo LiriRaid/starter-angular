@@ -35,11 +35,11 @@
 </ng-template>
 
 @if (href()) {
-  <a saRipple [href]="href()!" [attr.target]="target() || null" [attr.rel]="rel() || null" [attr.aria-label]="ariaLabel() || undefined" [attr.aria-controls]="ariaControls() || undefined" [attr.aria-expanded]="ariaExpanded() === null ? undefined : ariaExpanded()" [attr.aria-pressed]="ariaPressed() === null ? undefined : ariaPressed()" [attr.aria-busy]="loading() || null" [attr.aria-disabled]="isDisabled()" [attr.tabindex]="isDisabled() ? -1 : null" [class]="buttonClass()" [class.sa-disabled]="isDisabled()" (click)="handleClick($event)">
+  <a saRipple [href]="href()!" [attr.target]="target() || null" [attr.rel]="rel() || null" [attr.aria-label]="ariaLabel() || undefined" [attr.aria-current]="ariaCurrent()" [attr.aria-keyshortcuts]="ariaKeyShortcuts()" [attr.aria-controls]="ariaControls() || undefined" [attr.aria-expanded]="ariaExpanded() === null ? undefined : ariaExpanded()" [attr.aria-pressed]="ariaPressed() === null ? undefined : ariaPressed()" [attr.aria-busy]="loading() || null" [attr.aria-disabled]="isDisabled()" [attr.tabindex]="isDisabled() ? -1 : null" [class]="buttonClass()" [class.sa-disabled]="isDisabled()" (click)="handleClick($event)">
     <ng-container [ngTemplateOutlet]="buttonContent" />
   </a>
 } @else {
-  <button saRipple [type]="type()" [disabled]="isDisabled()" [attr.aria-busy]="loading() || null" [attr.aria-label]="ariaLabel() || undefined" [attr.aria-controls]="ariaControls() || undefined" [attr.aria-expanded]="ariaExpanded() === null ? undefined : ariaExpanded()" [attr.aria-pressed]="ariaPressed() === null ? undefined : ariaPressed()" [class]="buttonClass()" [class.sa-disabled]="isDisabled()" (click)="handleClick($event)">
+  <button saRipple [type]="type()" [disabled]="isDisabled()" [attr.aria-busy]="loading() || null" [attr.aria-label]="ariaLabel() || undefined" [attr.aria-keyshortcuts]="ariaKeyShortcuts()" [attr.aria-controls]="ariaControls() || undefined" [attr.aria-expanded]="ariaExpanded() === null ? undefined : ariaExpanded()" [attr.aria-pressed]="ariaPressed() === null ? undefined : ariaPressed()" [class]="buttonClass()" [class.sa-disabled]="isDisabled()" (click)="handleClick($event)">
     <ng-container [ngTemplateOutlet]="buttonContent" />
   </button>
 }

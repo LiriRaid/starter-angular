@@ -20,6 +20,8 @@ export interface ComponentDefinition {
    * bundle the styles of components it does not have.
    */
   styles: readonly string[];
+  /** The npm packages only this component imports, added to the project with it. */
+  packages: Readonly<Record<string, string>>;
 }
 
 const component = (
@@ -31,6 +33,7 @@ const component = (
     styles?: readonly string[];
     /** The file that exports `exports`, when it is not `sa-<id>.ts`. */
     main?: string;
+    packages?: Readonly<Record<string, string>>;
   } = {},
 ): ComponentDefinition => ({
   id,
@@ -40,6 +43,7 @@ const component = (
     ...(options.extra ?? []),
   ],
   styles: options.styles ?? [],
+  packages: options.packages ?? {},
 });
 
 /** The generic components of the reference application, renamed from `omniinbox-*` to `sa-*`. */
@@ -86,12 +90,17 @@ export const COMPONENTS: readonly ComponentDefinition[] = [
     ['SaTable', 'type SaTableColumn', 'type SaTableAlign', 'type SaTablePageEvent'],
     { styles: ['table-styles'] },
   ),
-  component('search', ['button', 'input'], ['SaSearch']),
+  component(
+    'search',
+    ['button', 'icon', 'input'],
+    ['SaSearch', 'type SaSearchMode', 'type SaSearchResult', 'type SaSearchSource'],
+  ),
   component('datepicker', ['button', 'icon', 'input', 'popover', 'select'], ['SaDatepicker']),
   component('section-nav', ['icon'], ['SaSectionNav', 'type SaSectionNavItem']),
   component('selectable-item', ['icon'], ['SaSelectableItem']),
-  component('reorder-list', [], ['SaReorderList']),
+  component('reorder-list', ['icon'], ['SaReorderList']),
   component('preview', ['button', 'icon', 'modal'], ['SaPreview']),
+  component('image-upload', ['icon'], ['SaImageUpload', 'type SaImageUploadSize']),
   component('media-preview', ['button', 'modal'], ['SaMediaPreview', 'type MediaPreviewKind']),
   component('theme-color-picker', ['popover', 'tooltip'], ['SaThemeColorPicker']),
   component(
@@ -103,6 +112,23 @@ export const COMPONENTS: readonly ComponentDefinition[] = [
       'parseSchedule',
       'type SaScheduleDay',
       'type SaWeeklySchedulePreset',
+    ],
+  ),
+  component('carousel', ['icon'], ['SaCarousel'], {
+    extra: [{ from: 'sa-carousel/sa-carousel-item', names: ['SaCarouselItem'] }],
+    styles: ['carousel-styles'],
+    packages: { gsap: '^3.15.0' },
+  }),
+  component('timeline', [], ['SaTimeline', 'type SaTimelineItem', 'type SaTimelineLayout']),
+  component(
+    'site-header',
+    ['button'],
+    [
+      'SaSiteHeader',
+      'type SaSiteHeaderAction',
+      'type SaSiteHeaderLink',
+      'type SaSiteHeaderMode',
+      'type SaSiteHeaderNavigation',
     ],
   ),
 ];

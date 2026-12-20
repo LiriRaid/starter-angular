@@ -68,7 +68,7 @@ const CASES: readonly Case[] = [
   },
   {
     name: 'ui-system',
-    flags: [],
+    flags: ['--ui-system', 'none'],
     add: ['ui-system'],
   },
   {

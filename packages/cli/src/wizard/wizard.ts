@@ -11,6 +11,7 @@ import {
 } from '../config/capabilities.js';
 import {
   ALL_COMPONENT_IDS,
+  COMPONENTS_OF_BACKOFFICE,
   ESSENTIAL_COMPONENT_IDS,
   normalizeComponents,
 } from '../config/components.js';
@@ -33,6 +34,7 @@ const MESSAGES: Record<SelectKey, string> = {
   rendering: 'Select a rendering strategy:',
   ssrPurpose: 'What is the Starter SSR for?',
   appShell: 'Which application shell would you like to use?',
+  backofficeKind: 'Which kind of backoffice is it?',
   layout: 'Which layout mode would you like for the application shell?',
   presence: 'Which real-time presence would you like to use?',
   components: 'Which native UI components would you like to include?',
@@ -49,6 +51,7 @@ const TITLES: Record<SelectKey | 'componentList' | 'git' | 'install', string> = 
   rendering: 'Rendering',
   ssrPurpose: 'Starter SSR purpose',
   appShell: 'App shell',
+  backofficeKind: 'Backoffice kind',
   layout: 'Layout',
   presence: 'Presence',
   components: 'Components',
@@ -321,7 +324,9 @@ async function runFlow(
   // Tailwind CSS is part of the stylesheet list, and implies the CSS format.
   if (known.tailwind !== true) await ask('style');
   await ask('rendering');
-  await ask('ssrPurpose');
+  // The storefront brings every component (ADR-0031): they are not asked, unless they were given.
+  const purpose = (await ask('ssrPurpose')) ?? known.ssrPurpose;
+  if (purpose === 'ecommerce' && known.components === undefined) answers.components = 'all';
 
   // The shell and the components draw with Lucide Icons, so choosing either one sets it.
   const impliedIcons = (category: 'appShell' | 'components', id: string | undefined): void => {
@@ -330,13 +335,22 @@ async function runFlow(
   };
   const shell = await ask('appShell');
   impliedIcons('appShell', shell ?? known.appShell);
+  // A backoffice brings its components and the UI System (ADR-0030): neither is asked, unless the
+  // components were given.
+  const kind = (await ask('backofficeKind')) ?? known.backofficeKind;
+  if (kind === 'backoffice' || kind === 'ecommerce') {
+    if (known.components === undefined) answers.components = COMPONENTS_OF_BACKOFFICE[kind];
+    if (known.uiSystem === undefined && (kind === 'ecommerce' || known.components === undefined)) {
+      answers.uiSystem = 'starter';
+    }
+  }
   await ask('layout');
   await ask('presence');
 
-  const collection = await ask('components');
+  const collection = answers.components === undefined ? await ask('components') : undefined;
   if (collection !== undefined && collection !== 'none') await askComponentList(collection);
   impliedIcons('components', answers.components ? String(answers.components) : known.components);
-  await ask('uiSystem');
+  if (answers.uiSystem === undefined) await ask('uiSystem');
   await ask('icons');
   await ask('packageManager');
 

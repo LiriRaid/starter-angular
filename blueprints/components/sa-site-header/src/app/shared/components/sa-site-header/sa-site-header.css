@@ -1,0 +1,262 @@
+/* El host reserva el alto del header y se queda arriba del contenedor que hace scroll; la barra de dentro es la que se
+   transforma, así que la página no salta. `--sa-site-header-progress` (0 a 1) lo escribe el componente con el scroll. */
+.sa-site-header-host {
+  --sa-site-header-bg: var(--app-panel-bg);
+  --sa-site-header-text: var(--app-text-color);
+  --sa-site-header-muted: var(--app-text-muted);
+  --sa-site-header-border: var(--app-border-color);
+  --sa-site-header-accent: var(--app-text-primary);
+  /* Los iconos de la derecha llevan el color del texto: en oscuro, blanco. */
+  --sa-site-header-icon: var(--sa-site-header-text);
+  --sa-site-header-height: 4rem;
+  --sa-site-header-brand-size: var(--font-size-body-1, 1.125rem);
+  --sa-site-header-link-size: var(--font-size-caption-1, 0.875rem);
+  --sa-site-header-action-size: 2.25rem;
+  --sa-site-header-progress: 0;
+
+  position: sticky;
+  top: 0;
+  z-index: 60;
+  display: block;
+  height: var(--sa-site-header-height);
+  container-type: inline-size;
+}
+
+.sa-site-header {
+  position: relative;
+  display: flex;
+  box-sizing: border-box;
+  height: 100%;
+  align-items: center;
+  gap: 1.5rem;
+  padding-inline: 1.5rem;
+  border: 1px solid transparent;
+  border-bottom-color: var(--sa-site-header-border);
+  color: var(--sa-site-header-text);
+  background: var(--sa-site-header-bg);
+  transition: background-color 0.25s ease;
+}
+
+.sa-site-header.is-scrolled {
+  background: color-mix(in srgb, var(--sa-site-header-bg) 74%, transparent);
+  -webkit-backdrop-filter: blur(18px) saturate(135%);
+  backdrop-filter: blur(18px) saturate(135%);
+}
+
+/* La pastilla ocupa todo el ancho menos una separación igual a cada lado. */
+.sa-site-header-pill {
+  --sa-site-header-edge: color-mix(
+    in srgb,
+    var(--sa-site-header-border) calc(var(--sa-site-header-progress) * 100%),
+    transparent
+  );
+
+  height: calc(100% - var(--sa-site-header-progress) * 0.5rem);
+  margin-inline: calc(var(--sa-site-header-progress) * 1rem);
+  border-color: var(--sa-site-header-edge) var(--sa-site-header-edge) var(--sa-site-header-border);
+  border-radius: calc(var(--sa-site-header-progress) * var(--sa-site-header-height) / 2);
+  box-shadow: 0 16px 42px -16px rgb(0 0 0 / calc(var(--sa-site-header-progress) * 0.28));
+  transform: translateY(calc(var(--sa-site-header-progress) * 0.75rem));
+}
+
+.sa-site-header-brand {
+  display: flex;
+  min-width: 0;
+  max-width: 14rem;
+  flex: 0 1 auto;
+  align-items: center;
+  gap: 0.625rem;
+  overflow: hidden;
+  font-size: var(--sa-site-header-brand-size);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  text-decoration: none;
+  white-space: nowrap;
+  color: inherit;
+}
+
+.sa-site-header-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transition: color 0.2s ease;
+}
+
+.sa-site-header-brand:hover .sa-site-header-name {
+  color: var(--sa-site-header-accent);
+}
+
+.sa-site-header-logo {
+  display: block;
+  width: auto;
+  height: 2rem;
+  max-width: 100%;
+  align-self: center;
+  flex-shrink: 0;
+  object-fit: contain;
+}
+
+/* Junto al nombre, un logo ancho no le quita su sitio. */
+.sa-site-header-logo:not(:only-child) {
+  max-width: min(8rem, 24cqi);
+}
+
+.sa-site-header-nav {
+  display: none;
+  min-width: 0;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25rem;
+}
+
+.sa-site-header-link {
+  border-radius: 0.75rem;
+  padding: 0.5rem 1rem;
+  font-size: var(--sa-site-header-link-size);
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+  color: var(--sa-site-header-muted);
+  transition:
+    color 0.2s ease,
+    background-color 0.2s ease;
+}
+
+.sa-site-header .sa-site-header-link.sa-btn {
+  height: auto;
+  border: 0;
+  color: var(--sa-site-header-muted);
+  background: transparent;
+}
+
+.sa-site-header-link:hover,
+.sa-site-header-link[aria-current='page'],
+.sa-site-header-action:hover {
+  color: var(--sa-site-header-text);
+  background: color-mix(in srgb, var(--sa-site-header-accent) 14%, transparent);
+}
+
+.sa-site-header :is(a, button):focus-visible {
+  outline: 2px solid var(--sa-site-header-accent);
+  outline-offset: 2px;
+}
+
+.sa-site-header-actions {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 0.25rem;
+  margin-left: auto;
+}
+
+.sa-site-header-action {
+  position: relative;
+  display: inline-flex;
+  width: var(--sa-site-header-action-size);
+  height: var(--sa-site-header-action-size);
+  cursor: pointer;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  color: var(--sa-site-header-icon);
+  transition:
+    color 0.2s ease,
+    background-color 0.2s ease;
+}
+
+.sa-site-header .sa-site-header-action.sa-btn {
+  min-width: var(--sa-site-header-action-size);
+  height: var(--sa-site-header-action-size);
+  border: 0;
+  padding: 0;
+  color: var(--sa-site-header-icon);
+  background: transparent;
+}
+
+.sa-site-header-action-wrap {
+  position: relative;
+  display: inline-flex;
+}
+
+.sa-site-header .sa-site-header-action.sa-btn:hover,
+.sa-site-header .sa-site-header-link.sa-btn:hover,
+.sa-site-header .sa-site-header-link.sa-btn[aria-current='page'] {
+  color: var(--sa-site-header-text);
+  background: color-mix(in srgb, var(--sa-site-header-accent) 14%, transparent);
+}
+
+.sa-site-header-count {
+  position: absolute;
+  top: 0;
+  right: 0;
+  pointer-events: none;
+  min-width: 1rem;
+  padding-inline: 0.25rem;
+  border-radius: 999px;
+  font-size: 0.625rem;
+  font-weight: 700;
+  line-height: 1rem;
+  text-align: center;
+  color: var(--sa-site-header-on-accent, var(--sa-primary-contrast-color, #fff));
+  background: var(--sa-site-header-accent);
+}
+
+@container (min-width: 40rem) {
+  .sa-site-header-nav {
+    display: flex;
+  }
+
+  /* Los enlaces van al centro de la barra: la marca y los botones reparten el resto por igual. */
+  .sa-site-header-brand,
+  .sa-site-header-actions {
+    flex: 1 1 0;
+  }
+
+  .sa-site-header-nav {
+    flex: 0 1 auto;
+    justify-content: flex-start;
+    padding: 0.25rem;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .sa-site-header-brand {
+    max-width: none;
+  }
+
+  .sa-site-header-actions {
+    justify-content: flex-end;
+  }
+
+  .sa-site-header-actions .sa-site-header-menu-host {
+    display: none;
+  }
+}
+
+/* Con menos sitio, los enlaces se juntan antes de pasar al menú. */
+@container (min-width: 40rem) and (max-width: 55.99rem) {
+  .sa-site-header {
+    gap: 0.75rem;
+  }
+
+  .sa-site-header-link {
+    padding-inline: 0.625rem;
+  }
+}
+
+@container (max-width: 39.99rem) {
+  .sa-site-header {
+    gap: 0.5rem;
+    padding-inline: 1rem 0.75rem;
+  }
+
+  .sa-site-header-pill {
+    margin-inline: calc(var(--sa-site-header-progress) * 0.5rem);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sa-site-header {
+    transition: none;
+  }
+}

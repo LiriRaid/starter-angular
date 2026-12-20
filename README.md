@@ -10,6 +10,12 @@ The generated code belongs entirely to the developer. Starter Angular is not a r
 
 **Starter Angular and Starter for Angular.** The project, the CLI, the package and the repository are called **Starter Angular** (`sa`). The website uses **Starter for Angular** because that is what it is: a starter for Angular applications that is already built, with its architecture, structure, conventions, styles and native components, so a team only writes its business. The developer can change the styles, the colors and the properties of any component, but never has to build a button from scratch. It follows the conventions of Angular and the ones the community uses, and it never presents itself as Angular or as an official tool.
 
+## Ecommerce starters in 0.2.0
+
+Starter Angular can generate a **backoffice for ecommerce** and a separate **storefront**. The backoffice includes an appearance editor, a store-specific palette, reusable sections and a live preview. The storefront renders a sample design with the shared section components and Starter SSR. They are separate projects: no production backend, catalogue, authentication or connection between them is provided automatically. The design store is in memory until you connect your own persistence.
+
+See the [ecommerce guide](docs/ecommerce.md), [CLI reference](docs/cli-reference.md) and [documentation index](docs/README.md). For exact commands and current options use `sa --help`, `sa new --help` and `sa list`.
+
 ## Planned scope
 
 | Piece                                  | Purpose                                                                            |
@@ -25,19 +31,19 @@ The generated code belongs entirely to the developer. Starter Angular is not a r
 
 `sa new Demo` asks for each option with its official documentation and a description, or takes the **default set** with `--defaults`. Only what has one best answer is marked _Recommended_ (and preselected); the shape of the project is your call. The questions are chained ([ADR-0010](docs/adr/0010-routed-wizard-layout-modes-and-design-preferences.md)): the architecture comes first and each answer decides what follows. With the **Angular default structure** the wizard only asks the stylesheet and the rendering (Client-Side Rendering or Default Angular SSR); with the **Screaming Architecture** everything opens, in this order:
 
-| Option          | Default of `--defaults`                  | Other choices                                                                                                                 |
-| --------------- | ---------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
-| Architecture    | Screaming Architecture                   | Angular default structure                                                                                                     |
-| Routing         | Starter Angular Routing                  | Default Angular Routing                                                                                                       |
-| Stylesheet      | **Tailwind CSS** (recommended)           | CSS, SCSS, Sass (indented), Less                                                                                              |
-| Rendering       | **Client-Side Rendering** (recommended)  | Default Angular SSR; Starter Angular SSR + Incremental Hydration (Screaming only)                                             |
-| Starter SSR for | Backoffice (only with Starter SSR)       | Landing page, Ecommerce (under construction: listed, not selectable)                                                          |
-| App shell       | Starter Angular App Shell                | None (the default Angular look)                                                                                               |
-| Layout          | **Floating (wide)** (recommended)        | Wide sidebar, compact sidebar, floating compact, transparent (joined, floating): under construction                           |
-| Presence        | None (opt in with `--presence starter`)  | Starter Angular Presence (needs the app shell)                                                                                |
-| Components      | Essential collection (16 `sa-`)          | All available (26), none; then a checklist of the 26 to tick or untick (`--components button,modal`)                          |
-| UI System       | None (opt in with `--ui-system starter`) | Starter Angular UI System: the catalog of the components you have, in the design preferences (needs the shell and components) |
-| Icons           | **Lucide Icons** (recommended)           | None                                                                                                                          |
+| Option          | Default of `--defaults`                 | Other choices                                                                                                                 |
+| --------------- | --------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| Architecture    | Screaming Architecture                  | Angular default structure                                                                                                     |
+| Routing         | Starter Angular Routing                 | Default Angular Routing                                                                                                       |
+| Stylesheet      | **Tailwind CSS** (recommended)          | CSS, SCSS, Sass (indented), Less                                                                                              |
+| Rendering       | **Client-Side Rendering** (recommended) | Default Angular SSR; Starter Angular SSR + Incremental Hydration (Screaming only)                                             |
+| Starter SSR for | Backoffice (only with Starter SSR)      | Ecommerce; Landing page (planned)                                                                                             |
+| App shell       | Starter Angular App Shell               | None (the default Angular look)                                                                                               |
+| Layout          | **Floating (wide)** (recommended)       | Wide sidebar, compact sidebar, floating compact, transparent (joined, floating): under construction                           |
+| Presence        | None (opt in with `--presence starter`) | Starter Angular Presence (needs the app shell)                                                                                |
+| Components      | With the shell, the 28 of a backoffice  | Without the shell: essential (16), all (30) or none, then a checklist; with it, `--components button,modal`                   |
+| UI System       | Included in a backoffice                | Starter Angular UI System: the catalog of the components you have, in the design preferences (needs the shell and components) |
+| Icons           | **Lucide Icons** (recommended)          | None                                                                                                                          |
 
 **Press Esc to go back.** Every question of the wizard (lists, the components checklist, yes/no) goes back to the one before it with its answer selected, and what depends on the change is asked again; the first question has nothing before it. The last question lists _Create the project_, _Change an answer_ (pick which one from the answers so far) and _Cancel_ ([ADR-0013](docs/adr/0013-wizard-can-go-back.md)). Values given with flags or `--config` are never asked, so never revisited.
 
@@ -45,7 +51,7 @@ What you get, without any business logic: the **Screaming Architecture** ([ADR-0
 
 ## Install the CLI
 
-The package is not published yet. Once it is, any package manager works:
+The CLI is available from npm. Any package manager works:
 
 | Package manager | Install globally                            | Run without installing                          |
 | --------------- | ------------------------------------------- | ----------------------------------------------- |
@@ -53,8 +59,7 @@ The package is not published yet. Once it is, any package manager works:
 | pnpm            | `pnpm add -g @liriraid/starter-angular`     | `pnpm dlx @liriraid/starter-angular new my-app` |
 | Yarn            | `yarn global add @liriraid/starter-angular` | `yarn dlx @liriraid/starter-angular new my-app` |
 
-Yarn 2 and later have no global installs; use `yarn dlx`. Then run `sa new my-app` (or `starter-angular new my-app`). Until
-the package is published, install it from a clone (see below). The package manager of the
+Yarn 2 and later have no global installs; use `yarn dlx`. Then run `sa new my-app` (or `starter-angular new my-app`). To work on the CLI itself, install it from a clone (see below). The package manager of the
 generated project is chosen separately, with `--package-manager` or in the wizard.
 
 ## Try the CLI (development)
@@ -96,7 +101,7 @@ configuration, which is saved in `starter-angular.config.json` inside the new pr
 
 `sa new` builds a project at once; `sa add` builds it one piece at a time and ends in the same place. Each `sa add` looks at what the project has, adds only what is missing, never overwrites what you wrote and says what it did ([ADR-0019](docs/adr/0019-commands-for-existing-projects.md), [ADR-0022](docs/adr/0022-adding-an-architecture-to-an-existing-project.md), [ADR-0023](docs/adr/0023-sa-add-completes-what-a-capability-needs.md)):
 
-- **It lists the choices.** In a terminal `sa add architecture` shows the architectures (the planned ones listed, not selectable), `sa add rendering` the two server renderings, and `sa add components` a checklist of the 26 components: the ones the project has come ticked and blocked (`(already in the project)`), the recommended ones are marked `(recommended)`.
+- **It lists the choices.** In a terminal `sa add architecture` shows the architectures (the planned ones listed, not selectable), `sa add rendering` the two server renderings, and `sa add components` a checklist of the 30 components: the ones the project has come ticked and blocked (`(already in the project)`), the recommended ones are marked `(recommended)`.
 - **It completes what a capability needs.** The shell needs the routing and the routing needs the Screaming Architecture: `sa add app-shell` on a default Angular project says what is missing, asks once and adds it in order. Outside a terminal it stops and names the commands. `sa add architecture` only adds the structure (the folders, the aliases and the READMEs, without moving anything of yours) and, in a terminal, asks whether to add the routing and the shell too.
 - **The components are always your choice.** The UI System, the catalog of the components in the UI tab of the design preferences, needs the shell and components: it never picks them for you, and without them it stops and names `sa add components`. Its catalog is built from the components the project has, so with three components it shows three. When more arrive, `sa add components` offers to complete the catalog (a question in a terminal, a `Next:` line outside one) and `sa add ui-system` does it, without rewriting a catalog you edited ([ADR-0024](docs/adr/0024-ui-system-by-installed-components-budgets-and-project-readme.md)).
 - **Lint and format come with every project.** `sa new` adds ESLint with Angular's rules (`eslint.config.mjs`, the packages at the versions the CLI was tested with) and the scripts `lint`, `lint:fix`, `format` and `format:check`, and formats the generated code once after installing so `format:check` starts green; Prettier, Vitest (`ng test`) and zoneless change detection already come from `ng new`. `sa add tooling` gives the same to a project that lacks it and never replaces an ESLint setup you have. `sa test`, `sa lint` (`--fix` runs `lint:fix`) and `sa format` (`--check` runs `format:check`) run the tests, the lint and the format of the project from any folder of it, with the arguments you type, and every project has the `test:watch` script ([ADR-0027](docs/adr/0027-default-eslint-prettier-and-sa-test.md), [ADR-0028](docs/adr/0028-sa-lint-sa-format-and-test-watch.md)).
