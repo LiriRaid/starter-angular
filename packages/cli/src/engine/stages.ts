@@ -15,7 +15,7 @@ import {
 import { RuntimeError, UsageError } from '../errors.js';
 import { CLI_VERSION } from '../version.js';
 import { ARCHITECTURE_PROFILES } from './architectures/index.js';
-import { componentSetForProject, componentSetOf } from '../config/components.js';
+import { componentSetForProject } from '../config/components.js';
 import { componentsProfile } from './components/components.js';
 import { designProfile } from './design/design.js';
 import { appShellProfile } from './app-shell/app-shell.js';
