@@ -25,7 +25,7 @@
 
 /* Layouts compactos: un rail de ancho fijo que se cierra del todo con el botón del header. */
 :host(.is-compact) {
-  --sw-expanded: 6rem;
+  --sw-expanded: 8.25rem;
   border-radius: 0;
   box-shadow: none;
 }
