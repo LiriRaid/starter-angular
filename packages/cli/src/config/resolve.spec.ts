@@ -219,9 +219,7 @@ describe('resolveOptions', () => {
 
   it('ties the layout to the application shell and refuses the modes under construction', () => {
     expect(resolveOptions({ flags: { layout: 'floating-wide' } }).layout).toBe('floating-wide');
-    expect(() => resolveOptions({ flags: { layout: 'compact-joined' } })).toThrow(
-      /layout: "compact-joined" is not available yet. Available: none, floating-wide/,
-    );
+    expect(resolveOptions({ flags: { layout: 'compact-joined' } }).layout).toBe('compact-joined');
     expect(() => resolveOptions({ flags: { appShell: 'none', layout: 'floating-wide' } })).toThrow(
       /layout: "floating-wide" requires the app shell: starter/,
     );

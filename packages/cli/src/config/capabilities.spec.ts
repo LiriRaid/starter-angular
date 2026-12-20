@@ -128,7 +128,7 @@ describe('capability registry', () => {
     });
   });
 
-  it('has the six layout modes of the demo and only the floating wide one built', () => {
+  it('offers the compact joined and floating wide layouts', () => {
     expect(CAPABILITIES.layout.map((option) => option.id)).toEqual([
       'none',
       'wide-joined',
@@ -138,7 +138,7 @@ describe('capability registry', () => {
       'transparent-joined',
       'transparent-floating',
     ]);
-    expect(availableIds('layout')).toEqual(['none', 'floating-wide']);
+    expect(availableIds('layout')).toEqual(['none', 'compact-joined', 'floating-wide']);
     const floating = CAPABILITIES.layout.find((option) => option.id === 'floating-wide');
     expect(floating?.recommended).toBe(true);
     expect(floating?.default).toBe(true);
