@@ -41,13 +41,13 @@ export async function findProject(startDir: string): Promise<StarterProject> {
 
 /**
  * What a project made before an option existed has instead of it: the option was off, or it was the
- * one thing the project could be (the purpose of a Starter SSR was the backoffice, the layout of a
+ * one thing the project could be (the purpose of a Starter SSR was the ecommerce, the layout of a
  * shell was the floating wide one).
  */
 function absentOptions(recorded: Record<string, unknown>): Record<string, string> {
   return {
     presence: 'none',
-    ssrPurpose: recorded['rendering'] === 'starter-ssr' ? 'backoffice' : 'none',
+    ssrPurpose: recorded['rendering'] === 'starter-ssr' ? 'ecommerce' : 'none',
     layout: recorded['appShell'] === 'starter' ? 'floating-wide' : 'none',
     backofficeKind: recorded['appShell'] === 'starter' ? 'backoffice' : 'none',
     uiSystem: 'none',
