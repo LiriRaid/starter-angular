@@ -11,6 +11,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 ### Changed
 
 - Restrict Starter SSR to the ecommerce storefront; backoffice applications are created with CSR.
+- Show Tailwind CSS as the selected stylesheet in the project configuration summary.
 
 ## [0.2.1] - 2026-12-20
 
