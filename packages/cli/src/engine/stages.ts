@@ -15,7 +15,7 @@ import {
 import { RuntimeError, UsageError } from '../errors.js';
 import { CLI_VERSION } from '../version.js';
 import { ARCHITECTURE_PROFILES } from './architectures/index.js';
-import { componentSetOf } from '../config/components.js';
+import { componentSetForProject, componentSetOf } from '../config/components.js';
 import { componentsProfile } from './components/components.js';
 import { designProfile } from './design/design.js';
 import { appShellProfile } from './app-shell/app-shell.js';
@@ -238,17 +238,17 @@ export const applyDesign: Stage = {
 export const applyComponents: Stage = {
   id: 'apply-components',
   title: 'Adding native components',
-  enabled: ({ options }) => options.components !== 'none',
+  enabled: ({ options }) => options.components !== 'none' || options.backofficeKind === 'ecommerce',
   async run({ name, options, targetDir }) {
     await componentsProfile.apply({
       targetDir,
       name,
       prefix: options.prefix,
-      set: componentSetOf(options),
+      set: componentSetForProject(options, options.backofficeKind),
     });
   },
   async plan({ options }, files) {
-    await componentsProfile.plan(files, componentSetOf(options));
+    await componentsProfile.plan(files, componentSetForProject(options, options.backofficeKind));
   },
 };
 
@@ -527,9 +527,11 @@ export const verifyProject: Stage = {
       ...(options.uiSystem === 'starter' ? uiSystemProfile.requiredFiles : []),
       ...(options.backofficeKind === 'ecommerce' ? storeDesignProfile.requiredFiles : []),
       ...(options.ssrPurpose === 'ecommerce' ? storefrontProfile.requiredFiles : []),
-      ...(options.components === 'none'
+      ...(options.components === 'none' && options.backofficeKind !== 'ecommerce'
         ? []
-        : componentsProfile.requiredFilesFor(componentSetOf(options))),
+        : componentsProfile.requiredFilesFor(
+            componentSetForProject(options, options.backofficeKind),
+          )),
     ];
     const missing: string[] = [];
     for (const file of required) {

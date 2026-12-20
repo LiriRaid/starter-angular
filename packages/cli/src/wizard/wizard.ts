@@ -11,7 +11,7 @@ import {
 } from '../config/capabilities.js';
 import {
   ALL_COMPONENT_IDS,
-  COMPONENTS_OF_BACKOFFICE,
+  ECOMMERCE_EDITOR_COMPONENT_IDS,
   ESSENTIAL_COMPONENT_IDS,
   normalizeComponents,
 } from '../config/components.js';
@@ -234,7 +234,7 @@ async function runFlow(
     const now = context();
     // A custom selection comes from ticking the list that follows, never from this question.
     const offered = offeredOptions(key, now, registry).filter(
-      (option) => !(key === 'components' && option.id === 'custom'),
+      (option) => !(key === 'components' && (option.id === 'custom' || option.id === 'backoffice')),
     );
     return {
       options:
@@ -296,6 +296,10 @@ async function runFlow(
    */
   async function askComponentList(collection: string): Promise<void> {
     const preset = collection === 'all' ? ALL_COMPONENT_IDS : ESSENTIAL_COMPONENT_IDS;
+    const required =
+      (known.backofficeKind ?? answers.backofficeKind) === 'ecommerce'
+        ? ECOMMERCE_EDITOR_COMPONENT_IDS
+        : [];
     const ticked = await history.turn<string[]>({
       name: 'componentList',
       title: TITLES.componentList,
@@ -308,8 +312,12 @@ async function runFlow(
           choices: ALL_COMPONENT_IDS.map((id) => ({
             value: id,
             name: `sa-${id}`,
-            description: describeComponent(id, context().appShell === 'starter'),
-            checked: (previous ?? preset).includes(id),
+            description:
+              required.includes(id) && context().appShell === 'starter'
+                ? `${describeComponent(id, true)} Required by the Ecommerce editor.`
+                : describeComponent(id, context().appShell === 'starter'),
+            checked: required.includes(id) || (previous ?? preset).includes(id),
+            disabled: required.includes(id) ? 'Required by the Ecommerce editor' : undefined,
           })),
         }),
     });
@@ -335,20 +343,22 @@ async function runFlow(
   };
   const shell = await ask('appShell');
   impliedIcons('appShell', shell ?? known.appShell);
-  // A backoffice brings its components and the UI System (ADR-0030): neither is asked, unless the
-  // components were given.
+  // A backoffice gets the UI System when it has components, but the developer chooses the collection.
   const kind = (await ask('backofficeKind')) ?? known.backofficeKind;
-  if (kind === 'backoffice' || kind === 'ecommerce') {
-    if (known.components === undefined) answers.components = COMPONENTS_OF_BACKOFFICE[kind];
-    if (known.uiSystem === undefined && (kind === 'ecommerce' || known.components === undefined)) {
-      answers.uiSystem = 'starter';
-    }
-  }
   await ask('layout');
   await ask('presence');
 
   const collection = answers.components === undefined ? await ask('components') : undefined;
   if (collection !== undefined && collection !== 'none') await askComponentList(collection);
+  const selectedComponents = answers.components ?? known.components;
+  if (
+    (kind === 'backoffice' || kind === 'ecommerce') &&
+    known.uiSystem === undefined &&
+    selectedComponents !== undefined &&
+    selectedComponents !== 'none'
+  ) {
+    answers.uiSystem = 'starter';
+  }
   impliedIcons('components', answers.components ? String(answers.components) : known.components);
   if (answers.uiSystem === undefined) await ask('uiSystem');
   await ask('icons');

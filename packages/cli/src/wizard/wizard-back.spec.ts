@@ -1,14 +1,14 @@
 import { describe, expect, it, vi } from 'vitest';
 import { BACK, createFakePrompter } from '../../tests/helpers/fake-prompter.js';
 import { FULL } from '../../tests/helpers/full-registry.js';
-import { ALL_COMPONENT_IDS } from '../config/components.js';
+import { ALL_COMPONENT_IDS, ESSENTIAL_COMPONENT_IDS } from '../config/components.js';
 import { CancelledError } from '../errors.js';
 import { runWizard, type WizardReview } from './wizard.js';
 
 const NO_ENV = {};
 const SETTLED = { packageManager: 'npm', git: true, install: true } as const;
 
-/** Every question of a backoffice, answered: its components and its UI System are not asked. */
+/** Every question of a backoffice, answered with the recommended component collection. */
 const FULL_FLOW = [
   'screaming',
   'starter',
@@ -18,6 +18,8 @@ const FULL_FLOW = [
   'backoffice',
   'floating-wide',
   'none',
+  'recommended',
+  [...ESSENTIAL_COMPONENT_IDS],
   'npm',
   true,
   true,
@@ -183,6 +185,8 @@ describe('runWizard going back', () => {
         'change',
         'presence',
         'starter',
+        'recommended',
+        [...ESSENTIAL_COMPONENT_IDS],
         'npm',
         true,
         false,
@@ -202,6 +206,8 @@ describe('runWizard going back', () => {
         'backofficeKind',
         'layout',
         'presence',
+        'components',
+        'componentList',
         'packageManager',
         'git',
         'install',
@@ -211,7 +217,15 @@ describe('runWizard going back', () => {
 
       // The question changed comes back with its answer; the ones after it are asked again.
       const after = names(asked).slice(names(asked).indexOf('changeAnswer') + 1);
-      expect(after).toEqual(['presence', 'packageManager', 'git', 'install', 'confirm']);
+      expect(after).toEqual([
+        'presence',
+        'components',
+        'componentList',
+        'packageManager',
+        'git',
+        'install',
+        'confirm',
+      ]);
       const presence = asked.filter((question) => question.name === 'presence');
       expect(presence[1]?.default).toBe('none');
       expect(answers).toMatchObject({ presence: 'starter', install: false, icons: 'lucide' });

@@ -286,7 +286,7 @@ export const CAPABILITIES: Registry = {
       id: 'backoffice',
       label: 'Backoffice',
       description:
-        'An administration application: the design preferences page has its Apariencia tab for the layout of the backoffice. Brings the UI System and every component but the ones of a store (timeline and site-header).',
+        'An administration application with the Apariencia tab for the backoffice layout. Choose the recommended components, all components or none; you can customize the recommended selection in the next step.',
       docs: STARTER_ECOMMERCE_DOCS,
       available: true,
       recommended: true,
@@ -297,10 +297,10 @@ export const CAPABILITIES: Registry = {
       id: 'ecommerce',
       label: 'Backoffice for Ecommerce',
       description:
-        'The same backoffice, plus the tab Apariencia para Ecommerce: the sections of the home of the store, added from a catalog of types, ordered by dragging and shown in a live preview. Brings every component and the UI System.',
+        'The same backoffice, plus the Apariencia para Ecommerce tab for store sections and a live preview. Choose the recommended components, all components or none; required editor components are kept when you choose none.',
       docs: STARTER_ECOMMERCE_DOCS,
       available: true,
-      requires: { appShell: ['starter'], components: ['all'] },
+      requires: { appShell: ['starter'] },
     },
   ],
   layout: [
@@ -392,7 +392,8 @@ export const CAPABILITIES: Registry = {
     {
       id: 'none',
       label: 'None',
-      description: 'No native components. You can add them later with sa add components.',
+      description:
+        'No optional native components. The Ecommerce editor still gets the components it requires.',
       docs: `${STARTER_DOCS}/0007-omni-structure-design-and-components.md`,
       available: true,
     },
@@ -404,6 +405,7 @@ export const CAPABILITIES: Registry = {
       docs: `${STARTER_DOCS}/0007-omni-structure-design-and-components.md`,
       available: true,
       default: true,
+      recommended: true,
       requires: { tailwind: true, icons: ['lucide'] },
       offeredWith: { architecture: ['screaming'] },
     },
