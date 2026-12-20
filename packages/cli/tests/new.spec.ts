@@ -531,6 +531,16 @@ describe('sa new (non-interactive)', () => {
     expect(runner.calls).toEqual([]);
   });
 
+  it('shows Tailwind CSS, not CSS, as the selected stylesheet in the summary', async () => {
+    const fake = createFakeIo({ cwd });
+    await run(['new', 'my-app', '--defaults', '--style', 'tailwind', '--dry-run'], fake.io, {
+      run: createFakeRunner().run,
+    });
+    expect(fake.out()).toMatch(/^ {2}Stylesheet +Tailwind CSS$/m);
+    expect(fake.out()).not.toMatch(/^ {2}Stylesheet +CSS$/m);
+    expect(fake.out()).not.toMatch(/^ {2}Tailwind CSS +Enabled$/m);
+  });
+
   it('shows the components and the icons in the summary', async () => {
     const fake = createFakeIo({ cwd });
     await run(['new', 'my-app', '--defaults', '--dry-run'], fake.io, {
