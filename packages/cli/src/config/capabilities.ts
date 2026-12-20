@@ -333,9 +333,9 @@ export const CAPABILITIES: Registry = {
       id: 'compact-joined',
       label: 'Compact sidebar (joined)',
       description:
-        'A compact sidebar with the icon above the text, joined to the header and the content. Under construction.',
+        'A compact sidebar with the icon above the text, joined to the header and the content.',
       docs: STARTER_ROUTED_DOCS,
-      available: false,
+      available: true,
       requires: { appShell: ['starter'] },
     },
     {

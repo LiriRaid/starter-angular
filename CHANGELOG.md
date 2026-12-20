@@ -6,6 +6,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.2.1] - 2026-12-20
+
+### Fixed
+
+- Allow selecting the compact joined layout when creating an application and apply it as the initial layout.
+- Improve compact sidebar labels and transitions, and navigate to the settings page with its section links.
+
 ## [0.2.0] - 2026-12-19
 
 ### Added
