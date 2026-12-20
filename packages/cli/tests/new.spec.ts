@@ -927,11 +927,15 @@ export const appConfig: ApplicationConfig = {
   it('refuses a layout mode that is under construction before doing anything', async () => {
     const fake = createFakeIo({ cwd });
     const runner = createFakeRunner();
-    const code = await run(['new', 'my-app', '--defaults', '--layout', 'compact-joined'], fake.io, {
-      run: runner.run,
-    });
+    const code = await run(
+      ['new', 'my-app', '--defaults', '--layout', 'floating-compact'],
+      fake.io,
+      {
+        run: runner.run,
+      },
+    );
     expect(code).toBe(2);
-    expect(fake.err()).toContain('layout: "compact-joined" is not available yet');
+    expect(fake.err()).toContain('layout: "floating-compact" is not available yet');
     expect(runner.calls).toEqual([]);
   });
 

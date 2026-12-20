@@ -257,7 +257,12 @@ export const applyAppShell: Stage = {
   title: 'Adding the application shell',
   enabled: ({ options }) => options.appShell === 'starter',
   async run({ name, options, targetDir }) {
-    await appShellProfile.apply({ targetDir, name, prefix: options.prefix });
+    await appShellProfile.apply({
+      targetDir,
+      name,
+      prefix: options.prefix,
+      layout: options.layout === 'compact-joined' ? 'compact-joined' : 'floating-wide',
+    });
   },
   async plan({ options }, files) {
     await appShellProfile.plan(files, options.prefix);
