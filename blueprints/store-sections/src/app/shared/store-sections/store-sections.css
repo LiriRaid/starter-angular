@@ -9,10 +9,19 @@
   container: store-page / inline-size;
 }
 
-/* Solo el carrusel de la tienda muestra la imagen completa. */
+/* La tienda llena el carrusel y su vista ampliada sin deformar las imágenes. */
 .store-carousel sa-carousel .carousel-img {
-  object-fit: contain;
+  object-fit: cover;
   background: var(--store-section-bg, var(--app-panel-muted-bg));
+}
+
+.store-carousel-fullscreen .fullscreen-img {
+  object-fit: cover;
+}
+
+.store-page[data-store-mode='dark'] .store-carousel sa-carousel .expand-btn {
+  background: var(--sa-surface-800);
+  color: #fff;
 }
 
 .store-page {
