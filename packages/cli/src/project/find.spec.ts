@@ -58,7 +58,7 @@ describe('findProject', () => {
     const server = await findProject(
       await project({ ...OLD_OPTIONS, appShell: 'none', rendering: 'starter-ssr' }),
     );
-    expect(server.options.ssrPurpose).toBe('backoffice');
+    expect(server.options.ssrPurpose).toBe('ecommerce');
   });
 
   it('keeps what the project recorded', async () => {

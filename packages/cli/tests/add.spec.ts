@@ -757,7 +757,11 @@ describe('sa add', () => {
       expect(await readFile(join(project, 'src/app/app.config.ts'), 'utf8')).toContain(
         'withIncrementalHydration()',
       );
-      expect((await readConfig(project)).rendering).toBe('starter-ssr');
+      expect(await readConfig(project)).toMatchObject({
+        rendering: 'starter-ssr',
+        ssrPurpose: 'ecommerce',
+        components: 'all',
+      });
     });
 
     it('upgrades a project that already has Angular SSR without running ng add again', async () => {
@@ -767,7 +771,11 @@ describe('sa add', () => {
       const result = await add(project, ['rendering', 'starter-ssr']);
       expect(result.code, result.err).toBe(0);
       expect(result.calls.some((call) => call.args.includes('@angular/ssr'))).toBe(false);
-      expect((await readConfig(project)).rendering).toBe('starter-ssr');
+      expect(await readConfig(project)).toMatchObject({
+        rendering: 'starter-ssr',
+        ssrPurpose: 'ecommerce',
+        components: 'all',
+      });
     });
 
     it('cannot go back to client-side rendering', async () => {
