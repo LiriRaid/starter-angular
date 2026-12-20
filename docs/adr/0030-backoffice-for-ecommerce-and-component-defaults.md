@@ -21,12 +21,14 @@ server-rendered storefront was discarded before it was released and does not exi
 
 1. **One project, one shell, one set of components.** Under client-side rendering the wizard offers _Backoffice_ and
    _Backoffice for Ecommerce_. They share the application shell, the layout and the components; they differ only in the
-   design preferences page. The components are the same in a client-side and in a server-rendered application. The
-   ecommerce kind does not ask which components to include: it brings all of them, and the storefront will do the same
-   because it draws what the backoffice publishes.
-   _Amended 2026-12-16 by the maintainer:_ the default _Backoffice_ does not ask either. It brings the UI System and every
-   component but the ones that only make sense as sections of a store (`sa-timeline` and `sa-site-header`), as the
-   collection `backoffice`. `--components` and `--ui-system` still choose something else.
+   design preferences page. The components are the same in a client-side and in a server-rendered application.
+   _Amended 2026-12-20 by the maintainer:_ both CSR backoffice kinds ask which components to generate. The interactive
+   picker starts with the recommended 16 essential components selected and offers the same three choices for both
+   kinds: recommended, all 30 components, or none, followed by a checklist for custom changes. For the Ecommerce
+   backoffice, none omits optional components but keeps those imported by its appearance editor. If the selection is not empty, the UI System is included
+   unless explicitly disabled. `--defaults` keeps the existing kind-specific collection: 28 for a regular backoffice
+   and all 30 for an ecommerce backoffice. The separate Starter SSR storefront still brings every component without
+   asking, because it draws what the backoffice publishes.
 2. **The extra tab.** _Backoffice_ keeps its tab Apariencia. _Backoffice for Ecommerce_ shows _Apariencia para
    Backoffice_ (the layout of today) and _Apariencia para Ecommerce_; Tema, UI and Otros are shared and do not change.
 3. **Apariencia para Ecommerce** has three groups: _Secciones_, _Tema de la tienda_ and _Fondo_. A section is one card

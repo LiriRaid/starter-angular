@@ -1,6 +1,6 @@
 {
   "name": "@liriraid/starter-angular",
-  "version": "0.2.2",
+  "version": "0.2.3",
   "description": "Starter Angular CLI: create Angular applications with a ready-made architecture and infrastructure.",
   "license": "MIT",
   "type": "module",

@@ -14,3 +14,7 @@ Use `sa --help` and `sa <command> --help` for current flags. `sa list` describes
 | `sa list`, `sa version`             | Inspect options and versions.                        |
 
 `--defaults` avoids prompts, explicit flags override defaults, and `--config <file>` reads JSON configuration. Choices are recorded in `starter-angular.config.json`. `--no-install` and `--no-git` skip dependency installation and Git initialization. `--dry-run` is also supported by `init`, `add` and `generate`; inspect plans before changing existing projects. `sa update` is planned, not an automatic migration mechanism.
+
+## Component selection
+
+In the interactive `sa new` wizard, both CSR backoffice kinds offer the same three choices: the recommended 16 components, all 30 components, or none. The next checklist lets you customize a non-empty choice. The UI System is included when the selection is non-empty. Choosing none for an Ecommerce backoffice still generates the native components required by its store appearance editor. `--defaults` keeps the existing kind-specific set (28 for a regular backoffice, all 30 for an ecommerce backoffice); the Starter SSR storefront always includes all components. For direct CLI configuration, use `--components none`, `recommended`, `backoffice` or `all`, or pass ids such as `--components button,modal` for a custom selection.

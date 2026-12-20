@@ -45,7 +45,7 @@ describe('capability registry', () => {
     );
   });
 
-  it('recommends only what has one best answer and leaves the project shape to the user', () => {
+  it('recommends the default answer and the component collection, leaving other choices to the user', () => {
     const recommended = CATEGORIES.map((category) => [
       category,
       CAPABILITIES[category].filter((option) => option.recommended).map((option) => option.id),
@@ -60,7 +60,7 @@ describe('capability registry', () => {
       backofficeKind: ['backoffice'],
       layout: ['floating-wide'],
       presence: [],
-      components: [],
+      components: ['recommended'],
       uiSystem: [],
       icons: ['lucide'],
       packageManager: [],
@@ -273,10 +273,10 @@ describe('recommendedOption', () => {
     expect(recommendedOption('icons', {})?.id).toBe('lucide');
   });
 
-  it('has none where the user decides what to work with', () => {
+  it('has none where the user decides what to work with beyond the component preset', () => {
     expect(recommendedOption('architecture', {})).toBeUndefined();
     expect(recommendedOption('routing', { architecture: 'screaming' })).toBeUndefined();
-    expect(recommendedOption('components', { architecture: 'screaming' })).toBeUndefined();
+    expect(recommendedOption('components', { architecture: 'screaming' })?.id).toBe('recommended');
   });
 });
 
