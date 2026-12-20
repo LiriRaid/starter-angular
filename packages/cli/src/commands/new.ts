@@ -178,10 +178,17 @@ function componentsFromFlag(value: string | undefined): Partial<StarterOptions> 
 
 /** The collection's name, or "Custom selection (2: modal, toggle)". */
 function componentsLabel(options: StarterOptions): string {
-  const label = labelOf('components', options.components);
-  if (options.components !== 'custom') return label;
-  const ids = componentIdsOf(options);
-  return `${label} (${ids.length}: ${ids.join(', ')})`;
+  if (options.components === 'none' && options.backofficeKind === 'ecommerce') {
+    return 'None selected (Ecommerce editor requirements only)';
+  }
+  let label = labelOf('components', options.components);
+  if (options.components === 'custom') {
+    const ids = componentIdsOf(options);
+    label = `${label} (${ids.length}: ${ids.join(', ')})`;
+  }
+  return options.backofficeKind === 'ecommerce' && options.components !== 'all'
+    ? `${label} (+ Ecommerce editor requirements)`
+    : label;
 }
 
 function labelOf(category: CapabilityCategory, id: string): string {
@@ -248,9 +255,13 @@ async function runDryRun(context: GenerationContext): Promise<void> {
     ...(options.components === 'none' && options.appShell === 'none'
       ? []
       : ['Add the design base: tokens, theme, typography, animations, utilities and pipes']),
-    ...(options.components === 'none'
+    ...(options.components === 'none' && options.backofficeKind !== 'ecommerce'
       ? []
-      : [`Add the ${componentsLabel(options)} (sa- components)`]),
+      : [
+          options.components === 'none'
+            ? 'Add the native components required by the Ecommerce editor'
+            : `Add the ${componentsLabel(options)} (sa- components)`,
+        ]),
     ...(options.appShell === 'none'
       ? []
       : [
