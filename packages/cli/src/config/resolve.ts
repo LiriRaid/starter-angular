@@ -50,7 +50,6 @@ function defaultsFor(given: Partial<StarterOptions>): StarterOptions {
   const context = { architecture, routing, rendering, style, tailwind, icons };
   const appShell = pick(given.appShell, 'appShell', context, 'none');
   const backofficeKind = pick(given.backofficeKind, 'backofficeKind', { appShell }, 'none');
-  const ecommerce = backofficeKind === 'ecommerce';
   const brought =
     backofficeKind !== 'none'
       ? COMPONENTS_OF_BACKOFFICE[backofficeKind]
