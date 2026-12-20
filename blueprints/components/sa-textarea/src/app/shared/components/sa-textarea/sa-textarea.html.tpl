@@ -2,12 +2,12 @@
   class="sa-textarea-wrapper"
   [ngClass]="{
     'sa-textarea-invalid': hasErrors(),
-    'sa-textarea-over': variant() === 'over',
-    'sa-textarea-over-float': variant() === 'over' && !!label(),
+    'sa-textarea-over': resolvedVariant() === 'over',
+    'sa-textarea-over-float': resolvedVariant() === 'over' && !!label(),
   }"
 >
   <div class="relative w-full">
-    @if (label() && variant() === 'on') {
+    @if (label() && resolvedVariant() === 'on') {
       <fieldset class="sa-textarea-grip relative w-full rounded-lg border-0 text-caption-1-medium transition-all duration-180" style="padding: 0; margin: 0; min-inline-size: 0" [ngClass]="fieldsetClasses()" [style.box-shadow]="fieldsetBoxShadow()">
         <legend class="h-0 invisible overflow-hidden whitespace-nowrap block leading-none" style="padding: 0" [style.margin-left]="legendOffset()" [style.max-width]="legendMaxWidth()" [style.transition]="legendTransition()">
           <span class="px-2 text-caption-2-bold">{{ label() }}</span>

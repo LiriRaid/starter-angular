@@ -1,5 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { describe, expect, it, vi, beforeEach } from 'vitest';
+import { ComponentDefaultsService } from '@core/component-defaults/component-defaults';
 import { SaButton } from './sa-button';
 
 describe('SaButton', () => {
@@ -158,5 +159,100 @@ describe('SaButton', () => {
     fixture.detectChanges();
     expect(component.buttonClass()).toContain('sa-btn-r-full');
     expect(component.buttonClass()).not.toContain('sa-btn-r-lg');
+  });
+});
+
+describe('SaButton default of the application', () => {
+  let fixture: ComponentFixture<SaButton>;
+  let component: SaButton;
+  let defaults: ComponentDefaultsService;
+
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({ imports: [SaButton] }).compileComponents();
+    defaults = TestBed.inject(ComponentDefaultsService);
+    fixture = TestBed.createComponent(SaButton);
+    component = fixture.componentInstance;
+  });
+
+  it('looks the same as always while no default is set', () => {
+    fixture.detectChanges();
+    expect(component.buttonClass()).toBe('sa-btn sa-btn-medium');
+    expect(component.isOutlined()).toBe(false);
+    expect(component.isTextVariant()).toBe(false);
+    expect(component.isDashed()).toBe(false);
+  });
+
+  it('takes the size of the default when the button does not say one', () => {
+    defaults.set({ button: { size: 'small' } });
+    fixture.detectChanges();
+    expect(component.buttonClass()).toContain('sa-btn-small');
+    expect(component.buttonClass()).not.toContain('sa-btn-medium');
+  });
+
+  it('keeps the size the button says over the default', () => {
+    defaults.set({ button: { size: 'small' } });
+    fixture.componentRef.setInput('size', 'large');
+    fixture.detectChanges();
+    expect(component.buttonClass()).toContain('sa-btn-large');
+    expect(component.buttonClass()).not.toContain('sa-btn-small');
+  });
+
+  it('takes the severity of the default, and the one the button says wins', () => {
+    defaults.set({ button: { severity: 'danger' } });
+    fixture.detectChanges();
+    expect(component.buttonClass()).toContain('sa-btn-danger');
+    fixture.componentRef.setInput('severity', 'secondary');
+    fixture.detectChanges();
+    expect(component.buttonClass()).toContain('sa-btn-secondary');
+    expect(component.buttonClass()).not.toContain('sa-btn-danger');
+  });
+
+  it('takes the mode of the default: outlined, text or dashed', () => {
+    defaults.set({ button: { variant: 'outlined' } });
+    fixture.detectChanges();
+    expect(component.isOutlined()).toBe(true);
+    expect(component.buttonClass()).toContain('sa-btn-outlined');
+    defaults.set({ button: { variant: 'text' } });
+    fixture.detectChanges();
+    expect(component.isTextVariant()).toBe(true);
+    expect(component.isOutlined()).toBe(false);
+    defaults.set({ button: { variant: 'dashed' } });
+    fixture.detectChanges();
+    expect(component.isDashed()).toBe(true);
+    expect(component.buttonClass()).toContain('sa-btn-dashed');
+  });
+
+  it('keeps the mode the button says over the default, with the variant or with the flags', () => {
+    defaults.set({ button: { variant: 'outlined' } });
+    fixture.componentRef.setInput('variant', 'text');
+    fixture.detectChanges();
+    expect(component.isTextVariant()).toBe(true);
+    expect(component.isOutlined()).toBe(false);
+
+    fixture.componentRef.setInput('variant', undefined);
+    fixture.componentRef.setInput('text', true);
+    fixture.detectChanges();
+    expect(component.isTextVariant()).toBe(true);
+    expect(component.isOutlined()).toBe(false);
+  });
+
+  it('follows a change of the default while it is shown', () => {
+    fixture.detectChanges();
+    defaults.set({ button: { size: 'xsmall', severity: 'success' } });
+    fixture.detectChanges();
+    expect(component.buttonClass()).toContain('sa-btn-xsmall');
+    expect(component.buttonClass()).toContain('sa-btn-success');
+    defaults.set({});
+    fixture.detectChanges();
+    expect(component.buttonClass()).toBe('sa-btn sa-btn-medium');
+  });
+
+  it('does not size a button whose icon is stacked, with or without a default', () => {
+    defaults.set({ button: { size: 'small' } });
+    fixture.componentRef.setInput('iconPos', 'top');
+    fixture.componentRef.setInput('icon', 'Home');
+    fixture.detectChanges();
+    expect(component.buttonClass()).toContain('sa-btn-icon-stacked');
+    expect(component.buttonClass()).not.toContain('sa-btn-small');
   });
 });

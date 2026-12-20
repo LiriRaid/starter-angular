@@ -1,5 +1,6 @@
 import { DOCUMENT } from '@angular/common';
 import { DestroyRef, Injectable, computed, inject, signal } from '@angular/core';
+import { ComponentDefaultsService, sameComponentDefaults, sanitizeComponentDefaults, type ComponentDefaults } from '@core/component-defaults/component-defaults';
 import { DEFAULT_PRIMARY_COLOR_KEY, DEFAULT_SURFACE_COLOR_KEY } from '@core/theme/theme-palettes';
 import { ThemeService } from '@core/theme/theme.service';
 import { DESIGN_CHANGE_NOTIFIER, type DesignChange } from './design-change-notifier';
@@ -20,6 +21,8 @@ export interface DesignPreferences {
   readonly fontSize: UiFontSize;
   readonly showBreadcrumb: boolean;
   readonly animations: boolean;
+  /** The default of each component, by input (ADR-0030); empty means every component keeps its own. */
+  readonly componentDefaults: ComponentDefaults;
 }
 
 export const DEFAULT_DESIGN_PREFERENCES: DesignPreferences = {
@@ -30,6 +33,32 @@ export const DEFAULT_DESIGN_PREFERENCES: DesignPreferences = {
   fontSize: 'normal',
   showBreadcrumb: true,
   animations: true,
+  componentDefaults: {},
+};
+
+/**
+ * Una parte del documento que lleva otro servicio bajo su propia clave (las secciones de la tienda, por ejemplo).
+ * Se registra al inyectarse: recibe lo guardado en su clave, cuenta para "Hay cambios sin guardar", se guarda en el
+ * mismo documento y vuelve a lo de fábrica con el "Restablecer" de su pestaña (`scope`).
+ */
+export interface DesignDocumentPart {
+  readonly key: string;
+  /** La pestaña de la página de preferencias que la edita: su "Restablecer" la incluye. */
+  readonly scope?: string;
+  /** Lo guardado bajo su clave, sin validar, o `undefined` si el documento no la tiene. */
+  load(stored: unknown): void;
+  value(): unknown;
+  hasChanges(): boolean;
+  markSaved(): void;
+  reset(): void;
+}
+
+/** Lo que edita cada pestaña de la página de preferencias, y por lo tanto lo que devuelve a fábrica su "Restablecer". */
+export const DESIGN_SCOPES: Readonly<Record<string, readonly (keyof DesignPreferences)[]>> = {
+  appearance: ['layout'],
+  theme: [],
+  ui: ['buttonSize', 'radius', 'density', 'fontSize', 'componentDefaults'],
+  other: ['showBreadcrumb', 'animations'],
 };
 
 /** Cada token es un multiplicador de la variable CSS que lo aplica (ver `design-preferences-styles.css`). */
@@ -57,10 +86,11 @@ const sanitize = (document: unknown): DesignPreferences => {
     fontSize: oneOf(stored.fontSize, FONT_SCALE, DEFAULT_DESIGN_PREFERENCES.fontSize),
     showBreadcrumb: flag(stored.showBreadcrumb, DEFAULT_DESIGN_PREFERENCES.showBreadcrumb),
     animations: flag(stored.animations, DEFAULT_DESIGN_PREFERENCES.animations),
+    componentDefaults: sanitizeComponentDefaults(stored.componentDefaults),
   };
 };
 
-const sameAs = (a: DesignPreferences, b: DesignPreferences): boolean => (Object.keys(a) as (keyof DesignPreferences)[]).every((key) => a[key] === b[key]);
+const sameAs = (a: DesignPreferences, b: DesignPreferences): boolean => (Object.keys(a) as (keyof DesignPreferences)[]).every((key) => (key === 'componentDefaults' ? sameComponentDefaults(a.componentDefaults, b.componentDefaults) : a[key] === b[key]));
 
 /**
  * El diseño de la plataforma (ADR-0029). Lo que ve cada usuario es el documento que guarda `DESIGN_PREFERENCES_STORE`;
@@ -71,6 +101,7 @@ const sameAs = (a: DesignPreferences, b: DesignPreferences): boolean => (Object.
 export class DesignPreferencesService {
   private readonly document = inject(DOCUMENT);
   private readonly themeService = inject(ThemeService);
+  private readonly componentDefaults = inject(ComponentDefaultsService);
   private readonly store = inject(DESIGN_PREFERENCES_STORE);
   private readonly notifier = inject(DESIGN_CHANGE_NOTIFIER);
 
@@ -78,8 +109,12 @@ export class DesignPreferencesService {
   readonly preferences = signal<DesignPreferences>(DEFAULT_DESIGN_PREFERENCES);
   private readonly saved = signal<DesignPreferences>(DEFAULT_DESIGN_PREFERENCES);
 
+  private readonly parts = signal<readonly DesignDocumentPart[]>([]);
+  /** Lo que el documento guardado trae y este servicio no conoce: se devuelve tal cual al guardar. */
+  private stored: Record<string, unknown> = {};
+
   /** Hay cambios que "Guardar cambios" todavía no persistió. */
-  readonly hasChanges = computed(() => !sameAs(this.preferences(), this.saved()));
+  readonly hasChanges = computed(() => !sameAs(this.preferences(), this.saved()) || this.parts().some((part) => part.hasChanges()));
 
   /** Los rasgos del layout actual: los componentes del shell los leen para decidir qué dibujan. */
   readonly layoutTraits = computed<LayoutTraits>(() => layoutTraits(this.preferences().layout));
@@ -108,6 +143,8 @@ export class DesignPreferencesService {
   /** Carga el diseño de la plataforma al arrancar la aplicación y empieza a escuchar sus cambios. */
   async initialize(): Promise<void> {
     const loaded = await this.load();
+    this.stored = typeof loaded?.preferences === 'object' && loaded.preferences !== null ? (loaded.preferences as Record<string, unknown>) : {};
+    for (const part of this.parts()) part.load(this.stored[part.key]);
     const stored = sanitize(loaded?.preferences);
     this.version = loaded?.version ?? '';
     this.saved.set(stored);
@@ -116,8 +153,15 @@ export class DesignPreferencesService {
     this.notifier.connect((change) => this.onChange(change));
   }
 
+  /** Suma una parte del documento y le da lo que ya está guardado en su clave. */
+  register(part: DesignDocumentPart): void {
+    if (this.parts().includes(part)) return;
+    this.parts.update((parts) => [...parts, part]);
+    part.load(this.stored[part.key]);
+  }
+
   set<K extends keyof DesignPreferences>(key: K, value: DesignPreferences[K]): void {
-    const next = { ...this.preferences(), [key]: value };
+    const next = { ...this.preferences(), [key]: key === 'componentDefaults' ? sanitizeComponentDefaults(value) : value };
     this.preferences.set(next);
     this.apply(next);
   }
@@ -125,18 +169,31 @@ export class DesignPreferencesService {
   /** Guarda lo que se ve ahora para toda la plataforma; los demás reciben el aviso de que el diseño cambió. */
   async save(): Promise<void> {
     if (!this.canSave()) return;
-    this.saving = this.persist(this.preferences());
+    this.saving = this.persist(this.preferences(), this.parts());
     await this.saving;
   }
 
-  /** Vuelve a los valores de fábrica, también el tema y los colores; si el store lo permite, los guarda. */
-  async reset(): Promise<void> {
-    this.preferences.set(DEFAULT_DESIGN_PREFERENCES);
-    this.apply(DEFAULT_DESIGN_PREFERENCES);
-    this.themeService.setMode('light');
-    this.themeService.applyColor(DEFAULT_PRIMARY_COLOR_KEY);
-    this.themeService.applySurface(DEFAULT_SURFACE_COLOR_KEY);
-    await this.save();
+  /**
+   * Vuelve a los valores de fábrica lo de una pestaña (`DESIGN_SCOPES`, el tema en `theme` y las partes con ese `scope`);
+   * sin `scope`, todo. Si el store lo permite lo guarda, y solo eso: los cambios sin guardar de las otras pestañas
+   * siguen en pantalla y sin guardar.
+   */
+  async reset(scope?: string): Promise<void> {
+    const keys = scope === undefined ? (Object.keys(DEFAULT_DESIGN_PREFERENCES) as (keyof DesignPreferences)[]) : (DESIGN_SCOPES[scope] ?? []);
+    const parts = this.parts().filter((part) => scope === undefined || part.scope === scope);
+    const defaults = Object.fromEntries(keys.map((key) => [key, DEFAULT_DESIGN_PREFERENCES[key]])) as Partial<DesignPreferences>;
+    this.preferences.update((current) => ({ ...current, ...defaults }));
+    this.apply(this.preferences());
+    if (scope === undefined || scope === 'theme') {
+      this.themeService.setMode('light');
+      this.themeService.applyColor(DEFAULT_PRIMARY_COLOR_KEY);
+      this.themeService.applySurface(DEFAULT_SURFACE_COLOR_KEY);
+    }
+    for (const part of parts) part.reset();
+    if (!this.canSave() || (keys.length === 0 && parts.length === 0)) return;
+    // Un guardado en curso termina antes: lo que se restablece se suma a lo que él dejó guardado.
+    this.saving = this.saving.then(() => this.persist({ ...this.saved(), ...defaults }, parts));
+    await this.saving;
   }
 
   /** Recarga la página para ver el diseño nuevo. */
@@ -156,11 +213,15 @@ export class DesignPreferencesService {
     }
   }
 
-  private async persist(preferences: DesignPreferences): Promise<void> {
+  /** Guarda estas preferencias y el valor de estas partes; las demás partes quedan como están guardadas. */
+  private async persist(preferences: DesignPreferences, parts: readonly DesignDocumentPart[]): Promise<void> {
     try {
-      const saved = await this.store.save(preferences);
+      const document = { ...this.stored, ...preferences, ...Object.fromEntries(parts.map((part) => [part.key, part.value()])) };
+      const saved = await this.store.save(document);
       this.version = saved.version;
+      this.stored = document;
       this.saved.set(preferences);
+      for (const part of parts) part.markSaved();
       this.saveFailedState.set(false);
     } catch {
       this.saveFailedState.set(true);
@@ -186,6 +247,8 @@ export class DesignPreferencesService {
     // The stylesheets of the shell read these: `html[data-layout-traits~='compact']`.
     const traits = layoutTraits(preferences.layout);
     root.setAttribute('data-layout', preferences.layout);
+    // The components read the defaults from this service (`SA_COMPONENT_DEFAULTS`), so they follow it at once.
+    this.componentDefaults.set(preferences.componentDefaults);
     root.setAttribute('data-layout-traits', (Object.keys(traits) as (keyof LayoutTraits)[]).filter((trait) => traits[trait]).join(' '));
   }
 }

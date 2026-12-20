@@ -4,6 +4,7 @@ import { provideRouter, Router } from '@angular/router';
 import { NAV_APP_NAME_TOKEN } from '@core/navigation/navigation.tokens';
 import { Sidebar } from './sidebar';
 import { LayoutService } from '../../services/layout.service';
+import { provideAppSearch } from '../../providers/app-search.providers';
 import { SidebarStatus } from '../enums/sidebar-status.enum';
 import { DesignPreferencesService } from '@core/design-preferences/design-preferences.service';
 
@@ -38,7 +39,7 @@ describe('Sidebar', () => {
 
     await TestBed.configureTestingModule({
       imports: [Sidebar],
-      providers: [provideRouter([]), { provide: LayoutService, useClass: LayoutServiceMock }, { provide: NAV_APP_NAME_TOKEN, useValue: 'inventory' }],
+      providers: [provideRouter([]), { provide: LayoutService, useClass: LayoutServiceMock }, { provide: NAV_APP_NAME_TOKEN, useValue: 'inventory' }, provideAppSearch()],
     }).compileComponents();
 
     fixture = TestBed.createComponent(Sidebar);
@@ -113,6 +114,37 @@ describe('Sidebar', () => {
 
     expect(component['restoreCollapsedAfterSearch']()).toBe(false);
     expect(component['collapseFoldersAfterCollapsedSearchNav']()).toBe(false);
+  });
+
+  describe('search', () => {
+    const TREE = [{ label: 'General', items: [{ id: 'users', title: 'Usuarios', link: '/users' }, { id: 'reports', title: 'Reportes', link: '/reports' }] }];
+
+    it('leaves the tree whole while searching: the results are in the popover of the search', () => {
+      layoutService.getNavigationGroups.mockReturnValue(TREE as never);
+      component.searchInput.setValue('usu');
+      expect(component.navigationGroups()).toBe(TREE);
+    });
+
+    it('lists the pages of the navigation by default', async () => {
+      layoutService.getNavigationGroups.mockReturnValue(TREE as never);
+      const results = await component.searchSource('rep');
+      expect(results).toEqual([expect.objectContaining({ id: 'reports', title: 'Reportes', link: '/reports' })]);
+    });
+
+    it('goes to the chosen result', () => {
+      const navigate = vi.spyOn(router, 'navigate').mockResolvedValue(true);
+      component.onSearchResult({ id: 'users', title: 'Usuarios', link: '/users' });
+      expect(navigate).toHaveBeenCalledWith(['/users']);
+    });
+
+    it('collapses again after choosing, when it was opened from the collapsed sidebar', () => {
+      vi.spyOn(router, 'navigate').mockResolvedValue(true);
+      layoutService.state.set(SidebarStatus.COLLAPSED);
+      layoutService.isOpen.set(false);
+      component.onCollapsedSearchClick();
+      component.onSearchResult({ id: 'users', title: 'Usuarios', link: '/users' });
+      expect(layoutService.setOpen).toHaveBeenLastCalledWith(false);
+    });
   });
 
   describe('layout', () => {

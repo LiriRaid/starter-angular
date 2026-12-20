@@ -2,6 +2,7 @@ import { Provider } from '@angular/core';
 import { NavigationGroup } from '@core/navigation/navigation.types';
 import { SidebarStatus } from '../layout/enums/sidebar-status.enum';
 import { LayoutService, NAVIGATION_GROUPS_TOKEN, SIDEBAR_INITIAL_STATE } from '../services/layout.service';
+import { provideAppSearch } from './app-search.providers';
 
 /**
  * Retorna los providers necesarios para configurar el layout según el árbol de navegación y el
@@ -19,5 +20,6 @@ export function provideLayout(navigationTree: readonly NavigationGroup[], sideba
       useValue: sidebarState,
     },
     LayoutService,
+    provideAppSearch(),
   ];
 }

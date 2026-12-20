@@ -50,6 +50,16 @@ describe('HttpDesignPreferencesStore', () => {
       expect(JSON.parse(String(init?.body))).toEqual({ preferences: DEFAULT_DESIGN_PREFERENCES });
     });
 
+    it('puts the defaults of the components in the same body, and brings them back from the same document', async () => {
+      const componentDefaults = { button: { size: 'small', severity: 'danger' }, popover: { position: 'bottom' } };
+      fetchSpy.mockResolvedValue(answer(200, { version: 'v5', preferences: { ...DEFAULT_DESIGN_PREFERENCES, componentDefaults } }));
+      const document = await create().save({ ...DEFAULT_DESIGN_PREFERENCES, componentDefaults });
+      expect(JSON.parse(String(fetchSpy.mock.calls[0][1]?.body))).toEqual({ preferences: { ...DEFAULT_DESIGN_PREFERENCES, componentDefaults } });
+      expect(document.preferences).toMatchObject({ componentDefaults });
+      fetchSpy.mockResolvedValue(answer(200, { version: 'v5', preferences: { componentDefaults } }));
+      expect((await create().load())?.preferences).toEqual({ componentDefaults });
+    });
+
     it('rejects when the server does not accept it (403, 500)', async () => {
       fetchSpy.mockResolvedValueOnce(answer(403)).mockResolvedValueOnce(answer(500));
       await expect(create().save(DEFAULT_DESIGN_PREFERENCES)).rejects.toThrow();

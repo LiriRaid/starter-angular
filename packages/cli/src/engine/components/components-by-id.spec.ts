@@ -19,6 +19,6 @@ describe('componentsOfIds', () => {
   });
 
   it('refuses an id that is not in the manifest', () => {
-    expect(() => componentsOfIds(['carousel'])).toThrow(/carousel/);
+    expect(() => componentsOfIds(['slider'])).toThrow(/slider/);
   });
 });

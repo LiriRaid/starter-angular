@@ -1,0 +1,118 @@
+.sa-timeline-host {
+  --sa-timeline-line: var(--app-border-color);
+  --sa-timeline-dot: var(--app-text-primary);
+  --sa-timeline-text: var(--app-text-color);
+  --sa-timeline-muted: var(--app-text-muted);
+
+  display: block;
+  container-type: inline-size;
+}
+
+.sa-timeline {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 1.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* La línea: a la izquierda en columna, al centro en alternada. */
+.sa-timeline::before {
+  position: absolute;
+  top: 0.375rem;
+  bottom: 0.375rem;
+  left: 0.3125rem;
+  width: 2px;
+  border-radius: 2px;
+  background: var(--sa-timeline-line);
+  content: '';
+}
+
+.sa-timeline-item {
+  position: relative;
+  display: grid;
+  grid-template-columns: 0.75rem minmax(0, 1fr);
+  gap: 1rem;
+}
+
+.sa-timeline-dot {
+  position: relative;
+  z-index: 1;
+  width: 0.75rem;
+  height: 0.75rem;
+  margin-top: 0.25rem;
+  border: 2px solid var(--sa-timeline-dot);
+  border-radius: 999px;
+  background: var(--sa-timeline-dot);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--sa-timeline-dot) 15%, transparent);
+}
+
+.sa-timeline-content {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 0.375rem;
+}
+
+.sa-timeline-label {
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--sa-timeline-muted);
+}
+
+.sa-timeline-title {
+  margin: 0;
+  font-size: 1.0625rem;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--sa-timeline-text);
+}
+
+.sa-timeline-body {
+  margin: 0;
+  line-height: 1.55;
+  color: var(--sa-timeline-muted);
+}
+
+.sa-timeline-image {
+  width: 100%;
+  max-width: 22rem;
+  aspect-ratio: 4 / 3;
+  margin-top: 0.375rem;
+  border-radius: 0.75rem;
+  object-fit: cover;
+}
+
+/* Alternada: el punto al centro y el contenido de un lado y del otro; en un contenedor estrecho se queda en columna. */
+@container (min-width: 36rem) {
+  .sa-timeline-alternating::before {
+    left: calc(50% - 1px);
+  }
+
+  .sa-timeline-alternating .sa-timeline-item {
+    grid-template-columns: minmax(0, 1fr) 0.75rem minmax(0, 1fr);
+    gap: 1.5rem;
+  }
+
+  .sa-timeline-alternating .sa-timeline-dot {
+    grid-column: 2;
+    grid-row: 1;
+  }
+
+  .sa-timeline-alternating .sa-timeline-content {
+    grid-column: 1;
+    grid-row: 1;
+    align-items: flex-end;
+    text-align: right;
+  }
+
+  .sa-timeline-alternating .sa-timeline-item.is-end .sa-timeline-content {
+    grid-column: 3;
+    align-items: flex-start;
+    text-align: left;
+  }
+}

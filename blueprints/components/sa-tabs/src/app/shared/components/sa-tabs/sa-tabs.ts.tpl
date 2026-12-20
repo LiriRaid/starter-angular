@@ -1,4 +1,5 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, ViewEncapsulation, afterRenderEffect, inject, input, model, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, ViewEncapsulation, afterRenderEffect, computed, inject, input, model, signal } from '@angular/core';
+import { injectComponentDefaults } from '@core/component-defaults/component-defaults';
 import { SaAvatar } from '../sa-avatar/sa-avatar';
 import { SaIcon } from '../sa-icon/sa-icon';
 import { SaRipple } from '../sa-button/sa-ripple';
@@ -33,15 +34,19 @@ export interface SaTab {
   encapsulation: ViewEncapsulation.None,
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
-    '[class.sa-tabs--pills]': 'variant() === "pills"',
-    '[class.sa-tabs--compact]': 'size() === "compact"',
+    '[class.sa-tabs--pills]': 'resolvedVariant() === "pills"',
+    '[class.sa-tabs--compact]': 'resolvedSize() === "compact"',
   },
 })
 export class SaTabs {
   readonly tabs = input<readonly SaTab[]>([]);
   readonly ariaLabel = input<string>('');
-  readonly variant = input<'default' | 'pills'>('default');
-  readonly size = input<'default' | 'compact'>('default');
+  /** Sin valor, el del default de la aplicación (ADR-0030) y, sin default, `default`: lo que se aplica es `resolvedVariant` y `resolvedSize`. */
+  readonly variant = input<'default' | 'pills' | undefined>(undefined);
+  readonly size = input<'default' | 'compact' | undefined>(undefined);
+  private readonly defaults = injectComponentDefaults<{ variant: 'default' | 'pills'; size: 'default' | 'compact' }>('tabs');
+  readonly resolvedVariant = computed<'default' | 'pills'>(() => this.variant() ?? this.defaults().variant ?? 'default');
+  readonly resolvedSize = computed<'default' | 'compact'>(() => this.size() ?? this.defaults().size ?? 'default');
 
   readonly active = model<string>('');
 
@@ -143,7 +148,7 @@ export class SaTabs {
     bar.style.width = `${target.offsetWidth}px`;
     bar.style.left = `${target.offsetLeft}px`;
 
-    if (this.variant() === 'pills') {
+    if (this.resolvedVariant() === 'pills') {
       const color = target.style.getPropertyValue('--sa-tab-color').trim();
       bar.style.background = color || '';
     }

@@ -126,6 +126,11 @@ export class SaTable<T = Record<string, unknown>> {
   readonly pageReset = input<number>(0);
 
   readonly pageSize = linkedSignal(() => this.rows());
+  /** Las filas por página que se ofrecen: las pedidas y, si no está entre ellas, la cantidad con la que empieza la tabla. */
+  readonly pageOptions = computed(() => {
+    const options = this.rowsPerPageOptions();
+    return options.includes(this.rows()) ? options : [...options, this.rows()].sort((a, b) => a - b);
+  });
   private readonly currentPage = linkedSignal<number>(() => {
     this.pageReset();
     return 0;

@@ -67,6 +67,18 @@ describe('refreshProjectReadme', () => {
     expect(text).toContain('2 `sa-` components');
   });
 
+  it('says where the storefront draws its sections and where its design comes from', async () => {
+    await writeFile(join(project, 'README.md'), ANGULAR_README);
+    await refresh(
+      resolveOptions({
+        flags: { architecture: 'screaming', rendering: 'starter-ssr', ssrPurpose: 'ecommerce' },
+      }),
+    );
+    const text = await README();
+    expect(text).toContain('- **Storefront**: the home draws the sections of the published design');
+    expect(text).toContain('STORE_DOCUMENT_SOURCE');
+  });
+
   it('leaves out what the project does not have', async () => {
     await writeFile(join(project, 'README.md'), ANGULAR_README);
     await rm(join(project, 'src/app/shared'), { recursive: true });

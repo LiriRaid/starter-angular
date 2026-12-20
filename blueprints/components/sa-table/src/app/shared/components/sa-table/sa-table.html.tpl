@@ -123,7 +123,7 @@
     </div>
 
     @if (rowsPerPageOptions().length > 1) {
-      <sa-select variant="compact" [options]="rowsPerPageOptions()" [ngModel]="pageSize()" (ngModelChange)="setPageSize($event)" class="sa-paginator-rpp-dropdown" aria-label="Filas por pagina" />
+      <sa-select variant="compact" [options]="pageOptions()" [ngModel]="pageSize()" (ngModelChange)="setPageSize($event)" class="sa-paginator-rpp-dropdown" aria-label="Filas por pagina" />
     }
   </div>
 }

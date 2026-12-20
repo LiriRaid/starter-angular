@@ -1,0 +1,43 @@
+/* El menú de los contenedores estrechos, debajo de la barra y con sus mismas esquinas cuando es una pastilla. */
+.sa-site-header-menu {
+  position: absolute;
+  top: calc(100% + var(--sa-site-header-progress) * 0.5rem);
+  right: -1px;
+  left: -1px;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  padding: 0.75rem;
+  border: 1px solid var(--sa-site-header-border);
+  background: var(--sa-site-header-bg);
+  box-shadow: 0 18px 48px -24px rgb(0 0 0 / 0.55);
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(-0.5rem);
+  transition:
+    opacity 0.2s ease,
+    transform 0.2s ease,
+    visibility 0.2s;
+}
+
+.sa-site-header.is-menu-open .sa-site-header-menu {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+}
+
+.sa-site-header-pill .sa-site-header-menu {
+  border-radius: calc(var(--sa-site-header-progress) * 1.25rem);
+}
+
+@container (min-width: 40rem) {
+  .sa-site-header-menu {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sa-site-header-menu {
+    transition: none;
+  }
+}

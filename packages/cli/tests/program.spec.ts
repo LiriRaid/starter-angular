@@ -296,7 +296,8 @@ describe('sa (program)', () => {
     expect(out).toContain('Purposes of the Starter SSR (ssrPurpose)');
     expect(out).toMatch(/^ {2}backoffice .* Backoffice(?! \(planned\))/m);
     expect(out).toMatch(/^ {2}landing +Landing page \(planned\)/m);
-    expect(out).toMatch(/^ {2}ecommerce +Ecommerce \(planned\)/m);
+    expect(out).toMatch(/^ {2}ecommerce +sa new --ssr-purpose ecommerce/m);
+    expect(out).not.toContain('Ecommerce (planned)');
   });
 
   it('lists the UI System', async () => {

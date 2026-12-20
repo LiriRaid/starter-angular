@@ -1,4 +1,4 @@
-<div class="docs mx-auto flex w-full max-w-6xl flex-col gap-8 py-6 lg:flex-row">
+<div class="docs mx-auto flex w-full max-w-6xl flex-col gap-8 lg:flex-row">
   <nav class="flex shrink-0 flex-col gap-5 lg:w-60" aria-label="Documentation">
     @for (section of sections; track section.label) {
       <div class="flex flex-col gap-1">

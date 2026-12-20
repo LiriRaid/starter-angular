@@ -6,6 +6,19 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-19
+
+### Added
+
+- Ecommerce backoffice with configurable storefront sections, a dedicated color palette, live preview and reusable UI components.
+- Separate Starter SSR ecommerce storefront with a sample design and shared section components.
+- Practical CLI, ecommerce, development and release documentation.
+
+### Changed
+
+- Improved ecommerce appearance editor layout and scrolling, and removed extra vertical padding from the welcome and documentation pages.
+- Updated the package README and CLI package version for the 0.2.0 release.
+
 ## [0.1.0] - 2026-11-27
 
 ### Added

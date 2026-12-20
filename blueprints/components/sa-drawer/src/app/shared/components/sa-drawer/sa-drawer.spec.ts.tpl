@@ -1,6 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { describe, expect, it, vi, beforeEach } from 'vitest';
 import { Component, ComponentRef, signal } from '@angular/core';
+import { ComponentDefaultsService } from '@core/component-defaults/component-defaults';
 import { SaDrawer } from './sa-drawer';
 
 describe('SaDrawer', () => {
@@ -24,7 +25,7 @@ describe('SaDrawer', () => {
   it('creates the component with sensible defaults', () => {
     expect(component).toBeTruthy();
     expect(component.visible()).toBe(false);
-    expect(component.position()).toBe('left');
+    expect(component.resolvedPosition()).toBe('left');
     expect(component.dismissible()).toBe(true);
     expect(component.closeOnEscape()).toBe(true);
     expect(component.closable()).toBe(true);
@@ -172,5 +173,36 @@ describe('SaDrawer · template', () => {
     expect(dialog().classList.contains('sa-drawer--compact')).toBe(true);
     expect(dialog().classList.contains('sa-drawer--flush')).toBe(true);
     expect(dialog().classList.contains('sa-drawer-right')).toBe(true);
+  });
+});
+
+describe('SaDrawer default of the application', () => {
+  let fixture: ComponentFixture<SaDrawer>;
+  let component: SaDrawer;
+  let defaults: ComponentDefaultsService;
+
+  beforeEach(async () => {
+    TestBed.overrideComponent(SaDrawer, { set: { imports: [], template: '' } });
+    await TestBed.configureTestingModule({ imports: [SaDrawer] }).compileComponents();
+    defaults = TestBed.inject(ComponentDefaultsService);
+    fixture = TestBed.createComponent(SaDrawer);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+  });
+
+  it('opens on the left and comfortable, as always, while no default is set', () => {
+    expect(component.resolvedPosition()).toBe('left');
+    expect(component.resolvedDensity()).toBe('comfortable');
+  });
+
+  it('takes the position and the density of the default, and what the drawer says wins', () => {
+    defaults.set({ drawer: { position: 'right', density: 'compact' } });
+    expect(component.resolvedPosition()).toBe('right');
+    expect(component.resolvedDensity()).toBe('compact');
+    fixture.componentRef.setInput('position', 'top');
+    fixture.componentRef.setInput('density', 'comfortable');
+    fixture.detectChanges();
+    expect(component.resolvedPosition()).toBe('top');
+    expect(component.resolvedDensity()).toBe('comfortable');
   });
 });

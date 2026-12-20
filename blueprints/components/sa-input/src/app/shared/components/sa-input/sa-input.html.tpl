@@ -14,10 +14,10 @@
   class="sa-input-wrapper"
   [ngClass]="{
     'sa-input-invalid': hasErrors(),
-    'sa-input-on': variant() === 'on',
-    'sa-input-in': variant() === 'in',
-    'sa-input-over': variant() === 'over',
-    'sa-input-over-float': variant() === 'over' && !!label(),
+    'sa-input-on': resolvedVariant() === 'on',
+    'sa-input-in': resolvedVariant() === 'in',
+    'sa-input-over': resolvedVariant() === 'over',
+    'sa-input-over-float': resolvedVariant() === 'over' && !!label(),
   }"
 >
   <div class="relative w-full">
@@ -25,9 +25,9 @@
       <div class="flex w-full flex-col gap-1">
         <!-- `over` reusa el mismo label flotante-arriba (con soporte de asterisco) que el input
              plano — a diferencia de `on`/`in`, que acá SIEMPRE mostraron un label estático
-             (nunca miraron `variant()`); esas otras 2 pantallas (WhatsApp/Canal) no pasan
+             (nunca miraron `resolvedVariant()`); esas otras 2 pantallas (WhatsApp/Canal) no pasan
              `variant`, así que su look de siempre queda intacto en la rama `@else`. -->
-        @if (variant() !== 'over' && label()) {
+        @if (resolvedVariant() !== 'over' && label()) {
           <span class="text-caption-2-regular" [ngClass]="hasErrors() ? 'text-(--app-error-color)' : 'text-(--app-text-subtle)'">
             {{ label() }}
             @if (required()) {
@@ -81,7 +81,7 @@
             />
           </div>
 
-          @if (variant() === 'over' && label()) {
+          @if (resolvedVariant() === 'over' && label()) {
             <label [attr.for]="resolvedInputId()" class="absolute z-10 px-2 py-px leading-none select-none pointer-events-none transition-all duration-150 rounded-md" [class.transition-none]="!transitionReady()" [ngClass]="labelClass()" [style.background]="labelBackground()" [style.color]="labelColor()">
               {{ label() }}
               @if (required()) {
@@ -110,7 +110,7 @@
         </div>
       </div>
     } @else if (!isTagInput()) {
-      @if (label() && variant() === 'on') {
+      @if (label() && resolvedVariant() === 'on') {
         <fieldset class="relative w-full rounded-lg border-0 text-caption-1-medium transition-all duration-180" style="padding: 0; margin: 0; min-inline-size: 0" [ngClass]="fieldsetClasses()" [class]="inputClass()" [style.box-shadow]="fieldsetBoxShadow()">
           <legend class="h-0 invisible overflow-hidden whitespace-nowrap block leading-none" style="padding: 0" [style.margin-left]="legendOffset()" [style.max-width]="legendMaxWidth()" [style.transition]="legendTransition()">
             <span class="px-2 text-caption-2-bold">{{ label() }}</span>
@@ -205,7 +205,7 @@
           }
         </div>
       }
-    } @else if (label() && variant() === 'on') {
+    } @else if (label() && resolvedVariant() === 'on') {
       <!-- `<fieldset>`/`<legend>` real (no un `<label>` con fondo tapando el borde) — el
            navegador recorta el borde solo, sin depender de que el fondo del label calce exacto
            con el fondo real detrás. Mismo patrón 1:1 que la variante "on" normal de este mismo

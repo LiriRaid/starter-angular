@@ -3,6 +3,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { writeGeneratedWorkspace } from '../../../tests/helpers/generated-workspace.js';
+import { BACKOFFICE_COMPONENT_IDS } from '../../config/components.js';
 import { appShellProfile } from '../app-shell/app-shell.js';
 import { screamingProfile } from '../architectures/screaming.js';
 import { BLUEPRINTS_ROOT, listBlueprintFiles } from '../blueprint.js';
@@ -80,9 +81,13 @@ describe('UI System profile (ADR-0010)', () => {
     }
     // Every tabs example keeps its own active tab (ADR-0015).
     expect(catalog).not.toContain('sharedGroups');
-    // The variants are for the catalog only: they never touch the design preferences service.
+    // The variants are for the catalog only: they never touch the design preferences service, and the card does not
+    // choose any default of the application (ADR-0030): it only paints its previews without the ones the project has.
     expect(catalog).not.toContain('DesignPreferences');
-    expect(await read(`${SYSTEM}/ui-system.ts`)).not.toContain('DesignPreferences');
+    const system = await read(`${SYSTEM}/ui-system.ts`);
+    expect(system).not.toMatch(/designPreferences|DesignPreferences/i);
+    expect(system).not.toContain('componentDefaults');
+    expect(system).toContain('SA_COMPONENT_DEFAULTS');
   });
 
   it('puts the catalog in the UI tab, in place of its marker', async () => {
@@ -213,14 +218,26 @@ describe('UI System catalog by installed components', () => {
     expect(await read(`${SYSTEM}/ui-system.catalog.ts`)).not.toContain("id: 'datepicker'");
   });
 
-  it('shows the 26 components of the collection "all", the ones with no preview as usage cards', async () => {
+  it('shows the 30 components of the collection "all", every one with its preview', async () => {
     await build('all');
     await apply();
     const ids = await catalogIds();
-    expect(ids).toHaveLength(26);
+    expect(ids).toHaveLength(30);
     const catalog = await read(`${SYSTEM}/ui-system.catalog.ts`);
-    expect(catalog.match(/noPreview: true/g)).toHaveLength(8);
-    expect(await read(`${SYSTEM}/ui-system.html`)).toContain('entry.noPreview');
+    expect(catalog).not.toMatch(/noPreview: true/);
+  });
+
+  it('shows the 28 components of a backoffice, without the ones of a store', async () => {
+    await build(BACKOFFICE_COMPONENT_IDS);
+    await apply();
+    const ids = await catalogIds();
+    expect([...ids].sort()).toEqual([...BACKOFFICE_COMPONENT_IDS].sort());
+    const files = ['ui-system.ts', 'ui-system.html', 'ui-system.catalog.ts'];
+    for (const file of files) {
+      expect(await read(`${SYSTEM}/${file}`), file).not.toMatch(
+        /SaTimeline|SaSiteHeader|sa-site-header/,
+      );
+    }
   });
 
   it('brings sa-button and sa-toggle, which it draws its own interface with, when they are missing', async () => {

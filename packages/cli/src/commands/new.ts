@@ -29,6 +29,7 @@ export interface NewFlags {
   rendering?: string;
   ssrPurpose?: string;
   appShell?: string;
+  backofficeKind?: string;
   layout?: string;
   presence?: string;
   components?: string;
@@ -138,6 +139,7 @@ const OPTION_FLAGS = [
   'rendering',
   'ssrPurpose',
   'appShell',
+  'backofficeKind',
   'layout',
   'presence',
   'components',
@@ -202,6 +204,9 @@ function printSummary(io: CliIo, name: string, options: StarterOptions): void {
       ? []
       : [['Starter SSR for', labelOf('ssrPurpose', options.ssrPurpose)] as const]),
     ['App shell', labelOf('appShell', options.appShell)],
+    ...(options.backofficeKind === 'none'
+      ? []
+      : [['Backoffice kind', labelOf('backofficeKind', options.backofficeKind)] as const]),
     ['Layout', labelOf('layout', options.layout)],
     ['Presence', labelOf('presence', options.presence)],
     ['Components', componentsLabel(options)],

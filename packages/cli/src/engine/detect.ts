@@ -55,6 +55,12 @@ export async function detectProject(root: string): Promise<Detection> {
     rendering: starterSsr ? 'starter-ssr' : '@angular/ssr' in dependencies ? 'ssr' : 'csr',
     ssrPurpose: starterSsr ? 'backoffice' : 'none',
     appShell: shell ? 'starter' : 'none',
+    backofficeKind: !shell
+      ? 'none'
+      : (await has('src/app/features/store-appearance/store-appearance.routes.ts')) ||
+          (await has('src/app/features/preference-design/tabs/store-appearance-tab.ts'))
+        ? 'ecommerce'
+        : 'backoffice',
     layout: shell ? 'floating-wide' : 'none',
     presence: (await has('src/app/core/presence/presence.service.ts')) ? 'starter' : 'none',
     ...normalizeComponents(componentIds),
