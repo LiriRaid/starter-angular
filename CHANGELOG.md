@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Changed
+
+- Restore the same three interactive component choices for both CSR backoffice kinds: recommended, all, and none, followed by the customizable checklist. The Ecommerce editor retains its required native components even when optional components are set to none. `--defaults` keeps its existing kind-specific collection.
+
 ## [0.2.2] - 2026-12-20
 
 ### Changed
