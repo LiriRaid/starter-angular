@@ -23,7 +23,13 @@ export const COMPONENT_DESCRIPTIONS: Readonly<Record<string, string>> = {
   'selectable-item': 'Selectable list row with a title, subtitle and accent colour.',
   'reorder-list': 'List whose items are reordered by dragging.',
   preview: 'Image upload with a preview and a remove action.',
+  'image-upload': 'Square thumbnail that is the button to upload or change an image.',
   'media-preview': 'Viewer for images, video, audio and documents in a modal.',
   'theme-color-picker': 'Picker for the primary and the surface colour of the theme.',
   'weekly-schedule': 'Editor of the opening hours of each day of the week.',
+  carousel:
+    'Carousel of images or cards, with autoplay and its progress, dragging and a full screen view.',
+  timeline: 'Milestones in order on a line, stacked or alternating on both sides of it.',
+  'site-header':
+    'Header of a public site: brand, links and actions, fixed or turning into a pill on scroll.',
 };

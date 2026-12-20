@@ -9,7 +9,7 @@ describe('resolveOptions', () => {
     expect(resolveOptions({})).toEqual(DEFAULT_OPTIONS);
   });
 
-  it('defaults to Screaming, Starter routing, Tailwind CSS, CSR, Lucide and the recommended components', () => {
+  it('defaults to Screaming, Starter routing, Tailwind CSS, CSR, Lucide and the components of a backoffice', () => {
     expect(DEFAULT_OPTIONS).toMatchObject({
       architecture: 'screaming',
       routing: 'starter',
@@ -17,7 +17,7 @@ describe('resolveOptions', () => {
       tailwind: true,
       rendering: 'csr',
       icons: 'lucide',
-      components: 'recommended',
+      components: 'backoffice',
     });
   });
 
@@ -141,22 +141,71 @@ describe('resolveOptions', () => {
     expect(DEFAULT_OPTIONS).toMatchObject({
       ssrPurpose: 'none',
       layout: 'floating-wide',
-      uiSystem: 'none',
+      uiSystem: 'starter',
     });
     expect(resolveOptions({ flags: { rendering: 'starter-ssr' } }).ssrPurpose).toBe('backoffice');
     expect(resolveOptions({ flags: { rendering: 'ssr' } }).ssrPurpose).toBe('none');
     expect(resolveOptions({ flags: { appShell: 'none' } }).layout).toBe('none');
   });
 
-  it('accepts Starter SSR for a backoffice and refuses the purposes under construction', () => {
+  it('makes a project with the shell a backoffice, and one without it none (ADR-0030)', () => {
+    expect(DEFAULT_OPTIONS.backofficeKind).toBe('backoffice');
+    expect(resolveOptions({ flags: { appShell: 'none' } }).backofficeKind).toBe('none');
+    expect(() =>
+      resolveOptions({ flags: { appShell: 'none', backofficeKind: 'ecommerce' } }),
+    ).toThrow(/backofficeKind: "ecommerce" requires the app shell: starter/);
+    expect(() => resolveOptions({ flags: { backofficeKind: 'none' } })).toThrow(
+      /backofficeKind: "none" requires the app shell: none/,
+    );
+  });
+
+  it('brings its components and the UI System to a backoffice, unless it asks for others', () => {
+    expect(resolveOptions({ flags: { components: 'recommended' } })).toMatchObject({
+      components: 'recommended',
+      uiSystem: 'none',
+    });
+    expect(resolveOptions({ flags: { uiSystem: 'none' } })).toMatchObject({
+      components: 'backoffice',
+      uiSystem: 'none',
+    });
+    expect(resolveOptions({ flags: { appShell: 'none' } })).toMatchObject({
+      components: 'recommended',
+      uiSystem: 'none',
+    });
+  });
+
+  it('brings every component and the UI System to a backoffice for ecommerce', () => {
+    const ecommerce = resolveOptions({ flags: { backofficeKind: 'ecommerce' } });
+    expect(ecommerce).toMatchObject({ components: 'all', uiSystem: 'starter' });
+    expect(() =>
+      resolveOptions({ flags: { backofficeKind: 'ecommerce', components: 'recommended' } }),
+    ).toThrow(/backofficeKind: "ecommerce" requires the components: all/);
+  });
+
+  it('accepts Starter SSR for a backoffice and refuses the landing page, under construction', () => {
     expect(
       resolveOptions({ flags: { rendering: 'starter-ssr', ssrPurpose: 'backoffice' } }).ssrPurpose,
     ).toBe('backoffice');
-    for (const ssrPurpose of ['landing', 'ecommerce'] as const) {
-      expect(() => resolveOptions({ flags: { rendering: 'starter-ssr', ssrPurpose } })).toThrow(
-        /ssrPurpose: "\w+" is not available yet. Available: none, backoffice/,
-      );
-    }
+    expect(() =>
+      resolveOptions({ flags: { rendering: 'starter-ssr', ssrPurpose: 'landing' } }),
+    ).toThrow(/ssrPurpose: "landing" is not available yet. Available: none, ecommerce, backoffice/);
+  });
+
+  it('brings every component and no application shell or UI System to the storefront', () => {
+    const storefront = resolveOptions({
+      flags: { rendering: 'starter-ssr', ssrPurpose: 'ecommerce' },
+    });
+    expect(storefront).toMatchObject({
+      components: 'all',
+      appShell: 'none',
+      backofficeKind: 'none',
+      uiSystem: 'none',
+    });
+    expect(() =>
+      resolveOptions({
+        flags: { rendering: 'starter-ssr', ssrPurpose: 'ecommerce', components: 'recommended' },
+      }),
+    ).toThrow(/ssrPurpose: "ecommerce" requires the components: all/);
   });
 
   it('ties the purpose to Starter SSR', () => {
@@ -170,9 +219,7 @@ describe('resolveOptions', () => {
 
   it('ties the layout to the application shell and refuses the modes under construction', () => {
     expect(resolveOptions({ flags: { layout: 'floating-wide' } }).layout).toBe('floating-wide');
-    expect(() => resolveOptions({ flags: { layout: 'compact-joined' } })).toThrow(
-      /layout: "compact-joined" is not available yet. Available: none, floating-wide/,
-    );
+    expect(resolveOptions({ flags: { layout: 'compact-joined' } }).layout).toBe('compact-joined');
     expect(() => resolveOptions({ flags: { appShell: 'none', layout: 'floating-wide' } })).toThrow(
       /layout: "floating-wide" requires the app shell: starter/,
     );
@@ -193,7 +240,7 @@ describe('resolveOptions', () => {
       /uiSystem: "starter" requires/,
     );
     expect(() => resolveOptions({ flags: { uiSystem: 'starter', components: 'none' } })).toThrow(
-      /the components: recommended, all/,
+      /the components: recommended, backoffice, all/,
     );
   });
 
@@ -232,8 +279,8 @@ describe('resolveOptions', () => {
 
   it('names the components of the list that do not exist', () => {
     expect(() =>
-      resolveOptions({ flags: { components: 'custom', componentList: ['button', 'carousel'] } }),
-    ).toThrow(/componentList: .*"carousel"/);
+      resolveOptions({ flags: { components: 'custom', componentList: ['button', 'slider'] } }),
+    ).toThrow(/componentList: .*"slider"/);
   });
 
   it('asks a custom selection for what the collections ask for', () => {
@@ -251,7 +298,7 @@ describe('resolveOptions', () => {
       }).uiSystem,
     ).toBe('starter');
     expect(() => resolveOptions({ flags: { components: 'none', uiSystem: 'starter' } })).toThrow(
-      /uiSystem: "starter" requires the components: recommended, all, custom/,
+      /uiSystem: "starter" requires the components: recommended, backoffice, all, custom/,
     );
   });
 

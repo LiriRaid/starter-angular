@@ -57,6 +57,7 @@ describe('capability registry', () => {
       rendering: ['csr'],
       ssrPurpose: [],
       appShell: [],
+      backofficeKind: ['backoffice'],
       layout: ['floating-wide'],
       presence: [],
       components: [],
@@ -74,6 +75,7 @@ describe('capability registry', () => {
       'rendering',
       'ssrPurpose',
       'appShell',
+      'backofficeKind',
       'layout',
       'presence',
       'components',
@@ -106,14 +108,18 @@ describe('capability registry', () => {
     ]);
   });
 
-  it('asks the purpose of Starter SSR: landing and ecommerce are under construction', () => {
+  it('asks the purpose of Starter SSR: the landing page is under construction', () => {
     expect(CAPABILITIES.ssrPurpose.map((option) => option.id)).toEqual([
       'none',
       'landing',
       'ecommerce',
       'backoffice',
     ]);
-    expect(availableIds('ssrPurpose')).toEqual(['none', 'backoffice']);
+    expect(availableIds('ssrPurpose')).toEqual(['none', 'ecommerce', 'backoffice']);
+    expect(CAPABILITIES.ssrPurpose.find((option) => option.id === 'ecommerce')?.requires).toEqual({
+      rendering: ['starter-ssr'],
+      components: ['all'],
+    });
     const backoffice = CAPABILITIES.ssrPurpose.find((option) => option.id === 'backoffice');
     expect(backoffice?.default).toBe(true);
     expect(backoffice?.requires).toEqual({ rendering: ['starter-ssr'] });
@@ -122,7 +128,7 @@ describe('capability registry', () => {
     });
   });
 
-  it('has the six layout modes of the demo and only the floating wide one built', () => {
+  it('offers the compact joined and floating wide layouts', () => {
     expect(CAPABILITIES.layout.map((option) => option.id)).toEqual([
       'none',
       'wide-joined',
@@ -132,7 +138,7 @@ describe('capability registry', () => {
       'transparent-joined',
       'transparent-floating',
     ]);
-    expect(availableIds('layout')).toEqual(['none', 'floating-wide']);
+    expect(availableIds('layout')).toEqual(['none', 'compact-joined', 'floating-wide']);
     const floating = CAPABILITIES.layout.find((option) => option.id === 'floating-wide');
     expect(floating?.recommended).toBe(true);
     expect(floating?.default).toBe(true);
@@ -153,20 +159,21 @@ describe('capability registry', () => {
     expect(starter?.requires).toEqual({
       architecture: ['screaming'],
       appShell: ['starter'],
-      components: ['recommended', 'all', 'custom'],
+      components: ['recommended', 'backoffice', 'all', 'custom'],
       tailwind: true,
     });
     expect(starter?.default).toBeUndefined();
     expect(unmetRequirements(starter!, { appShell: 'starter', components: 'none' })).toEqual([
-      'the components: recommended, all, custom',
+      'the components: recommended, backoffice, all, custom',
     ]);
   });
 
   it('says how many components each collection brings', () => {
-    const [none, essential, all] = CAPABILITIES.components;
+    const [none, essential, backoffice, all] = CAPABILITIES.components;
     expect(none?.id).toBe('none');
     expect(essential?.description).toMatch(/\b16\b/);
-    expect(all?.description).toMatch(/\b26\b/);
+    expect(backoffice?.description).toMatch(/\b28\b/);
+    expect(all?.description).toMatch(/\b30\b/);
     expect(all?.description).toMatch(/16/);
   });
 
@@ -174,6 +181,7 @@ describe('capability registry', () => {
     expect(CAPABILITIES.components.map((option) => option.id)).toEqual([
       'none',
       'recommended',
+      'backoffice',
       'all',
       'custom',
     ]);

@@ -17,7 +17,8 @@ app-shell/
     design-update-notice/ the alert that tells the users the design changed, with a button to reload
     enums/                SidebarStatus (expanded, collapsed)
   components/breadcrumb/  breadcrumb of the current page, with a menu for the crumbs that do not fit
-  providers/              provideLayout(tree, state): what the layout needs in app.ts
+  providers/              provideLayout(tree, state): what the layout needs in app.ts; provideAppSearch:
+                          where the search finds its results
   services/               LayoutService (sidebar state, mobile), the state of the folders, dropdowns
   navigation/             the navigation tree: titles, breadcrumbs and the sidebar read it
 ```
@@ -37,6 +38,20 @@ app-shell/
   `src/styles/features/layout-modes-styles.css` reads them. `compact-joined` and `floating-wide` are
   built; the others are shown as under construction. The compact layouts show a search in the header
   instead of the breadcrumb, and the user menu (with its presence) is in the header instead of the sidebar. Below 1024 px every layout uses the same drawer.
+- **The search** (in the sidebar, and in the header of the compact layouts) opens a list of results
+  under the field while you type, and goes to the one chosen with a click or with the arrows and
+  Enter. The results come from `APP_SEARCH_SOURCE`: by default the pages of the navigation tree. To
+  search your products, orders or anything else, provide your own source after `provideLayout` in
+  `app.ts`. The function gets the term and returns `SaSearchResult`s (`id`, `title`, `subtitle`,
+  `icon`, `link`) as an array, a promise or an observable:
+
+  ```ts
+  provideAppSearch(() => {
+    const products = inject(ProductsApi);
+    return (term) => products.search(term).pipe(map((list) => list.map((p) => ({ id: p.id, title: p.name, subtitle: p.sku, link: `/products/${p.id}` }))));
+  }),
+  ```
+
 - What the administrator saves is kept by your server, not by the browser, and the users who are online
   get an alert to reload: `docs/design-preferences.md` explains how to connect it.
 - `sa add presence` adds the status of the user (online, away, busy, invisible) to the user menu and the

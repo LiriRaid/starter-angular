@@ -59,6 +59,13 @@ describe('SaTable', () => {
     expect(component.totalPages()).toBe(3);
   });
 
+  it('offers the number of rows it starts with, so the selector never shows empty', () => {
+    expect(component.pageOptions()).toEqual([10, 25, 50]);
+    ref.setInput('rows', 20);
+    fixture.detectChanges();
+    expect(component.pageOptions()).toEqual([10, 20, 25, 50]);
+  });
+
   it('resolveField returns the correct field value from a row', () => {
     const row = { id: 42, name: 'Test' };
     expect(component.resolveField(row, 'name')).toBe('Test');

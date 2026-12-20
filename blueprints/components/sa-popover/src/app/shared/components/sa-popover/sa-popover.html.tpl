@@ -1,4 +1,4 @@
-<sa-button [icon]="triggerIcon()" [iconSize]="triggerIconSize()" [size]="triggerSize()" [variant]="triggerVariant()" [styleClass]="triggerClass()" [ariaLabel]="triggerAriaLabel()" [ariaExpanded]="isOpen()" [saTooltip]="$any(triggerTooltip()) || undefined" [tooltipPosition]="triggerTooltipPosition()" [tooltipStyleClass]="triggerTooltipStyleClass()" [showDelay]="triggerTooltipDelay()" (onClick)="toggle($event)">
+<sa-button [icon]="triggerIcon()" [iconSize]="triggerIconSize()" [size]="resolvedTriggerSize()" [variant]="resolvedTriggerVariant()" [styleClass]="triggerClass()" [ariaLabel]="triggerAriaLabel()" [ariaExpanded]="isOpen()" [saTooltip]="$any(triggerTooltip()) || undefined" [tooltipPosition]="triggerTooltipPosition()" [tooltipStyleClass]="triggerTooltipStyleClass()" [showDelay]="triggerTooltipDelay()" (onClick)="toggle($event)">
   <ng-content select="[popover-trigger]" />
 </sa-button>
 

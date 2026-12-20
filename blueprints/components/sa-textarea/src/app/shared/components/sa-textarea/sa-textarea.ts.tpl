@@ -4,6 +4,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { AbstractControl, ControlValueAccessor, FormsModule, NG_VALUE_ACCESSOR, NgControl, ReactiveFormsModule } from '@angular/forms';
 
 import { SaIcon } from '../sa-icon/sa-icon';
+import { injectComponentDefaults } from '@core/component-defaults/component-defaults';
 import { LucideIconName } from '@core/common/icons/lucide-icons';
 import { createInputPresentation, resolveTextareaFieldStyles } from '../sa-input/sa-input.config';
 import type { SaIconPosition, SaVariant } from '../sa-input/sa-input.entity';
@@ -38,7 +39,10 @@ export class SaTextarea implements ControlValueAccessor {
   readonly readonlyInput = input<boolean>(false);
   /** Default `'on'` preserva el comportamiento de siempre para todo consumidor que no lo pase
    *  explícito (label sobre el borde, legend cutout) — solo `add-contact-modal` pasa `'over'`. */
-  readonly variant = input<SaVariant>('on');
+  /** Sin valor, el del default de la aplicación (ADR-0030) y, sin default, `on`: lo que se aplica es `resolvedVariant`. */
+  readonly variant = input<SaVariant | undefined>(undefined);
+  private readonly defaults = injectComponentDefaults<{ variant: SaVariant }>('textarea');
+  readonly resolvedVariant = computed<SaVariant>(() => this.variant() ?? this.defaults().variant ?? 'on');
   readonly required = input(false);
 
   readonly valueChange = output<string>();
@@ -132,7 +136,7 @@ export class SaTextarea implements ControlValueAccessor {
     readonly: this.readonlyInput,
     isFocused: this.isFocused,
     isInputFocused: this.isFocused,
-    variant: this.variant,
+    variant: this.resolvedVariant,
     hasIcon: this.hasIcon,
     iconPosition: this.iconPosition,
   });
@@ -155,10 +159,10 @@ export class SaTextarea implements ControlValueAccessor {
   readonly labelClass = this.presentation.labelClass;
 
   /** Relleno del texto: bajo el label en `in` y fuera del icono, a su lado. */
-  readonly fieldStyles = computed(() => resolveTextareaFieldStyles(this.variant(), !!this.label(), this.hasLeftIcon(), this.hasIcon() && this.iconPosition() === 'right'));
+  readonly fieldStyles = computed(() => resolveTextareaFieldStyles(this.resolvedVariant(), !!this.label(), this.hasLeftIcon(), this.hasIcon() && this.iconPosition() === 'right'));
 
   /** El icono se alinea con la primera línea del texto: en `in` esa línea queda bajo el label. */
-  readonly iconTop = computed(() => (this.variant() === 'in' && !!this.label() ? '1.625rem' : '0.75rem'));
+  readonly iconTop = computed(() => (this.resolvedVariant() === 'in' && !!this.label() ? '1.625rem' : '0.75rem'));
 
   /** Con varias filas el label en reposo no se centra en el alto del campo (quedaría flotando a mitad de un cuadro de 4 líneas): se ancla junto a la primera línea. Flotando o en `over` no cambia nada. */
   readonly resolvedLabelClass = computed(() => {

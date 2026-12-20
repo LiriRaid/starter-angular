@@ -184,6 +184,8 @@ describe('design base', () => {
       'src/app/core/theme/theme.service.ts',
       'src/app/core/theme/theme.service.spec.ts',
       'src/app/core/theme/theme-palettes.ts',
+      'src/app/core/theme/theme-palette.ts',
+      'src/app/core/theme/theme-palette.initial.ts',
       'src/app/core/theme/theme-preferences.storage.ts',
       'src/app/core/theme/theme.initializer.ts',
     ]) {
@@ -191,6 +193,22 @@ describe('design base', () => {
     }
     expect(await read('src/app/core/theme/theme-preferences.storage.ts')).toContain(
       "'demo:theme-mode'",
+    );
+  });
+
+  it('writes the defaults of the components with their spec in core/component-defaults, where every component can read them', async () => {
+    await apply();
+    for (const file of [
+      'src/app/core/component-defaults/component-defaults.ts',
+      'src/app/core/component-defaults/component-defaults.spec.ts',
+    ]) {
+      await expect(read(file), file).resolves.toBeTypeOf('string');
+    }
+    expect(designProfile.requiredFiles).toContain(
+      'src/app/core/component-defaults/component-defaults.ts',
+    );
+    expect(await read('src/app/core/component-defaults/component-defaults.ts')).toContain(
+      'SA_COMPONENT_DEFAULTS',
     );
   });
 

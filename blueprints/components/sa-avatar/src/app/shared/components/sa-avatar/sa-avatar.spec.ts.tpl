@@ -1,5 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { describe, expect, it, beforeEach } from 'vitest';
+import { ComponentDefaultsService } from '@core/component-defaults/component-defaults';
 import { SaAvatar } from './sa-avatar';
 import { ComponentRef } from '@angular/core';
 
@@ -162,5 +163,32 @@ describe('SaAvatar', () => {
     ref.setInput('presenceStatus', 'online');
     fixture.detectChanges();
     expect(internals.dotIcon()).toBeNull();
+  });
+});
+
+describe('SaAvatar default of the application', () => {
+  let fixture: ComponentFixture<SaAvatar>;
+  let component: SaAvatar;
+  let defaults: ComponentDefaultsService;
+
+  beforeEach(async () => {
+    TestBed.overrideComponent(SaAvatar, { set: { imports: [], template: '' } });
+    await TestBed.configureTestingModule({ imports: [SaAvatar] }).compileComponents();
+    defaults = TestBed.inject(ComponentDefaultsService);
+    fixture = TestBed.createComponent(SaAvatar);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+  });
+
+  it('is a circle, as always, while no default is set', () => {
+    expect(component.resolvedShape()).toBe('circle');
+  });
+
+  it('takes the shape of the default, and the one the avatar says wins', () => {
+    defaults.set({ avatar: { shape: 'rounded' } });
+    expect(component.resolvedShape()).toBe('rounded');
+    fixture.componentRef.setInput('shape', 'circle');
+    fixture.detectChanges();
+    expect(component.resolvedShape()).toBe('circle');
   });
 });

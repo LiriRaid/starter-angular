@@ -1,0 +1,460 @@
+/* sa-carousel: los estilos que comparten sus dos modos y la pantalla completa. */
+
+.carousel-root {
+  border-radius: var(--carousel-radius);
+  background: var(--app-panel-muted-bg);
+}
+
+.carousel-root--card {
+  height: var(--carousel-card-height, 39rem);
+  min-height: var(--carousel-card-height, 39rem);
+  overflow: visible;
+  background: transparent;
+  border-radius: 0;
+}
+
+sa-carousel .carousel-item {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: var(--carousel-card-width, min(27rem, 74vw));
+  height: var(--carousel-card-height, 39rem);
+  max-height: var(--carousel-card-height, 39rem);
+  transform-origin: center center;
+  will-change: auto;
+  user-select: none;
+}
+
+sa-carousel .carousel-item:not([data-carousel-position]) {
+  opacity: 0;
+  pointer-events: none;
+  visibility: hidden;
+}
+
+sa-carousel .carousel-item > * {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+}
+
+.carousel-root--screenshot {
+  aspect-ratio: var(--carousel-aspect, 16 / 9);
+  border-radius: var(--carousel-radius);
+}
+
+.carousel-slide,
+.carousel-img,
+.fullscreen-slide,
+.fullscreen-img,
+.carousel-slides {
+  transform: translateZ(0);
+  backface-visibility: hidden;
+}
+
+.carousel-img,
+.fullscreen-img {
+  -webkit-user-drag: none;
+}
+
+.carousel-slide,
+.fullscreen-slide {
+  will-change: transform;
+}
+
+.expand-btn,
+.nav-btn,
+.fullscreen-close,
+.fullscreen-nav {
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 1px solid var(--carousel-control-border);
+  border-radius: 9999px;
+  color: var(--carousel-control-color);
+  background: var(--carousel-control-bg);
+  cursor: pointer;
+  box-shadow: var(--carousel-control-shadow);
+  backdrop-filter: blur(6px);
+  box-sizing: border-box;
+  line-height: 0;
+  transition:
+    color 0.2s,
+    border-color 0.2s,
+    background-color 0.2s,
+    transform 0.2s;
+}
+
+.expand-btn:hover,
+.nav-btn:hover,
+.fullscreen-close:hover,
+.fullscreen-nav:hover {
+  background: var(--carousel-control-hover-bg);
+}
+
+.expand-btn sa-icon,
+.nav-btn sa-icon,
+.fullscreen-close sa-icon,
+.fullscreen-nav sa-icon {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  line-height: 0;
+  color: currentColor;
+  flex-shrink: 0;
+}
+
+.expand-btn svg,
+.nav-btn svg,
+.fullscreen-close svg,
+.fullscreen-nav svg {
+  display: block;
+  margin: 0;
+}
+
+.nav-btn--prev sa-icon,
+.fullscreen-nav--prev sa-icon {
+  transform: translateX(-1px);
+}
+
+.nav-btn--next sa-icon,
+.fullscreen-nav--next sa-icon {
+  transform: translateX(1px);
+}
+
+.expand-btn {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: 60;
+  width: var(--carousel-expand-size);
+  height: var(--carousel-expand-size);
+  background: var(--carousel-expand-bg);
+  color: var(--carousel-expand-color);
+  border: 0;
+  backdrop-filter: none;
+  box-shadow: var(--carousel-expand-shadow);
+  opacity: 0;
+  transform: translate(-50%, -50%) scale(0.55);
+  transition:
+    opacity 0.28s ease,
+    transform 0.4s cubic-bezier(0.2, 0.8, 0.3, 1.45),
+    background-color 0.2s ease,
+    box-shadow 0.25s ease;
+  pointer-events: none;
+}
+
+.expand-btn sa-icon,
+.expand-btn svg {
+  width: var(--carousel-expand-icon-size);
+  height: var(--carousel-expand-icon-size);
+}
+
+/* Desktop hover + touch/devtools preview */
+.carousel-screenshot-active
+  .carousel-root--screenshot:is(:hover, .carousel-root--screenshot-preview)
+  .expand-btn {
+  opacity: 1;
+  transform: translate(-50%, -50%) scale(1);
+  pointer-events: auto;
+}
+
+.carousel-screenshot-active .carousel-root--screenshot .carousel-img {
+  transition: transform 0.6s cubic-bezier(0.2, 0.7, 0.3, 1);
+}
+
+.carousel-screenshot-active
+  .carousel-root--screenshot:is(:hover, .carousel-root--screenshot-preview)
+  .carousel-img {
+  transform: translateZ(0) scale(1.06);
+}
+
+.carousel-screenshot-active .carousel-root--screenshot .carousel-slides::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 50;
+  background-color: rgba(0, 0, 0, 0.45);
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  pointer-events: none;
+}
+
+.carousel-screenshot-active
+  .carousel-root--screenshot:is(:hover, .carousel-root--screenshot-preview)
+  .carousel-slides::after {
+  opacity: 1;
+}
+
+/* Bloquea hover/overlay en cards laterales */
+:host-context(.carousel-item:not([data-carousel-position='center']))
+  .carousel-root--screenshot
+  .expand-btn {
+  opacity: 0;
+  transform: translate(-50%, -50%) scale(0.55);
+  pointer-events: none;
+}
+
+:host-context(.carousel-item:not([data-carousel-position='center']))
+  .carousel-root--screenshot
+  .carousel-img {
+  transform: translateZ(0);
+}
+
+:host-context(.carousel-item:not([data-carousel-position='center']))
+  .carousel-root--screenshot
+  .carousel-slides::after {
+  opacity: 0;
+}
+
+.nav-btn {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 65;
+  width: var(--carousel-nav-size);
+  height: var(--carousel-nav-size);
+}
+
+.nav-btn:hover {
+  transform: translateY(-50%) scale(1.1);
+}
+
+.nav-btn--prev {
+  left: var(--carousel-nav-offset);
+}
+
+.nav-btn--next {
+  right: var(--carousel-nav-offset);
+}
+
+.fullscreen-nav {
+  position: absolute;
+  bottom: var(--carousel-fullscreen-nav-bottom);
+  z-index: 100;
+  width: var(--carousel-fullscreen-control-size);
+  height: var(--carousel-fullscreen-control-size);
+}
+
+.fullscreen-nav--prev {
+  left: var(--carousel-fullscreen-nav-x);
+}
+
+.fullscreen-nav--next {
+  right: var(--carousel-fullscreen-nav-x);
+}
+
+.fullscreen-nav:hover {
+  transform: scale(1.1);
+}
+
+.fullscreen-close {
+  width: var(--carousel-fullscreen-control-size);
+  height: var(--carousel-fullscreen-control-size);
+}
+
+.fullscreen-close sa-icon,
+.fullscreen-nav sa-icon,
+.fullscreen-close svg,
+.fullscreen-nav svg {
+  width: var(--carousel-fullscreen-icon-size);
+  height: var(--carousel-fullscreen-icon-size);
+}
+
+.carousel-root--card > .nav-btn--prev {
+  left: 0;
+}
+
+.carousel-root--card > .nav-btn--next {
+  right: 0;
+}
+
+@media (max-width: 1024px) {
+  .carousel-root--card > .nav-btn.nav-btn--prev,
+  .carousel-root--card > .nav-btn.nav-btn--next {
+    display: none;
+  }
+}
+
+.carousel-dots {
+  bottom: var(--carousel-dots-bottom);
+  gap: var(--carousel-dot-gap);
+}
+
+.carousel-dot {
+  width: var(--carousel-dot-size);
+  height: var(--carousel-dot-size);
+  padding: 0;
+  border: 0;
+  border-radius: 9999px;
+  background: color-mix(in srgb, #ffffff 45%, transparent);
+  cursor: pointer;
+  transition:
+    background-color 0.2s,
+    transform 0.2s,
+    box-shadow 0.2s;
+}
+
+.carousel-dot:hover {
+  background: color-mix(in srgb, #ffffff 75%, transparent);
+  transform: scale(1.15);
+}
+
+.carousel-dot--active {
+  background: #ffffff;
+  transform: scale(1.35);
+  box-shadow: 0 0 8px color-mix(in srgb, #ffffff 70%, transparent);
+}
+
+.slide-nav {
+  left: var(--carousel-slide-nav-x);
+  right: var(--carousel-slide-nav-x);
+  bottom: var(--carousel-slide-nav-bottom);
+  gap: var(--carousel-slide-nav-gap);
+}
+
+.slide-nav-item,
+.fullscreen-slide-nav-item {
+  position: relative;
+  flex: 1;
+  height: var(--carousel-slide-nav-h);
+  padding: 0;
+  border: 0;
+  border-radius: 9999px;
+  overflow: hidden;
+  background: color-mix(in srgb, #ffffff 30%, transparent);
+  cursor: pointer;
+}
+
+.fullscreen-slide-nav-item {
+  transform: translateZ(0);
+}
+
+.slide-nav-fill,
+.fullscreen-slide-nav-fill {
+  position: absolute;
+  inset: 0;
+  display: block;
+  border-radius: inherit;
+  background: #ffffff;
+  transform: scaleX(0);
+  transform-origin: left center;
+}
+
+.fullscreen-slide-nav-fill {
+  will-change: transform;
+}
+
+.carousel-counter,
+.fullscreen-counter {
+  color: #ffffff;
+  font-size: var(--carousel-counter-size);
+  font-weight: 600;
+  line-height: 1.4;
+  border-radius: 9999px;
+  background: rgba(0, 0, 0, 0.5);
+  backdrop-filter: blur(6px);
+}
+
+.carousel-counter {
+  top: var(--carousel-counter-top);
+  right: var(--carousel-counter-right);
+  padding: 0.1rem var(--carousel-counter-px);
+}
+
+.fullscreen-overlay {
+  --carousel-control-bg: rgba(0, 0, 0, 0.4);
+  --carousel-control-hover-bg: rgba(0, 0, 0, 0.7);
+  --carousel-control-color: #ffffff;
+  --carousel-control-border: transparent;
+  --carousel-control-shadow: 0 1px 6px rgba(0, 0, 0, 0.3);
+
+  --carousel-fullscreen-control-size: clamp(1.45rem, 1.18rem + 0.9vw, 2rem);
+  --carousel-fullscreen-icon-size: clamp(0.78rem, 0.65rem + 0.42vw, 1rem);
+  --carousel-fullscreen-nav-bottom: clamp(0.6rem, 0.4rem + 0.6vw, 0.95rem);
+  --carousel-fullscreen-nav-x: clamp(0.75rem, 0.55rem + 0.8vw, 1.1rem);
+  --carousel-fullscreen-progress-inset: clamp(3rem, 2.5rem + 2vw, 4rem);
+  --carousel-fullscreen-progress-bottom: clamp(1.25rem, 0.85rem + 1.3vw, 1.85rem);
+  --carousel-fullscreen-counter-bottom: clamp(2.15rem, 1.55rem + 1.85vw, 3.05rem);
+
+  --carousel-slide-nav-h: clamp(0.16rem, 0.15rem + 0.05vw, 0.18rem);
+  --carousel-counter-size: clamp(0.54rem, 0.46rem + 0.35vw, 0.68rem);
+
+  background: rgba(0, 0, 0, 0.48);
+  backdrop-filter: blur(4px);
+  animation: carousel-fade-in 0.2s ease;
+}
+
+.fullscreen-slide-nav {
+  left: var(--carousel-fullscreen-progress-inset);
+  right: var(--carousel-fullscreen-progress-inset);
+  bottom: var(--carousel-fullscreen-progress-bottom);
+}
+
+.fullscreen-counter {
+  bottom: var(--carousel-fullscreen-counter-bottom);
+}
+
+.fullscreen-inner {
+  position: relative;
+  isolation: isolate;
+  width: min(1200px, calc(100vw - 4rem));
+  aspect-ratio: 16 / 9;
+  max-height: calc(100dvh - 7.5rem);
+  overflow: hidden;
+  border: 0;
+  border-radius: 1rem;
+  background: var(--app-panel-muted-bg);
+  box-shadow: 0 30px 90px rgba(0, 0, 0, 0.55);
+  clip-path: inset(0 round 1rem);
+  transform: translateZ(0);
+  backface-visibility: hidden;
+  contain: paint;
+  animation: carousel-scale-in 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.fullscreen-inner::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 90;
+  border: 1px solid color-mix(in srgb, #ffffff 18%, transparent);
+  border-radius: inherit;
+  pointer-events: none;
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, #000000 12%, transparent),
+    inset 0 1px 0 color-mix(in srgb, #ffffff 10%, transparent);
+}
+
+.fullscreen-slides {
+  border-radius: inherit;
+  clip-path: inset(0 round 1rem);
+  background: var(--app-panel-muted-bg);
+  contain: paint;
+}
+
+.fullscreen-close:hover {
+  transform: scale(1.1);
+}
+
+@keyframes carousel-fade-in {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes carousel-scale-in {
+  from {
+    opacity: 0;
+    transform: scale(0.88) translateZ(0);
+  }
+
+  to {
+    opacity: 1;
+    transform: scale(1) translateZ(0);
+  }
+}

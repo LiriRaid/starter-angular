@@ -32,6 +32,18 @@ const apply = (name = 'demo', prefix = 'app') =>
   appShellProfile.apply({ targetDir: project, name, prefix });
 
 describe('App Shell profile', () => {
+  it('sets compact joined as the generated default when chosen', async () => {
+    await appShellProfile.apply({
+      targetDir: project,
+      name: 'demo',
+      prefix: 'app',
+      layout: 'compact-joined',
+    });
+    expect(await read('src/app/core/design-preferences/layout-modes.ts')).toContain(
+      "DEFAULT_LAYOUT_MODE: LayoutModeId = 'compact-joined'",
+    );
+  });
+
   it('creates the structure of the reference application', async () => {
     await apply();
     for (const file of [
@@ -303,6 +315,7 @@ describe('App Shell profile', () => {
 
   it('generates the components the shell uses, and only them and what they import', async () => {
     await apply();
+    expect(SHELL_COMPONENTS).toContain('divider');
     const expected = componentsOfIds(SHELL_COMPONENTS).map((component) => component.id);
     for (const id of expected) {
       await expect(read(`src/app/shared/components/sa-${id}/sa-${id}.ts`), id).resolves.toBeTypeOf(

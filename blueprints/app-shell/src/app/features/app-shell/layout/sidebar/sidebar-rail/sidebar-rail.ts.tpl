@@ -88,6 +88,12 @@ export class SidebarRail {
   }
 
   protected select(item: NavigationItem, event: Event): void {
+    if (item.id === 'settings' && item.children?.length) {
+      const firstRoute = this.firstAvailableRoute(item.children);
+      if (firstRoute) void this.router.navigateByUrl(firstRoute);
+      this.closeSubnav();
+      return;
+    }
     if (this.isFolder(item)) {
       if (this.openItemId() === item.id) {
         this.closeSubnav();
@@ -102,6 +108,16 @@ export class SidebarRail {
     }
     if (item.link) void this.router.navigateByUrl(item.link);
     this.closeSubnav();
+  }
+
+  private firstAvailableRoute(items: readonly NavigationItem[]): string | null {
+    for (const item of items) {
+      if (this.isHidden(item)) continue;
+      if (item.link) return item.link;
+      const childRoute = this.firstAvailableRoute(item.children ?? []);
+      if (childRoute) return childRoute;
+    }
+    return null;
   }
 
   protected goTo(link: string): void {

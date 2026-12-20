@@ -487,7 +487,11 @@ async function offerUiSystem(
 function dependentChoices(category: CapabilityCategory, choice: string): Partial<StarterOptions> {
   if (category === 'appShell') {
     const layout = defaultOption('layout', { appShell: choice })?.id;
-    return layout ? { layout: layout as StarterOptions['layout'] } : {};
+    const kind = defaultOption('backofficeKind', { appShell: choice })?.id;
+    return {
+      ...(layout ? { layout: layout as StarterOptions['layout'] } : {}),
+      ...(kind ? { backofficeKind: kind as StarterOptions['backofficeKind'] } : {}),
+    };
   }
   if (category === 'rendering') {
     const ssrPurpose = defaultOption('ssrPurpose', { rendering: choice })?.id;
@@ -507,14 +511,12 @@ function componentsAddition(
 ): ReturnType<typeof normalizeComponents> | undefined {
   if (NOT_ADDABLE['components']?.includes(value)) return undefined;
   const requested =
-    value === 'recommended'
-      ? ESSENTIAL_COMPONENT_IDS
-      : value === 'all'
-        ? ALL_COMPONENT_IDS
-        : value
-            .split(',')
-            .map((id) => id.trim())
-            .filter(Boolean);
+    value === 'recommended' || value === 'backoffice' || value === 'all'
+      ? componentIdsOf({ components: value })
+      : value
+          .split(',')
+          .map((id) => id.trim())
+          .filter(Boolean);
   const unknown = requested.find((entry) => !ALL_COMPONENT_IDS.includes(entry));
   if (unknown !== undefined) {
     throw new UsageError(`"${unknown}" is not a component.`, componentsHint());

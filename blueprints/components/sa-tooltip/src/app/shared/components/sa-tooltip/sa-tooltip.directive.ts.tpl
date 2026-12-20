@@ -1,5 +1,6 @@
 import { DOCUMENT } from '@angular/common';
-import { ComponentRef, DestroyRef, Directive, ElementRef, TemplateRef, ViewContainerRef, inject, input } from '@angular/core';
+import { ComponentRef, DestroyRef, Directive, ElementRef, TemplateRef, ViewContainerRef, computed, inject, input } from '@angular/core';
+import { injectComponentDefaults } from '@core/component-defaults/component-defaults';
 
 import { Tooltip } from './sa-tooltip';
 
@@ -48,7 +49,10 @@ export function anchorRectOf(host: HTMLElement): DOMRect {
 })
 export class SaTooltip {
   readonly content = input<string | TemplateRef<unknown> | undefined | null>(undefined, { alias: 'saTooltip' });
-  readonly tooltipPosition = input<SaTooltipPosition>('right');
+  /** Sin valor, el del default de la aplicación (ADR-0030) y, sin default, `right`: lo que se aplica es `resolvedPosition`. */
+  readonly tooltipPosition = input<SaTooltipPosition | undefined>(undefined);
+  private readonly defaults = injectComponentDefaults<{ tooltipPosition: SaTooltipPosition }>('tooltip');
+  readonly resolvedPosition = computed<SaTooltipPosition>(() => this.tooltipPosition() ?? this.defaults().tooltipPosition ?? 'right');
   readonly tooltipStyleClass = input<string>('');
   readonly showDelay = input<number>(0);
 
@@ -116,7 +120,7 @@ export class SaTooltip {
   }
 
   private align(): void {
-    const order = FALLBACK_ORDER[this.tooltipPosition()];
+    const order = FALLBACK_ORDER[this.resolvedPosition()];
     for (let index = 0; index < order.length; index++) {
       this.applyPosition(order[index]);
       if (index === order.length - 1 || !this.isOutOfBounds()) return;

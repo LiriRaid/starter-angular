@@ -8,6 +8,8 @@ stylesheets of `src/styles` read them, so changing the theme never needs a rebui
 theme/
   theme.service.ts                ThemeService: mode, primary colour and surface colour
   theme-palettes.ts               PRIMARY_COLORS and SURFACE_COLORS, each a 50-950 ramp
+  theme-palette.ts                the palette: which colours are on, the added ones and their ramps
+  theme-palette.initial.ts        INITIAL_THEME_PALETTE: the palette the project starts with
   theme-preferences.storage.ts    what the user chose, kept in localStorage
   theme.initializer.ts            provideThemeInitializer(): applies the saved theme at startup
   theme.service.spec.ts
@@ -23,6 +25,9 @@ theme/
 | `applyColor(key)`            | sets `--sa-primary-50` ... `--sa-primary-950` and the semantic tokens |
 | `surfaceColorKey()`          | signal with the key of the chosen surface palette                     |
 | `applySurface(key)`          | sets `--sa-surface-50` ... `--sa-surface-950`                         |
+| `primaryColors()`            | signal with the primary colours on offer                              |
+| `surfaceColors()`            | signal with the surface colours on offer                              |
+| `setPalette(palette)`        | changes the colours on offer; the choice of the user is kept          |
 
 `provideThemeInitializer()` is in `app.config.ts`. On startup it restores what the user saved; with
 nothing saved it follows `prefers-color-scheme`. The choices are stored under the keys
@@ -30,8 +35,13 @@ nothing saved it follows `prefers-color-scheme`. The choices are stored under th
 
 ## Add a colour
 
-Add an entry to `PRIMARY_COLORS` or `SURFACE_COLORS` in `theme-palettes.ts` with the 11 shades of the
-ramp. The colour picker of the header lists whatever those arrays hold. The default colours are
+From the application: _Preferencias de Diseño_ → _Tema_ → _Editar colores_ adds a colour from one `#rrggbb`, turns any
+colour off and deletes the added ones. _Guardar cambios_ keeps the palette in the design document of the platform, under
+`palette`.
+
+From the code, for a project that is born with the colours of a brand: `theme-palette.initial.ts`. It is the palette until
+somebody saves another one. A colour with its 11 shades written by hand goes in `PRIMARY_COLORS` or `SURFACE_COLORS` of
+`theme-palettes.ts`. The default colours are
 `DEFAULT_PRIMARY_COLOR_KEY` and `DEFAULT_SURFACE_COLOR_KEY`.
 
 ## Rules
