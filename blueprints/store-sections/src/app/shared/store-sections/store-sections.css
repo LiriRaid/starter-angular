@@ -46,7 +46,8 @@
   --app-control-surface-border: var(--store-border);
   --app-control-focus-ring: color-mix(in srgb, var(--store-control-accent) 60%, transparent);
   --app-textarea-border: var(--store-border);
-  --app-textarea-focus-outline: solid 3px color-mix(in srgb, var(--store-control-accent) 30%, transparent);
+  --app-textarea-focus-outline: solid 3px
+    color-mix(in srgb, var(--store-control-accent) 30%, transparent);
   display: flex;
   flex-direction: column;
   gap: 1rem;
@@ -275,7 +276,10 @@
 @container store-section (width < 36rem) {
   /* En un ancho de móvil un título no pasa de Subtitle 2. */
   .store-heading {
-    font-size: min(var(--store-heading-size, var(--font-size-subtitle-2)), var(--font-size-subtitle-2));
+    font-size: min(
+      var(--store-heading-size, var(--font-size-subtitle-2)),
+      var(--font-size-subtitle-2)
+    );
   }
 
   .store-grid {
@@ -297,10 +301,21 @@
     width: 100%;
   }
 }
-.store-sections img[storeImageFraming] { object-position: var(--frame-desktop, 50% 50%); }
-.store-sections img[storeImageFraming].is-framing { cursor: grab; }
-.store-sections img[storeImageFraming].is-framing:active { cursor: grabbing; }
-.store-sections img[storeImageFraming].is-framing:focus-visible { outline: 2px solid var(--sa-primary-color); outline-offset: 2px; }
+.store-sections img[storeImageFraming] {
+  object-position: var(--frame-desktop, 50% 50%);
+}
+.store-sections img[storeImageFraming].is-framing {
+  cursor: grab;
+}
+.store-sections img[storeImageFraming].is-framing:active {
+  cursor: grabbing;
+}
+.store-sections img[storeImageFraming].is-framing:focus-visible {
+  outline: 2px solid var(--sa-primary-color);
+  outline-offset: 2px;
+}
 @container store-section (width < 36rem) {
-  .store-sections img[storeImageFraming] { object-position: var(--frame-mobile, 50% 50%); }
+  .store-sections img[storeImageFraming] {
+    object-position: var(--frame-mobile, 50% 50%);
+  }
 }
