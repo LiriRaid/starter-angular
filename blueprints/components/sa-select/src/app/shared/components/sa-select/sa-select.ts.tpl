@@ -1,24 +1,58 @@
 import { NgClass, NgTemplateOutlet } from '@angular/common';
-import { afterNextRender, ChangeDetectionStrategy, Component, computed, DestroyRef, ElementRef, forwardRef, inject, Injector, input, output, signal, viewChild, ViewEncapsulation } from '@angular/core';
+import {
+  afterNextRender,
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  DestroyRef,
+  ElementRef,
+  forwardRef,
+  inject,
+  Injector,
+  input,
+  output,
+  signal,
+  viewChild,
+  ViewEncapsulation,
+} from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { AbstractControl, ControlValueAccessor, FormsModule, NG_VALUE_ACCESSOR, NgControl } from '@angular/forms';
+import {
+  AbstractControl,
+  ControlValueAccessor,
+  FormsModule,
+  NG_VALUE_ACCESSOR,
+  NgControl,
+} from '@angular/forms';
 
 import { injectComponentDefaults } from '@core/component-defaults/component-defaults';
 import { LucideIconName } from '@core/common/icons/lucide-icons';
 import { deriveInitials } from '@shared/utils/derive-initials';
 import { accentFor } from '@shared/utils/avatar-accent';
 import { isAnchorOutOfView, visibleBounds } from '@shared/utils/panel-placement';
-import { addNativeOverlayRepositionListeners, NativeOverlayScheduler, removeNativeOverlayRepositionListeners } from '../../utils/native-overlay-dismiss';
+import {
+  addNativeOverlayRepositionListeners,
+  NativeOverlayScheduler,
+  removeNativeOverlayRepositionListeners,
+} from '../../utils/native-overlay-dismiss';
 import { SaAvatar } from '../sa-avatar/sa-avatar';
 import { SaIcon } from '../sa-icon/sa-icon';
 import { createSelectInteractions } from './sa-select.interactions';
-import { SELECT_ALL_VALUE, coerceBooleanAttribute, createSelectAllOption, createSelectPresentation, getSelectPanelLayout, normalizeSelectValue, pluckOption } from './sa-select.config';
+import {
+  SELECT_ALL_VALUE,
+  coerceBooleanAttribute,
+  createSelectAllOption,
+  createSelectPresentation,
+  getSelectPanelLayout,
+  normalizeSelectValue,
+  pluckOption,
+} from './sa-select.config';
 import type { SaIconPosition, SaSelectVariant } from './sa-select.entity';
+import { SaTooltip } from '../sa-tooltip/sa-tooltip.directive';
 
 @Component({
   selector: 'sa-select',
   standalone: true,
-  imports: [NgClass, NgTemplateOutlet, FormsModule, SaIcon, SaAvatar],
+  imports: [NgClass, NgTemplateOutlet, FormsModule, SaIcon, SaAvatar, SaTooltip],
   templateUrl: './sa-select.html',
   styleUrl: './sa-select.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -71,7 +105,9 @@ export class SaSelect implements ControlValueAccessor {
   /** Sin valor, el del default de la aplicación (ADR-0030) y, sin default, `on`: lo que se aplica es `resolvedVariant`. */
   readonly variant = input<SaSelectVariant | undefined>(undefined);
   private readonly defaults = injectComponentDefaults<{ variant: SaSelectVariant }>('select');
-  readonly resolvedVariant = computed<SaSelectVariant>(() => this.variant() ?? this.defaults().variant ?? 'on');
+  readonly resolvedVariant = computed<SaSelectVariant>(
+    () => this.variant() ?? this.defaults().variant ?? 'on',
+  );
   readonly lucideIcon = input<LucideIconName | ''>('');
   readonly iconPosition = input<SaIconPosition>('left');
   readonly searchable = input<boolean>(true);
@@ -81,6 +117,8 @@ export class SaSelect implements ControlValueAccessor {
   readonly readonlyInput = input<boolean | string>(false);
   /** Bloquea abrir/cambiar el select sin aplicar la apariencia visual de disabled. */
   readonly interactionDisabled = input<boolean | string>(false);
+  /** Mantiene el desplegable debajo del campo mientras quede espacio en el viewport, aunque el campo esté dentro de un contenedor con scroll (por ejemplo, un modal). */
+  readonly preferBelow = input<boolean>(false);
 
   readonly valueChange = output<unknown>();
 
@@ -103,7 +141,9 @@ export class SaSelect implements ControlValueAccessor {
   onChange: (value: unknown) => void = () => {};
   onTouched: () => void = () => {};
 
-  readonly isInteractionDisabled = computed(() => coerceBooleanAttribute(this.interactionDisabled()));
+  readonly isInteractionDisabled = computed(() =>
+    coerceBooleanAttribute(this.interactionDisabled()),
+  );
 
   /** Si el select tiene `[optionAvatar]` configurado — muestra siempre el avatar (aunque la
    *  opción puntual no traiga foto, `sa-avatar` ya cae solo a las iniciales). */
@@ -167,7 +207,8 @@ export class SaSelect implements ControlValueAccessor {
   /** Fondo propio del campo cuando hay `accentColor` y el campo está habilitado; `null` deja el de las clases. */
   readonly fieldsetBackground = computed(() => {
     const accent = this.accentColor();
-    if (!accent || this.isDisabled() || this.readonly() || this.isInteractionDisabled()) return null;
+    if (!accent || this.isDisabled() || this.readonly() || this.isInteractionDisabled())
+      return null;
 
     return `color-mix(in srgb, ${accent} 14%, var(--app-control-surface-bg))`;
   });
@@ -179,13 +220,17 @@ export class SaSelect implements ControlValueAccessor {
    *  (multiselect) y siempre devuelven vacío en single-select — para el input editable hace
    *  falta resolver la opción seleccionada buscando por value() directamente. Público: el
    *  trigger no-searchable (ver más abajo) también la necesita para pintar `richOptionLabel`. */
-  readonly resolvedSelectedOption = () => this.options().find((option) => this.optionValueOf(option) === this.value()) ?? null;
+  readonly resolvedSelectedOption = () =>
+    this.options().find((option) => this.optionValueOf(option) === this.value()) ?? null;
 
   /** Texto mostrado en el input editable de single-select: el término tipeado mientras se
    *  busca, o el label de la opción seleccionada cuando no se está escribiendo. */
-  readonly editableValue = () => this.searchTerm() || (this.hasValue() ? this.labelForOption(this.resolvedSelectedOption()) : '');
+  readonly editableValue = () =>
+    this.searchTerm() ||
+    (this.hasValue() ? this.labelForOption(this.resolvedSelectedOption()) : '');
 
-  readonly activeOptions = () => (this.isAnyMultiSelect() ? this.multiselectOptions() : this.displayOptions());
+  readonly activeOptions = () =>
+    this.isAnyMultiSelect() ? this.multiselectOptions() : this.displayOptions();
 
   private readonly interactions = createSelectInteractions({
     isMultiSelect: this.isMultiSelect,
@@ -236,7 +281,9 @@ export class SaSelect implements ControlValueAccessor {
   constructor() {
     afterNextRender(() => {
       this.ngControl = this.injector.get(NgControl, null) || undefined;
-      this.control?.events.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => this.refreshValidation());
+      this.control?.events
+        .pipe(takeUntilDestroyed(this.destroyRef))
+        .subscribe(() => this.refreshValidation());
     });
 
     this.destroyRef.onDestroy(() => this.stopFollowingTrigger());
@@ -382,17 +429,25 @@ export class SaSelect implements ControlValueAccessor {
     const panel = this.panelRef()?.nativeElement;
     if (!trigger || !panel) return;
 
-    const bounds = visibleBounds(trigger);
+    const bounds = this.preferBelow() ? undefined : visibleBounds(trigger);
 
     // El scroll de un contenedor puede sacar el trigger de vista: el panel no se queda flotando sin ancla.
-    if (isAnchorOutOfView(trigger, bounds)) {
+    if (!this.preferBelow() && isAnchorOutOfView(trigger, bounds)) {
       this.hidePanel();
       return;
     }
 
     const triggerRect = trigger.getBoundingClientRect();
     const panelHeight = panel.getBoundingClientRect().height;
-    const layout = getSelectPanelLayout(triggerRect, panelHeight, document.documentElement.clientWidth, document.documentElement.clientHeight, undefined, undefined, bounds);
+    const layout = getSelectPanelLayout(
+      triggerRect,
+      panelHeight,
+      document.documentElement.clientWidth,
+      document.documentElement.clientHeight,
+      undefined,
+      undefined,
+      bounds,
+    );
 
     panel.style.top = `${layout.top}px`;
     panel.style.left = `${layout.left}px`;

@@ -1,4 +1,11 @@
-import { ChangeDetectionStrategy, Component, booleanAttribute, computed, inject, input } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  booleanAttribute,
+  computed,
+  inject,
+  input,
+} from '@angular/core';
 import { LucideDynamicIcon } from '@lucide/angular';
 import { SA_LUCIDE_ICONS } from '@core/common/icons/lucide-icons.provider';
 import { SaIconsSVG } from '@core/common/icons/sa-icons';
@@ -10,7 +17,15 @@ import { SaIconsSVG } from '@core/common/icons/sa-icons';
   template: `
     @if (svgUrl(); as svgUrl) {
       @if (svgColored()) {
-        <svg role="img" [attr.aria-label]="name()" [class]="coloredSvgClass()" [attr.width]="fontSize()" [attr.height]="fontSize()" viewBox="0 0 1 1" preserveAspectRatio="xMidYMid meet">
+        <svg
+          role="img"
+          [attr.aria-label]="name()"
+          [class]="coloredSvgClass()"
+          [attr.width]="fontSize()"
+          [attr.height]="fontSize()"
+          viewBox="0 0 1 1"
+          preserveAspectRatio="xMidYMid meet"
+        >
           <defs>
             <filter [attr.id]="coloredFilterId" color-interpolation-filters="sRGB">
               <feFlood flood-color="currentColor" result="tint"></feFlood>
@@ -19,13 +34,31 @@ import { SaIconsSVG } from '@core/common/icons/sa-icons';
             </filter>
           </defs>
 
-          <image [attr.href]="svgUrl" width="1" height="1" preserveAspectRatio="xMidYMid meet" [attr.filter]="coloredFilterUrl()"></image>
+          <image
+            [attr.href]="svgUrl"
+            width="1"
+            height="1"
+            preserveAspectRatio="xMidYMid meet"
+            [attr.filter]="coloredFilterUrl()"
+          ></image>
         </svg>
       } @else {
-        <span role="img" [attr.aria-label]="name()" [class]="maskedImageClass()" [style.width]="fontSize()" [style.height]="fontSize()" [style.--icon-url]="'url(' + svgUrl + ')'"></span>
+        <span
+          role="img"
+          [attr.aria-label]="name()"
+          [class]="maskedImageClass()"
+          [style.width]="fontSize()"
+          [style.height]="fontSize()"
+          [style.--icon-url]="'url(' + svgUrl + ')'"
+        ></span>
       }
     } @else if (lucideName(); as lucideName) {
-      <svg [lucideIcon]="lucideName" [class]="iconClass()" [style.fill]="resolvedFill()" [size]="pixelSize()"></svg>
+      <svg
+        [lucideIcon]="lucideName"
+        [class]="iconClass()"
+        [style.fill]="resolvedFill()"
+        [size]="pixelSize()"
+      ></svg>
     } @else {
       <span [class]="iconClass()" [style.fontSize]="fontSize()">
         {{ name() }}
@@ -144,7 +177,9 @@ export class SaIcon {
   });
 
   /** The CSS `fill` of a Lucide icon: its own colour, the colour of the stroke, or none (a plain outline). */
-  readonly resolvedFill = computed(() => this.fillColor() || (this.filled() ? 'currentColor' : null));
+  readonly resolvedFill = computed(
+    () => this.fillColor() || (this.filled() ? 'currentColor' : null),
+  );
 
   readonly resolvedColor = computed(() => {
     if (this.color()) return this.color()!;

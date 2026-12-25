@@ -26,7 +26,9 @@ describe('SaDatepicker', () => {
       component.writeValue('2026-09-04');
 
       expect(component.inputValue()).toContain('04/09/2026');
-      expect(component.calendarDays().some((day) => day.selected && day.date.getDate() === 4)).toBe(true);
+      expect(component.calendarDays().some((day) => day.selected && day.date.getDate() === 4)).toBe(
+        true,
+      );
     });
 
     it('writeValue(null) limpia el valor', () => {
@@ -41,7 +43,9 @@ describe('SaDatepicker', () => {
       const onChange = vi.fn();
       component.registerOnChange(onChange);
 
-      const day15 = component.calendarDays().find((day) => day.currentMonth && day.date.getDate() === 15);
+      const day15 = component
+        .calendarDays()
+        .find((day) => day.currentMonth && day.date.getDate() === 15);
       component.selectDate(day15!);
 
       expect(onChange).toHaveBeenCalledWith(expect.stringMatching(/^\d{4}-\d{2}-\d{2}$/));
@@ -53,7 +57,9 @@ describe('SaDatepicker', () => {
       component.registerOnChange(onChange);
       fixture.componentRef.setInput('minDate', new Date(2026, 8, 10));
 
-      const outOfRange = component.calendarDays().find((day) => day.currentMonth && day.date.getDate() === 5);
+      const outOfRange = component
+        .calendarDays()
+        .find((day) => day.currentMonth && day.date.getDate() === 5);
       component.selectDate(outOfRange!);
 
       expect(onChange).not.toHaveBeenCalled();
@@ -102,7 +108,9 @@ describe('SaDatepicker', () => {
       component.writeValue('2026-09-04');
       const validText = component.inputValue();
 
-      component.onInputChange({ target: { value: 'texto que no es una fecha' } } as unknown as Event);
+      component.onInputChange({
+        target: { value: 'texto que no es una fecha' },
+      } as unknown as Event);
       component.onBlurInput();
 
       expect(component.inputValue()).toBe(validText);
@@ -128,9 +136,20 @@ describe('SaDatepicker', () => {
     let trigger: HTMLElement;
     let panel: HTMLElement;
     const setRect = (el: HTMLElement, top: number, height: number): void => {
-      vi.spyOn(el, 'getBoundingClientRect').mockReturnValue({ top, bottom: top + height, left: 400, right: 600, width: 200, height, x: 400, y: top, toJSON: () => ({}) } as DOMRect);
+      vi.spyOn(el, 'getBoundingClientRect').mockReturnValue({
+        top,
+        bottom: top + height,
+        left: 400,
+        right: 600,
+        width: 200,
+        height,
+        x: 400,
+        y: top,
+        toJSON: () => ({}),
+      } as DOMRect);
     };
-    const reposition = (): void => (component as unknown as { positionPanel: () => void }).positionPanel();
+    const reposition = (): void =>
+      (component as unknown as { positionPanel: () => void }).positionPanel();
 
     beforeEach(() => {
       vi.spyOn(document.documentElement, 'clientWidth', 'get').mockReturnValue(1000);
@@ -143,7 +162,10 @@ describe('SaDatepicker', () => {
       panel = document.createElement('div');
       document.body.append(scroller, panel);
 
-      const target = component as unknown as { triggerElement: HTMLElement | null; panelRef: () => unknown };
+      const target = component as unknown as {
+        triggerElement: HTMLElement | null;
+        panelRef: () => unknown;
+      };
       target.triggerElement = trigger;
       vi.spyOn(target, 'panelRef').mockReturnValue({ nativeElement: panel });
     });
@@ -211,7 +233,13 @@ describe('SaDatepicker: the label and the placeholder', () => {
     fixture.componentRef.setInput('placeholder', 'Elige un día');
     fixture.componentRef.setInput('variant', variant);
     await fixture.whenStable();
-    return { fixture, text: () => (fixture.nativeElement as HTMLElement).querySelector('button.sa-datepicker-input')?.textContent?.trim() ?? '' };
+    return {
+      fixture,
+      text: () =>
+        (fixture.nativeElement as HTMLElement)
+          .querySelector('button.sa-datepicker-input')
+          ?.textContent?.trim() ?? '',
+    };
   };
 
   for (const variant of ['on', 'in'] as const) {

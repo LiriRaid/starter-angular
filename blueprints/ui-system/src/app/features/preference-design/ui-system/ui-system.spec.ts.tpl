@@ -719,7 +719,7 @@ describe('UiSystem', () => {
 
       sectionChip(card('modal'), 'Variante').click();
       await fixture.whenStable();
-      expect(toggles(card('modal'))).toEqual(['Botón de cerrar', 'Cierra al hacer clic fuera', 'Se puede mover', 'Icono en el título', 'Punto de color en el título']);
+      expect(toggles(card('modal'))).toEqual(['Botón de cerrar', 'Cierra al hacer clic fuera', 'Se puede mover', 'Se puede redimensionar', 'Icono en el título', 'Punto de color en el título']);
     });
 
     it('hide the toggles of the title when the variant without a title is chosen', async () => {
@@ -728,7 +728,7 @@ describe('UiSystem', () => {
       await fixture.whenStable();
       (card('modal').querySelector('[data-variant="preview"] [data-chip]') as HTMLButtonElement).click();
       await fixture.whenStable();
-      expect(toggles(card('modal'))).toEqual(['Botón de cerrar', 'Cierra al hacer clic fuera', 'Se puede mover']);
+      expect(toggles(card('modal'))).toEqual(['Botón de cerrar', 'Cierra al hacer clic fuera', 'Se puede mover', 'Se puede redimensionar']);
       (card('modal').querySelector('[data-variant="variant-default"] [data-chip]') as HTMLButtonElement).click();
       await fixture.whenStable();
       expect(toggles(card('modal'))).toContain('Icono en el título');

@@ -137,7 +137,18 @@ export class SaCarouselScene {
   }
 
   animateCardLayout(params: AnimateCardLayoutParams): void {
-    const { elements, currentKeys, previousKeys, previousIndex, newIndex, previousTotal, total, metrics, resolvePosition, onComplete } = params;
+    const {
+      elements,
+      currentKeys,
+      previousKeys,
+      previousIndex,
+      newIndex,
+      previousTotal,
+      total,
+      metrics,
+      resolvePosition,
+      onComplete,
+    } = params;
 
     this.killCardTweens();
 
@@ -201,7 +212,12 @@ export class SaCarouselScene {
     });
   }
 
-  setSlidesPositions(slides: HTMLElement[], fills: HTMLElement[], activeIndex: number, progress: number): void {
+  setSlidesPositions(
+    slides: HTMLElement[],
+    fills: HTMLElement[],
+    activeIndex: number,
+    progress: number,
+  ): void {
     slides.forEach((slide, index) => {
       gsap.killTweensOf(slide);
 
@@ -343,7 +359,11 @@ export class SaCarouselScene {
     return this.normalizeProgress(Number(gsap.getProperty(fill, 'scaleX')));
   }
 
-  private animateLeavingCard(params: { element: HTMLElement; fromPosition: CarouselSlidePosition; metrics: CardMetrics }): void {
+  private animateLeavingCard(params: {
+    element: HTMLElement;
+    fromPosition: CarouselSlidePosition;
+    metrics: CardMetrics;
+  }): void {
     const { element, fromPosition, metrics } = params;
 
     const fromProps = this.cardProps(fromPosition, metrics);
@@ -368,7 +388,12 @@ export class SaCarouselScene {
     });
   }
 
-  private animateEnteringCard(params: { element: HTMLElement; targetPosition: CarouselSlidePosition; metrics: CardMetrics; delay: number }): void {
+  private animateEnteringCard(params: {
+    element: HTMLElement;
+    targetPosition: CarouselSlidePosition;
+    metrics: CardMetrics;
+    delay: number;
+  }): void {
     const { element, targetPosition, metrics, delay } = params;
 
     const targetProps = this.cardProps(targetPosition, metrics);

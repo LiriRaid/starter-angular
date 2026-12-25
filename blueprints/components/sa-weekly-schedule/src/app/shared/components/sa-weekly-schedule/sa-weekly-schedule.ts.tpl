@@ -1,4 +1,12 @@
-import { ChangeDetectionStrategy, Component, computed, effect, input, model, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  effect,
+  input,
+  model,
+  signal,
+} from '@angular/core';
 
 import { SaButton } from '../sa-button/sa-button';
 import { SaToggle } from '../sa-toggle/sa-toggle';
@@ -48,7 +56,13 @@ function formatSchedule(days: SaScheduleDay[]): string {
       continue;
     }
     let j = i;
-    while (j + 1 < days.length && days[j + 1].enabled && days[j + 1].start === d.start && days[j + 1].end === d.end) j++;
+    while (
+      j + 1 < days.length &&
+      days[j + 1].enabled &&
+      days[j + 1].start === d.start &&
+      days[j + 1].end === d.end
+    )
+      j++;
     const isFullDay = d.start === d.end;
     const time = isFullDay ? '24 horas' : `${formatTime(d.start)}-${formatTime(d.end)}`;
     groups.push({ start: i, end: j, time });
@@ -56,11 +70,13 @@ function formatSchedule(days: SaScheduleDay[]): string {
   }
 
   if (groups.length === 0) return 'Cerrado toda la semana';
-  if (groups.length === 1 && groups[0].start === 0 && groups[0].end === 6) return `Todos los días ${groups[0].time}`;
+  if (groups.length === 1 && groups[0].start === 0 && groups[0].end === 6)
+    return `Todos los días ${groups[0].time}`;
 
   return groups
     .map((g) => {
-      const dayLabel = g.start === g.end ? days[g.start].abbr : `${days[g.start].abbr}-${days[g.end].abbr}`;
+      const dayLabel =
+        g.start === g.end ? days[g.start].abbr : `${days[g.start].abbr}-${days[g.end].abbr}`;
       return `${dayLabel} ${g.time}`;
     })
     .join(' · ');
@@ -108,7 +124,8 @@ export function parseSchedule(value: string): SaScheduleDay[] {
       const endIdx = abbrIndex.get(rangeMatch[2]);
       if (startIdx !== undefined && endIdx !== undefined) {
         const [start, end] = parseTimeRange(rangeMatch[3]);
-        for (let k = startIdx; k <= endIdx; k++) Object.assign(days[k], { enabled: true, start, end });
+        for (let k = startIdx; k <= endIdx; k++)
+          Object.assign(days[k], { enabled: true, start, end });
       }
       continue;
     }
@@ -167,7 +184,9 @@ export class SaWeeklySchedule {
   }
 
   toggleDay(index: number): void {
-    this.days.update((days) => days.map((d, i) => (i === index ? { ...d, enabled: !d.enabled } : d)));
+    this.days.update((days) =>
+      days.map((d, i) => (i === index ? { ...d, enabled: !d.enabled } : d)),
+    );
     this.emit();
   }
 
@@ -189,7 +208,9 @@ export class SaWeeklySchedule {
 
   copyDay(index: number): void {
     const source = this.days()[index];
-    this.days.update((days) => days.map((d) => (d.enabled ? { ...d, start: source.start, end: source.end } : d)));
+    this.days.update((days) =>
+      days.map((d) => (d.enabled ? { ...d, start: source.start, end: source.end } : d)),
+    );
     this.emit();
   }
 

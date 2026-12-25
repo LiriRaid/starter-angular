@@ -93,7 +93,9 @@ describe('SaWeeklySchedule', () => {
   });
 
   it('al borrar la hora en el campo, este vuelve a mostrar la hora que sigue vigente', () => {
-    const [start] = fixture.nativeElement.querySelectorAll('input[type="time"]') as NodeListOf<HTMLInputElement>;
+    const [start] = fixture.nativeElement.querySelectorAll(
+      'input[type="time"]',
+    ) as NodeListOf<HTMLInputElement>;
 
     start.value = '';
     start.dispatchEvent(new Event('change'));
@@ -103,7 +105,9 @@ describe('SaWeeklySchedule', () => {
   });
 
   it('cada interruptor de día tiene nombre accesible', () => {
-    const toggles = [...fixture.nativeElement.querySelectorAll('sa-toggle button')] as HTMLElement[];
+    const toggles = [
+      ...fixture.nativeElement.querySelectorAll('sa-toggle button'),
+    ] as HTMLElement[];
 
     expect(toggles).toHaveLength(7);
     expect(toggles[0].getAttribute('aria-label')).toBe('Activar Lunes');

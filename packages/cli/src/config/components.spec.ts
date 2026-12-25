@@ -30,14 +30,14 @@ async function templateFilesUnder(directory: string): Promise<string[]> {
 }
 
 describe('component ids', () => {
-  it('has the 16 essential components and the 14 more of the full collection', () => {
+  it('has the 16 essential components and the 23 more of the full collection', () => {
     expect(ESSENTIAL_COMPONENT_IDS).toHaveLength(16);
-    expect(EXTRA_COMPONENT_IDS).toHaveLength(14);
+    expect(EXTRA_COMPONENT_IDS).toHaveLength(23);
     expect(ALL_COMPONENT_IDS).toEqual([...ESSENTIAL_COMPONENT_IDS, ...EXTRA_COMPONENT_IDS]);
   });
 
   it('gives a backoffice every component but the ones of a store', () => {
-    expect(BACKOFFICE_COMPONENT_IDS).toHaveLength(28);
+    expect(BACKOFFICE_COMPONENT_IDS).toHaveLength(37);
     const left = ALL_COMPONENT_IDS.filter((id) => !BACKOFFICE_COMPONENT_IDS.includes(id));
     expect(left).toEqual(['timeline', 'site-header']);
     expect(BACKOFFICE_COMPONENT_IDS).toContain('carousel');

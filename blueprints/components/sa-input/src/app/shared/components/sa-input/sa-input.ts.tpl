@@ -1,7 +1,29 @@
 import { NgClass, NgStyle, NgTemplateOutlet } from '@angular/common';
-import { afterNextRender, ChangeDetectionStrategy, Component, computed, DestroyRef, effect, ElementRef, forwardRef, inject, Injector, input, output, signal, viewChild } from '@angular/core';
+import {
+  afterNextRender,
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  DestroyRef,
+  effect,
+  ElementRef,
+  forwardRef,
+  inject,
+  Injector,
+  input,
+  output,
+  signal,
+  viewChild,
+} from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { AbstractControl, ControlValueAccessor, FormsModule, NG_VALUE_ACCESSOR, NgControl, ReactiveFormsModule } from '@angular/forms';
+import {
+  AbstractControl,
+  ControlValueAccessor,
+  FormsModule,
+  NG_VALUE_ACCESSOR,
+  NgControl,
+  ReactiveFormsModule,
+} from '@angular/forms';
 
 import { SaButton } from '../sa-button/sa-button';
 import { SaIcon } from '../sa-icon/sa-icon';
@@ -10,13 +32,20 @@ import { injectComponentDefaults } from '@core/component-defaults/component-defa
 import { LucideIconName } from '@core/common/icons/lucide-icons';
 import { PHONE_COUNTRIES, type PhoneCountry } from '@shared/data/phone-countries';
 import { groupNationalDigits, matchDialCode } from '@shared/utils/format-phone-number';
-import { coerceReadonly, createInputPresentation, sanitizeDecimalInput, stepNumberValue, unformatPrice } from './sa-input.config';
+import {
+  coerceReadonly,
+  createInputPresentation,
+  sanitizeDecimalInput,
+  stepNumberValue,
+  unformatPrice,
+} from './sa-input.config';
 import type { SaIconPosition, SaInputType, SaVariant } from './sa-input.entity';
+import { SaTooltip } from '../sa-tooltip/sa-tooltip.directive';
 
 @Component({
   selector: 'sa-input',
   standalone: true,
-  imports: [NgClass, NgStyle, NgTemplateOutlet, FormsModule, ReactiveFormsModule, SaIcon, SaButton],
+  imports: [NgClass, NgStyle, NgTemplateOutlet, FormsModule, ReactiveFormsModule, SaIcon, SaButton, SaTooltip],
   templateUrl: './sa-input.html',
   styleUrl: './sa-input.css',
   providers: [{ provide: NG_VALUE_ACCESSOR, useExisting: forwardRef(() => SaInput), multi: true }],
@@ -31,6 +60,8 @@ export class SaInput implements ControlValueAccessor {
   readonly label = input<string | undefined>(undefined);
   readonly value = input<string>('');
   readonly autocomplete = input<string>('');
+  /** El teclado que se pide en el teléfono, p. ej. `numeric` para un código; sin él, el del tipo. */
+  readonly inputmode = input<string>('');
 
   readonly isTagInput = input<boolean>(false);
   readonly tagPlaceholder = input<string>('Escribe para agregar un Tag');
@@ -39,7 +70,9 @@ export class SaInput implements ControlValueAccessor {
   /** Sin valor, el del default de la aplicación (ADR-0030) y, sin default, `on`: lo que se aplica es `resolvedVariant`. */
   readonly variant = input<SaVariant | undefined>(undefined);
   private readonly defaults = injectComponentDefaults<{ variant: SaVariant }>('input');
-  readonly resolvedVariant = computed<SaVariant>(() => this.variant() ?? this.defaults().variant ?? 'on');
+  readonly resolvedVariant = computed<SaVariant>(
+    () => this.variant() ?? this.defaults().variant ?? 'on',
+  );
   /** Marca visual (*) junto al label — no valida nada por sí solo, solo indica visualmente que
    *  el campo es requerido (el `Validators.required` real vive en el `FormControl`). */
   readonly required = input<boolean>(false);
@@ -60,14 +93,21 @@ export class SaInput implements ControlValueAccessor {
   // guarda también el iso2 exacto elegido; solo cae a buscar por dialCode cuando el valor
   // llegó de afuera (ej. writeValue) y no se conoce el iso2 (ver applyIncomingPhoneValue).
   readonly selectedCountryIso2 = signal<string>('');
-  readonly selectedCountry = computed(() => this.phoneCountries.find((c) => c.iso2 === this.selectedCountryIso2()) ?? this.phoneCountries.find((c) => c.dialCode === this.selectedDialCode()) ?? null);
+  readonly selectedCountry = computed(
+    () =>
+      this.phoneCountries.find((c) => c.iso2 === this.selectedCountryIso2()) ??
+      this.phoneCountries.find((c) => c.dialCode === this.selectedDialCode()) ??
+      null,
+  );
 
   readonly dialCodeMenuOpen = signal(false);
   readonly countrySearch = signal('');
   readonly filteredPhoneCountries = computed(() => {
     const term = this.countrySearch().trim().toLowerCase();
     if (!term) return this.phoneCountries;
-    return this.phoneCountries.filter((c) => c.name.toLowerCase().includes(term) || c.dialCode.includes(term));
+    return this.phoneCountries.filter(
+      (c) => c.name.toLowerCase().includes(term) || c.dialCode.includes(term),
+    );
   });
 
   readonly lucideIcon = input<LucideIconName | ''>('');
@@ -88,6 +128,8 @@ export class SaInput implements ControlValueAccessor {
   /** Límites del input type="number": acotan el stepper (botones, flechas y rueda); sin definir, no hay tope. */
   readonly min = input<number | undefined>(undefined);
   readonly max = input<number | undefined>(undefined);
+  /** Cuántos caracteres admite un campo de texto. */
+  readonly maxlength = input<number | undefined>(undefined);
 
   /** Clases extra aplicadas directo al <input> real (ej. "placeholder:text-surface-200").
    *  Un [class] en el host de <sa-input> no llega al input interno del template. */
@@ -135,7 +177,9 @@ export class SaInput implements ControlValueAccessor {
   // y sin esto viewChild() devuelve la instancia del componente en vez del ElementRef — .nativeElement
   // sería undefined, positionCountryPanel() retornaría antes de tiempo, y el panel se quedaría
   // en su posición estática por defecto (esquina superior izquierda) en vez de bajo el trigger.
-  private readonly dialCodeTrigger = viewChild('dialCodeTrigger', { read: ElementRef<HTMLElement> });
+  private readonly dialCodeTrigger = viewChild('dialCodeTrigger', {
+    read: ElementRef<HTMLElement>,
+  });
   private readonly countryPanel = viewChild<ElementRef<HTMLElement>>('countryPanel');
 
   constructor() {
@@ -155,14 +199,22 @@ export class SaInput implements ControlValueAccessor {
     // nunca pisa una elección explícita.
     effect(() => {
       const iso2 = this.defaultCountryIso2();
-      if (!iso2 || !this.phoneCountryPicker() || this.selectedCountryIso2() || this.selectedDialCode()) return;
+      if (
+        !iso2 ||
+        !this.phoneCountryPicker() ||
+        this.selectedCountryIso2() ||
+        this.selectedDialCode()
+      )
+        return;
       this.selectedCountryIso2.set(iso2);
     });
 
     afterNextRender(() => {
       this.ngControl = this.injector.get(NgControl, null) || undefined;
 
-      this.control?.events.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => this.refreshValidation());
+      this.control?.events
+        .pipe(takeUntilDestroyed(this.destroyRef))
+        .subscribe(() => this.refreshValidation());
 
       setTimeout(() => this.transitionReady.set(true), 0);
     });
@@ -242,7 +294,9 @@ export class SaInput implements ControlValueAccessor {
   readonly labelColor = this.presentation.labelColor;
   readonly labelClass = this.presentation.labelClass;
   /** En `in` el label vive dentro, arriba, y las etiquetas empiezan debajo: 21px + el borde y el relleno de abajo dan los 54px de un input en `in`. */
-  readonly tagsPaddingTop = computed(() => (this.resolvedVariant() === 'in' && !!this.label() ? '1.3125rem' : null));
+  readonly tagsPaddingTop = computed(() =>
+    this.resolvedVariant() === 'in' && !!this.label() ? '1.3125rem' : null,
+  );
 
   writeValue(value: unknown): void {
     this.formBound.set(true);
@@ -362,7 +416,12 @@ export class SaInput implements ControlValueAccessor {
 
     const triggerRect = trigger.getBoundingClientRect();
     const panelHeight = panel.getBoundingClientRect().height;
-    const layout = getSelectPanelLayout(triggerRect, panelHeight, document.documentElement.clientWidth, document.documentElement.clientHeight);
+    const layout = getSelectPanelLayout(
+      triggerRect,
+      panelHeight,
+      document.documentElement.clientWidth,
+      document.documentElement.clientHeight,
+    );
 
     panel.style.top = `${layout.top}px`;
     panel.style.left = `${layout.left}px`;
@@ -372,7 +431,10 @@ export class SaInput implements ControlValueAccessor {
   /** El valor emitido al CVA (y por lo tanto lo que viaja en el payload al guardar) siempre
    *  incluye el código de país, ej. "+504 9999 0000" — nunca solo el número nacional. */
   private emitPhoneValue(): void {
-    const composed = `+${this.selectedDialCode()} ${groupNationalDigits(this.valueSig(), this.selectedCountry()?.iso2)}`.trim();
+    // Sin haber elegido país a mano manda el que se muestra: con el campo vacío aún no hay código guardado.
+    const code = this.selectedDialCode() || (this.selectedCountry()?.dialCode ?? '');
+    const national = groupNationalDigits(this.valueSig(), this.selectedCountry()?.iso2);
+    const composed = code ? `+${code} ${national}`.trim() : national;
     this.onChange(composed);
     this.valueChange.emit(composed);
     this.refreshValidation();
@@ -417,7 +479,15 @@ export class SaInput implements ControlValueAccessor {
   stepValue(direction: 1 | -1): void {
     if (this.isDisabled() || this.readonly()) return;
 
-    this.commitValue(stepNumberValue({ current: this.valueSig(), direction, step: this.step(), min: this.min(), max: this.max() }));
+    this.commitValue(
+      stepNumberValue({
+        current: this.valueSig(),
+        direction,
+        step: this.step(),
+        min: this.min(),
+        max: this.max(),
+      }),
+    );
   }
 
   /** ↑/↓ en cualquier input numérico (con o sin botones): pasan por `stepValue` en vez del stepUp() nativo, que realinea al múltiplo de step. */
@@ -443,11 +513,23 @@ export class SaInput implements ControlValueAccessor {
     this.refreshValidation();
   }
 
-  onFocusInput(): void {
+  /** El clic que sigue al foco quitaría la selección recién hecha. */
+  private keepSelection = false;
+
+  /** Un número en cero todavía no dice nada: al entrar queda seleccionado y lo que se escriba lo reemplaza. */
+  onFocusInput(event?: FocusEvent): void {
+    const input = event?.target as HTMLInputElement | undefined;
+    this.keepSelection = (this.type() === 'number' || this.type() === 'price') && !!input?.value && Number(input.value) === 0;
+    if (this.keepSelection) input!.select();
     this.isInputFocused.set(true);
     clearTimeout(this.placeholderTimer);
     this.placeholderTimer = setTimeout(() => this.isPlaceholderVisible.set(true), 150);
     this.refreshValidation();
+  }
+
+  onMouseUpInput(event: MouseEvent): void {
+    if (this.keepSelection) event.preventDefault();
+    this.keepSelection = false;
   }
 
   onBlurInput(): void {

@@ -25,7 +25,9 @@ describe('SaDivider', () => {
   });
 
   it('defaults to a horizontal solid divider aligned left', () => {
-    expect(component.hostClasses()).toBe('sa-divider sa-divider-horizontal sa-divider-solid sa-divider-left');
+    expect(component.hostClasses()).toBe(
+      'sa-divider sa-divider-horizontal sa-divider-solid sa-divider-left',
+    );
   });
 
   it('reflects layout, type and align inputs in the host classes', () => {
@@ -34,7 +36,9 @@ describe('SaDivider', () => {
     ref.setInput('align', 'bottom');
     fixture.detectChanges();
 
-    expect(component.hostClasses()).toBe('sa-divider sa-divider-vertical sa-divider-dashed sa-divider-bottom');
+    expect(component.hostClasses()).toBe(
+      'sa-divider sa-divider-vertical sa-divider-dashed sa-divider-bottom',
+    );
   });
 
   it('exposes aria-orientation matching the layout', () => {

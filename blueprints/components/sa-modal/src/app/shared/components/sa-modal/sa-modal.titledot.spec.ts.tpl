@@ -4,7 +4,8 @@ import { SaModal } from './sa-modal';
 
 describe('SaModal · título con punto de color', () => {
   let fixture: ComponentFixture<SaModal>;
-  const header = () => document.querySelector('.cdk-overlay-container .sa-modal-header-title') as HTMLElement | null;
+  const header = () =>
+    document.querySelector('.cdk-overlay-container .sa-modal-header-title') as HTMLElement | null;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({ imports: [SaModal] }).compileComponents();

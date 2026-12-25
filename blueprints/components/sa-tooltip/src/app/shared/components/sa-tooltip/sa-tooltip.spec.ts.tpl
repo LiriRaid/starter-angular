@@ -32,15 +32,40 @@ describe('SaTooltip', () => {
     button.dispatchEvent(new Event('mouseenter'));
     await new Promise((resolve) => setTimeout(resolve));
 
-    expect(document.querySelector<HTMLElement>('[role="tooltip"]')?.textContent).toContain('Detalle');
+    expect(document.querySelector<HTMLElement>('[role="tooltip"]')?.textContent).toContain(
+      'Detalle',
+    );
 
     button.dispatchEvent(new Event('mouseleave'));
     expect(document.querySelector('[role="tooltip"]')).toBeNull();
   });
 });
 
+describe('SaTooltip, al irse su botón', () => {
+  it('no abre el que estaba por salir', async () => {
+    TestBed.configureTestingModule({ imports: [TooltipHost] });
+    const gone = TestBed.createComponent(TooltipHost);
+    gone.detectChanges();
+    (gone.nativeElement as HTMLElement).querySelector('button')!.dispatchEvent(new Event('mouseenter'));
+    gone.destroy();
+    await new Promise((resolve) => setTimeout(resolve, 5));
+    expect(document.querySelector('[role="tooltip"]')).toBeNull();
+  });
+});
+
 describe('anchorRectOf', () => {
-  const rect = (top: number, bottom: number, left = 0, right = 80): DOMRect => ({ top, bottom, left, right, width: right - left, height: bottom - top, x: left, y: top, toJSON: () => ({}) }) as DOMRect;
+  const rect = (top: number, bottom: number, left = 0, right = 80): DOMRect =>
+    ({
+      top,
+      bottom,
+      left,
+      right,
+      width: right - left,
+      height: bottom - top,
+      x: left,
+      y: top,
+      toJSON: () => ({}),
+    }) as DOMRect;
 
   it('un host en línea (un componente como el botón) se ancla a lo que pinta dentro, no a su línea de texto', () => {
     const host = document.createElement('span');
@@ -98,16 +123,22 @@ describe('anchorRectOf', () => {
 });
 
 describe('SaTooltip default of the application', () => {
-  it('shows on the right, as always, and takes the position of the default, which the tooltip can override', async () => {
-    @Component({ template: '<button saTooltip="Uno">Uno</button><button saTooltip="Dos" tooltipPosition="left">Dos</button>', imports: [SaTooltip] })
+  it('shows below by default, and takes the position of the default, which the tooltip can override', async () => {
+    @Component({
+      template:
+        '<button saTooltip="Uno">Uno</button><button saTooltip="Dos" tooltipPosition="left">Dos</button>',
+      imports: [SaTooltip],
+    })
     class TwoHost {}
     await TestBed.configureTestingModule({ imports: [TwoHost] }).compileComponents();
     const fixture = TestBed.createComponent(TwoHost);
     fixture.detectChanges();
-    const [first, second] = fixture.debugElement.queryAll(By.directive(SaTooltip)).map((element) => element.injector.get(SaTooltip));
-    expect(first.resolvedPosition()).toBe('right');
-    TestBed.inject(ComponentDefaultsService).set({ tooltip: { tooltipPosition: 'bottom' } });
+    const [first, second] = fixture.debugElement
+      .queryAll(By.directive(SaTooltip))
+      .map((element) => element.injector.get(SaTooltip));
     expect(first.resolvedPosition()).toBe('bottom');
+    TestBed.inject(ComponentDefaultsService).set({ tooltip: { tooltipPosition: 'right' } });
+    expect(first.resolvedPosition()).toBe('right');
     expect(second.resolvedPosition()).toBe('left');
   });
 });

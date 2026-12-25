@@ -1,4 +1,13 @@
-import { ChangeDetectionStrategy, Component, ViewEncapsulation, computed, inject, input, model } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  ViewEncapsulation,
+  computed,
+  inject,
+  input,
+  linkedSignal,
+  model,
+} from '@angular/core';
 import { DomSanitizer, type SafeResourceUrl } from '@angular/platform-browser';
 
 import { SaButton } from '../sa-button/sa-button';
@@ -30,7 +39,11 @@ export class SaMediaPreview {
   readonly fileName = input<string | null>(null);
 
   /** Solo `http(s)` llega al visor: cualquier otro esquema (`javascript:`, `data:`) queda en blanco. */
-  readonly safeUrl = computed<SafeResourceUrl>(() => this.sanitizer.bypassSecurityTrustResourceUrl(HTTP_URL.test(this.url()) ? this.url() : 'about:blank'));
+  readonly safeUrl = computed<SafeResourceUrl>(() =>
+    this.sanitizer.bypassSecurityTrustResourceUrl(
+      HTTP_URL.test(this.url()) ? this.url() : 'about:blank',
+    ),
+  );
 
   /** El archivo vive en Supabase (otro origen), así que `download` en un `<a>` normal es
    *  ignorado por el navegador y termina navegando al archivo en vez de bajarlo — se trae
@@ -44,6 +57,16 @@ export class SaMediaPreview {
       // Mismo criterio que el visor: solo `http(s)` se abre; `javascript:` o `data:` no salen en una ventana nueva.
       if (HTTP_URL.test(this.url())) window.open(this.url(), '_blank');
     }
+  }
+
+  /** La imagen que se ve. Al cerrar, quien la usa la quita: se conserva mientras el panel se desvanece. */
+  protected readonly shown = linkedSignal<string, string>({ source: () => this.url(), computation: (url, previous) => url || previous?.value || '' });
+  /** Ancho entre alto, para darle al panel su forma; `null` mientras no llega. */
+  protected readonly ratio = linkedSignal<string, number | null>({ source: () => this.shown(), computation: () => null });
+
+  protected measure(event: Event): void {
+    const { naturalWidth, naturalHeight } = event.target as HTMLImageElement;
+    if (naturalWidth && naturalHeight) this.ratio.set(naturalWidth / naturalHeight);
   }
 
   close(): void {

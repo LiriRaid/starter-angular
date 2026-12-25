@@ -103,7 +103,6 @@ fieldset {
 
 .sa-textarea-error {
   color: var(--app-error-color);
-  font-size: 0.75rem;
   line-height: 1.4;
   padding-left: 1.25rem;
 }

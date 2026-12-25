@@ -15,7 +15,10 @@ type SaTabsInternals = {
   syncActiveBar: (tab?: HTMLElement | null) => void;
 };
 
-function defineLayout(el: HTMLElement, props: Partial<Record<'offsetLeft' | 'offsetWidth' | 'clientWidth' | 'scrollWidth', number>>): void {
+function defineLayout(
+  el: HTMLElement,
+  props: Partial<Record<'offsetLeft' | 'offsetWidth' | 'clientWidth' | 'scrollWidth', number>>,
+): void {
   for (const [key, value] of Object.entries(props)) {
     Object.defineProperty(el, key, { value, configurable: true });
   }
@@ -96,7 +99,10 @@ describe('SaTabs', () => {
 
       internals.scrollTabIntoView(tab);
 
-      expect(content.scrollTo).toHaveBeenCalledWith({ left: 300 + 50 + 52 - 200, behavior: 'smooth' });
+      expect(content.scrollTo).toHaveBeenCalledWith({
+        left: 300 + 50 + 52 - 200,
+        behavior: 'smooth',
+      });
     });
 
     it('no desplaza cuando el tab ya está visible', () => {
@@ -163,7 +169,9 @@ describe('SaTabs', () => {
 
   describe('selectTab', () => {
     it('actualiza el tab activo aunque no haya currentTarget', () => {
-      expect(() => internals.selectTab(TABS[2], { currentTarget: null } as unknown as Event)).not.toThrow();
+      expect(() =>
+        internals.selectTab(TABS[2], { currentTarget: null } as unknown as Event),
+      ).not.toThrow();
       expect(component.active()).toBe('activity');
     });
 
@@ -184,7 +192,8 @@ describe('SaTabs', () => {
 describe('SaTabs · contador (template real)', () => {
   let fixture: ComponentFixture<SaTabs>;
 
-  const counters = (): HTMLElement[] => Array.from(fixture.nativeElement.querySelectorAll('.sa-tab-count'));
+  const counters = (): HTMLElement[] =>
+    Array.from(fixture.nativeElement.querySelectorAll('.sa-tab-count'));
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({ imports: [SaTabs] }).compileComponents();

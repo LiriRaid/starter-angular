@@ -1,9 +1,14 @@
 import { PHONE_COUNTRIES, type PhoneCountry } from '@shared/data/phone-countries';
-import { PHONE_NUMBER_GROUPING, PREFERRED_COUNTRY_BY_DIAL_CODE } from '@shared/data/phone-number-formats';
+import {
+  PHONE_NUMBER_GROUPING,
+  PREFERRED_COUNTRY_BY_DIAL_CODE,
+} from '@shared/data/phone-number-formats';
 
 // Ordenado una sola vez a nivel de módulo (no en cada llamada) — probado los códigos más largos
 // primero para no confundir, ej. "+52" con el inicio de un código de 1 dígito.
-const COUNTRIES_BY_DIAL_CODE_LENGTH = [...PHONE_COUNTRIES].sort((a, b) => b.dialCode.length - a.dialCode.length);
+const COUNTRIES_BY_DIAL_CODE_LENGTH = [...PHONE_COUNTRIES].sort(
+  (a, b) => b.dialCode.length - a.dialCode.length,
+);
 
 /** Encuentra el país cuyo `dialCode` matchea el inicio de un número en dígitos puros (sin "+").
  *  Usado tanto para formatear números crudos como para parsear lo que se escribe/carga en el
@@ -17,7 +22,9 @@ export function matchDialCode(digits: string): PhoneCountry | null {
   const preferredIso2 = PREFERRED_COUNTRY_BY_DIAL_CODE[match.dialCode];
   if (!preferredIso2 || match.iso2 === preferredIso2) return match;
 
-  return PHONE_COUNTRIES.find((c) => c.dialCode === match.dialCode && c.iso2 === preferredIso2) ?? match;
+  return (
+    PHONE_COUNTRIES.find((c) => c.dialCode === match.dialCode && c.iso2 === preferredIso2) ?? match
+  );
 }
 
 /** Agrupa un número nacional según el patrón real de su país (ej. Honduras "4-4", EE.UU.
@@ -52,4 +59,15 @@ export function formatPhoneNumber(phone: string | null | undefined): string {
 
   const national = groupNationalDigits(digits.slice(match.dialCode.length), match.iso2);
   return `+${match.dialCode} ${national}`.trim();
+}
+
+/** El teléfono como se marca, con su país: `+504 9999 0000`. Los guardados sin código son del país por defecto. */
+export function dialedPhone(stored: string): { readonly iso2: string; readonly text: string } {
+  const digits = stored.replace(/\D/g, '');
+  const country = stored.startsWith('+') ? matchDialCode(digits) : null;
+  const iso2 = country?.iso2 ?? 'hn';
+  const code = country?.dialCode ?? '504';
+  // Sin «+», once dígitos que empiezan por 504 ya traen el código.
+  const national = country || (digits.length === 11 && digits.startsWith(code)) ? digits.slice(code.length) : digits;
+  return { iso2, text: national ? `+${code} ${groupNationalDigits(national, iso2)}` : '' };
 }

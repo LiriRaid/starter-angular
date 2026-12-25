@@ -105,7 +105,6 @@ fieldset {
 .tag {
   padding: 0.25rem 0.625rem;
   border-radius: 999px;
-  font-size: var(--font-size-caption-2);
   line-height: 1;
 }
 
@@ -129,7 +128,6 @@ fieldset {
 
 .sa-input-error {
   color: var(--app-error-color);
-  font-size: 0.75rem;
   line-height: 1.4;
   padding-left: 1.25rem;
   top: 100%;

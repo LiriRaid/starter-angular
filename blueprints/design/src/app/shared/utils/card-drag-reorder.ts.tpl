@@ -13,7 +13,9 @@ export type CardDragAxis = 'x' | 'y';
  */
 function setCardGhost(event: DragEvent): void {
   const slot = event.currentTarget instanceof HTMLElement ? event.currentTarget : null;
-  const card = slot?.matches('[data-drag-ghost]') ? slot : slot?.querySelector<HTMLElement>('[data-drag-ghost]');
+  const card = slot?.matches('[data-drag-ghost]')
+    ? slot
+    : slot?.querySelector<HTMLElement>('[data-drag-ghost]');
   if (!card || !event.dataTransfer || typeof event.dataTransfer.setDragImage !== 'function') return;
 
   const rect = card.getBoundingClientRect();
@@ -36,7 +38,9 @@ function setCardGhost(event: DragEvent): void {
 
 /** Devuelve el foco al asa (`.store-section-grip`) de un slot cuando ya se pintó en su lugar nuevo. */
 export function focusGrip(root: HTMLElement, slot: string): void {
-  setTimeout(() => root.ownerDocument.querySelector<HTMLElement>(`${slot} .store-section-grip`)?.focus());
+  setTimeout(() =>
+    root.ownerDocument.querySelector<HTMLElement>(`${slot} .store-section-grip`)?.focus(),
+  );
 }
 
 function slotOf(event: Event | undefined): HTMLElement | null {
@@ -136,7 +140,10 @@ export class CardDragReorder {
     event.preventDefault();
 
     const rect = (event.currentTarget as HTMLElement).getBoundingClientRect();
-    const inSecondHalf = this.axis === 'x' ? event.clientX - rect.left > rect.width / 2 : event.clientY - rect.top > rect.height / 2;
+    const inSecondHalf =
+      this.axis === 'x'
+        ? event.clientX - rect.left > rect.width / 2
+        : event.clientY - rect.top > rect.height / 2;
     this.dragOverPosition.set(inSecondHalf ? 'after' : 'before');
     this.dragOverId.set(cardId);
   }

@@ -77,3 +77,8 @@
   --carousel-expand-shadow: 0 6px 24px
     color-mix(in srgb, var(--app-primary-button-bg) 45%, transparent);
 }
+
+/* Antes de que el script las coloque, las diapositivas están apiladas y se vería la última: solo se ve la primera. */
+.carousel-slides:not(.is-placed) > .carousel-slide:not(:first-child) {
+  visibility: hidden;
+}

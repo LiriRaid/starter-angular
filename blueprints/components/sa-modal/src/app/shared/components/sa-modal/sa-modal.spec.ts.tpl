@@ -82,6 +82,35 @@ describe('SaModal', () => {
     expect(closeSpy).toHaveBeenCalled();
   });
 
+  const escape = () => document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+
+  it('a preview closes by clicking outside it and with Escape, as any modal', () => {
+    fixture.componentRef.setInput('variant', 'preview');
+    component.visible.set(true);
+    fixture.detectChanges();
+    component.onBackdropClick();
+    expect(component.visible()).toBe(false);
+    component.visible.set(true);
+    fixture.detectChanges();
+    escape();
+    expect(component.visible()).toBe(false);
+  });
+
+  it('Escape closes only the modal on top, not the one under it', () => {
+    component.visible.set(true);
+    fixture.detectChanges();
+    const above = TestBed.createComponent(SaModal);
+    above.componentRef.setInput('variant', 'preview');
+    above.componentInstance.visible.set(true);
+    above.detectChanges();
+    escape();
+    expect([component.visible(), above.componentInstance.visible()]).toEqual([true, false]);
+    above.detectChanges();
+    escape();
+    expect(component.visible()).toBe(false);
+    above.destroy();
+  });
+
   it('hostClasses includes the preview modifier and consumer styleClass', () => {
     fixture.componentRef.setInput('variant', 'preview');
     fixture.componentRef.setInput('styleClass', 'admin-host');

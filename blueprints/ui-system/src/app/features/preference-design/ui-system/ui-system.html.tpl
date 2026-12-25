@@ -177,7 +177,7 @@
             @switch (entry.id) {
               <!-- uis:begin(modal) -->
               @case ('modal') {
-                <sa-modal [visible]="modalOpen()" (visibleChange)="modalOpen.set($event)" title="Título" [flush]="modalInputs().flush ?? false" [titleIcon]="modalInputs().titleIcon ?? null" [titleDotColor]="modalInputs().titleDotColor ?? null" [width]="modalInputs().width ?? '34rem'" [variant]="modalInputs().variant ?? 'default'" [showFooter]="modalInputs().showFooter ?? false" [closable]="modalInputs().closable ?? true" [dismissableMask]="modalInputs().dismissableMask ?? true" [draggable]="modalInputs().draggable ?? true">
+                <sa-modal [visible]="modalOpen()" (visibleChange)="modalOpen.set($event)" title="Título" [flush]="modalInputs().flush ?? false" [titleIcon]="modalInputs().titleIcon ?? null" [titleDotColor]="modalInputs().titleDotColor ?? null" [width]="modalInputs().width ?? '34rem'" [variant]="modalInputs().variant ?? 'default'" [showFooter]="modalInputs().showFooter ?? false" [closable]="modalInputs().closable ?? true" [dismissableMask]="modalInputs().dismissableMask ?? true" [draggable]="modalInputs().draggable ?? true" [resizable]="modalInputs().resizable ?? true">
                   <div class="flex flex-col gap-2 p-5 text-caption-1-regular text-(--app-text-color)">
                     <p>El contenido del diálogo.</p>
                     @if (modalLong()) {

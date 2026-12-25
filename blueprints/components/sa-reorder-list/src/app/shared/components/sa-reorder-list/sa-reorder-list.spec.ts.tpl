@@ -80,8 +80,16 @@ describe('SaReorderList', () => {
 @Component({
   imports: [SaReorderList],
   template: `
-    <ng-template #row let-item><div class="row">{{ item }}</div></ng-template>
-    <sa-reorder-list [items]="items()" [itemTemplate]="row" [trackBy]="byText" [handle]="handle()" (reordered)="items.set($event)" />
+    <ng-template #row let-item
+      ><div class="row">{{ item }}</div></ng-template
+    >
+    <sa-reorder-list
+      [items]="items()"
+      [itemTemplate]="row"
+      [trackBy]="byText"
+      [handle]="handle()"
+      (reordered)="items.set($event)"
+    />
   `,
 })
 class ReorderHost {
@@ -94,7 +102,8 @@ describe('SaReorderList con asa', () => {
   let fixture: ComponentFixture<ReorderHost>;
 
   const element = (): HTMLElement => fixture.nativeElement as HTMLElement;
-  const handles = (): HTMLButtonElement[] => Array.from(element().querySelectorAll<HTMLButtonElement>('.sa-reorder-handle'));
+  const handles = (): HTMLButtonElement[] =>
+    Array.from(element().querySelectorAll<HTMLButtonElement>('.sa-reorder-handle'));
   const press = async (index: number, key: string): Promise<KeyboardEvent> => {
     const event = new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true });
     handles()[index]?.dispatchEvent(event);
@@ -113,7 +122,9 @@ describe('SaReorderList con asa', () => {
     expect(handles()).toHaveLength(0);
     fixture.componentInstance.handle.set(true);
     await fixture.whenStable();
-    expect(handles().map((handle) => handle.getAttribute('aria-label'))).toEqual([1, 2, 3].map((place) => `Reordenar elemento ${place} (flechas arriba y abajo)`));
+    expect(handles().map((handle) => handle.getAttribute('aria-label'))).toEqual(
+      [1, 2, 3].map((place) => `Reordenar elemento ${place} (flechas arriba y abajo)`),
+    );
   });
 
   it('mueve la fila un lugar con las flechas y el foco la sigue, sin pasarse de los extremos', async () => {

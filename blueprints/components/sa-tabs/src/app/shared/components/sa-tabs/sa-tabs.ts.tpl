@@ -1,4 +1,16 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, ViewEncapsulation, afterRenderEffect, computed, inject, input, model, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  ElementRef,
+  ViewEncapsulation,
+  afterRenderEffect,
+  computed,
+  inject,
+  input,
+  model,
+  signal,
+} from '@angular/core';
 import { injectComponentDefaults } from '@core/component-defaults/component-defaults';
 import { SaAvatar } from '../sa-avatar/sa-avatar';
 import { SaIcon } from '../sa-icon/sa-icon';
@@ -44,9 +56,16 @@ export class SaTabs {
   /** Sin valor, el del default de la aplicación (ADR-0030) y, sin default, `default`: lo que se aplica es `resolvedVariant` y `resolvedSize`. */
   readonly variant = input<'default' | 'pills' | undefined>(undefined);
   readonly size = input<'default' | 'compact' | undefined>(undefined);
-  private readonly defaults = injectComponentDefaults<{ variant: 'default' | 'pills'; size: 'default' | 'compact' }>('tabs');
-  readonly resolvedVariant = computed<'default' | 'pills'>(() => this.variant() ?? this.defaults().variant ?? 'default');
-  readonly resolvedSize = computed<'default' | 'compact'>(() => this.size() ?? this.defaults().size ?? 'default');
+  private readonly defaults = injectComponentDefaults<{
+    variant: 'default' | 'pills';
+    size: 'default' | 'compact';
+  }>('tabs');
+  readonly resolvedVariant = computed<'default' | 'pills'>(
+    () => this.variant() ?? this.defaults().variant ?? 'default',
+  );
+  readonly resolvedSize = computed<'default' | 'compact'>(
+    () => this.size() ?? this.defaults().size ?? 'default',
+  );
 
   readonly active = model<string>('');
 
@@ -101,7 +120,9 @@ export class SaTabs {
 
     const overflow = content.scrollWidth - content.clientWidth > 1;
     this.showPrevButton.set(overflow && content.scrollLeft > 0);
-    this.showNextButton.set(overflow && content.scrollLeft + content.clientWidth < content.scrollWidth - 1);
+    this.showNextButton.set(
+      overflow && content.scrollLeft + content.clientWidth < content.scrollWidth - 1,
+    );
   }
 
   scrollByPage(direction: -1 | 1): void {

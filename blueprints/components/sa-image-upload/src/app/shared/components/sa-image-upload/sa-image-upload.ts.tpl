@@ -1,10 +1,24 @@
-import { ChangeDetectionStrategy, Component, ElementRef, ViewEncapsulation, booleanAttribute, computed, input, output, viewChild } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  ElementRef,
+  ViewEncapsulation,
+  booleanAttribute,
+  computed,
+  input,
+  output,
+  viewChild,
+} from '@angular/core';
 
 import { SaIcon } from '../sa-icon/sa-icon';
 
 export type SaImageUploadSize = 'small' | 'medium' | 'large';
 
-const ICON_SIZES: Readonly<Record<SaImageUploadSize, string>> = { small: '14', medium: '18', large: '28' };
+const ICON_SIZES: Readonly<Record<SaImageUploadSize, string>> = {
+  small: '14',
+  medium: '18',
+  large: '28',
+};
 
 /**
  * Un cuadro que es a la vez la miniatura de una imagen y el botón para subirla o cambiarla. La flecha de subir se ve siempre,

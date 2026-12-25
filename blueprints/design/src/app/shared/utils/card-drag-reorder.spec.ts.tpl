@@ -2,7 +2,14 @@ import { CardDragReorder } from './card-drag-reorder';
 
 /** Una tarjeta de 200×100 en (100, 0): la mitad horizontal está en x=200 y la vertical en y=50. */
 function dragEvent(clientX: number, clientY: number): DragEvent {
-  return { clientX, clientY, preventDefault: vi.fn(), currentTarget: { getBoundingClientRect: () => ({ left: 100, top: 0, width: 200, height: 100 }) } } as unknown as DragEvent;
+  return {
+    clientX,
+    clientY,
+    preventDefault: vi.fn(),
+    currentTarget: {
+      getBoundingClientRect: () => ({ left: 100, top: 0, width: 200, height: 100 }),
+    },
+  } as unknown as DragEvent;
 }
 
 describe('CardDragReorder', () => {
@@ -65,14 +72,25 @@ describe('CardDragReorder', () => {
     afterEach(() => document.body.replaceChildren());
 
     /** Un slot con dos tarjetas: la marcada con `data-drag-ghost` es la que se arrastra. */
-    function slotEvent(): { event: DragEvent; card: HTMLElement; setDragImage: ReturnType<typeof vi.fn> } {
+    function slotEvent(): {
+      event: DragEvent;
+      card: HTMLElement;
+      setDragImage: ReturnType<typeof vi.fn>;
+    } {
       const slot = document.createElement('div');
-      slot.innerHTML = '<div class="drop-line"></div><article data-drag-ghost><h3>Texto</h3><label for="f-a">Título</label><input id="f-a" /></article>';
+      slot.innerHTML =
+        '<div class="drop-line"></div><article data-drag-ghost><h3>Texto</h3><label for="f-a">Título</label><input id="f-a" /></article>';
       document.body.appendChild(slot);
       const card = slot.querySelector('article') as HTMLElement;
-      card.getBoundingClientRect = () => ({ left: 100, top: 40, width: 300, height: 60 }) as DOMRect;
+      card.getBoundingClientRect = () =>
+        ({ left: 100, top: 40, width: 300, height: 60 }) as DOMRect;
       const setDragImage = vi.fn();
-      const event = { clientX: 110, clientY: 50, currentTarget: slot, dataTransfer: { setData: vi.fn(), setDragImage } } as unknown as DragEvent;
+      const event = {
+        clientX: 110,
+        clientY: 50,
+        currentTarget: slot,
+        dataTransfer: { setData: vi.fn(), setDragImage },
+      } as unknown as DragEvent;
       return { event, card, setDragImage };
     }
 
@@ -103,7 +121,10 @@ describe('CardDragReorder', () => {
 
     it('sin una tarjeta marcada deja la imagen que elige el navegador', () => {
       const setDragImage = vi.fn();
-      const event = { currentTarget: document.createElement('div'), dataTransfer: { setData: vi.fn(), setDragImage } } as unknown as DragEvent;
+      const event = {
+        currentTarget: document.createElement('div'),
+        dataTransfer: { setData: vi.fn(), setDragImage },
+      } as unknown as DragEvent;
       new CardDragReorder(['a']).onDragStart('a', event);
       expect(setDragImage).not.toHaveBeenCalled();
     });

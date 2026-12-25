@@ -47,13 +47,13 @@ describe('component manifest', () => {
     expect([...ids].sort()).toEqual([...RECOMMENDED_COMPONENTS].sort());
   });
 
-  it('keeps the "all" collection a superset of the recommended one, 30 components in total', () => {
+  it('keeps the "all" collection a superset of the recommended one, 39 components in total', () => {
     const recommended = componentsOf('recommended').map((component) => component.id);
     const all = componentsOf('all').map((component) => component.id);
     expect(all).toEqual(expect.arrayContaining(recommended));
-    expect(EXTRA_COMPONENTS).toHaveLength(14);
-    expect(all).toHaveLength(30);
-    expect(new Set(COMPONENTS.map((component) => component.id)).size).toBe(30);
+    expect(EXTRA_COMPONENTS).toHaveLength(23);
+    expect(all).toHaveLength(39);
+    expect(new Set(COMPONENTS.map((component) => component.id)).size).toBe(39);
   });
 
   it('lists the global stylesheets of the generated components only, each once', () => {
@@ -140,6 +140,9 @@ describe('component blueprints follow the rules of the starter', () => {
       for (const match of text.matchAll(/from '(@[^']+)'/g)) {
         const module = match[1] ?? '';
         if (module.startsWith('@angular/') || module.startsWith('@lucide/')) continue;
+        // The npm packages a component brings with it (the editor of sa-composer).
+        const id = file.split('/')[0]?.replace(/^sa-/, '');
+        if (Object.keys(COMPONENTS.find((one) => one.id === id)?.packages ?? {}).includes(module)) continue;
         expect(module, file).toMatch(
           /^@(core\/(common|theme|component-defaults)|shared\/(utils|data|services|components\/sa-toast))\b/,
         );
@@ -151,7 +154,8 @@ describe('component blueprints follow the rules of the starter', () => {
     for (const { file, text } of await sources()) {
       if (file.includes('.spec.') || !text.includes('@Component(')) continue;
       expect(text, file).toContain('ChangeDetectionStrategy.OnPush');
-      expect(text, file).toMatch(/selector: 'sa-[a-zA-Z-]+'/);
+      // A component is an element; one that decorates the markup it is put on is an attribute (saSkeletonRegion).
+      expect(text, file).toMatch(/selector: '(sa-[a-zA-Z-]+|\[sa[A-Z][a-zA-Z]+\])'/);
       expect(text, file).not.toContain('NgModule');
     }
   });

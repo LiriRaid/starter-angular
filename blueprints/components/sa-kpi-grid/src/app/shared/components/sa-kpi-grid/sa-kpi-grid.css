@@ -1,0 +1,50 @@
+.admin-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  gap: 0.625rem;
+}
+
+.admin-kpi-card {
+  padding: 0.65rem 0.875rem;
+  border: 1px solid color-mix(in srgb, var(--sa-primary-color) 14%, var(--app-border-color));
+  border-radius: 0.875rem;
+  background: var(--app-panel-bg);
+}
+
+.admin-kpi-icon {
+  display: inline-flex;
+  width: 2rem;
+  height: 2rem;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--sa-primary-color) 18%, transparent);
+  color: var(--sa-primary-color);
+}
+
+/* En el teléfono: dos por fila, solo el rótulo y la cifra, para que lo demás se vea. */
+@media (max-width: 40rem) {
+  .admin-kpi-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.4rem;
+  }
+
+  .admin-kpi-card {
+    padding: 0.35rem 0.6rem;
+    border-radius: 0.65rem;
+  }
+
+  .admin-kpi-card .admin-kpi-icon,
+  .admin-kpi-card > div > span:nth-child(3) {
+    display: none;
+  }
+
+  .admin-kpi-card > div {
+    gap: 0;
+  }
+
+  .admin-kpi-card > div > span:nth-child(2) {
+    font-size: var(--font-size-caption-1);
+  }
+}

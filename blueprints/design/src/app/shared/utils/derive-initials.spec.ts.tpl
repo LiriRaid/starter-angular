@@ -2,16 +2,18 @@ import { describe, expect, it } from 'vitest';
 import { deriveInitials } from './derive-initials';
 
 describe('deriveInitials', () => {
-  it('usa la primera letra de nombre y apellido para nombres de dos o más palabras', () => {
-    expect(deriveInitials('Gabriel Cruz')).toBe('GC');
-    expect(deriveInitials('Julia Alexandra Ramos')).toBe('JA');
+  it('toma el primer nombre y el primer apellido', () => {
+    expect(deriveInitials('Gonzalo Luis Castro Fuentes')).toBe('GC');
+    expect(deriveInitials('Ana María López')).toBe('AL');
+    expect(deriveInitials('  Julia   Ramos ')).toBe('JR');
   });
 
   it('usa las primeras dos letras cuando es una sola palabra', () => {
     expect(deriveInitials('Gabriel')).toBe('GA');
   });
 
-  it('siempre retorna en mayúsculas', () => {
+  it('siempre retorna en mayúsculas y nada sin nombre', () => {
     expect(deriveInitials('gabriel cruz')).toBe('GC');
+    expect(deriveInitials('   ')).toBe('');
   });
 });

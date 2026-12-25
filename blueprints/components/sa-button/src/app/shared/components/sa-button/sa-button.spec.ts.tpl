@@ -35,6 +35,15 @@ describe('SaButton', () => {
     expect(emitSpy).toHaveBeenCalledWith(clickEvent);
   });
 
+  it('associates a footer submit button with its form by id', () => {
+    fixture.componentRef.setInput('type', 'submit');
+    fixture.componentRef.setInput('form', 'role-editor-form');
+    fixture.detectChanges();
+    const button = fixture.nativeElement.querySelector('button') as HTMLButtonElement;
+    expect(button.type).toBe('submit');
+    expect(button.getAttribute('form')).toBe('role-editor-form');
+  });
+
   it('no emite aria-pressed por defecto y lo anuncia solo cuando el botón es de alternar', () => {
     fixture.detectChanges();
     const button = (): HTMLButtonElement => fixture.nativeElement.querySelector('button');

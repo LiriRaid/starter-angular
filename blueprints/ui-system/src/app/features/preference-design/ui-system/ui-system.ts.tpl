@@ -50,6 +50,7 @@ interface ModalInputs {
   readonly closable?: boolean;
   readonly dismissableMask?: boolean;
   readonly draggable?: boolean;
+  readonly resizable?: boolean;
   readonly titleIcon?: string;
   readonly titleDotColor?: string;
   readonly flush?: boolean;

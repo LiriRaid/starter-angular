@@ -1,11 +1,39 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, Injector, ViewEncapsulation, afterNextRender, afterRenderEffect, computed, effect, inject, input, output, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  ElementRef,
+  Injector,
+  ViewEncapsulation,
+  afterNextRender,
+  afterRenderEffect,
+  computed,
+  effect,
+  inject,
+  input,
+  output,
+  signal,
+} from '@angular/core';
 import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
-import { Observable, catchError, distinctUntilChanged, from, isObservable, map, of, startWith, switchMap, tap, timer } from 'rxjs';
+import {
+  Observable,
+  catchError,
+  distinctUntilChanged,
+  from,
+  isObservable,
+  map,
+  of,
+  startWith,
+  switchMap,
+  tap,
+  timer,
+} from 'rxjs';
 
 import { SaButton } from '../sa-button/sa-button';
 import { SaIcon } from '../sa-icon/sa-icon';
 import { SaInput } from '../sa-input/sa-input';
+import { SaTooltip } from '../sa-tooltip/sa-tooltip.directive';
 
 export type SaSearchMode = 'input' | 'collapsed' | 'chat';
 
@@ -16,18 +44,25 @@ export interface SaSearchResult {
   /** Segunda línea, más tenue: la carpeta, la categoría, el SKU… */
   readonly subtitle?: string;
   readonly icon?: string;
+  /** Una miniatura en lugar del icono. */
+  readonly image?: string;
   readonly link?: string;
 }
 
 /** De dónde salen los resultados: una lista ya filtrada para el término, en el acto, con una promesa o con un observable. */
-export type SaSearchSource = (term: string) => readonly SaSearchResult[] | Promise<readonly SaSearchResult[]> | Observable<readonly SaSearchResult[]>;
+export type SaSearchSource = (
+  term: string,
+) =>
+  | readonly SaSearchResult[]
+  | Promise<readonly SaSearchResult[]>
+  | Observable<readonly SaSearchResult[]>;
 
 let nextSearchId = 0;
 
 @Component({
   selector: 'sa-search',
   standalone: true,
-  imports: [ReactiveFormsModule, SaButton, SaIcon, SaInput],
+  imports: [ReactiveFormsModule, SaButton, SaIcon, SaInput, SaTooltip],
   templateUrl: './sa-search.html',
   styleUrl: './sa-search.css',
   encapsulation: ViewEncapsulation.None,
@@ -75,7 +110,9 @@ export class SaSearch {
   readonly activeIndex = signal(0);
   private readonly term = signal('');
 
-  readonly showPanel = computed(() => !!this.source() && this.panelOpen() && this.term().length > 0 && !this.renderCollapsed());
+  readonly showPanel = computed(
+    () => !!this.source() && this.panelOpen() && this.term().length > 0 && !this.renderCollapsed(),
+  );
 
   protected readonly listboxId = `sa-search-${nextSearchId++}-listbox`;
 
@@ -112,10 +149,14 @@ export class SaSearch {
       } else {
         requestAnimationFrame(() => {
           if (this.destroyed) return;
-          if (this.renderCollapsed()) this.collapsedWidth = this.host.nativeElement.getBoundingClientRect().width;
+          if (this.renderCollapsed())
+            this.collapsedWidth = this.host.nativeElement.getBoundingClientRect().width;
           this.renderCollapsed.set(false);
           this.focusFieldAfterRender();
-          afterNextRender(() => this.animateWidth(this.collapsedWidth, this.expandMs, 'none', true), { injector: this.injector });
+          afterNextRender(
+            () => this.animateWidth(this.collapsedWidth, this.expandMs, 'none', true),
+            { injector: this.injector },
+          );
         });
       }
     });
@@ -190,7 +231,8 @@ export class SaSearch {
   }
 
   onFocusOut(event: FocusEvent): void {
-    if (!this.host.nativeElement.contains(event.relatedTarget as Node | null)) this.panelOpen.set(false);
+    if (!this.host.nativeElement.contains(event.relatedTarget as Node | null))
+      this.panelOpen.set(false);
   }
 
   select(result: SaSearchResult): void {
@@ -210,7 +252,11 @@ export class SaSearch {
           this.term.set(term);
           this.activeIndex.set(0);
           // Escribir con el foco dentro vuelve a abrir el popover que Escape cerró.
-          if (term && this.host.nativeElement.contains(this.host.nativeElement.ownerDocument.activeElement)) this.panelOpen.set(true);
+          if (
+            term &&
+            this.host.nativeElement.contains(this.host.nativeElement.ownerDocument.activeElement)
+          )
+            this.panelOpen.set(true);
         }),
         switchMap((term) => {
           const source = this.source();
@@ -239,7 +285,14 @@ export class SaSearch {
     if (!field) return;
 
     if (!this.source()) {
-      for (const name of ['role', 'aria-autocomplete', 'aria-expanded', 'aria-controls', 'aria-activedescendant']) field.removeAttribute(name);
+      for (const name of [
+        'role',
+        'aria-autocomplete',
+        'aria-expanded',
+        'aria-controls',
+        'aria-activedescendant',
+      ])
+        field.removeAttribute(name);
       return;
     }
 
@@ -260,7 +313,9 @@ export class SaSearch {
     this.focusOnExpand = false;
 
     // Sin scroll: mientras el padre todavía se ensancha, el campo no cabe y el navegador correría el contenedor para mostrarlo.
-    afterNextRender(() => this.field()?.focus({ preventScroll: true }), { injector: this.injector });
+    afterNextRender(() => this.field()?.focus({ preventScroll: true }), {
+      injector: this.injector,
+    });
   }
 
   /**
@@ -269,16 +324,31 @@ export class SaSearch {
    * sigue al contenedor mientras dura (el sidebar que se ensancha a la vez). Sin movimiento (preferencias del sistema o
    * `data-animations="off"`), o sin un ancho de botón medido, cambia de una vez.
    */
-  private animateWidth(buttonWidth: number, duration: number, fill: FillMode, opening = false): void {
+  private animateWidth(
+    buttonWidth: number,
+    duration: number,
+    fill: FillMode,
+    opening = false,
+  ): void {
     this.stopWidthAnimation();
     const host = this.host.nativeElement;
     const view = host.ownerDocument.defaultView;
-    const still = view?.matchMedia?.('(prefers-reduced-motion: reduce)').matches || host.ownerDocument.documentElement.getAttribute('data-animations') === 'off';
+    const still =
+      view?.matchMedia?.('(prefers-reduced-motion: reduce)').matches ||
+      host.ownerDocument.documentElement.getAttribute('data-animations') === 'off';
     if (!buttonWidth || still || typeof host.animate !== 'function') return;
     const button: Keyframe = { width: `${buttonWidth}px`, offset: opening ? 0 : 1 };
     host.classList.add('sa-search--resizing');
-    this.widthAnimation = host.animate([button], { duration, easing: 'cubic-bezier(0.2, 0, 0, 1)', fill });
-    if (opening) this.widthAnimation.finished.then(() => this.stopWidthAnimation(), () => undefined);
+    this.widthAnimation = host.animate([button], {
+      duration,
+      easing: 'cubic-bezier(0.2, 0, 0, 1)',
+      fill,
+    });
+    if (opening)
+      this.widthAnimation.finished.then(
+        () => this.stopWidthAnimation(),
+        () => undefined,
+      );
   }
 
   private stopWidthAnimation(): void {

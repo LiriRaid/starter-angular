@@ -49,15 +49,15 @@ const component = (
 /** The generic components of OmniInbox, a private repository of the author, renamed from `omniinbox-*` to `sa-*`. */
 export const COMPONENTS: readonly ComponentDefinition[] = [
   component('icon', [], ['SaIcon']),
-  component('button', ['icon'], ['SaButton', 'type ButtonSeverity'], {
+  component('button', ['icon', 'tooltip'], ['SaButton', 'type ButtonSeverity'], {
     extra: [{ from: 'sa-button/sa-ripple', names: ['SaRipple'] }],
     styles: ['button-styles'],
   }),
-  component('input', ['button', 'icon', 'select'], ['SaInput'], { styles: ['input-styles'] }),
+  component('input', ['button', 'icon', 'select', 'tooltip'], ['SaInput'], { styles: ['input-styles'] }),
   component('textarea', ['icon', 'input'], ['SaTextarea']),
   component('checkbox', ['icon'], ['SaCheckbox']),
   component('toggle', [], ['SaToggle']),
-  component('select', ['avatar', 'icon', 'input'], ['SaSelect'], { styles: ['select-styles'] }),
+  component('select', ['avatar', 'icon', 'input', 'tooltip'], ['SaSelect'], { styles: ['select-styles'] }),
   component('avatar', ['icon'], ['SaAvatar'], { styles: ['presence-indicator-styles'] }),
   component(
     'divider',
@@ -86,19 +86,19 @@ export const COMPONENTS: readonly ComponentDefinition[] = [
   // What the "all" collection adds to the recommended one.
   component(
     'table',
-    ['checkbox', 'icon', 'select', 'skeleton'],
+    ['checkbox', 'icon', 'paginator', 'skeleton', 'skeleton-region', 'tooltip'],
     ['SaTable', 'type SaTableColumn', 'type SaTableAlign', 'type SaTablePageEvent'],
     { styles: ['table-styles'] },
   ),
   component(
     'search',
-    ['button', 'icon', 'input'],
+    ['button', 'icon', 'input', 'tooltip'],
     ['SaSearch', 'type SaSearchMode', 'type SaSearchResult', 'type SaSearchSource'],
   ),
   component('datepicker', ['button', 'icon', 'input', 'popover', 'select'], ['SaDatepicker']),
   component('section-nav', ['icon'], ['SaSectionNav', 'type SaSectionNavItem']),
   component('selectable-item', ['icon'], ['SaSelectableItem']),
-  component('reorder-list', ['icon'], ['SaReorderList']),
+  component('reorder-list', ['icon', 'tooltip'], ['SaReorderList']),
   component('preview', ['button', 'icon', 'modal'], ['SaPreview']),
   component('image-upload', ['icon'], ['SaImageUpload', 'type SaImageUploadSize']),
   component('media-preview', ['button', 'modal'], ['SaMediaPreview', 'type MediaPreviewKind']),
@@ -114,7 +114,7 @@ export const COMPONENTS: readonly ComponentDefinition[] = [
       'type SaWeeklySchedulePreset',
     ],
   ),
-  component('carousel', ['icon'], ['SaCarousel'], {
+  component('carousel', ['icon', 'tooltip'], ['SaCarousel'], {
     extra: [{ from: 'sa-carousel/sa-carousel-item', names: ['SaCarouselItem'] }],
     styles: ['carousel-styles'],
     packages: { gsap: '^3.15.0' },
@@ -122,7 +122,7 @@ export const COMPONENTS: readonly ComponentDefinition[] = [
   component('timeline', [], ['SaTimeline', 'type SaTimelineItem', 'type SaTimelineLayout']),
   component(
     'site-header',
-    ['button'],
+    ['button', 'tooltip'],
     [
       'SaSiteHeader',
       'type SaSiteHeaderAction',
@@ -130,6 +130,43 @@ export const COMPONENTS: readonly ComponentDefinition[] = [
       'type SaSiteHeaderMode',
       'type SaSiteHeaderNavigation',
     ],
+  ),
+  component('paginator', ['icon', 'select', 'tooltip'], ['SaPaginator'], {
+    extra: [{ from: 'sa-paginator/page-items', names: ['buildPageItems'] }],
+  }),
+  component('skeleton-region', [], ['SaSkeletonRegion']),
+  component('page-hero', [], ['SaPageHero']),
+  component('kpi-grid', ['icon', 'skeleton-region'], ['SaKpiGrid', 'type SaKpi']),
+  component('donut', [], ['SaDonut', 'halfPose', 'type SaDonutSegment']),
+  component('thread-find', ['button', 'search'], ['SaThreadFind', 'matchRanges', 'shownText', 'type ThreadText'], {
+    styles: ['thread-find-styles'],
+  }),
+  component('conversation-card', ['avatar', 'icon'], ['SaConversationCard']),
+  component(
+    'contact-panel',
+    ['avatar', 'icon', 'skeleton-region', 'tooltip'],
+    ['SaContactPanel', 'type ContactDetails', 'type ContactOrder', 'type ContactStatus', 'type ContactWaiting'],
+  ),
+  component(
+    'composer',
+    ['avatar', 'button', 'icon', 'input', 'modal', 'popover', 'search', 'textarea', 'tooltip'],
+    ['SaComposer', 'type ComposedMessage', 'type QuotedMessage'],
+    {
+      extra: [
+        {
+          from: 'sa-composer/sa-composer.source',
+          names: ['SA_COMPOSER_SOURCE', 'type SaComposerMember', 'type SaComposerSavedReply', 'type SaComposerSource'],
+        },
+      ],
+      styles: ['mention-styles'],
+      packages: {
+        '@tiptap/core': '^3.35.3',
+        '@tiptap/extension-mention': '^3.35.3',
+        '@tiptap/extensions': '^3.35.3',
+        '@tiptap/starter-kit': '^3.35.3',
+        '@tiptap/suggestion': '^3.35.3',
+      },
+    },
   ),
 ];
 

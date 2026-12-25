@@ -1,0 +1,13 @@
+/* Una mención («@Nombre») en azul, igual al escribirla que en la nota ya guardada. */
+:root {
+  --app-mention-color: #0284c7;
+}
+
+.dark {
+  --app-mention-color: #38bdf8;
+}
+
+.sa-mention {
+  color: var(--app-mention-color);
+  font-weight: 700;
+}

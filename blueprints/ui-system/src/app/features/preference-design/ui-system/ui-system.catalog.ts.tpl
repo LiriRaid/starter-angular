@@ -238,7 +238,7 @@ export const UI_COMPONENTS: readonly UiComponentEntry[] = [
     affects: ['Tamaño de botones', 'Radio de bordes', 'Tamaño de fuente'],
     // `outlined` y `text` son la forma corta de `variant`; el resto son clases, nombres accesibles o atributos del enlace.
     bySection: true,
-    notShown: ['outlined', 'text', 'type', 'target', 'rel', 'ariaControls', 'ariaExpanded', 'ariaPressed', 'styleClass', 'labelClass', 'badgeClass', 'iconExtraClass', 'trailingIconExtraClass', 'loadingIcon'],
+    notShown: ['outlined', 'text', 'type', 'form', 'target', 'rel', 'ariaControls', 'ariaExpanded', 'ariaPressed', 'ariaKeyShortcuts', 'ariaCurrent', 'styleClass', 'labelClass', 'badgeClass', 'iconExtraClass', 'trailingIconExtraClass', 'loadingIcon'],
     code: `<sa-button label="Guardar" icon="CheckCircle" size="medium" (onClick)="save()" />
 <sa-button label="Cancelar" variant="outlined" />`,
     variants: [
@@ -300,6 +300,8 @@ export const UI_COMPONENTS: readonly UiComponentEntry[] = [
       named('placeholder', 'placeholder', 'Otras propiedades', { label: 'Nombre', placeholder: 'Escribe tu nombre' }),
       named('value', 'value', 'Otras propiedades', { label: 'Nombre', value: 'Ana Pérez' }),
       named('autocomplete', 'autocomplete', 'Otras propiedades', { label: 'Correo', type: 'email', autocomplete: 'email' }),
+      named('maxlength', 'maxlength', 'Otras propiedades', { label: 'Código', maxlength: 6 }),
+      named('inputmode', 'inputmode', 'Otras propiedades', { label: 'Código', inputmode: 'numeric' }),
       named('currency', 'currencySymbol', 'Otras propiedades', { label: 'Precio', type: 'price', currencySymbol: '€' }),
       named('step', 'step, min y max', 'Otras propiedades', { label: 'Cantidad', type: 'number', showStepper: true, step: 5, min: 0, max: 50 }),
       named('tag-placeholder', 'tagPlaceholder', 'Otras propiedades', { label: 'Etiquetas', isTagInput: true, tagPlaceholder: 'Agrega una etiqueta' }),
@@ -332,6 +334,7 @@ export const UI_COMPONENTS: readonly UiComponentEntry[] = [
       named('placeholder', 'placeholder', 'Otras propiedades', { label: 'Comentario', rows: 2, placeholder: 'Escribe un comentario' }),
       named('value', 'value', 'Otras propiedades', { label: 'Comentario', rows: 2, value: 'Un texto ya escrito' }),
       named('autocomplete', 'autocomplete', 'Otras propiedades', { label: 'Dirección', rows: 2, autocomplete: 'street-address' }),
+      named('maxlength', 'maxlength', 'Otras propiedades', { label: 'Comentario', rows: 2, maxlength: 40 }),
       named('icon-size', 'iconSize', 'Otras propiedades', { label: 'Comentario', rows: 2, lucideIcon: 'Edit', iconSize: 22 }),
     ],
   },
@@ -383,7 +386,7 @@ export const UI_COMPONENTS: readonly UiComponentEntry[] = [
     bySection: true,
     boxMinHeight: 'min-h-64',
     // El `id`, el mensaje de error y la clase del panel dependen de quien lo usa.
-    notShown: ['inputId', 'showErrorMessage', 'panelStyleClass'],
+    notShown: ['inputId', 'showErrorMessage', 'panelStyleClass', 'preferBelow'],
     code: `<sa-select label="Plan" [options]="plans" optionLabel="label" optionValue="value" [formControl]="plan" />`,
     previewClass: 'w-64',
     variants: (() => {
@@ -542,6 +545,7 @@ export const UI_COMPONENTS: readonly UiComponentEntry[] = [
       { id: 'closable', label: 'Botón de cerrar', prop: 'closable', on: true, off: false, startsOn: true, section: 'Variante' },
       { id: 'dismissableMask', label: 'Cierra al hacer clic fuera', prop: 'dismissableMask', on: true, off: false, startsOn: true, section: 'Variante' },
       { id: 'draggable', label: 'Se puede mover', prop: 'draggable', on: true, off: false, startsOn: true, section: 'Variante' },
+      { id: 'resizable', label: 'Se puede redimensionar', prop: 'resizable', on: true, off: false, startsOn: true, section: 'Variante' },
       // El título solo lo tiene la variante `default`: con `preview` no hay dónde ponerles icono ni punto.
       { id: 'icon', label: 'Icono en el título', prop: 'titleIcon', on: 'User', section: 'Variante', appliesTo: ['variant-default'] },
       { id: 'dot', label: 'Punto de color en el título', prop: 'titleDotColor', on: '#10b981', section: 'Variante', appliesTo: ['variant-default'] },
@@ -557,8 +561,8 @@ export const UI_COMPONENTS: readonly UiComponentEntry[] = [
     description: 'Un panel que entra por un lado y se pinta sobre toda la página, con cabecera, contenido y pie. El contenido pone su propio relleno, así la barra de desplazamiento queda en el borde.',
     affects: ['Tamaño de fuente'],
     bySection: true,
-    // Las plantillas de la cabecera y del ícono de cierre, y la clase del consumidor.
-    notShown: ['headerTemplate', 'closeIconTemplate', 'styleClass'],
+    // Las plantillas de la cabecera y del ícono de cierre, y la clase del consumidor. `contained` pide un contenedor propio.
+    notShown: ['headerTemplate', 'closeIconTemplate', 'styleClass', 'contained', 'ariaModal'],
     code: `<sa-drawer [(visible)]="open" position="right" flush>\n  <div class="p-5">Contenido</div>\n</sa-drawer>`,
     baseProps: { '[(visible)]': 'open', ariaLabel: 'Panel de ejemplo', flush: true },
     variants: [
@@ -750,11 +754,11 @@ this.alerts.showSuccess('Guardado', 'Los cambios se guardaron.');`,
     bySection: true,
     boxMinHeight: 'min-h-64',
     previewClass: 'w-[40rem] max-w-full',
-    code: `<sa-section-nav title="Ajustes" [items]="sections" [(active)]="section" />`,
+    code: `<sa-section-nav title="Reportes" [items]="sections" [(active)]="section" />`,
     variants: [
-      named('basic', 'title', 'Navegación', { title: 'Ajustes', items: asRef('sections', NAV_SECTIONS), active: 'profile' }),
-      named('description', 'description', 'Navegación', { title: 'Ajustes', description: 'Tu cuenta', items: asRef('sections', NAV_SECTIONS), active: 'profile' }),
-      named('summary', 'summary', 'Resumen', { title: 'Ajustes', items: asRef('sections', NAV_SECTIONS), active: 'security' }),
+      named('basic', 'title', 'Navegación', { title: 'Reportes', items: asRef('sections', NAV_SECTIONS), active: 'profile' }),
+      named('description', 'description', 'Navegación', { title: 'Reportes', description: 'Tu cuenta', items: asRef('sections', NAV_SECTIONS), active: 'profile' }),
+      named('summary', 'summary', 'Resumen', { title: 'Reportes', items: asRef('sections', NAV_SECTIONS), active: 'security' }),
     ],
   },
   // uis:end

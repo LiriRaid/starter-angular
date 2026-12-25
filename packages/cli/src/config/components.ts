@@ -23,7 +23,7 @@ export const ESSENTIAL_COMPONENT_IDS: readonly string[] = [
   'popover',
 ];
 
-/** What "all the components" adds to the essential collection (14 more). */
+/** What "all the components" adds to the essential collection (23 more). */
 export const EXTRA_COMPONENT_IDS: readonly string[] = [
   'table',
   'search',
@@ -39,6 +39,15 @@ export const EXTRA_COMPONENT_IDS: readonly string[] = [
   'carousel',
   'timeline',
   'site-header',
+  'paginator',
+  'skeleton-region',
+  'page-hero',
+  'kpi-grid',
+  'donut',
+  'thread-find',
+  'conversation-card',
+  'contact-panel',
+  'composer',
 ];
 
 /**
@@ -66,7 +75,7 @@ export const ECOMMERCE_EDITOR_COMPONENT_IDS: readonly string[] = [
   'timeline',
 ];
 
-/** Every component (30), in the order of the list the wizard shows. */
+/** Every component (39), in the order of the list the wizard shows. */
 export const ALL_COMPONENT_IDS: readonly string[] = [
   ...ESSENTIAL_COMPONENT_IDS,
   ...EXTRA_COMPONENT_IDS,
@@ -75,7 +84,7 @@ export const ALL_COMPONENT_IDS: readonly string[] = [
 /** The components that only make sense as sections of a store or a public site. */
 export const STORE_COMPONENT_IDS: readonly string[] = ['timeline', 'site-header'];
 
-/** What a backoffice brings (28): every component but the ones of a store (ADR-0030). */
+/** What a backoffice brings (37): every component but the ones of a store (ADR-0030). */
 export const BACKOFFICE_COMPONENT_IDS: readonly string[] = ALL_COMPONENT_IDS.filter(
   (id) => !STORE_COMPONENT_IDS.includes(id),
 );
@@ -94,7 +103,7 @@ const sameSet = (a: readonly string[], b: readonly string[]): boolean =>
 
 /**
  * How the ids ticked in a list are recorded: nothing is none, exactly the 16 essential ones (in any
- * order) the essential collection, all but the ones of a store the backoffice collection, all 30 all
+ * order) the essential collection, all but the ones of a store the backoffice collection, all 39 all
  * of them, and anything else a custom selection.
  */
 export function normalizeComponents(ids: readonly string[]): ComponentsChoice {
