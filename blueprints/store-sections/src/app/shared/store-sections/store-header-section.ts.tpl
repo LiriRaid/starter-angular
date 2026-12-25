@@ -3,17 +3,26 @@ import { FormControl } from '@angular/forms';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router } from '@angular/router';
 
-import type { StoreSection } from '@core/store-design/store-design';
-import { FACTORY_STORE_LOOK, type StoreLook, type StoreMode } from '@core/store-design/store-theme';
+import type { StoreSection } from '@shared/store-design/store-design';
+import { STORE_PRODUCT_LINK } from './store-products';
+import { FACTORY_STORE_LOOK, type StoreLook, type StoreMode } from '@shared/store-design/store-theme';
 import { SaSearch, SaSiteHeader, type SaSearchResult, type SaSiteHeaderAction, type SaSiteHeaderLink } from '@shared/components';
 import { settingItems, settingNumber, settingText } from './section-content';
+import { brandFontOf } from './store-brand-font';
+import { STORE_CART_COUNT } from './store-cart';
+import { STORE_HEADER_OPEN } from './store-header-open';
 import { STORE_SEARCH_SOURCE } from './store-search';
+import { STORE_IMAGE } from './store-image';
 
-/** Los botones del header, cada uno con el ajuste que lo muestra; el carrito lleva un número de muestra. */
+/** Los botones del header, cada uno con el ajuste que lo muestra. El número del carrito lo pone `actions`. */
 const HEADER_ACTIONS: readonly (SaSiteHeaderAction & { readonly setting: string })[] = [
   { setting: 'showAccount', id: 'account', icon: 'User', label: 'Tu cuenta' },
-  { setting: 'showCart', id: 'cart', icon: 'ShoppingCart', label: 'Carrito', count: 2 },
+  { setting: 'showCart', id: 'cart', icon: 'ShoppingCart', label: 'Carrito' },
 ];
+
+const CART_ACTION = 'cart';
+/** Más unidades que estas no caben en el círculo. */
+const MAX_BADGE = 99;
 
 const MODE_ACTION = 'mode';
 
@@ -35,35 +44,26 @@ export function isStoreLinkActive(href: string, currentUrl: string): boolean {
   selector: '__PREFIX__-store-header-section',
   imports: [SaSearch, SaSiteHeader],
   template: `
-    <sa-site-header
-      class="store-header"
-      [brand]="text('brand')"
-      [logoUrl]="text('logoUrl') || undefined"
-      [links]="links()"
-      [actions]="actions()"
-      [mode]="text('mode') === 'fixed' ? 'fixed' : 'pill'"
-      ariaLabel="Navegación de la tienda"
-      (actionClick)="onAction($event)"
-    >
+    <sa-site-header class="store-header" homeHref="/home" [actionsInMenu]="true" [mobileMenuActionIds]="['account']" [brand]="text('brand')" [style.--sa-site-header-brand-font]="brandFont()" [logoUrl]="sized(text('logoUrl'), 192) || undefined" [links]="links()" [actions]="actions()" [mode]="text('mode') === 'fixed' ? 'fixed' : 'pill'" ariaLabel="Navegación de la tienda" (actionClick)="onAction($event)">
       @if (section().settings['showSearch'] === true) {
-        <sa-search
-          class="store-header-search"
-          [control]="searchControl"
-          [mode]="searchOpen() ? 'input' : 'collapsed'"
-          [widthRem]="searchWidth()"
-          placeholder="Buscar productos"
-          [source]="searchSource"
-          resultsLabel="Productos"
-          (collapsedSearchClick)="openSearch()"
-          (resultSelect)="onResult($event)"
-          (keydown.escape)="onSearchEscape($event)"
-          (focusin)="onSearchFocusIn()"
-          (focusout)="onSearchFocusOut($event)"
-        />
+        <div site-header-desktop class="store-desktop-search">
+          <sa-search class="store-header-search" [control]="searchControl" [mode]="searchOpen() ? 'input' : 'collapsed'" [widthRem]="searchWidth()" placeholder="Buscar productos" [source]="searchSource" resultsLabel="Productos" (collapsedSearchClick)="openSearch()" (resultSelect)="onResult($event)" (keydown.escape)="onSearchEscape($event)" (focusin)="onSearchFocusIn()" (focusout)="onSearchFocusOut($event)" />
+        </div>
+      }
+      @if (section().settings['showSearch'] === true) {
+        <div site-header-mobile class="store-mobile-search">
+          <sa-search class="store-header-search" [control]="searchControl" mode="input" placeholder="Buscar productos" [source]="searchSource" resultsLabel="Productos" (resultSelect)="onResult($event)" (keydown.escape)="onSearchEscape($event)" (focusin)="onSearchFocusIn()" (focusout)="onSearchFocusOut($event)" />
+        </div>
       }
     </sa-site-header>
   `,
   styles: `
+    /* Las letras que puede llevar el nombre de la tienda, servidas por el sitio: cada una se descarga solo si se usa. */
+    @font-face { font-family: 'Store Cinzel'; font-weight: 400 900; font-display: block; src: url('/assets/fonts/cinzel-latin-v1.woff2') format('woff2'); }
+    @font-face { font-family: 'Store Playfair'; font-weight: 400 900; font-display: block; src: url('/assets/fonts/playfair-display-latin-v1.woff2') format('woff2'); }
+    @font-face { font-family: 'Store Cormorant'; font-weight: 300 700; font-display: block; src: url('/assets/fonts/cormorant-garamond-latin-v1.woff2') format('woff2'); }
+    @font-face { font-family: 'Store Great Vibes'; font-weight: 400; font-display: block; src: url('/assets/fonts/great-vibes-latin-v1.woff2') format('woff2'); }
+
     /* «sa-site-header.store-header» pesa más que «.sa-site-header-host», que llega después y pone los de la aplicación. */
     sa-site-header.store-header {
       --sa-site-header-bg: var(--store-bg);
@@ -73,6 +73,7 @@ export function isStoreLinkActive(href: string, currentUrl: string): boolean {
       --sa-site-header-accent: var(--store-primary);
       --sa-site-header-on-accent: var(--store-on-primary);
       --sa-site-header-brand-size: var(--store-brand-size, var(--font-size-body-1));
+      --sa-site-header-logo-height: var(--store-logo-height, 2rem);
       --sa-site-header-link-size: var(--store-links-size, var(--font-size-caption-1));
       --sa-site-header-action-size: var(--store-button-height, 2.25rem);
     }
@@ -97,8 +98,13 @@ export function isStoreLinkActive(href: string, currentUrl: string): boolean {
       --app-sidebar-hover-bg: var(--store-soft);
     }
 
-    sa-site-header.store-header .store-header-search.sa-search--input {
+    sa-site-header.store-header .store-desktop-search .store-header-search.sa-search--input {
       width: min(var(--sa-search-width, 16rem), 45cqi);
+      max-width: none;
+    }
+
+    sa-site-header.store-header .store-mobile-search .store-header-search.sa-search--input {
+      width: 100%;
       max-width: none;
     }
 
@@ -128,6 +134,7 @@ export function isStoreLinkActive(href: string, currentUrl: string): boolean {
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class StoreHeaderSection {
+  protected readonly sized = inject(STORE_IMAGE);
   readonly section = input.required<StoreSection>();
   protected searchWidth(): number {
     return settingNumber(this.section(), 'searchWidth', 16);
@@ -136,6 +143,7 @@ export class StoreHeaderSection {
   readonly look = input<StoreLook>(FACTORY_STORE_LOOK);
   /** En la vista previa un resultado del buscador no lleva a ningún lado. */
   readonly preview = input(false);
+  readonly previewPath = input('/home');
 
   /** Se pulsó el botón que cambia entre claro y oscuro: trae el modo al que se pasa. */
   readonly modeChange = output<StoreMode>();
@@ -147,6 +155,8 @@ export class StoreHeaderSection {
   private openingSearch = false;
 
   private readonly router = inject(Router, { optional: true });
+  private readonly cartCount = inject(STORE_CART_COUNT);
+  private readonly open = inject(STORE_HEADER_OPEN);
   private readonly currentUrl = signal(this.router?.url ?? '/');
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly injector = inject(Injector);
@@ -165,26 +175,51 @@ export class StoreHeaderSection {
     });
   }
 
-  protected readonly links = computed<SaSiteHeaderLink[]>(() =>
-    settingItems(this.section(), 'links')
-      .filter((item) => item['label']?.trim())
-      .map((item) => ({ label: item['label'] ?? '', href: item['href'] || '#', active: isStoreLinkActive(item['href'] || '#', this.preview() ? '/' : this.currentUrl()) })),
-  );
+  protected readonly links = computed<SaSiteHeaderLink[]>(() => {
+    const items = settingItems(this.section(), 'links').filter((item) => item['label']?.trim());
+    const href = (value: string): string => (value === '/' || value.startsWith('#') ? '/home' : value);
+    const current = this.preview() ? this.previewPath() : this.currentUrl();
+    const selected = items.findIndex((item) => isStoreLinkActive(href(item['href'] ?? ''), current));
+    return items
+      .filter((item) => item['href'])
+      .map((item) => ({
+        label: item['label'] ?? '',
+        href: href(item['href'] ?? ''),
+        active: items.indexOf(item) === selected,
+      }));
+  });
 
   protected readonly actions = computed<SaSiteHeaderAction[]>(() => {
     const { theme, mode } = this.look();
     const settings = this.section().settings;
-    const actions: SaSiteHeaderAction[] = HEADER_ACTIONS.filter((action) => settings[action.setting] === true);
+    // El preview del backoffice es la tienda vista por quien aún no ha comprado: sin número.
+    const units = this.preview() ? 0 : this.cartCount();
+    const count = units > MAX_BADGE ? `${MAX_BADGE}+` : units || undefined;
+    const actions: SaSiteHeaderAction[] = HEADER_ACTIONS.filter((action) => settings[action.setting] === true).map((action) => (action.id === CART_ACTION ? { ...action, count } : action));
     if (!theme.visitorSwitch) return actions;
-    return [{ id: MODE_ACTION, icon: mode === 'dark' ? 'Sun' : 'Moon', label: mode === 'dark' ? 'Ver en claro' : 'Ver en oscuro' }, ...actions];
+    return [
+      {
+        id: MODE_ACTION,
+        icon: mode === 'dark' ? 'Sun' : 'Moon',
+        label: mode === 'dark' ? 'Modo claro' : 'Modo oscuro',
+      },
+      ...actions,
+    ];
   });
+
+  protected readonly brandFont = computed(() => brandFontOf([this.section()]));
 
   protected text(key: string): string {
     return settingText(this.section(), key);
   }
 
   protected onAction(action: SaSiteHeaderAction): void {
+    if (action.id === 'search') {
+      this.openSearch();
+      return;
+    }
     if (action.id === MODE_ACTION) this.modeChange.emit(this.look().mode === 'dark' ? 'light' : 'dark');
+    else if (action.id === 'account' || action.id === CART_ACTION) this.open(action.id);
   }
 
   protected openSearch(): void {
@@ -216,8 +251,13 @@ export class StoreHeaderSection {
     this.closeSearch();
   }
 
+  private readonly productLink = inject(STORE_PRODUCT_LINK, { optional: true });
+
   protected onResult(result: SaSearchResult): void {
     this.closeSearch();
+    // Un producto abre su ficha, en la tienda y en la vista previa.
+    const garment = /^\/product\/(.+)$/.exec(result.link ?? '')?.[1];
+    if (garment && this.productLink) return this.productLink.open(garment);
     if (!this.preview() && result.link && this.router) void this.router.navigateByUrl(result.link);
   }
 }

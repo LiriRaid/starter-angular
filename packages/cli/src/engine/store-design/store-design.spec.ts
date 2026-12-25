@@ -74,12 +74,6 @@ describe('store design profile (ADR-0030)', () => {
     expect(storeDesignProfile.requiredFiles).toContain(
       `${STORE_PAGE}/store-appearance/store-products-editor.ts`,
     );
-    expect(storeDesignProfile.requiredFiles).toContain(
-      `${STORE_PAGE}/store-appearance/store-products-editor.html`,
-    );
-    expect(storeDesignProfile.requiredFiles).toContain(
-      `${STORE_PAGE}/store-appearance/store-products-editor.spec.ts`,
-    );
     expect(await read(`${STORE_PAGE}/store-appearance/store-products-editor.ts`)).toContain(
       "selector: 'shop-store-products-editor'",
     );
@@ -146,7 +140,7 @@ describe('store design profile (ADR-0030)', () => {
     expect(await read(`${STORE_PAGE}/store-appearance/store-colors.html`)).toContain(
       '<shop-store-palette-editor />',
     );
-    expect(await read('src/app/core/store-design/store-palette.service.ts')).toContain(
+    expect(await read('src/app/shared/store-design/store-palette.service.ts')).toContain(
       "readonly scope = 'store-appearance'",
     );
   });

@@ -20,9 +20,15 @@ describe('StripScroller', () => {
     const row = element.querySelector('[saStripScroller]') as HTMLElement;
     const scrollBy = vi.fn();
     Object.assign(row, { scrollBy });
-    const disabled = (): boolean[] => ['#previous', '#next'].map((id) => (element.querySelector(id) as HTMLButtonElement).disabled);
+    const disabled = (): boolean[] =>
+      ['#previous', '#next'].map((id) => (element.querySelector(id) as HTMLButtonElement).disabled);
     const place = async (scrollLeft: number): Promise<void> => {
-      for (const [key, value] of Object.entries({ scrollLeft, clientWidth: 400, scrollWidth: 1000 })) Object.defineProperty(row, key, { configurable: true, value });
+      for (const [key, value] of Object.entries({
+        scrollLeft,
+        clientWidth: 400,
+        scrollWidth: 1000,
+      }))
+        Object.defineProperty(row, key, { configurable: true, value });
       row.dispatchEvent(new Event('scroll'));
       await fixture.whenStable();
     };

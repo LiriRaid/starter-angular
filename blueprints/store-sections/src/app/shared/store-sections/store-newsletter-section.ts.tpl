@@ -1,9 +1,10 @@
-import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, input, output, signal } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 
-import { sectionSize, type StoreSection } from '@core/store-design/store-design';
+import { sectionSize, type StoreSection } from '@shared/store-design/store-design';
 import { SaButton, SaInput } from '@shared/components';
 import { settingParagraphs, settingText } from './section-content';
+import { STORE_NEWSLETTER } from './store-newsletter';
 
 const BUTTON_SIZE_VALUES = ['xsmall', 'small', 'medium', 'high', 'large'] as const;
 type NewsletterButtonSize = (typeof BUTTON_SIZE_VALUES)[number];
@@ -15,7 +16,7 @@ type NewsletterButtonSize = (typeof BUTTON_SIZE_VALUES)[number];
   template: `
     <div class="store-newsletter">
       @if (text('heading')) {
-        <h2 class="store-heading">{{ text('heading') }}</h2>
+        <h2 class="store-heading text-caption-2-regular">{{ text('heading') }}</h2>
       }
       @for (paragraph of paragraphs(); track $index) {
         <p class="store-body">{{ paragraph }}</p>
@@ -30,8 +31,14 @@ type NewsletterButtonSize = (typeof BUTTON_SIZE_VALUES)[number];
           autocomplete="email"
           variant="on"
         />
-        <sa-button type="submit" [label]="text('buttonLabel')" [size]="buttonSize()" styleClass="store-button" />
+        <sa-button
+          type="submit"
+          [label]="text('buttonLabel')"
+          [size]="buttonSize()"
+          styleClass="store-button"
+        />
       </form>
+      <p class="store-newsletter-status" role="status">{{ status() }}</p>
     </div>
   `,
   styles: `
@@ -44,6 +51,10 @@ type NewsletterButtonSize = (typeof BUTTON_SIZE_VALUES)[number];
       border-radius: 1rem;
       text-align: center;
       background: var(--store-soft);
+    }
+
+    .store-newsletter-status:empty {
+      display: none;
     }
 
     .store-newsletter-form {
@@ -82,8 +93,15 @@ export class StoreNewsletterSection {
   readonly section = input.required<StoreSection>();
   readonly subscribe = output<string>();
 
-  private readonly email = new FormControl('', { nonNullable: true, validators: [Validators.email] });
+  private readonly email = new FormControl('', {
+    nonNullable: true,
+    validators: [Validators.email],
+  });
   protected readonly form = new FormGroup({ email: this.email });
+  private readonly save = inject(STORE_NEWSLETTER);
+  /** Cómo terminó el último envío. */
+  protected readonly status = signal('');
+  private sending = false;
 
   protected text(key: string): string {
     return settingText(this.section(), key);
@@ -99,15 +117,31 @@ export class StoreNewsletterSection {
 
   protected buttonSize(): NewsletterButtonSize {
     const size = sectionSize(this.section(), 'buttons');
-    return size && BUTTON_SIZE_VALUES.includes(size as NewsletterButtonSize) ? (size as NewsletterButtonSize) : 'medium';
+    return size && BUTTON_SIZE_VALUES.includes(size as NewsletterButtonSize)
+      ? (size as NewsletterButtonSize)
+      : 'medium';
   }
 
-  protected onSubmit(): void {
-    if (!this.email.value.trim()) return;
+  protected async onSubmit(): Promise<void> {
+    const address = this.email.value.trim();
+    if (!address || this.sending) return;
+    // El validador de Angular no recorta: se valida lo que de verdad se envía.
+    this.email.setValue(address);
     if (this.form.invalid) {
       this.email.markAsTouched();
+      this.status.set('Escribe un correo válido.');
       return;
     }
-    this.subscribe.emit(this.email.value.trim());
+    this.subscribe.emit(address);
+    this.sending = true;
+    try {
+      await this.save(address);
+      this.email.reset();
+      this.status.set('¡Listo! Te suscribiste.');
+    } catch (failure) {
+      this.status.set(`No pudimos guardar tu correo. ${failure instanceof Error ? failure.message : 'Inténtalo de nuevo.'}`);
+    } finally {
+      this.sending = false;
+    }
   }
 }

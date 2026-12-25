@@ -46,7 +46,7 @@ describe('storefront profile (ADR-0031, ADR-0032)', () => {
       '<shop-store-sections [sections]="store.sections()"',
     );
     expect(await read('src/app/shared/store-sections/store-sections.html')).toContain(
-      '@defer (on idle; when preview(); hydrate on viewport; hydrate when entry.eager; prefetch when interacted())',
+      'when preview() || entry.eager;',
     );
   });
 

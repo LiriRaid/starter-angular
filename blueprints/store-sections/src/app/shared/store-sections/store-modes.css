@@ -1,0 +1,56 @@
+/* Los colores de la tienda, del modo que marca `<html>`. La vista previa los pone ya elegidos en cada elemento, que pesa más.
+   Además de las secciones, lo que el servidor pinta alrededor: el envoltorio de la ficha y la cuenta, la portada y el botón
+   del chat. */
+.store-page,
+.store-section,
+main.store-shell,
+main.home,
+__PREFIX__-chat-placeholder > .chat {
+  --store-bg: var(--light-store-bg);
+  --store-text: var(--light-store-text);
+  --store-muted: var(--light-store-muted);
+  --store-subtle: var(--light-store-subtle);
+  --store-border: var(--light-store-border);
+  --store-card: var(--light-store-card);
+  --store-soft: var(--light-store-soft);
+  --store-primary: var(--light-store-primary);
+  --store-control-accent: var(--light-store-control-accent);
+  --store-scrollbar-thumb: var(--light-store-scrollbar-thumb);
+  --store-control-border: var(--light-store-control-border);
+  --store-on-primary: var(--light-store-on-primary);
+  --store-button-text: var(--light-store-button-text);
+  --store-button-bg: var(--light-store-button-bg);
+  --store-accent-bg: var(--light-store-accent-bg);
+  --store-on-accent-text: var(--light-store-on-accent-text);
+  --store-chosen-text: var(--light-store-chosen-text);
+  --store-chosen-primary: var(--light-store-chosen-primary);
+  --store-photo-button: var(--light-store-photo-button);
+  --store-on-photo-button: var(--light-store-on-photo-button);
+}
+
+:root.dark .store-page,
+:root.dark .store-section,
+:root.dark main.store-shell,
+:root.dark main.home,
+:root.dark __PREFIX__-chat-placeholder > .chat {
+  --store-bg: var(--dark-store-bg);
+  --store-text: var(--dark-store-text);
+  --store-muted: var(--dark-store-muted);
+  --store-subtle: var(--dark-store-subtle);
+  --store-border: var(--dark-store-border);
+  --store-card: var(--dark-store-card);
+  --store-soft: var(--dark-store-soft);
+  --store-primary: var(--dark-store-primary);
+  --store-control-accent: var(--dark-store-control-accent);
+  --store-scrollbar-thumb: var(--dark-store-scrollbar-thumb);
+  --store-control-border: var(--dark-store-control-border);
+  --store-on-primary: var(--dark-store-on-primary);
+  --store-button-text: var(--dark-store-button-text);
+  --store-button-bg: var(--dark-store-button-bg);
+  --store-accent-bg: var(--dark-store-accent-bg);
+  --store-on-accent-text: var(--dark-store-on-accent-text);
+  --store-chosen-text: var(--dark-store-chosen-text);
+  --store-chosen-primary: var(--dark-store-chosen-primary);
+  --store-photo-button: var(--dark-store-photo-button);
+  --store-on-photo-button: var(--dark-store-on-photo-button);
+}

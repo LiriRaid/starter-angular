@@ -1,0 +1,230 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.orders-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 1.25rem;
+  border: 1px solid var(--store-border);
+  border-radius: 1rem;
+  background: var(--store-card);
+}
+
+.orders-head,
+.orders-line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.orders-garment {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-width: 0;
+}
+
+.orders-status {
+  padding: 0.125rem 0.625rem;
+  border: 1px solid var(--store-border);
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.orders-note {
+  padding: 0.75rem 1rem;
+  border-radius: 0.75rem;
+  background: var(--store-soft);
+}
+
+.orders-muted {
+  color: var(--store-muted);
+}
+
+.orders-banks li {
+  padding: 0.5rem 0;
+}
+
+.orders-upload {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 1.25rem 1rem;
+  border: 1px dashed var(--store-control-border);
+  border-radius: 0.75rem;
+  text-align: center;
+}
+
+:host ::ng-deep .orders-leave.sa-btn {
+  align-self: flex-start;
+}
+
+.orders-link:focus-visible {
+  outline: 2px solid var(--store-control-border);
+  outline-offset: 2px;
+}
+
+.orders-actions {
+  display: flex;
+  gap: 1rem;
+}
+
+.orders-link {
+  align-self: flex-start;
+  padding: 0.25rem;
+  color: var(--store-muted);
+  text-decoration: underline;
+}
+
+.orders-error {
+  font-weight: 600;
+}
+
+.orders-error:empty {
+  display: none;
+}
+
+.orders-item {
+  align-items: center;
+}
+
+.orders-photo {
+  flex-shrink: 0;
+  width: 3rem;
+  height: 3.75rem;
+  border-radius: 0.5rem;
+  object-fit: cover;
+}
+
+.orders-number,
+.orders-date,
+.orders-banks span,
+.orders-account {
+  display: block;
+}
+
+.orders-thumbs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+}
+
+.orders-total {
+  white-space: nowrap;
+}
+
+/* Los mismos colores que el estado en el panel; el texto se mezcla con el de la tienda para leerse en claro y en oscuro. */
+.orders-status {
+  --status: #f59e0b;
+  display: inline-block;
+  border: 0;
+  color: color-mix(in srgb, var(--status) 62%, var(--store-text));
+  background: color-mix(in srgb, var(--status) 15%, transparent);
+}
+
+.orders-status[data-status='review'] {
+  --status: #0ea5e9;
+}
+
+.orders-status[data-status='approved'] {
+  --status: #10b981;
+}
+
+.orders-status[data-status='rejected'],
+.orders-status[data-status='cancelled'] {
+  --status: #ef4444;
+}
+
+.orders-detail {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 0.5rem 0;
+}
+
+.orders-receipt {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.25rem;
+}
+
+.orders-receipt img {
+  max-height: 20rem;
+  max-width: 100%;
+  border: 1px solid var(--store-border);
+  border-radius: 0.75rem;
+}
+
+.orders-account {
+  font-size: 1.5rem;
+  letter-spacing: 0.04em;
+}
+
+/* La piel de la tabla del panel, con los colores de la tienda; solo se descarga con la cuenta. */
+::ng-deep __PREFIX__-my-orders sa-table {
+  display: block;
+  min-width: 0;
+}
+
+::ng-deep __PREFIX__-my-orders .sa-table-container {
+  overflow-x: auto;
+  border: 1px solid var(--store-border);
+  border-radius: 1rem;
+  background: var(--store-card);
+}
+
+::ng-deep __PREFIX__-my-orders .sa-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+::ng-deep __PREFIX__-my-orders .sa-table-head > tr > th {
+  background: var(--store-soft);
+  border-bottom: 1px solid var(--store-border);
+}
+
+::ng-deep __PREFIX__-my-orders .sa-table-body > tr > td {
+  border-bottom: 1px solid var(--store-border);
+  vertical-align: middle;
+}
+
+::ng-deep __PREFIX__-my-orders .sa-table-body > tr:last-child > td {
+  border-bottom: 0;
+}
+
+/* En el móvil la tabla cabe en la pantalla: las fotos ya están en el detalle. */
+@media (max-width: 40rem) {
+  ::ng-deep __PREFIX__-my-orders .sa-table th:nth-child(2),
+  ::ng-deep
+    __PREFIX__-my-orders
+    .sa-table
+    .sa-table-body
+    > tr:not(.sa-table-expansion)
+    > td:nth-child(2) {
+    display: none;
+  }
+
+  ::ng-deep __PREFIX__-my-orders .sa-table th,
+  ::ng-deep __PREFIX__-my-orders .sa-table td {
+    padding-inline: 0.5rem;
+    white-space: normal;
+  }
+}
+
+/* Sin filas anunciadas no se dibuja nada: solo se dice a quien usa lector de pantalla. */
+.orders-loading {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

@@ -1,0 +1,270 @@
+/* Flota abajo a la derecha, con los colores de la tienda. */
+.chat {
+  position: fixed;
+  z-index: 1000;
+  right: 1rem;
+  bottom: 1rem;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.75rem;
+  color: var(--store-text);
+}
+
+:host ::ng-deep .chat-fab.sa-btn {
+  width: 3.5rem;
+  height: 3.5rem;
+  border: 0;
+  color: var(--store-button-text, #fff);
+  background: var(--store-button-bg, var(--store-primary));
+  box-shadow: 0 12px 28px -10px rgb(0 0 0 / 0.5);
+}
+
+.chat-panel {
+  display: flex;
+  width: min(30rem, calc(100vw - 2rem));
+  height: min(44rem, calc(100dvh - 7rem));
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid var(--store-border);
+  border-radius: 1rem;
+  background: var(--store-bg);
+  box-shadow: 0 24px 48px -20px rgb(0 0 0 / 0.55);
+}
+
+.chat-head {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.75rem 1rem;
+  border-bottom: 1px solid var(--store-border);
+  background: var(--store-card);
+}
+
+.chat-head-text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+}
+
+.chat-head-text span,
+.chat-muted,
+.chat-line time,
+.chat-author {
+  color: var(--store-muted);
+}
+
+.chat-messages {
+  display: flex;
+  min-height: 5rem;
+  flex: 1 1 0;
+  flex-direction: column;
+  gap: 0.5rem;
+  overflow-y: auto;
+  padding: 0.75rem;
+}
+
+.chat-line {
+  display: flex;
+  max-width: 85%;
+  flex-direction: column;
+  align-self: flex-start;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--store-border);
+  border-radius: 0.9rem 0.9rem 0.9rem 0.25rem;
+  background: var(--store-card);
+}
+
+.chat-line.is-mine {
+  align-self: flex-end;
+  border-radius: 0.9rem 0.9rem 0.25rem 0.9rem;
+  background: var(--store-soft);
+}
+
+.chat-line p {
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.chat-line time {
+  align-self: flex-end;
+}
+
+.chat-head,
+.chat-form {
+  flex-shrink: 0;
+}
+
+/* Sin hilo a la vista, el formulario queda abajo. */
+.chat-form.is-fresh {
+  margin-top: auto;
+}
+
+.chat-form {
+  display: flex;
+  max-height: 100%;
+  flex-direction: column;
+  gap: 0.5rem;
+  overflow-y: auto;
+  padding: 0.75rem;
+  border-top: 1px solid var(--store-border);
+}
+
+.chat-error {
+}
+
+.chat-identity {
+  display: flex;
+  flex-direction: column;
+  overflow-wrap: anywhere;
+}
+
+.chat-identity span {
+  color: var(--store-muted);
+}
+
+.chat-rich {
+  overflow-wrap: anywhere;
+}
+
+/* El formato llega como HTML: no lleva los atributos del componente. */
+.chat-rich ::ng-deep ul {
+  list-style: disc;
+  padding-left: 1.25rem;
+}
+
+.chat-rich ::ng-deep ol {
+  list-style: decimal;
+  padding-left: 1.25rem;
+}
+
+.chat-rich ::ng-deep blockquote {
+  padding-left: 0.75rem;
+  border-left: 3px solid var(--store-border);
+}
+
+.chat-rich ::ng-deep a {
+  color: var(--store-control-accent);
+  text-decoration: underline;
+}
+
+.chat-image {
+  display: block;
+  width: 16rem;
+  max-width: 100%;
+  height: auto;
+  max-height: 18rem;
+  border-radius: 0.6rem;
+  object-fit: contain;
+}
+
+.chat-file,
+.chat-pending {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.chat-file {
+  text-decoration: underline;
+}
+
+.chat-pending span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.chat-event {
+  align-self: center;
+  color: var(--store-muted);
+}
+
+/* La puntita que dice de dónde salió el panel: hacia el botón. */
+.chat-pointer {
+  width: 0.9rem;
+  height: 0.9rem;
+  margin: -1.2rem 1.3rem -0.45rem 0;
+  border-right: 1px solid var(--store-border);
+  border-bottom: 1px solid var(--store-border);
+  background: var(--store-bg);
+  transform: rotate(45deg);
+}
+
+.chat-day {
+  align-self: center;
+  padding: 0.15rem 0.75rem;
+  border-radius: 999px;
+  background: var(--store-card);
+}
+
+/* La cita es un botón del componente con forma de cita. */
+:host ::ng-deep .chat-quote-button.sa-btn {
+  display: flex;
+  width: 100%;
+  height: auto;
+  min-width: 0;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0;
+  padding: 0.35rem 0.6rem;
+  border: 0;
+  border-left: 3px solid var(--store-primary);
+  border-radius: 0.5rem;
+  color: var(--store-text);
+  background: color-mix(in srgb, var(--store-primary) 12%, transparent);
+  text-align: left;
+}
+
+.chat-quote span {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  color: var(--store-muted);
+}
+
+/* El clip, junto a «Enviar». */
+.chat-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.chat-attach {
+  flex-shrink: 0;
+}
+
+.chat-send {
+  min-width: 0;
+  flex: 1;
+}
+
+:host ::ng-deep .chat-attach-trigger.sa-btn {
+  color: var(--store-control-accent);
+}
+
+/* Dentro del marco de la vista previa. */
+:host(.is-contained) {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+/* Ocupa el marco entero para que el panel se mida con él, en ancho y en alto, y no con la ventana. */
+:host(.is-contained) .chat {
+  position: absolute;
+  top: 1rem;
+  left: 1rem;
+  justify-content: flex-end;
+}
+
+:host(.is-contained) .chat-panel,
+:host(.is-contained) .chat-toggle {
+  pointer-events: auto;
+}
+
+:host(.is-contained) .chat-panel {
+  width: min(30rem, 100%);
+  height: min(44rem, calc(100% - 5rem));
+}

@@ -11,14 +11,15 @@ export interface StoreSectionsProject {
 }
 
 /**
- * The sections of the home of a store (ADR-0031): the contract of the design in `core/store-design` and one component
+ * The sections of the home of a store (ADR-0031): the contract of the design in `shared/store-design` and one component
  * per type in `shared/store-sections`, with the list that draws them. The backoffice for an ecommerce and the storefront
  * get the same files, so what the backoffice previews is what the store shows.
  */
 export const storeSectionsProfile = {
   requiredFiles: [
-    'src/app/core/store-design/store-design.ts',
-    'src/app/core/store-design/store-theme.ts',
+    'src/app/shared/store-design/store-design.ts',
+    'src/app/shared/store-design/store-theme.ts',
+    'src/app/shared/store-design/store-pages.ts',
     `${SECTIONS}/store-sections.ts`,
     `${SECTIONS}/store-sections.html`,
     `${SECTIONS}/store-header-section.ts`,

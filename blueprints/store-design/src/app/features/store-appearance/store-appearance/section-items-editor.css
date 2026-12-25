@@ -1,4 +1,4 @@
-/* La lista y la vista previa hacen scroll cada una, dentro del alto del modal. */
+/* Solo la lista (primera columna) hace scroll; la vista previa toma el alto que necesita y el modal crece con ella. */
 :host ::ng-deep sa-button > button.store-section-grip {
   position: absolute;
   top: 1.375rem;
@@ -17,7 +17,7 @@
 }
 
 .store-items {
-  height: calc(90vh - 8rem);
+  align-items: start;
 }
 
 .store-items-list,
@@ -26,6 +26,7 @@
 }
 
 .store-items-list {
+  max-height: calc(90vh - 8rem);
   overflow-y: auto;
   padding: 0.625rem 0.375rem 0.75rem;
   margin: -0.625rem -0.375rem 0;
@@ -34,23 +35,13 @@
 .store-items-frame {
   display: flex;
   flex-direction: column;
-  flex: 1;
-  min-height: 0;
-  overflow-y: auto;
+  overflow: hidden;
   border: 1px solid var(--app-border-color);
   border-radius: 1rem;
 }
 
 @media (max-width: 47.99rem) {
-  .store-items {
-    height: auto;
-  }
-
   .store-items-list {
     max-height: 50vh;
-  }
-
-  .store-items-frame {
-    max-height: 45vh;
   }
 }

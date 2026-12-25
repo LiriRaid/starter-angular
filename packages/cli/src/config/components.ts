@@ -57,29 +57,17 @@ export const EXTRA_COMPONENT_IDS: readonly string[] = [
  */
 export const UI_SYSTEM_COMPONENT_IDS: readonly string[] = ['button', 'toggle'];
 
-/** Components used by the Ecommerce backoffice's appearance editor and its store-section previews. */
-export const ECOMMERCE_EDITOR_COMPONENT_IDS: readonly string[] = [
-  'button',
-  'image-upload',
-  'input',
-  'icon',
-  'select',
-  'textarea',
-  'toggle',
-  'modal',
-  'tabs',
-  'divider',
-  'carousel',
-  'search',
-  'site-header',
-  'timeline',
-];
-
 /** Every component (39), in the order of the list the wizard shows. */
 export const ALL_COMPONENT_IDS: readonly string[] = [
   ...ESSENTIAL_COMPONENT_IDS,
   ...EXTRA_COMPONENT_IDS,
 ];
+
+/**
+ * Components the Ecommerce backoffice always needs: its appearance editor previews every section of the store, and the
+ * sections draw with any component (ADR-0035).
+ */
+export const ECOMMERCE_EDITOR_COMPONENT_IDS: readonly string[] = ALL_COMPONENT_IDS;
 
 /** The components that only make sense as sections of a store or a public site. */
 export const STORE_COMPONENT_IDS: readonly string[] = ['timeline', 'site-header'];

@@ -1,12 +1,15 @@
+import { storeVariables } from '@shared/store-design/store-theme';
+import { FormsModule } from '@angular/forms';
 import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, afterNextRender, computed, inject, signal } from '@angular/core';
 
-import { MAX_SECTIONS, SECTION_GROUPS, SECTION_TYPES, createSection, sectionSummary, sectionType, type SectionType, type SectionTypeId, type StoreSection } from '@core/store-design/store-design';
-import { StoreDesignService } from '@core/store-design/store-design.service';
-import { SaButton, SaDivider, SaIcon, SaModal, SaTabs, SaToggle, type SaTab } from '@shared/components';
+import { MAX_SECTIONS, SECTION_GROUPS, SECTION_TYPES, createSection, sectionSummary, sectionType, type SectionType, type SectionTypeId, type StoreSection } from '@shared/store-design/store-design';
+import { StoreDesignService } from '@shared/store-design/store-design.service';
+import { MAX_PAGE_DESCRIPTION, pageDescriptionLength } from '@shared/store-design/store-pages';
+import { SaButton, SaDivider, SaIcon, SaModal, SaInput, SaSelect, SaTabs, SaTextarea, SaToggle, SaTooltip, type SaTab } from '@shared/components';
 import { CardDragReorder, focusGrip } from '@shared/utils/card-drag-reorder';
 import { SectionFields } from '../store-appearance/section-fields';
 import { StoreColors } from '../store-appearance/store-colors';
-import { StorePreview } from '../store-appearance/store-preview';
+import { STORE_SCREENS, StorePreview, type StoreScreen } from '../store-appearance/store-preview';
 
 /** Debajo de esto las columnas ya no se encogen: la página hace scroll. */
 export const MIN_PANE_HEIGHT = 320;
@@ -53,7 +56,7 @@ function contentBelow(host: HTMLElement, scroller: HTMLElement): number {
 }
 
 /**
- * Apariencia para Ecommerce (ADR-0030): las secciones de la portada de la tienda y sus colores. Las secciones se agregan desde el catálogo de
+ * Apariencia para Ecommerce: las secciones de la portada de la tienda y sus colores. Las secciones se agregan desde el catálogo de
  * tipos, se reordenan arrastrando la tarjeta por su asa, se abren con su chevron para editar sus ajustes y se ven al
  * instante en la vista previa. Se guardan con "Guardar cambios", en el mismo documento que el resto del diseño.
  *
@@ -61,13 +64,41 @@ function contentBelow(host: HTMLElement, scroller: HTMLElement): number {
  */
 @Component({
   selector: '__PREFIX__-store-appearance-tab',
-  imports: [SaButton, SaDivider, SaIcon, SaModal, SaTabs, SaToggle, SectionFields, StoreColors, StorePreview],
+  imports: [FormsModule, SaInput, SaSelect, SaButton, SaDivider, SaIcon, SaModal, SaInput, SaSelect, SaTabs, SaTextarea, SaToggle, SaTooltip, SectionFields, StoreColors, StorePreview],
   templateUrl: './store-appearance-tab.html',
   styleUrls: ['./store-appearance-tab.css', '../store-appearance/drag-cards.css'],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class StoreAppearanceTab {
   readonly design = inject(StoreDesignService);
+  readonly previewBackground = computed(() => storeVariables(this.design.look())['--store-bg']);
+  readonly previewScrollbar = computed(() => storeVariables(this.design.look())['--store-scrollbar-thumb']);
+  readonly pageOptions = computed(() => this.design.pages().map((page) => ({ label: page.name, value: page.id })));
+  readonly pageDialog = signal(false);
+  readonly editingPage = signal<string | undefined>(undefined);
+  readonly pageName = signal('');
+  readonly pageSlug = signal('');
+  readonly pageDescription = signal('');
+  protected readonly maxPageDescription = MAX_PAGE_DESCRIPTION;
+  protected readonly descriptionLength = computed(() => pageDescriptionLength(this.pageDescription()));
+  readonly pageError = signal('');
+
+  openPageEditor(edit = false): void {
+    const page = edit ? this.design.pages().find((item) => item.id === this.design.activePageId()) : undefined;
+    this.editingPage.set(page?.id);
+    this.pageName.set(page?.name ?? '');
+    this.pageSlug.set(page?.slug ?? '');
+    this.pageDescription.set(page?.description ?? '');
+    this.pageError.set('');
+    this.pageDialog.set(true);
+  }
+
+  savePage(): void {
+    const error = this.design.savePage(this.pageName(), this.pageSlug(), this.editingPage(), this.pageDescription());
+    this.pageError.set(error ?? '');
+    if (!error) this.pageDialog.set(false);
+  }
+
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
 
   readonly panels: readonly SaTab[] = [
@@ -78,7 +109,10 @@ export class StoreAppearanceTab {
   readonly panel = signal<'sections' | 'colors'>('sections');
 
   /** El catálogo «Agregar sección»: los tipos bajo su grupo. */
-  readonly catalog = SECTION_GROUPS.map((group) => ({ ...group, types: SECTION_TYPES.filter((type) => type.group === group.id) }));
+  readonly catalog = SECTION_GROUPS.map((group) => ({
+    ...group,
+    types: SECTION_TYPES.filter((type) => type.group === group.id),
+  }));
   readonly maxSections = MAX_SECTIONS;
   /** El tipo elegido en el catálogo, el que suma el botón «Agregar»; ninguno al abrirlo. */
   readonly selected = signal<SectionTypeId | null>(null);
@@ -95,6 +129,8 @@ export class StoreAppearanceTab {
   readonly drag = new CardDragReorder([]);
   readonly catalogOpen = signal(false);
   readonly device = signal<'desktop' | 'mobile'>('desktop');
+  protected readonly screens = STORE_SCREENS;
+  protected readonly screen = signal<StoreScreen | ''>('');
   readonly paneHeight = signal<number | null>(null);
 
   constructor() {
@@ -106,7 +142,13 @@ export class StoreAppearanceTab {
         const hostRect = host.getBoundingClientRect();
         const scrollerTop = scroller === document.documentElement ? 0 : scroller.getBoundingClientRect().top;
         const top = hostRect.top - scrollerTop + scroller.scrollTop;
-        this.paneHeight.set(remainingHeight({ viewport: scroller.clientHeight, top, below: contentBelow(host, scroller) }));
+        this.paneHeight.set(
+          remainingHeight({
+            viewport: scroller.clientHeight,
+            top,
+            below: contentBelow(host, scroller),
+          }),
+        );
       };
       measure();
       if (typeof ResizeObserver === 'undefined') return;
@@ -150,9 +192,9 @@ export class StoreAppearanceTab {
     const delta = event.key === 'ArrowUp' ? -1 : event.key === 'ArrowDown' ? 1 : 0;
     if (!delta) return;
     event.preventDefault();
-    this.drag.order.set(this.design.sections().map((section) => section.id));
+    this.drag.order.set(this.design.pageSections().map((section) => section.id));
     if (!this.drag.move(id, delta)) return;
-    this.design.reorder(this.drag.order());
+    this.design.reorderPage(this.drag.order());
     focusGrip(this.host.nativeElement, `[data-section-id="${id}"]`);
   }
 
@@ -163,12 +205,12 @@ export class StoreAppearanceTab {
 
   /** El orden se toma al empezar el gesto: el de las secciones tal como están ahora. */
   onDragStart(id: string, event: DragEvent): void {
-    this.drag.order.set(this.design.sections().map((section) => section.id));
+    this.drag.order.set(this.design.pageSections().map((section) => section.id));
     this.drag.onDragStart(id, event);
   }
 
   onDrop(id: string, event: DragEvent): void {
     this.drag.onDrop(id, event);
-    this.design.reorder(this.drag.order());
+    this.design.reorderPage(this.drag.order());
   }
 }

@@ -85,7 +85,7 @@ describe('store design edits of the design preferences page (ADR-0030)', () => {
     const source = `import { Component, inject } from '@angular/core';\nexport class PreferenceDesign { }`;
     const edited = initializeStorePaletteOnPreferencesPage(source);
     expect(edited).toContain(
-      "import { StorePaletteService } from '@core/store-design/store-palette.service';",
+      "import { StorePaletteService } from '@shared/store-design/store-palette.service';",
     );
     expect(edited).toContain('constructor() {\n    inject(StorePaletteService);\n  }');
     expect(initializeStorePaletteOnPreferencesPage(edited)).toBe(edited);

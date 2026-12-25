@@ -11,6 +11,8 @@ import { pathExists } from './fs.js';
 export const BLUEPRINTS_ROOT = fileURLToPath(new URL('../../blueprints/', import.meta.url));
 
 const TEMPLATE_SUFFIX = '.tpl';
+/** Files a blueprint ships as they are, without reading them as text. */
+const BINARY = /\.(?:woff2?|ttf|otf|png|jpe?g|webp|gif|ico)$/i;
 const PLACEHOLDER = /__([A-Z][A-Z_]*)__/g;
 
 export type BlueprintVariables = Readonly<Record<string, string>>;
@@ -84,10 +86,17 @@ export async function copyBlueprint(options: CopyBlueprintOptions): Promise<stri
   }
 
   for (const { from, to } of files) {
-    const text = await readFile(join(source, from), 'utf8');
-    const content = renderTemplate(transform ? transform(text, to) : text, variables);
     await mkdir(dirname(join(target, to)), { recursive: true });
-    await writeFile(join(target, to), content);
+    // Fonts and pictures are copied byte for byte: only text goes through the placeholders.
+    if (BINARY.test(from)) {
+      await writeFile(join(target, to), await readFile(join(source, from)));
+      continue;
+    }
+    const text = await readFile(join(source, from), 'utf8');
+    await writeFile(
+      join(target, to),
+      renderTemplate(transform ? transform(text, to) : text, variables),
+    );
   }
   return files.map(({ to }) => to).sort();
 }

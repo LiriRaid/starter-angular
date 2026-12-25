@@ -32,6 +32,9 @@ export class StripScroller {
   /** Avanza casi una pantalla de la fila, para que el último que se veía siga a la vista. */
   move(direction: -1 | 1): void {
     const reducedMotion = globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-    this.strip.scrollBy({ left: direction * this.strip.clientWidth * 0.8, behavior: reducedMotion ? 'auto' : 'smooth' });
+    this.strip.scrollBy({
+      left: direction * this.strip.clientWidth * 0.8,
+      behavior: reducedMotion ? 'auto' : 'smooth',
+    });
   }
 }

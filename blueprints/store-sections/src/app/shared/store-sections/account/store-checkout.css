@@ -1,0 +1,97 @@
+.checkout-page {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  width: min(90rem, 100% - 2rem);
+  margin-inline: auto;
+}
+
+/* Anchas y separadas: el nombre de el producto y su variante caben en su renglón. */
+.checkout-columns {
+  display: grid;
+  gap: 2rem;
+  align-items: start;
+}
+
+@media (min-width: 62rem) {
+  .checkout-columns {
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    gap: 2.5rem;
+  }
+}
+
+.checkout-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 2rem;
+  border: 1px solid var(--store-border);
+  border-radius: 1rem;
+  background: var(--store-card);
+}
+
+.checkout-line {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.checkout-total {
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--store-border);
+}
+
+.checkout-muted {
+  color: var(--store-muted);
+}
+
+.checkout-problem,
+.checkout-error {
+  font-weight: 600;
+}
+
+.checkout-error:empty {
+  display: none;
+}
+
+.checkout-items {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.checkout-item {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.checkout-photo {
+  flex-shrink: 0;
+  width: 4rem;
+  height: 5rem;
+  border-radius: 0.5rem;
+  object-fit: cover;
+}
+
+.checkout-item-text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.checkout-price {
+  white-space: nowrap;
+}
+
+.checkout-leave,
+.checkout-change {
+  align-self: flex-start;
+}
+
+.checkout-delivery {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}

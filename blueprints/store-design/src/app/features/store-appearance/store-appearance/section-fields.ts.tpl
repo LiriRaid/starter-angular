@@ -1,14 +1,32 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
+import { mediaFolderFor } from '@shared/store-design/media-folders';
 import { FormsModule } from '@angular/forms';
 
-import { SIZE_ROLES, isTemporaryImage, sectionSize, sectionType, type ItemsField, type SectionItem, type SettingValue, type SizeRole, type StoreSection } from '@core/store-design/store-design';
-import { StoreDesignService } from '@core/store-design/store-design.service';
+import {
+  SIZE_ROLES,
+  isTemporaryImage,
+  sectionSize,
+  sectionType,
+  type ItemsField,
+  type SectionItem,
+  type SettingValue,
+  type SizeRole,
+  type StoreSection,
+} from '@shared/store-design/store-design';
+import { StoreDesignService, type SpaceSide } from '@shared/store-design/store-design.service';
+import { shownProducts } from '@shared/store-sections/section-content';
+import { STORE_PRODUCTS, type StoreProduct } from '@shared/store-sections/store-products';
+import { MIN_INTENSITY, type SectionColorRole } from '@shared/store-design/store-theme';
 import { SaButton, SaIcon, SaInput, SaSelect, SaTextarea, SaToggle } from '@shared/components';
-import { ImageField } from './image-field';
-import { ImageTile, TEMPORARY_IMAGE_NOTICE } from './image-tile';
+import { ImageField } from '@shared/media-library/image-field';
+import { ImageTile, TEMPORARY_IMAGE_NOTICE } from '@shared/media-library/image-tile';
+import { IntensitySlider } from './intensity-slider';
+import { LinkField } from './link-field';
 import { SectionItemsEditor } from './section-items-editor';
 import { StoreColorSelect } from './store-color-select';
 import { StoreProductsEditor } from './store-products-editor';
+
+const isSpaceSide = (key: string): key is SpaceSide => key === 'spaceTop' || key === 'spaceBottom';
 
 /**
  * El formulario de una sección: un control por campo de su tipo. Cada cambio pasa por el contrato y se ve al instante en
@@ -19,7 +37,22 @@ import { StoreProductsEditor } from './store-products-editor';
  */
 @Component({
   selector: '__PREFIX__-section-fields',
-  imports: [FormsModule, ImageField, ImageTile, SaButton, SaIcon, SaInput, SaSelect, SaTextarea, SaToggle, SectionItemsEditor, StoreColorSelect, StoreProductsEditor],
+  imports: [
+    FormsModule,
+    ImageField,
+    ImageTile,
+    IntensitySlider,
+    LinkField,
+    SaButton,
+    SaIcon,
+    SaInput,
+    SaSelect,
+    SaTextarea,
+    SaToggle,
+    SectionItemsEditor,
+    StoreColorSelect,
+    StoreProductsEditor,
+  ],
   templateUrl: './section-fields.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -27,11 +60,23 @@ export class SectionFields {
   protected readonly design = inject(StoreDesignService);
 
   readonly section = input.required<StoreSection>();
-  readonly fields = computed(() => sectionType(this.section().type)?.fields ?? []);
-  /** Un select por rol con tamaño de su tipo, con el elegido o el de fábrica. */
+  /** La carpeta de `site-images` de las imágenes de esta sección: la de su página, el logo o las colecciones. */
+  protected readonly mediaFolder = computed(() => mediaFolderFor(this.section(), this.design.pages()));
+  /** Los campos de su tipo que aplican ahora: uno con `showWhen` espera a que el otro ajuste tenga ese valor. */
+  readonly fields = computed(() => {
+    const { type, settings } = this.section();
+    return (sectionType(type)?.fields ?? []).filter((field) => field.kind !== 'toggle' || !field.showWhen || settings[field.showWhen.key] === field.showWhen.equals);
+  });
+  /** Dos selects por rol con tamaño de su tipo: el de escritorio, con el elegido o el de fábrica, y el de móvil, automático si no se elige. */
   readonly sizes = computed(() => {
     const section = this.section();
-    return (Object.keys(sectionType(section.type)?.sizes ?? {}) as SizeRole[]).map((role) => ({ role, ...SIZE_ROLES[role], value: sectionSize(section, role) }));
+    return (Object.keys(sectionType(section.type)?.sizes ?? {}) as SizeRole[]).map((role) => ({
+      role,
+      ...SIZE_ROLES[role],
+      value: sectionSize(section, role),
+      mobile: section.mobileSizes?.[role] ?? '',
+      mobileOptions: [{ label: 'Automático', value: '' }, ...SIZE_ROLES[role].options],
+    }));
   });
   /** La lista cuyo modal está abierto, por su clave. */
   readonly editing = signal<string | null>(null);
@@ -47,7 +92,7 @@ export class SectionFields {
   }
 
   flag(key: string): boolean {
-    return this.section().settings[key] === true;
+    return isSpaceSide(key) ? this.design.spaced(this.section().id, key) : this.section().settings[key] === true;
   }
 
   items(key: string): readonly SectionItem[] {
@@ -55,9 +100,41 @@ export class SectionFields {
     return Array.isArray(value) ? value : [];
   }
 
+  private readonly catalog = inject(STORE_PRODUCTS, { optional: true });
+
+  /** Los productos publicadas que dibuja la sección; `null` sin catálogo. */
+  shown(): readonly StoreProduct[] | null {
+    const catalog = this.catalog?.();
+    return catalog ? shownProducts(catalog, this.section()) : null;
+  }
+
   productCount(): number {
     const limit = this.section().settings['limit'];
-    return typeof limit === 'number' ? limit : 0;
+    return this.shown()?.length ?? (typeof limit === 'number' ? limit : 0);
+  }
+
+  /** Los colores propios de la sección, cada uno con el lugar donde se aplica. */
+  protected readonly colorRoles = computed(() => [
+    { role: 'primary' as const, label: 'Principal', place: 'primary' as const },
+    { role: 'background' as const, label: 'Fondo', place: this.section().type === 'header' ? ('header' as const) : ('sections' as const) },
+    { role: 'text' as const, label: 'Texto', place: 'text' as const },
+    { role: 'border' as const, label: 'Borde', place: 'border' as const },
+  ]);
+  protected readonly minIntensity = MIN_INTENSITY;
+
+  /** Cuánto se ve el color de la sección, en %; sin ajuste, el original. */
+  intensity(role: SectionColorRole): number {
+    return this.section().colors?.intensity?.[role] ?? 100;
+  }
+
+  /** El color de esa parte se aplica de verdad (es de su grupo y no es de la paleta antigua del backoffice): solo entonces tiene sentido ajustarlo. */
+  intensityApplies(role: SectionColorRole): boolean {
+    const ref = this.section().colors?.[role];
+    return !!ref && ref.startsWith(role === 'text' || role === 'primary' ? 'primary:' : 'surface:');
+  }
+
+  setIntensity(role: SectionColorRole, percent: number): void {
+    this.design.setSectionIntensity(this.section().id, role, percent);
   }
 
   inputId(key: string): string {
@@ -65,7 +142,8 @@ export class SectionFields {
   }
 
   set(key: string, value: SettingValue): void {
-    this.design.update(this.section().id, { [key]: value });
+    if (isSpaceSide(key)) this.design.setSpace(this.section().id, key, value === true);
+    else this.design.update(this.section().id, { [key]: value });
   }
 
   setNumber(key: string, value: string): void {
@@ -75,7 +153,9 @@ export class SectionFields {
 
   /** Lo que se lee de un elemento en el resumen: su primer texto, o su nombre y su número. */
   itemSummary(field: ItemsField, item: SectionItem, index: number): string {
-    const text = field.fields.find((itemField) => itemField.kind === 'text' && item[itemField.key]?.trim());
+    const text = field.fields.find(
+      (itemField) => itemField.kind === 'text' && item[itemField.key]?.trim(),
+    );
     return text ? (item[text.key] ?? '').trim() : `${field.itemLabel} ${index + 1}`;
   }
 
@@ -91,9 +171,15 @@ export class SectionFields {
 
   /** Cambia un dato de un elemento sobre el borrador de ahora: dos fotos que terminan seguidas no se pisan. */
   setItem(listKey: string, index: number, key: string, value: string): void {
-    const list = this.design.sections().find((section) => section.id === this.section().id)?.settings[listKey];
+    const list = this.design.sections().find((section) => section.id === this.section().id)
+      ?.settings[listKey];
     if (!Array.isArray(list)) return;
-    this.set(listKey, (list as readonly SectionItem[]).map((item, position) => (position === index ? { ...item, [key]: value } : item)));
+    this.set(
+      listKey,
+      (list as readonly SectionItem[]).map((item, position) =>
+        position === index ? { ...item, [key]: value } : item,
+      ),
+    );
   }
 
   onUploading(uploading: boolean): void {

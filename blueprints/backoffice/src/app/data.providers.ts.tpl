@@ -23,6 +23,11 @@ import { InMemoryChatsService } from '@shared/inbox/in-memory-chats.service';
 import { InMemoryInboxService } from '@shared/inbox/in-memory-inbox.service';
 import { InMemoryPendingSource } from '@shared/inbox/in-memory-pending.source';
 import { PendingSource } from '@shared/inbox/pending.source';
+import { HttpMediaLibrary } from '@shared/media-library/http-media-library';
+import { HttpMediaUploader } from '@shared/media-library/http-media-uploader';
+import { InMemoryMediaStore } from '@shared/media-library/in-memory-media.store';
+import { MEDIA_LIBRARY } from '@shared/media-library/media-library';
+import { MEDIA_UPLOADER } from '@shared/media-library/media-uploader';
 import { HttpOrdersService } from '@shared/orders/http-orders.service';
 import { InMemoryOrdersService } from '@shared/orders/in-memory-orders.service';
 import { OrdersService } from '@shared/orders/orders.service';
@@ -53,6 +58,9 @@ export function provideSampleData(): EnvironmentProviders {
     { provide: UsersService, useClass: InMemoryUsersService },
     { provide: CustomersService, useClass: InMemoryCustomersService },
     { provide: ReportsService, useClass: InMemoryReportsService },
+    InMemoryMediaStore,
+    { provide: MEDIA_LIBRARY, useExisting: InMemoryMediaStore },
+    { provide: MEDIA_UPLOADER, useExisting: InMemoryMediaStore },
   ]);
 }
 
@@ -72,5 +80,7 @@ export function provideHttpData(): EnvironmentProviders {
     { provide: UsersService, useClass: HttpUsersService },
     { provide: CustomersService, useClass: HttpCustomersService },
     { provide: ReportsService, useClass: HttpReportsService },
+    { provide: MEDIA_LIBRARY, useFactory: () => new HttpMediaLibrary() },
+    { provide: MEDIA_UPLOADER, useFactory: () => new HttpMediaUploader() },
   ]);
 }
