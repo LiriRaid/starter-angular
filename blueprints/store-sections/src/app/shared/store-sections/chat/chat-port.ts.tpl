@@ -53,7 +53,9 @@ export interface StoreChatPort {
   /** La conversación de la cuenta, para seguirla desde otro dispositivo. */
   mine(): Promise<{ readonly id: string } | null>;
   begin(name: string, email: string, message: string): Promise<ChatHistory & { readonly token: string }>;
+  /** Si la conversación se llenó, rechaza con un error de `code: 'THREAD_FULL'`: la siguiente empieza de cero. */
   send(session: ChatSession, message: string, files: readonly string[]): Promise<ChatHistory>;
+  /** Si la conversación ya no existe, rechaza con `code: 'NOT_FOUND'`: se olvida y se empieza otra. */
   history(session: ChatSession): Promise<ChatHistory>;
   upload(session: ChatSession, file: File): Promise<string>;
   fileUrl(path: string): Promise<string | null>;

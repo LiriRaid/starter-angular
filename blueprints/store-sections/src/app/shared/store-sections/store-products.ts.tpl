@@ -45,7 +45,7 @@ export interface StoreLikes {
   toggle(productId: string): void;
   /** Lo que este visitante sumó o quitó desde que se leyeron los productos, para que su corazón se note al momento. */
   readonly shift?: Signal<Readonly<Record<string, number>>>;
-  /** El total que respondió la base para lo que este visitante marcó: manda sobre el que traíal producto. */
+  /** El total que respondió el catálogo para lo que este visitante marcó: manda sobre el que traíal producto. */
   readonly totals?: Signal<Readonly<Record<string, number>>>;
 }
 

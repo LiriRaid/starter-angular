@@ -66,8 +66,9 @@ export function withoutNodeServer(text: string): string {
 const THEME_INITIALIZER = 'provideThemeInitializer';
 
 /**
- * The providers of the storefront: it waits for the design of the store (`provideStorefront()`), and the store, not the
- * light and dark of the application, decides the mode, so `provideThemeInitializer()` goes, with its import.
+ * The providers of the storefront: it waits for the design of the store (`provideStorefront()`), its data comes from the
+ * sample ports until the developer connects an API (`provideSampleData()`), and the store, not the light and dark of the
+ * application, decides the mode, so `provideThemeInitializer()` goes, with its import.
  */
 export function adaptStorefrontConfig(source: string): string {
   const file = parseSource(source);
@@ -89,8 +90,11 @@ export function adaptStorefrontConfig(source: string): string {
     if (declaration.getNamedImports().length === 1) declaration.remove();
     else named.remove();
   }
-  return addProvider(file.getFullText(), 'provideStorefront()', [
-    { module: '@core/storefront/storefront.providers', names: ['provideStorefront'] },
+  const withStore = addProvider(file.getFullText(), 'provideStorefront()', [
+    { module: '@shared/storefront/storefront.providers', names: ['provideStorefront'] },
+  ]);
+  return addProvider(withStore, 'provideSampleData()', [
+    { module: './data.providers', names: ['provideSampleData'] },
   ]);
 }
 

@@ -60,6 +60,16 @@ export class ThemeService {
     this.paintSurface();
   }
 
+  /**
+   * Pinta las variables de la aplicación (`--sa-surface-*`, `--sa-primary-*`) para el modo que ya fijó quien manda sobre él (la
+   * tienda). Sin ellas los componentes que las usan (tooltip, popover, búsqueda, paneles) quedan sin fondo ni borde. No cambia la
+   * clase `dark` ni guarda nada; el modo y los colores de la tienda siguen siendo suyos.
+   */
+  paintTokens(mode: ThemeMode): void {
+    this.mode.set(mode);
+    this.paintSurface();
+  }
+
   // ── Mode ──────────────────────────────────────────────
 
   toggleMode(): void {

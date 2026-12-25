@@ -227,7 +227,7 @@ export class StoreChat {
     } catch (failure) {
       this.error.set(failure instanceof Error ? failure.message : 'No se pudo enviar.');
       // Llena: la siguiente empieza de cero.
-      if ((failure as { code?: string }).code === 'JH011') this.forget();
+      if ((failure as { code?: string }).code === 'THREAD_FULL') this.forget();
     } finally {
       this.busy.set(false);
     }
@@ -241,7 +241,7 @@ export class StoreChat {
       void this.follow(session);
     } catch (failure) {
       // La conversación ya no existe: se empieza otra. Un fallo de red la conserva.
-      if ((failure as { code?: string }).code === '42501') {
+      if ((failure as { code?: string }).code === 'NOT_FOUND') {
         this.forget();
       } else this.error.set('No pudimos abrir tu conversación. Inténtalo de nuevo.');
     }

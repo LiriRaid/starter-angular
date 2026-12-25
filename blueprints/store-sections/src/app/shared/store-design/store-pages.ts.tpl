@@ -32,7 +32,7 @@ export const PAGE_SLUG = /^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/;
 /** Nombres de las carpetas fijas de `site-images`: ninguna página puede llamarse así, o sus imágenes se mezclarían. */
 export const RESERVED_PAGE_SLUGS: readonly string[] = ['logo', 'brands', 'collections'];
 /** Las direcciones que la tienda ya usa para lo suyo: la cuenta del cliente, su pedido y la ficha de cada producto. */
-export const STORE_APP_SLUGS: readonly string[] = ['sign-in', 'profile', 'orders', 'shopping-cart', 'product', 'brand', 'cuenta', 'pedido', 'producto', 'marca'];
+export const STORE_APP_SLUGS: readonly string[] = ['sign-in', 'profile', 'orders', 'shopping-cart', 'product', 'brand'];
 
 export function sanitizePages(value: unknown): readonly StorePage[] {
   const pages: StorePage[] = DEFAULT_PAGES.map((page) => ({ ...page }));

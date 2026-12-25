@@ -2,8 +2,8 @@ import { businessToday, presetRange } from './report-range';
 
 describe('report ranges', () => {
   it('takes today from the clock of the business, not from the machine', () => {
-    expect(businessToday(new Date('2026-03-02T05:00:00Z'), 'America/Tegucigalpa')).toBe('2026-03-01');
-    expect(businessToday(new Date('2026-03-02T06:00:00Z'), 'America/Tegucigalpa')).toBe('2026-03-02');
+    expect(businessToday(new Date('2026-03-02T05:00:00Z'), 'America/Costa_Rica')).toBe('2026-03-01');
+    expect(businessToday(new Date('2026-03-02T06:00:00Z'), 'America/Costa_Rica')).toBe('2026-03-02');
   });
 
   it('builds each shortcut from that day', () => {

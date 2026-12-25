@@ -298,8 +298,8 @@ export const applyStorefront: Stage = {
   id: 'apply-storefront',
   title: 'Adding the storefront',
   enabled: ({ options }) => options.ssrPurpose === 'ecommerce',
-  async run({ options, targetDir }) {
-    await storefrontProfile.apply({ targetDir, prefix: options.prefix });
+  async run({ name, options, targetDir }) {
+    await storefrontProfile.apply({ targetDir, name, prefix: options.prefix });
   },
   async plan(_context, files) {
     await storefrontProfile.plan(files);

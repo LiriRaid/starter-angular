@@ -85,11 +85,11 @@ describe('StoreDesignService', () => {
     const service = await start();
     service.add('header');
     const header = service.sections()[0]!;
-    service.update(header.id, { brand: 'Mi tienda', logoUrl: '/logo.png' });
+    service.update(header.id, { brand: 'MI TIENDA', logoUrl: '/logo.png' });
     expect(service.savePage('Catálogo', 'catalog')).toBeNull();
     const footer = service.add('footer')!;
     expect(footer).not.toHaveProperty('pageId');
-    expect(footer.settings).toMatchObject({ brand: 'Mi tienda', logoUrl: '/logo.png' });
+    expect(footer.settings).toMatchObject({ brand: 'MI TIENDA', logoUrl: '/logo.png' });
     const block = service.add('text')!;
     expect(service.pageSections().map((section) => section.id)).toEqual([header.id, block.id, footer.id, 'chat']);
     service.reorderPage([header.id, footer.id, block.id]);

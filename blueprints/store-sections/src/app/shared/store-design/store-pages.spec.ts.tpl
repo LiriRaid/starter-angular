@@ -60,9 +60,9 @@ describe('dynamic store pages', () => {
     expect((design.sections[0]?.settings['links'] as readonly { href: string }[]).map((link) => link.href)).toEqual(['/news']);
   });
   it('keeps the addresses of the account and the order away from the pages of the design', () => {
-    const pages = sanitizePages([{ id: 'mine', name: 'Mía', slug: 'cuenta' }, { id: 'other', name: 'Otra', slug: 'pedido' }]);
-    expect(pages.map((page) => page.slug)).not.toContain('cuenta');
-    expect(pages.map((page) => page.slug)).not.toContain('pedido');
+    const pages = sanitizePages([{ id: 'mine', name: 'Mía', slug: 'profile' }, { id: 'other', name: 'Otra', slug: 'orders' }]);
+    expect(pages.map((page) => page.slug)).not.toContain('profile');
+    expect(pages.map((page) => page.slug)).not.toContain('orders');
   });
 
   it('renders the shared header and only blocks assigned to the requested page', () => {

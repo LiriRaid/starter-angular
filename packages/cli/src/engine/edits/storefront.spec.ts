@@ -73,13 +73,15 @@ describe('storefront edits', () => {
     expect(manifest.devDependencies).toEqual({});
   });
 
-  it('waits for the design of the store and lets the store, not the application, choose the mode', () => {
+  it('waits for the design of the store, starts with the sample data and lets the store choose the mode', () => {
     const config = adaptStorefrontConfig(APP_CONFIG);
     expect(config).not.toContain('provideThemeInitializer');
     expect(config).toContain('provideStorefront()');
     expect(config).toContain(
-      "import { provideStorefront } from '@core/storefront/storefront.providers';",
+      "import { provideStorefront } from '@shared/storefront/storefront.providers';",
     );
+    expect(config).toContain('provideSampleData()');
+    expect(config).toContain("import { provideSampleData } from './data.providers';");
     expect(config).toContain('{ provide: LUCIDE_ICONS, useValue: {} }');
   });
 

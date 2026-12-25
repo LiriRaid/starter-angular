@@ -83,7 +83,7 @@
         </div>
         <sa-button class="product-now" data-sk-dynamic data-sk-box="pill" variant="outlined" styleClass="product-outlined" label="Comprar ahora" [disabled]="!available()" (onClick)="choose(buy)" />
 
-        <p class="product-shipping text-caption-1-regular"><sa-icon name="Truck" size="18" /><span>El envío se paga aparte según tu zona y lo entrega un repartidor contratado. Pago por transferencia.</span></p>
+        <p class="product-shipping text-caption-1-regular"><sa-icon name="Truck" size="18" /><span>El envío se cobra aparte según tu zona. Se paga por transferencia.</span></p>
 
       </div>
     </article>

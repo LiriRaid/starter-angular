@@ -57,9 +57,9 @@ function capitalize(value: string): string {
 }
 
 /** Nombres de mes en español vía `Intl` (no hardcodeados), con el
- *  locale `es-HN`. */
+ *  locale `es`. */
 export function getMonthNames(): string[] {
-  const formatter = new Intl.DateTimeFormat('es-HN', { month: 'long' });
+  const formatter = new Intl.DateTimeFormat('es', { month: 'long' });
   return Array.from({ length: 12 }, (_, month) =>
     capitalize(formatter.format(new Date(2000, month, 1))),
   );
@@ -67,7 +67,7 @@ export function getMonthNames(): string[] {
 
 /** Nombres cortos de día de semana, empezando en domingo — mismo criterio de `Intl` que arriba. */
 export function getWeekdayNames(): string[] {
-  const formatter = new Intl.DateTimeFormat('es-HN', { weekday: 'short' });
+  const formatter = new Intl.DateTimeFormat('es', { weekday: 'short' });
   const sunday = new Date(2023, 0, 1); // 1/ene/2023 fue domingo
   return Array.from({ length: 7 }, (_, offset) =>
     capitalize(

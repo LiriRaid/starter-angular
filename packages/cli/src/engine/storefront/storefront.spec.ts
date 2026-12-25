@@ -34,27 +34,42 @@ afterEach(async () => {
 });
 
 const read = (file: string): Promise<string> => readFile(join(project, file), 'utf8');
-const apply = () => storefrontProfile.apply({ targetDir: project, prefix: 'shop' });
+const apply = () => storefrontProfile.apply({ targetDir: project, name: 'Shop', prefix: 'shop' });
 
-describe('storefront profile (ADR-0031, ADR-0032)', () => {
-  it('brings the sections, the port of the design and a home that draws them', async () => {
+describe('storefront profile (ADR-0031, ADR-0032, ADR-0035)', () => {
+  it('brings the whole store: the pages of the design, the product, the cart, the account and the chat', async () => {
     await apply();
     for (const file of storefrontProfile.requiredFiles) {
       await expect(read(file), file).resolves.toBeTypeOf('string');
     }
     expect(await read('src/app/features/home/home.html')).toContain(
-      '<shop-store-sections [sections]="store.sections()"',
+      '<shop-store-sections [sections]="sections()"',
     );
+    // Every domain starts with the sample data and names the endpoints of its HTTP adapter.
+    const data = await read('src/app/data.providers.ts');
+    expect(data).toContain('{ provide: CatalogSource, useClass: InMemoryCatalogSource }');
+    expect(data).toContain('{ provide: OrdersService, useClass: HttpOrdersService }');
+    expect(await read('src/app/shared/storefront/store-site.ts')).toContain(
+      "export const SITE_NAME = 'Shop';",
+    );
+    expect(await read('src/app/app.ts')).toContain("selector: 'shop-root'");
     expect(await read('src/app/shared/store-sections/store-sections.html')).toContain(
       'when preview() || entry.eager;',
     );
   });
 
-  it('puts the home in / and sends an unknown address back to it', async () => {
+  it('sends / to the home page, mounts every page of the design and prerenders what is public', async () => {
     await apply();
     const routes = await read('src/app/app.routes.ts');
-    expect(routes).toContain("path: '',\n    loadChildren:");
-    expect(routes).toContain("path: '**',\n    redirectTo: ''");
+    expect(routes).toContain(
+      "{ path: '', pathMatch: 'full', redirectTo: () => inject(Router).parseUrl('/home') }",
+    );
+    expect(routes).toContain(
+      "{ path: ':page', loadChildren: () => import('@features/home/home.routes').then((m) => m.HOME_ROUTES) }",
+    );
+    const server = await read('src/app/app.routes.server.ts');
+    expect(server).toContain("path: 'product/:id',\n    renderMode: RenderMode.Prerender,");
+    expect(server).toContain('.map((path) => ({ path, renderMode: RenderMode.Client }) as const)');
   });
 
   it('prerenders as the portfolio does: static output, no Node server', async () => {
@@ -73,8 +88,9 @@ describe('storefront profile (ADR-0031, ADR-0032)', () => {
     expect(planned).toContainEqual({ path: 'src/server.ts', action: 'remove' });
     expect(planned).toContainEqual({ path: 'src/app/features/home/home.ts', action: 'update' });
     expect(planned).toContainEqual({
-      path: 'src/app/core/storefront/storefront.service.ts',
+      path: 'src/app/shared/storefront/storefront.service.ts',
       action: 'create',
     });
+    expect(planned).toContainEqual({ path: 'src/app/app.spec.ts', action: 'remove' });
   });
 });

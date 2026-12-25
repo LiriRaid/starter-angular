@@ -35,7 +35,7 @@ export function providePreviewAccount(go: () => (path: string) => void) {
         photoUrl: async () => null,
         uploadPhoto: async () => undefined,
         removePhoto: async () => undefined,
-        mine: async () => ({ orders: [order()], bankAccounts: [{ bank: 'Banco de ejemplo', kind: 'Ahorro', number: '0000-000000', holder: 'Mi tienda' }] }),
+        mine: async () => ({ orders: [order()], bankAccounts: [{ bank: 'Banco de ejemplo', kind: 'Ahorro', number: '0000-000000', holder: '__PROJECT_NAME__' }] }),
         watch: () => () => undefined,
         receiptUrl: async () => '',
         uploadReceipt: async () => ORDER,
