@@ -60,6 +60,15 @@
                               }
                             }
                             <!-- uis:end -->
+                            <!-- uis:begin(skeleton-region) -->
+                            @case ('skeleton-region') {
+                              <div class="flex w-56 flex-col gap-1.5 text-caption-1-regular" [saSkeletonRegion]="item.inputs['saSkeletonRegion'] === true">
+                                <p class="text-body-2-bold" data-sk-dynamic>Ana López</p>
+                                <p data-sk-dynamic>ana.lopez@ejemplo.com</p>
+                                <p data-sk-dynamic>Cliente desde marzo</p>
+                              </div>
+                            }
+                            <!-- uis:end -->
                             <!-- uis:begin(checkbox) -->
                             @case ('checkbox') {
                               <sa-checkbox [formControl]="checkboxes[item.id]" [ariaLabel]="$any(item.inputs['ariaLabel'])" [indeterminate]="item.inputs['indeterminate'] === true" />

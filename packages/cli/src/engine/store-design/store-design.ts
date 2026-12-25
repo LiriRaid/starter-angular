@@ -470,7 +470,7 @@ export const storeDesignProfile = {
               icon: 'Palette',
               link: '/store-appearance',
               group: 'Sistema',
-              beforeId: 'settings',
+              beforeId: 'preference-design',
             }),
             {
               id: 'image-library',
@@ -478,7 +478,7 @@ export const storeDesignProfile = {
               icon: 'Image',
               link: '/image-library',
               group: 'Sistema',
-              beforeId: 'settings',
+              beforeId: 'preference-design',
             },
           ),
       ),

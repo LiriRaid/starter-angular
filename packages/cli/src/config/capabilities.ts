@@ -373,8 +373,7 @@ export const CAPABILITIES: Registry = {
     {
       id: 'none',
       label: 'None',
-      description:
-        'No presence: the user menu has no status. You can add it later with sa add presence.',
+      description: 'No presence: only without the application shell, which brings it.',
       docs: STARTER_PRESENCE_DOCS,
       available: true,
     },
@@ -382,7 +381,7 @@ export const CAPABILITIES: Registry = {
       id: 'starter',
       label: 'Starter Angular Presence',
       description:
-        'The user status of the reference (online, away, busy, invisible, with a duration) in the user menu, automatic away on inactivity, and a transport contract with an in-memory mock and a WebSocket transport, plus a guide to connect Redis and your API. Needs the application shell.',
+        'The user status (online, away, busy, invisible, with a duration) in the user menu, automatic away on inactivity, and a transport contract with an in-memory mock and an HTTP transport. It comes with the application shell.',
       docs: STARTER_PRESENCE_DOCS,
       available: true,
       requires: { appShell: ['starter'] },

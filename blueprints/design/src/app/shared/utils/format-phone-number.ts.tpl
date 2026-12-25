@@ -61,13 +61,19 @@ export function formatPhoneNumber(phone: string | null | undefined): string {
   return `+${match.dialCode} ${national}`.trim();
 }
 
-/** El teléfono como se marca, con su país: `+504 9999 0000`. Los guardados sin código son del país por defecto. */
+/**
+ * El país de los teléfonos guardados sin código: el del negocio. Cámbialo por el tuyo (`{ iso2: 'mx', dialCode: '52' }`,
+ * `{ iso2: 'hn', dialCode: '504' }`…).
+ */
+export const DEFAULT_PHONE_COUNTRY = { iso2: 'us', dialCode: '1' } as const;
+
+/** El teléfono como se marca, con su país: `+1 555 010 0123`. Los guardados sin código son del país del negocio. */
 export function dialedPhone(stored: string): { readonly iso2: string; readonly text: string } {
   const digits = stored.replace(/\D/g, '');
   const country = stored.startsWith('+') ? matchDialCode(digits) : null;
-  const iso2 = country?.iso2 ?? 'hn';
-  const code = country?.dialCode ?? '504';
-  // Sin «+», once dígitos que empiezan por 504 ya traen el código.
-  const national = country || (digits.length === 11 && digits.startsWith(code)) ? digits.slice(code.length) : digits;
+  const iso2 = country?.iso2 ?? DEFAULT_PHONE_COUNTRY.iso2;
+  const code = country?.dialCode ?? DEFAULT_PHONE_COUNTRY.dialCode;
+  // Sin «+», los dígitos que empiezan por el código del país y lo superan en largo ya lo traen.
+  const national = country || (digits.length > 10 && digits.startsWith(code)) ? digits.slice(code.length) : digits;
   return { iso2, text: national ? `+${code} ${groupNationalDigits(national, iso2)}` : '' };
 }

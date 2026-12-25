@@ -1,10 +1,19 @@
 import { Injectable, signal, computed, Signal, InjectionToken, inject } from '@angular/core';
 import { NavigationGroup } from '@core/navigation/navigation.types';
 import { SidebarStatus } from '../layout/enums/sidebar-status.enum';
-import { collapseAllItems, collapseItemsNotContainingRoute, expandParentsOfActiveItem, hasAnyManualExpansion, restoreExpansionState, saveExpansionState } from './layout-navigation-state.utils';
+import {
+  collapseAllItems,
+  collapseItemsNotContainingRoute,
+  expandParentsOfActiveItem,
+  hasAnyManualExpansion,
+  restoreExpansionState,
+  saveExpansionState,
+} from './layout-navigation-state.utils';
 
 // Inyección de navegación y estado inicial
-export const NAVIGATION_GROUPS_TOKEN = new InjectionToken<readonly NavigationGroup[]>('NAVIGATION_GROUPS_TOKEN');
+export const NAVIGATION_GROUPS_TOKEN = new InjectionToken<readonly NavigationGroup[]>(
+  'NAVIGATION_GROUPS_TOKEN',
+);
 export const SIDEBAR_INITIAL_STATE = new InjectionToken<SidebarStatus>('SIDEBAR_INITIAL_STATE');
 
 @Injectable({ providedIn: 'root' })
@@ -36,7 +45,9 @@ export class LayoutService {
   isMobile = this._isMobile.asReadonly();
   shouldRender = this._shouldRender.asReadonly();
 
-  state: Signal<SidebarStatus> = computed(() => (this._isOpen() ? SidebarStatus.EXPANDED : SidebarStatus.COLLAPSED));
+  state: Signal<SidebarStatus> = computed(() =>
+    this._isOpen() ? SidebarStatus.EXPANDED : SidebarStatus.COLLAPSED,
+  );
 
   private _navigationGroups = inject<readonly NavigationGroup[]>(NAVIGATION_GROUPS_TOKEN);
 
@@ -172,7 +183,9 @@ export class LayoutService {
       this._isOpen.set(this._desktopState === SidebarStatus.EXPANDED);
 
       if (this._desktopState === SidebarStatus.EXPANDED) {
-        queueMicrotask(() => restoreExpansionState(this._navigationGroups, this._desktopExpansionState));
+        queueMicrotask(() =>
+          restoreExpansionState(this._navigationGroups, this._desktopExpansionState),
+        );
       }
 
       return;
@@ -202,7 +215,9 @@ export class LayoutService {
           this._isOpen.set(this._desktopState === SidebarStatus.EXPANDED);
 
           if (this._desktopState === SidebarStatus.EXPANDED) {
-            queueMicrotask(() => restoreExpansionState(this._navigationGroups, this._desktopExpansionState));
+            queueMicrotask(() =>
+              restoreExpansionState(this._navigationGroups, this._desktopExpansionState),
+            );
           }
         });
       });
@@ -234,7 +249,11 @@ export class LayoutService {
   }
 
   expandParentsIfNoManualExpansion(currentUrl: string): void {
-    const hasManualExpansion = hasAnyManualExpansion(this._navigationGroups, this._lastUrl || window.location.pathname, this._initialExpansionState);
+    const hasManualExpansion = hasAnyManualExpansion(
+      this._navigationGroups,
+      this._lastUrl || window.location.pathname,
+      this._initialExpansionState,
+    );
 
     if (!hasManualExpansion) {
       this.expandParentsOfActiveItem(currentUrl);

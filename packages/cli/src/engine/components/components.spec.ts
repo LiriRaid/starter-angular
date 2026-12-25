@@ -142,7 +142,8 @@ describe('component blueprints follow the rules of the starter', () => {
         if (module.startsWith('@angular/') || module.startsWith('@lucide/')) continue;
         // The npm packages a component brings with it (the editor of sa-composer).
         const id = file.split('/')[0]?.replace(/^sa-/, '');
-        if (Object.keys(COMPONENTS.find((one) => one.id === id)?.packages ?? {}).includes(module)) continue;
+        if (Object.keys(COMPONENTS.find((one) => one.id === id)?.packages ?? {}).includes(module))
+          continue;
         expect(module, file).toMatch(
           /^@(core\/(common|theme|component-defaults)|shared\/(utils|data|services|components\/sa-toast))\b/,
         );

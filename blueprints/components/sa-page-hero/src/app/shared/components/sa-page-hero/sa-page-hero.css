@@ -5,8 +5,16 @@
   border: 1px solid var(--app-border-color);
   border-radius: 1.25rem;
   background:
-    radial-gradient(circle at top right, color-mix(in srgb, var(--sa-primary-color) 18%, transparent) 0, transparent 42%),
-    linear-gradient(135deg, var(--app-panel-bg) 0%, color-mix(in srgb, var(--app-panel-muted-bg) 92%, var(--sa-primary-color) 8%) 100%);
+    radial-gradient(
+      circle at top right,
+      color-mix(in srgb, var(--sa-primary-color) 18%, transparent) 0,
+      transparent 42%
+    ),
+    linear-gradient(
+      135deg,
+      var(--app-panel-bg) 0%,
+      color-mix(in srgb, var(--app-panel-muted-bg) 92%, var(--sa-primary-color) 8%) 100%
+    );
 }
 
 .admin-hero::before,
@@ -65,7 +73,11 @@
   left: 0;
   width: 0.3rem;
   border-radius: 0 999px 999px 0;
-  background: linear-gradient(180deg, var(--sa-primary-color), color-mix(in srgb, var(--sa-primary-color) 45%, transparent));
+  background: linear-gradient(
+    180deg,
+    var(--sa-primary-color),
+    color-mix(in srgb, var(--sa-primary-color) 45%, transparent)
+  );
 }
 
 /* En el teléfono la cabecera ocupa lo justo: la ruta de arriba ya dice en qué sección se está. */

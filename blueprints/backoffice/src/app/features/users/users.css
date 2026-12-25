@@ -1,0 +1,147 @@
+:host {
+  display: block;
+}
+.access-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--app-status-online);
+}
+.access-status--inactive {
+  color: var(--app-text-muted);
+}
+.role-icon-box {
+  display: inline-flex;
+  width: 2.75rem;
+  height: 2.75rem;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--app-border-color);
+  border-radius: 0.75rem;
+  border-color: color-mix(
+    in srgb,
+    var(--role-color, var(--color-violet-500)) 28%,
+    var(--app-border-color)
+  );
+  background: color-mix(
+    in srgb,
+    var(--role-color, var(--color-violet-500)) 14%,
+    var(--app-panel-bg)
+  );
+  color: var(--role-color, var(--color-violet-500));
+}
+.role-permission-chip {
+  display: flex;
+  min-height: 2.5rem;
+  align-items: center;
+  border: 1px solid color-mix(in srgb, var(--permission-color) 35%, var(--app-border-color));
+  padding: 0.5rem 0.625rem;
+  background: color-mix(in srgb, var(--permission-color) 12%, var(--app-panel-bg));
+  color: var(--permission-color);
+}
+.permission-code-chip {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid color-mix(in srgb, var(--permission-color) 35%, var(--app-border-color));
+  border-radius: 999px;
+  padding: 0.2rem 0.5rem;
+  background: color-mix(in srgb, var(--permission-color) 12%, var(--app-panel-bg));
+  color: var(--permission-color);
+  font-size: var(--text-caption-2-size);
+  line-height: 1.25;
+  white-space: nowrap;
+}
+.permission-icon-box {
+  display: inline-flex;
+  width: 2.5rem;
+  height: 2.5rem;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid color-mix(in srgb, var(--permission-color) 28%, var(--app-border-color));
+  border-radius: 0.75rem;
+  background: color-mix(in srgb, var(--permission-color) 14%, var(--app-panel-bg));
+  color: var(--permission-color);
+}
+.permission-card-grid {
+  display: grid;
+  min-width: 0;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
+  gap: 1rem;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+.permission-card {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 6.5rem;
+  gap: 0.625rem;
+  padding: 0.875rem 1rem;
+  border: 1px solid var(--app-border-color);
+  border-left: 3px solid var(--permission-color);
+  border-radius: 1rem;
+  background: var(--app-panel-muted-bg);
+  color: var(--app-text-color);
+  transition:
+    transform 180ms ease,
+    border-color 180ms ease,
+    background-color 180ms ease;
+}
+.permission-card:hover {
+  transform: translateY(-2px);
+  border-color: color-mix(in srgb, var(--permission-color) 38%, var(--app-border-color));
+  background: color-mix(in srgb, var(--permission-color) 4%, var(--app-panel-muted-bg));
+}
+.permission-card .permission-icon-box {
+  width: 2.5rem;
+  height: 2.5rem;
+  border-color: color-mix(in srgb, var(--permission-color) 32%, var(--app-border-color));
+  background: color-mix(in srgb, var(--permission-color) 14%, var(--app-panel-bg));
+}
+.permission-card__name {
+  overflow-wrap: anywhere;
+}
+.permission-card__module {
+  flex: 0 0 auto;
+  border: 1px solid color-mix(in srgb, var(--permission-color) 35%, var(--app-border-color));
+  border-radius: 999px;
+  padding: 0.2rem 0.5rem;
+  background: color-mix(in srgb, var(--permission-color) 12%, var(--app-panel-bg));
+  color: var(--permission-color);
+}
+.permission-card__code {
+  overflow-wrap: anywhere;
+  color: var(--app-text-muted);
+}
+.permission-card-grid--compact {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr));
+}
+.permission-card--compact {
+  min-height: 5rem;
+  gap: 0.5rem;
+  padding: 0.75rem;
+}
+.permission-card--compact .permission-icon-box {
+  width: 2.5rem;
+  height: 2.5rem;
+}
+/* En un teléfono, dos por fila y apretadas: el módulo baja si no cabe al lado del nombre. */
+@container (max-width: 40rem) {
+  .permission-card-grid--compact {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.5rem;
+  }
+  .permission-card--compact {
+    min-height: 0;
+    gap: 0.25rem;
+    padding: 0.5rem 0.625rem;
+  }
+  .permission-card--compact > div {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.25rem;
+  }
+}

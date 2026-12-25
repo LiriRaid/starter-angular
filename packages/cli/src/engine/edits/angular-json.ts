@@ -103,3 +103,63 @@ export function raiseInitialBudget(text: string): string {
     }),
   );
 }
+
+export interface AssetEntry {
+  readonly glob: string;
+  readonly input: string;
+  readonly output?: string;
+}
+
+interface BuildOptions {
+  assets?: unknown[];
+  allowedCommonJsDependencies?: unknown[];
+}
+
+/**
+ * Adds assets and CommonJS packages to the build target of the application: what a feature needs that is not in
+ * `public/` (the worker of pdf.js, copied from `node_modules`) and the packages whose CommonJS build is expected (the
+ * ones jsPDF loads), so the build does not warn about them. Entries already there are not added twice, and the rest
+ * of angular.json keeps its formatting.
+ */
+export function addBuildOptions(
+  text: string,
+  add: { assets?: readonly AssetEntry[]; allowedCommonJsDependencies?: readonly string[] },
+): string {
+  const errors: ParseError[] = [];
+  const config = parse(text, errors, { allowTrailingComma: true }) as {
+    projects?: Record<string, { architect?: { build?: { options?: BuildOptions } } }>;
+  };
+  if (errors.length > 0) throw new Error('The angular.json file is not valid JSON.');
+  const [project, definition] = Object.entries(config.projects ?? {})[0] ?? [];
+  const options = definition?.architect?.build?.options;
+  if (project === undefined || !options)
+    throw new Error('Could not find the "build" target of the application in angular.json.');
+
+  const base = ['projects', project, 'architect', 'build', 'options'];
+  let next = text;
+  const append = (
+    key: keyof BuildOptions,
+    values: readonly unknown[],
+    same: (a: unknown, b: unknown) => boolean,
+  ): void => {
+    const current = (parse(next, [], { allowTrailingComma: true }) as typeof config).projects?.[
+      project
+    ]?.architect?.build?.options?.[key];
+    const list = Array.isArray(current) ? current : [];
+    for (const value of values) {
+      if (list.some((existing) => same(existing, value))) continue;
+      const path = list.length > 0 || Array.isArray(current) ? [...base, key, -1] : [...base, key];
+      next = applyEdits(
+        next,
+        modify(next, path, list.length > 0 || Array.isArray(current) ? value : [value], {
+          formattingOptions: FORMATTING,
+          isArrayInsertion: path.at(-1) === -1,
+        }),
+      );
+      list.push(value);
+    }
+  };
+  append('assets', add.assets ?? [], (a, b) => JSON.stringify(a) === JSON.stringify(b));
+  append('allowedCommonJsDependencies', add.allowedCommonJsDependencies ?? [], (a, b) => a === b);
+  return next;
+}

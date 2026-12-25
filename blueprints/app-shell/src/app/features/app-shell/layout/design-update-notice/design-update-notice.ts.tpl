@@ -4,7 +4,7 @@ import { DesignPreferencesService } from '@core/design-preferences/design-prefer
 import { SaButton } from '@shared/components';
 
 /**
- * El aviso de que el administrador guardó otro diseño (ADR-0029). No lo aplica: ofrece recargar la página, para que
+ * El aviso de que el administrador guardó otro diseño. No lo aplica: ofrece recargar la página, para que
  * nadie pierda lo que está haciendo. Cerrarlo lo oculta hasta que llegue un cambio nuevo.
  */
 @Component({
@@ -18,7 +18,11 @@ export class DesignUpdateNotice {
 
   private readonly dismissedVersion = signal<string | null>(null);
 
-  protected readonly visible = computed(() => this.designPreferences.updateAvailable() && this.designPreferences.announcedVersion() !== this.dismissedVersion());
+  protected readonly visible = computed(
+    () =>
+      this.designPreferences.updateAvailable() &&
+      this.designPreferences.announcedVersion() !== this.dismissedVersion(),
+  );
 
   protected reload(): void {
     this.designPreferences.reload();

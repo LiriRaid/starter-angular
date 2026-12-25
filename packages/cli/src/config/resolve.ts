@@ -71,7 +71,8 @@ function defaultsFor(given: Partial<StarterOptions>): StarterOptions {
     appShell,
     backofficeKind,
     layout: pick(given.layout, 'layout', { appShell }, 'none'),
-    presence: pick(given.presence, 'presence', { ...context, appShell }, 'none'),
+    // Presence comes with the application shell (ADR-0035): it is no longer a separate choice.
+    presence: appShell === 'starter' ? 'starter' : 'none',
     components,
     uiSystem:
       given.uiSystem ??

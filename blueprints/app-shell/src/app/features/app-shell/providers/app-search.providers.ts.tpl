@@ -1,7 +1,11 @@
 import { InjectionToken, Provider, inject } from '@angular/core';
 
 import type { SaSearchResult, SaSearchSource } from '@shared/components';
-import { flattenNavigation, searchNavigation, type NavigationEntry } from '../layout/sidebar/sidebar-navigation.utils';
+import {
+  flattenNavigation,
+  searchNavigation,
+  type NavigationEntry,
+} from '../layout/sidebar/sidebar-navigation.utils';
 import { LayoutService } from '../services/layout.service';
 
 /**
@@ -11,9 +15,13 @@ import { LayoutService } from '../services/layout.service';
 export const APP_SEARCH_SOURCE = new InjectionToken<SaSearchSource>('APP_SEARCH_SOURCE');
 
 /** Busca entre las páginas de la navegación por su título o por el de la carpeta que las contiene; las ocultas no salen. */
-export function navigationSearchSource(): SaSearchSource {
+function navigationSearchSource(): SaSearchSource {
   const layout = inject(LayoutService);
-  return (term) => searchNavigation(flattenNavigation(layout.getNavigationGroups(), (item) => !!item.hidden?.(item)), term).map(toSearchResult);
+  return (term) =>
+    searchNavigation(
+      flattenNavigation(layout.getNavigationGroups(), (item) => !!item.hidden?.(item)),
+      term,
+    ).map(toSearchResult);
 }
 
 /**
@@ -25,5 +33,11 @@ export function provideAppSearch(factory: () => SaSearchSource = navigationSearc
 }
 
 function toSearchResult(entry: NavigationEntry): SaSearchResult {
-  return { id: entry.id, title: entry.title, icon: entry.icon, link: entry.link, subtitle: entry.trail.join(' › ') || undefined };
+  return {
+    id: entry.id,
+    title: entry.title,
+    icon: entry.icon,
+    link: entry.link,
+    subtitle: entry.trail.join(' › ') || undefined,
+  };
 }

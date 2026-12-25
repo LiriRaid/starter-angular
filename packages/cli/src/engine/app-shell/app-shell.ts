@@ -1,12 +1,21 @@
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import { BLUEPRINTS_ROOT, copyBlueprint, renderTemplate } from '../blueprint.js';
+import { BACKOFFICE_COMPONENT_IDS } from '../../config/components.js';
+import { BLUEPRINTS_ROOT, copyBlueprint } from '../blueprint.js';
 import { componentsProfile } from '../components/components.js';
-import { addComponentProvider, addNavigationGroups, wrapRoutesInLayout } from '../edits/layout.js';
+import { addBuildOptions, type AssetEntry } from '../edits/angular-json.js';
+import {
+  addComponentProvider,
+  addNavigationGroups,
+  wrapRoutesInLayout,
+  type NavigationGroupSpec,
+} from '../edits/layout.js';
+import { addDependencies } from '../edits/package-json.js';
 import { planEdit, writeEdits, type PlannedEdit } from '../edits/planned.js';
-import { addFeatureStyles } from '../edits/styles.js';
-import { addNavigationItem, addProvider, addRoutes, type RouteSpec } from '../edits/typescript.js';
+import { addIgnoredBuilds } from '../edits/pnpm-workspace.js';
 import { pathExists } from '../fs.js';
+import { addFeatureStyles } from '../edits/styles.js';
+import { addProvider, addRoutes, type RouteSpec } from '../edits/typescript.js';
 import type { FilePlan } from '../plan.js';
 import { planGeneratedReadmes, refreshGeneratedReadmes } from '../readme.js';
 
@@ -15,29 +24,35 @@ const APP_CONFIG = 'src/app/app.config.ts';
 const APP_ROUTES = 'src/app/app.routes.ts';
 const STYLES = 'src/styles.css';
 const TREE = 'src/app/features/app-shell/navigation/navigation.data.ts';
+const PACKAGE_JSON = 'package.json';
+const ANGULAR_JSON = 'angular.json';
+const PNPM_WORKSPACE = 'pnpm-workspace.yaml';
+const HOME_FILES = ['home.ts', 'home.html', 'home.css', 'home.spec.ts'].map(
+  (file) => `src/app/features/home/${file}`,
+);
 
-/** The components the shell and its design-preferences page draw with (ADR-0008); their imports come with them. */
-export const SHELL_COMPONENTS: readonly string[] = [
-  'icon',
-  'button',
-  'search',
-  'tooltip',
-  'popover',
-  'drawer',
-  'tabs',
-  'toggle',
-  'avatar',
-  'theme-color-picker',
-  'divider',
-  'toast',
-  'modal',
-];
+/**
+ * The components the shell and the backoffice draw with (ADR-0008, ADR-0035): every component but the ones of a store.
+ * Their imports come with them.
+ */
+export const SHELL_COMPONENTS: readonly string[] = BACKOFFICE_COMPONENT_IDS;
 
-/** The example pages that give the navigation something to show: `home` already exists. */
-export const SHELL_FEATURES = ['dashboard', 'users', 'reports', 'settings'] as const;
-
-/** The design preferences page of the user menu (ADR-0010); it is not one of the example pages. */
+/** The design preferences page of the user menu (ADR-0010). */
 export const PREFERENCE_DESIGN_FEATURE = 'preference-design';
+
+/** The modules of the backoffice (ADR-0035), in the order of the menu. */
+export const BACKOFFICE_FEATURES = [
+  'metrics',
+  'notifications',
+  'users',
+  'orders',
+  'customers',
+  'conversations',
+  'mail',
+  'products',
+  'login',
+  'docs',
+] as const;
 
 /** Global stylesheets of the shell below `src/styles/features`, in the order they are imported. */
 const SHELL_STYLES = [
@@ -46,31 +61,89 @@ const SHELL_STYLES = [
   'user-menu-styles',
   'design-preferences-styles',
   'layout-modes-styles',
+  'presence-styles',
 ];
 
-const FEATURE_ROUTES: readonly RouteSpec[] = [
-  ...SHELL_FEATURES.map((feature) => ({
-    path: feature,
-    lazy: {
-      file: `@features/${feature}/${feature}.routes`,
-      exportName: `${feature.toUpperCase()}_ROUTES`,
-    },
-  })),
-  {
-    path: PREFERENCE_DESIGN_FEATURE,
-    lazy: {
-      file: `@features/${PREFERENCE_DESIGN_FEATURE}/${PREFERENCE_DESIGN_FEATURE}.routes`,
-      exportName: 'PREFERENCE_DESIGN_ROUTES',
-    },
-  },
-];
-
-const DOCS_ROUTE: RouteSpec = {
-  path: 'docs',
-  lazy: { file: '@features/docs/docs.routes', exportName: 'DOCS_ROUTES' },
+/** The packages the modules import: the PDF and Excel files of Métricas, the animation of the login. */
+export const BACKOFFICE_PACKAGES: Readonly<Record<string, string>> = {
+  gsap: '^3.15.0',
+  jspdf: '4.2.1',
+  'jspdf-autotable': '5.0.9',
+  'pdfjs-dist': '^6.5.438',
+  'write-excel-file': '4.1.23',
 };
 
+/** The worker of pdf.js, which draws the preview of the PDF of Métricas, served next to the application. */
+const PDF_WORKER: AssetEntry = {
+  glob: 'pdf.worker.min.mjs',
+  input: 'node_modules/pdfjs-dist/build',
+  output: 'assets/pdfjs',
+};
+/** What jsPDF loads as CommonJS: listed so the build does not warn about it. */
+const COMMONJS = ['canvg', 'core-js', 'html2canvas', 'raf', 'rgbcolor'];
+
 const LAYOUT = { file: '@features/app-shell/layout/main/main', exportName: 'Main' };
+
+/** The routes of the modules, for a project whose routes are its own (`sa add app-shell`). */
+const MODULE_ROUTES: readonly RouteSpec[] = [
+  ['home', 'home', 'HOME_ROUTES'],
+  ['metrics', 'metrics', 'METRICS_ROUTES'],
+  ['notifications', 'notifications', 'NOTIFICATIONS_ROUTES'],
+  ['users', 'users', 'USERS_ROUTES'],
+  ['roles', 'users', 'ROLES_ROUTES'],
+  ['permissions', 'users', 'PERMISSIONS_ROUTES'],
+  ['orders', 'orders', 'ORDERS_ROUTES'],
+  ['customers', 'customers', 'CUSTOMERS_ROUTES'],
+  ['conversations', 'conversations', 'CONVERSATIONS_ROUTES'],
+  ['mail', 'mail', 'MAIL_ROUTES'],
+  ['products', 'products', 'PRODUCTS_ROUTES'],
+  [PREFERENCE_DESIGN_FEATURE, PREFERENCE_DESIGN_FEATURE, 'PREFERENCE_DESIGN_ROUTES'],
+  ['docs', 'docs', 'DOCS_ROUTES'],
+].map(([path, feature, exportName]) => ({
+  path: path!,
+  lazy: { file: `@features/${feature}/${feature}.routes`, exportName: exportName! },
+}));
+
+/** The menu of the modules, for a project whose navigation is its own (`sa add app-shell`). */
+const MODULE_GROUPS: readonly NavigationGroupSpec[] = [
+  {
+    label: 'Administración',
+    items: [
+      { id: 'metrics', title: 'Métricas', icon: 'LayoutGrid', link: '/metrics' },
+      { id: 'notifications', title: 'Notificaciones', icon: 'Bell', link: '/notifications' },
+      { id: 'users', title: 'Usuarios', icon: 'Users', link: '/users' },
+      { id: 'roles', title: 'Roles', icon: 'ShieldCheck', link: '/roles' },
+      { id: 'permissions', title: 'Permisos', icon: 'Lock', link: '/permissions' },
+      { id: 'orders', title: 'Órdenes', icon: 'Receipt', link: '/orders' },
+      { id: 'customers', title: 'Clientes', icon: 'BookUser', link: '/customers' },
+    ],
+  },
+  {
+    label: 'Mensajería',
+    items: [
+      {
+        id: 'conversations',
+        title: 'Conversaciones',
+        icon: 'MessagesSquare',
+        link: '/conversations',
+      },
+      { id: 'mail', title: 'Buzón', icon: 'Mail', link: '/mail' },
+    ],
+  },
+  {
+    label: 'Sistema',
+    items: [
+      { id: 'products', title: 'Productos', icon: 'Tag', link: '/products' },
+      {
+        id: PREFERENCE_DESIGN_FEATURE,
+        title: 'Preferencias de Diseño',
+        icon: 'SlidersHorizontal',
+        link: `/${PREFERENCE_DESIGN_FEATURE}`,
+        hidden: true,
+      },
+    ],
+  },
+];
 
 export interface AppShellProject {
   targetDir: string;
@@ -83,13 +156,10 @@ export interface AppShellProject {
 }
 
 /**
- * The App Shell (ADR-0008): the layout, sidebar, header and breadcrumb of the reference application
- * without its business, the `provideLayout` providers of the root component, the layout route that
- * wraps the routes of the application, the stylesheets of the shell, five example pages (the
- * `home` the architecture already has plus `dashboard`, `users`, `reports` and `settings`) in the
- * navigation tree and the design preferences page the user menu opens (ADR-0010) with its
- * `core/design-preferences` and the `provideDesignPreferences()` of the application config. It brings the components it draws with; the design base and the starter routing
- * must be there already.
+ * The application shell and the backoffice it frames (ADR-0008, ADR-0035): the layout, sidebar, header, breadcrumb and
+ * presence, and the modules (Inicio, Métricas, Notificaciones, Usuarios, Roles, Permisos,
+ * Órdenes, Clientes, Conversaciones, Buzón, Productos and the login), each behind a port with stateful sample data and
+ * an HTTP adapter. It brings the components it draws with; the design base and the starter routing must be there.
  */
 export const appShellProfile = {
   /** Project files (forward slashes) that must exist once the shell has been applied. */
@@ -101,9 +171,14 @@ export const appShellProfile = {
     'src/app/features/app-shell/providers/layout.providers.ts',
     'src/app/features/app-shell/services/layout.service.ts',
     ...SHELL_STYLES.map((name) => `src/styles/features/${name}.css`),
-    ...SHELL_FEATURES.map((feature) => `src/app/features/${feature}/${feature}.ts`),
     `src/app/features/${PREFERENCE_DESIGN_FEATURE}/${PREFERENCE_DESIGN_FEATURE}.ts`,
     'src/app/core/design-preferences/design-preferences.service.ts',
+    'src/app/core/presence/presence.service.ts',
+    'src/app/core/session/session.service.ts',
+    'src/app/core/http/api-request.ts',
+    'src/app/data.providers.ts',
+    'src/app/features/home/home.data.ts',
+    ...BACKOFFICE_FEATURES.map((feature) => `src/app/features/${feature}/${feature}.ts`),
     ...componentsProfile.requiredFilesFor(SHELL_COMPONENTS),
   ],
 
@@ -113,12 +188,12 @@ export const appShellProfile = {
     prefix,
     layout = 'floating-wide',
   }: AppShellProject): Promise<void> {
-    // Plan every edit first: a file that does not have the expected shape stops the stage before
-    // anything is written.
-    await planEdits(targetDir);
+    const fresh = await isFresh(targetDir);
+    // Plan every edit first: a file that does not have the expected shape stops the stage before anything is written.
+    await planEdits(targetDir, fresh);
 
-    // The blueprint goes first: it refuses to overwrite (a feature of the same name, for example)
-    // before anything else has been written.
+    // The blueprints go first: they refuse to overwrite (a feature of the same name, for example) before anything else
+    // has been written.
     await copyBlueprint({
       source: join(BLUEPRINTS_ROOT, 'app-shell'),
       target: targetDir,
@@ -131,98 +206,33 @@ export const appShellProfile = {
             )
           : text,
     });
+    await copyBlueprint({
+      source: join(BLUEPRINTS_ROOT, 'backoffice'),
+      target: targetDir,
+      variables: { PROJECT_NAME: name, PREFIX: prefix },
+      ...(fresh
+        ? { overwrite: [APP_ROUTES, TREE, ...HOME_FILES] }
+        : { exclude: [APP_ROUTES, TREE, ...HOME_FILES, 'src/app/features/home/home.data.ts'] }),
+    });
     await componentsProfile.apply({ targetDir, name, prefix, set: SHELL_COMPONENTS });
     // Planned again: the components have added their own stylesheets to `styles.css` meanwhile.
-    await writeEdits(await planEdits(targetDir));
-    await applyWelcomeHome({ targetDir, name, prefix });
+    await writeEdits(await planEdits(targetDir, fresh));
     await refreshGeneratedReadmes(targetDir);
   },
 
   /** The files `apply` would create and change, recorded in `files` without writing anything. */
-  async plan(files: FilePlan, prefix: string): Promise<void> {
-    for (const file of [STYLES, APP, APP_CONFIG, APP_ROUTES, TREE]) await files.edit(file);
+  async plan(files: FilePlan): Promise<void> {
+    for (const file of [STYLES, APP, APP_CONFIG, PACKAGE_JSON, ANGULAR_JSON])
+      await files.edit(file);
+    if (await files.exists(PNPM_WORKSPACE)) await files.edit(PNPM_WORKSPACE);
     await files.blueprint(join(BLUEPRINTS_ROOT, 'app-shell'));
+    await files.blueprint(join(BLUEPRINTS_ROOT, 'backoffice'));
     await componentsProfile.plan(files, SHELL_COMPONENTS);
-    await planWelcomeHome(files, prefix);
     await planGeneratedReadmes(files, { components: true, styles: true });
   },
 };
 
-const HOME_FOLDER = 'src/app/features/home';
-const HOME_FILES = ['home.ts', 'home.html', 'home.css', 'home.spec.ts'] as const;
-const SCREAMING_HOME = join(BLUEPRINTS_ROOT, 'architectures', 'screaming', HOME_FOLDER);
-
-/** The blueprint file of a home file: TypeScript carries the `.tpl` suffix, the markup and styles do not. */
-const templateOf = (file: string): string => (file.endsWith('.ts') ? `${file}.tpl` : file);
-
-const escapeRegExp = (text: string): string => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-
-/**
- * True when `current` is the file of the architecture's blueprint, whatever the project name was
- * when it was generated (`sa add app-shell` knows the package name, `sa new` the name typed).
- */
-async function isPristine(targetDir: string, file: string, prefix: string): Promise<boolean> {
-  const current = await readFile(join(targetDir, HOME_FOLDER, file), 'utf8').catch(() => undefined);
-  if (current === undefined) return false;
-  const template = await readFile(join(SCREAMING_HOME, templateOf(file)), 'utf8');
-  const sentinel = '\u0000';
-  const rendered = renderTemplate(template, { PROJECT_NAME: sentinel, PREFIX: prefix });
-  const pattern = escapeRegExp(rendered).replaceAll(sentinel, '[^\\r\\n]*?');
-  return new RegExp(`^${pattern}$`).test(current.replaceAll('\r\n', '\n'));
-}
-
-/** The documentation of Starter Angular that the welcome page links to (ADR-0015). */
-const DOCS_FEATURE = 'docs';
-
-/**
- * Replaces the neutral home of the architecture with the welcome page (ADR-0009), only while the
- * four files of `home` are still the ones the architecture wrote: a home the developer changed, or
- * that Starter SSR added its deferred section to, is theirs and stays as it is. The welcome page
- * comes with the documentation of Starter Angular its cards open (`features/docs`, its route and its
- * item in the navigation tree); a documentation feature the developer already has is theirs too.
- */
-async function applyWelcomeHome({ targetDir, name, prefix }: AppShellProject): Promise<void> {
-  // A home.data.ts already there is the developer's: the copy would refuse it after the edits.
-  if (await pathExists(join(targetDir, HOME_FOLDER, 'home.data.ts'))) return;
-  if (await pathExists(join(targetDir, 'src/app/features', DOCS_FEATURE))) return;
-  for (const file of HOME_FILES) {
-    if (!(await isPristine(targetDir, file, prefix))) return;
-  }
-  await copyBlueprint({
-    source: join(BLUEPRINTS_ROOT, 'welcome'),
-    target: targetDir,
-    variables: { PROJECT_NAME: name, PREFIX: prefix },
-    overwrite: HOME_FILES.map((file) => `${HOME_FOLDER}/${file}`),
-  });
-  await writeEdits([
-    await planEdit(targetDir, APP_ROUTES, (text) => addRoutes(text, [DOCS_ROUTE])),
-    await planEdit(targetDir, TREE, (text) =>
-      addNavigationItem(text, {
-        id: DOCS_FEATURE,
-        title: 'Documentation',
-        link: `/${DOCS_FEATURE}`,
-        icon: 'FileText',
-      }),
-    ),
-  ]);
-}
-
-/** Mirrors `applyWelcomeHome`: the welcome page replaces a home that is still as the architecture wrote it. */
-async function planWelcomeHome(files: FilePlan, prefix: string): Promise<void> {
-  const { targetDir } = files;
-  if (await files.exists(`${HOME_FOLDER}/home.data.ts`)) return;
-  if (await pathExists(join(targetDir, 'src/app/features', DOCS_FEATURE))) return;
-  for (const file of HOME_FILES) {
-    const path = `${HOME_FOLDER}/${file}`;
-    if (files.wasEdited(path)) return;
-    // A file the project has is compared with the blueprint; one only the plan has is still as the blueprint wrote it.
-    const onDisk = await pathExists(join(targetDir, path));
-    if (onDisk ? !(await isPristine(targetDir, file, prefix)) : !(await files.exists(path))) return;
-  }
-  await files.blueprint(join(BLUEPRINTS_ROOT, 'welcome'));
-}
-
-async function planEdits(targetDir: string): Promise<PlannedEdit[]> {
+async function planEdits(targetDir: string, fresh: boolean): Promise<PlannedEdit[]> {
   return [
     await planEdit(targetDir, STYLES, (text) => addFeatureStyles(text, SHELL_STYLES)),
     await planEdit(targetDir, APP, (text) =>
@@ -241,60 +251,57 @@ async function planEdits(targetDir: string): Promise<PlannedEdit[]> {
       ),
     ),
     await planEdit(targetDir, APP_CONFIG, (text) =>
-      addProvider(text, 'provideDesignPreferences()', [
+      [
         {
+          expression: 'provideDesignPreferences()',
           module: '@core/design-preferences/design-preferences.providers',
-          names: ['provideDesignPreferences'],
+          name: 'provideDesignPreferences',
         },
-      ]),
-    ),
-    await planEdit(targetDir, APP_ROUTES, (text) =>
-      addRoutes(wrapRoutesInLayout(text, LAYOUT), FEATURE_ROUTES),
-    ),
-    await planEdit(targetDir, TREE, (text) =>
-      addNavigationGroups(
-        addNavigationItem(text, {
-          id: 'dashboard',
-          title: 'Dashboard',
-          link: '/dashboard',
-          icon: 'LayoutGrid',
-        }),
-        [
-          {
-            label: 'Management',
-            items: [
-              { id: 'users', title: 'Users', icon: 'Users', link: '/users' },
-              { id: 'reports', title: 'Reports', icon: 'FileText', link: '/reports' },
-            ],
-          },
-          {
-            label: 'System',
-            items: [
-              {
-                id: 'settings',
-                title: 'Settings',
-                icon: 'Settings',
-                children: [
-                  { id: 'settings-general', title: 'General', link: '/settings/general' },
-                  {
-                    id: 'settings-notifications',
-                    title: 'Notifications',
-                    link: '/settings/notifications',
-                  },
-                ],
-              },
-              {
-                id: PREFERENCE_DESIGN_FEATURE,
-                title: 'Preferencias de Diseño',
-                icon: 'SlidersHorizontal',
-                link: `/${PREFERENCE_DESIGN_FEATURE}`,
-                // Only the button of the user menu opens the page; it keeps its title and breadcrumb.
-                hidden: true,
-              },
-            ],
-          },
-        ],
+        {
+          expression: 'provideSampleData()',
+          module: './data.providers',
+          name: 'provideSampleData',
+        },
+        {
+          expression: 'provideSessionStart()',
+          module: '@core/session/session.providers',
+          name: 'provideSessionStart',
+        },
+      ].reduce(
+        (current, { expression, module, name }) =>
+          addProvider(current, expression, [{ module, names: [name] }]),
+        text,
       ),
     ),
+    await planEdit(targetDir, PACKAGE_JSON, (text) => addDependencies(text, BACKOFFICE_PACKAGES)),
+    await planEdit(targetDir, ANGULAR_JSON, (text) =>
+      addBuildOptions(text, { assets: [PDF_WORKER], allowedCommonJsDependencies: COMMONJS }),
+    ),
+    // With pnpm, the install script of core-js (from jsPDF) is acknowledged so `pnpm install` does not stop on it.
+    ...((await pathExists(join(targetDir, PNPM_WORKSPACE)))
+      ? [await planEdit(targetDir, PNPM_WORKSPACE, (text) => addIgnoredBuilds(text, ['core-js']))]
+      : []),
+    // A project of its own keeps its routes and navigation: the modules are added to them.
+    ...(fresh
+      ? []
+      : [
+          await planEdit(targetDir, APP_ROUTES, (text) =>
+            addRoutes(wrapRoutesInLayout(text, LAYOUT), MODULE_ROUTES),
+          ),
+          await planEdit(targetDir, TREE, (text) => addNavigationGroups(text, MODULE_GROUPS)),
+        ]),
   ];
+}
+
+/**
+ * A project `sa new` just created: its navigation has only the home of the starter routing, so its routes,
+ * navigation and home are replaced by the ones of the backoffice. A project with a navigation of its own
+ * (`sa add app-shell`) keeps them: the modules are added to its routes and menu, and its home stays.
+ */
+async function isFresh(targetDir: string): Promise<boolean> {
+  const tree = await readFile(join(targetDir, TREE), 'utf8').catch(() => '');
+  const items = tree
+    .split('\n')
+    .filter((line) => !line.trim().startsWith('//') && /\bid: '/.test(line));
+  return items.length <= 1;
 }

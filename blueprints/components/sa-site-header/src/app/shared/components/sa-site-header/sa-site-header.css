@@ -11,7 +11,10 @@
   --sa-site-header-logo-height: 2rem;
   /* Un logo o un nombre grandes agrandan el header: en pastilla, que mide medio rem menos, quedan 0,75 rem de aire
      arriba y abajo. */
-  --sa-site-header-height: max(4rem, calc(max(var(--sa-site-header-logo-height), var(--sa-site-header-brand-size) * 1.5) + 2rem));
+  --sa-site-header-height: max(
+    4rem,
+    calc(max(var(--sa-site-header-logo-height), var(--sa-site-header-brand-size) * 1.5) + 2rem)
+  );
   --sa-site-header-brand-size: var(--font-size-body-1, 1.125rem);
   --sa-site-header-link-size: var(--font-size-caption-1, 0.875rem);
   --sa-site-header-action-size: 2.25rem;

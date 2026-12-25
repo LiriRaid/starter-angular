@@ -65,7 +65,8 @@ describe('ThemeService', () => {
 
   describe('the palette', () => {
     const gold = { key: 'dorado', label: 'Dorado', hex: '#d4b072' };
-    const property = (name: string): string => document.documentElement.style.getPropertyValue(name);
+    const property = (name: string): string =>
+      document.documentElement.style.getPropertyValue(name);
 
     it('offers the colours that are on and applies an added one, with a text that is read on it', () => {
       service.setPalette(sanitizePalette({ primary: { disabled: ['angular'], custom: [gold] } }));
@@ -79,7 +80,11 @@ describe('ThemeService', () => {
     });
 
     it('paints a dark added colour so it is seen in dark, and as it is in light', () => {
-      service.setPalette(sanitizePalette({ primary: { custom: [{ key: 'negro', label: 'Negro', hex: '#141414' }] } }));
+      service.setPalette(
+        sanitizePalette({
+          primary: { custom: [{ key: 'negro', label: 'Negro', hex: '#141414' }] },
+        }),
+      );
       service.applyColor('negro');
       service.setMode('dark');
       expect(contrastRatio(property('--sa-primary-color'), '#171717')).toBeGreaterThanOrEqual(3);

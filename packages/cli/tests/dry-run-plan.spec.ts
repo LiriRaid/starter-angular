@@ -62,11 +62,6 @@ const CASES: readonly Case[] = [
     add: ['app-shell'],
   },
   {
-    name: 'presence',
-    flags: [],
-    add: ['presence'],
-  },
-  {
     name: 'ui-system',
     flags: ['--ui-system', 'none'],
     add: ['ui-system'],

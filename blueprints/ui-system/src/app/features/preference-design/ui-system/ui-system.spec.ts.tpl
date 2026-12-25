@@ -1,4 +1,5 @@
 import { TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
 import { reflectComponentType, type Type } from '@angular/core';
 import {
   SaAvatar, // uis(avatar)
@@ -46,7 +47,8 @@ describe('UiSystem', () => {
   });
 
   const render = async () => {
-    await TestBed.configureTestingModule({ imports: [UiSystem] }).compileComponents();
+    // Some previews link to other pages (the orders of the contact panel): the catalog lives under the router.
+    await TestBed.configureTestingModule({ imports: [UiSystem], providers: [provideRouter([])] }).compileComponents();
     const fixture = TestBed.createComponent(UiSystem);
     await fixture.whenStable();
     const root = fixture.nativeElement as HTMLElement;

@@ -61,7 +61,12 @@
 }
 
 :is(.presence-dot, .um-status-badge, .um-status-icon)[data-status='away'] svg,
-:is(.presence-dot, .um-status-badge, .um-status-icon):is([data-status='busy'], [data-status='invisible']) svg circle[r='10'] {
+:is(.presence-dot, .um-status-badge, .um-status-icon):is(
+    [data-status='busy'],
+    [data-status='invisible']
+  )
+  svg
+  circle[r='10'] {
   fill: currentColor;
 }
 

@@ -17,7 +17,6 @@ const FULL_FLOW = [
   'starter',
   'backoffice',
   'floating-wide',
-  'none',
   'recommended',
   [...ESSENTIAL_COMPONENT_IDS],
   'npm',
@@ -183,8 +182,7 @@ describe('runWizard going back', () => {
       const { prompter, asked } = createFakePrompter([
         ...FULL_FLOW,
         'change',
-        'presence',
-        'starter',
+        'components',
         'recommended',
         [...ESSENTIAL_COMPONENT_IDS],
         'npm',
@@ -205,7 +203,6 @@ describe('runWizard going back', () => {
         'appShell',
         'backofficeKind',
         'layout',
-        'presence',
         'components',
         'componentList',
         'packageManager',
@@ -218,7 +215,6 @@ describe('runWizard going back', () => {
       // The question changed comes back with its answer; the ones after it are asked again.
       const after = names(asked).slice(names(asked).indexOf('changeAnswer') + 1);
       expect(after).toEqual([
-        'presence',
         'components',
         'componentList',
         'packageManager',
@@ -226,9 +222,9 @@ describe('runWizard going back', () => {
         'install',
         'confirm',
       ]);
-      const presence = asked.filter((question) => question.name === 'presence');
-      expect(presence[1]?.default).toBe('none');
-      expect(answers).toMatchObject({ presence: 'starter', install: false, icons: 'lucide' });
+      const components = asked.filter((question) => question.name === 'components');
+      expect(components[1]?.default).toBe('recommended');
+      expect(answers).toMatchObject({ components: 'recommended', install: false, icons: 'lucide' });
       expect(shown.show).toHaveBeenCalledTimes(2);
     });
 

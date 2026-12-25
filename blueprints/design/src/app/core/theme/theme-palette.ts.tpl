@@ -28,24 +28,43 @@ export const MAX_CUSTOM_COLORS = 24;
 const MAX_LABEL = 40;
 const KEY = /^[a-z0-9][a-z0-9-]{0,39}$/;
 
-const BUILT_IN: Readonly<Record<PaletteGroup, readonly ThemeColor[]>> = { primary: PRIMARY_COLORS, surface: SURFACE_COLORS };
+const BUILT_IN: Readonly<Record<PaletteGroup, readonly ThemeColor[]>> = {
+  primary: PRIMARY_COLORS,
+  surface: SURFACE_COLORS,
+};
 
 /** `#abc`, `abc` o `#aabbcc` como `#rrggbb` en minúscula, o `undefined` si no es un color. */
 export function normalizeHex(value: unknown): string | undefined {
   if (typeof value !== 'string') return undefined;
   const digits = value.trim().replace(/^#/, '').toLowerCase();
   if (/^[0-9a-f]{6}$/.test(digits)) return `#${digits}`;
-  return /^[0-9a-f]{3}$/.test(digits) ? `#${[...digits].map((digit) => digit + digit).join('')}` : undefined;
+  return /^[0-9a-f]{3}$/.test(digits)
+    ? `#${[...digits].map((digit) => digit + digit).join('')}`
+    : undefined;
 }
 
-const channels = (hex: string): [number, number, number] => [1, 3, 5].map((start) => Number.parseInt(hex.slice(start, start + 2), 16)) as [number, number, number];
+const channels = (hex: string): [number, number, number] =>
+  [1, 3, 5].map((start) => Number.parseInt(hex.slice(start, start + 2), 16)) as [
+    number,
+    number,
+    number,
+  ];
 
-const toHex = (values: readonly number[]): string => `#${values.map((value) => Math.round(Math.min(255, Math.max(0, value))).toString(16).padStart(2, '0')).join('')}`;
+const toHex = (values: readonly number[]): string =>
+  `#${values
+    .map((value) =>
+      Math.round(Math.min(255, Math.max(0, value)))
+        .toString(16)
+        .padStart(2, '0'),
+    )
+    .join('')}`;
 
 /** `weight` de `color` (0 a 1) sobre `base`. */
 export function mixColors(color: string, base: string, weight: number): string {
   const under = channels(base);
-  return toHex(channels(color).map((value, index) => value * weight + (under[index] ?? 0) * (1 - weight)));
+  return toHex(
+    channels(color).map((value, index) => value * weight + (under[index] ?? 0) * (1 - weight)),
+  );
 }
 
 function luminance(hex: string): number {
@@ -83,7 +102,12 @@ function hueAndSaturation(hex: string): { hue: number; saturation: number } {
   const min = Math.min(red, green, blue);
   const delta = max - min;
   if (delta === 0) return { hue: 0, saturation: 0 };
-  const sector = max === red ? ((green - blue) / delta + 6) % 6 : max === green ? (blue - red) / delta + 2 : (red - green) / delta + 4;
+  const sector =
+    max === red
+      ? ((green - blue) / delta + 6) % 6
+      : max === green
+        ? (blue - red) / delta + 2
+        : (red - green) / delta + 4;
   return { hue: sector * 60, saturation: delta / (1 - Math.abs(max + min - 1)) };
 }
 
@@ -97,24 +121,68 @@ function hslToHex(hue: number, saturation: number, lightness: number): string {
 }
 
 /** Cuánto blanco (positivo) o negro (negativo) lleva cada tono de un color principal; el 500 es el color elegido. */
-const PRIMARY_TINTS: Readonly<Record<string, number>> = { 50: 0.94, 100: 0.87, 200: 0.74, 300: 0.56, 400: 0.28, 500: 0, 600: -0.14, 700: -0.3, 800: -0.45, 900: -0.58, 950: -0.75 };
+const PRIMARY_TINTS: Readonly<Record<string, number>> = {
+  50: 0.94,
+  100: 0.87,
+  200: 0.74,
+  300: 0.56,
+  400: 0.28,
+  500: 0,
+  600: -0.14,
+  700: -0.3,
+  800: -0.45,
+  900: -0.58,
+  950: -0.75,
+};
 
 /** La luz de cada tono de una superficie, la misma que la de los neutros que trae la aplicación. */
-const SURFACE_LIGHTNESS: Readonly<Record<string, number>> = { 0: 1, 50: 0.98, 100: 0.96, 200: 0.9, 300: 0.83, 400: 0.64, 500: 0.45, 600: 0.32, 700: 0.25, 800: 0.15, 900: 0.09, 950: 0.04 };
+const SURFACE_LIGHTNESS: Readonly<Record<string, number>> = {
+  0: 1,
+  50: 0.98,
+  100: 0.96,
+  200: 0.9,
+  300: 0.83,
+  400: 0.64,
+  500: 0.45,
+  600: 0.32,
+  700: 0.25,
+  800: 0.15,
+  900: 0.09,
+  950: 0.04,
+};
 const MAX_SURFACE_SATURATION = 0.18;
 
 /** Los tonos de un color agregado: los de un principal salen de él; los de una superficie son neutros teñidos con él. */
 export function colorRamp(hex: string, group: PaletteGroup): Record<string, string> {
   if (group === 'primary') {
-    return Object.fromEntries(Object.entries(PRIMARY_TINTS).map(([shade, tint]) => [shade, mixColors(tint < 0 ? '#000000' : '#ffffff', hex, Math.abs(tint))]));
+    return Object.fromEntries(
+      Object.entries(PRIMARY_TINTS).map(([shade, tint]) => [
+        shade,
+        mixColors(tint < 0 ? '#000000' : '#ffffff', hex, Math.abs(tint)),
+      ]),
+    );
   }
   const { hue, saturation } = hueAndSaturation(hex);
-  return Object.fromEntries(Object.entries(SURFACE_LIGHTNESS).map(([shade, lightness]) => [shade, hslToHex(hue, Math.min(saturation, MAX_SURFACE_SATURATION), lightness)]));
+  return Object.fromEntries(
+    Object.entries(SURFACE_LIGHTNESS).map(([shade, lightness]) => [
+      shade,
+      hslToHex(hue, Math.min(saturation, MAX_SURFACE_SATURATION), lightness),
+    ]),
+  );
 }
 
 /** Todos los colores de un grupo, encendidos o no: los que trae la aplicación y, después, los agregados. */
 export function allColors(palette: ThemePalette, group: PaletteGroup): readonly ThemeColor[] {
-  return [...BUILT_IN[group], ...palette[group].custom.map(({ key, label, hex }) => ({ key, label, swatch: hex, palette: colorRamp(hex, group), custom: true }))];
+  return [
+    ...BUILT_IN[group],
+    ...palette[group].custom.map(({ key, label, hex }) => ({
+      key,
+      label,
+      swatch: hex,
+      palette: colorRamp(hex, group),
+      custom: true,
+    })),
+  ];
 }
 
 /** Los colores que se pueden elegir. Siempre hay uno por lo menos. */
@@ -123,22 +191,44 @@ export function enabledColors(palette: ThemePalette, group: PaletteGroup): reado
 }
 
 function sanitizeGroup(stored: unknown, group: PaletteGroup): PaletteGroupState {
-  const { disabled, custom } = (typeof stored === 'object' && stored !== null ? stored : {}) as Record<string, unknown>;
+  const { disabled, custom } = (
+    typeof stored === 'object' && stored !== null ? stored : {}
+  ) as Record<string, unknown>;
   const known = new Set(BUILT_IN[group].map((color) => color.key));
   const colors: CustomColor[] = [];
   for (const entry of Array.isArray(custom) ? custom : []) {
-    const { key, label, hex } = (typeof entry === 'object' && entry !== null ? entry : {}) as Record<string, unknown>;
+    const { key, label, hex } = (
+      typeof entry === 'object' && entry !== null ? entry : {}
+    ) as Record<string, unknown>;
     const color = normalizeHex(hex);
-    if (!color || typeof key !== 'string' || !KEY.test(key) || known.has(key) || colors.length >= MAX_CUSTOM_COLORS) continue;
+    if (
+      !color ||
+      typeof key !== 'string' ||
+      !KEY.test(key) ||
+      known.has(key) ||
+      colors.length >= MAX_CUSTOM_COLORS
+    )
+      continue;
     known.add(key);
-    colors.push({ key, label: (typeof label === 'string' && label.trim().slice(0, MAX_LABEL)) || color, hex: color });
+    colors.push({
+      key,
+      label: (typeof label === 'string' && label.trim().slice(0, MAX_LABEL)) || color,
+      hex: color,
+    });
   }
-  const off = [...new Set(Array.isArray(disabled) ? disabled : [])].filter((key): key is string => typeof key === 'string' && known.has(key));
+  const off = [...new Set(Array.isArray(disabled) ? disabled : [])].filter(
+    (key): key is string => typeof key === 'string' && known.has(key),
+  );
   return { disabled: off.length < known.size ? off : off.slice(0, -1), custom: colors };
 }
 
 /** Deja solo lo válido de una paleta guardada; lo que falta queda como lo trae la aplicación. */
 export function sanitizePalette(stored: unknown): ThemePalette {
-  const groups = (typeof stored === 'object' && stored !== null ? stored : {}) as Partial<Record<PaletteGroup, unknown>>;
-  return { primary: sanitizeGroup(groups.primary, 'primary'), surface: sanitizeGroup(groups.surface, 'surface') };
+  const groups = (typeof stored === 'object' && stored !== null ? stored : {}) as Partial<
+    Record<PaletteGroup, unknown>
+  >;
+  return {
+    primary: sanitizeGroup(groups.primary, 'primary'),
+    surface: sanitizeGroup(groups.surface, 'surface'),
+  };
 }

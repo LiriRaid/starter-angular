@@ -25,6 +25,8 @@ export interface CopyBlueprintOptions {
   overwrite?: readonly string[];
   /** Rewrites the text of each template before its placeholders are filled, for a blueprint that is generated for a subset of its parts. */
   transform?: (text: string, file: string) => string;
+  /** Project files (forward slashes) of the blueprint that are not written: what the project already has its own version of. */
+  exclude?: readonly string[];
 }
 
 /**
@@ -66,11 +68,10 @@ export async function blueprintTargets(directory: string): Promise<string[]> {
  * when any destination already exists and is not in `overwrite`.
  */
 export async function copyBlueprint(options: CopyBlueprintOptions): Promise<string[]> {
-  const { source, target, variables, overwrite = [], transform } = options;
-  const files = (await listBlueprintFiles(source)).map((file) => ({
-    from: file,
-    to: targetOf(file),
-  }));
+  const { source, target, variables, overwrite = [], transform, exclude = [] } = options;
+  const files = (await listBlueprintFiles(source))
+    .map((file) => ({ from: file, to: targetOf(file) }))
+    .filter(({ to }) => !exclude.includes(to));
 
   const collisions: string[] = [];
   for (const { to } of files) {

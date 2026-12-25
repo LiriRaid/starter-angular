@@ -119,6 +119,7 @@
   --app-status-critical: #f97316;
   --app-status-invisible: #94a3b8;
 
+  --app-danger-ink: var(--color-red-700);
   --app-error-color: var(--color-red-500);
   --app-error-ring: color-mix(in srgb, var(--color-red-500) 25%, transparent);
 
@@ -203,6 +204,9 @@
 }
 
 .dark {
+  /* El mismo rojo de texto, más claro sobre fondo oscuro. */
+  --app-danger-ink: var(--color-red-300);
+
   color-scheme: dark;
 
   /* ── General ──────────────────────────────────────────────────────────── */

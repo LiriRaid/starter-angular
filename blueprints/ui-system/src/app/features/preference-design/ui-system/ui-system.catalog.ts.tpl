@@ -151,6 +151,35 @@ const TIMELINE_ITEMS = [
 ];
 // uis:end
 
+// uis:begin(kpi-grid)
+const KPIS = [
+  { id: 'sales', label: 'Ventas', value: '$ 12,480.00', meta: '+12 % frente al mes pasado', live: true, icon: 'TrendingUp' },
+  { id: 'orders', label: 'Pedidos', value: 86, meta: '4 por revisar', live: true, icon: 'Receipt' },
+  { id: 'customers', label: 'Clientes', value: 312, meta: 'Registrados', icon: 'Users' },
+] as const;
+// uis:end
+// uis:begin(donut)
+const SEGMENTS = [
+  { value: 48, color: 'var(--sa-primary-color)' },
+  { value: 32, color: 'var(--color-amber-500)' },
+  { value: 20, color: 'var(--color-cyan-500)' },
+] as const;
+// uis:end
+// uis:begin(thread-find)
+const THREAD = [
+  { id: 1, text: 'Hola, ¿tienen envío a domicilio?' },
+  { id: 2, text: 'Sí, enviamos a todo el país en 2 o 3 días.' },
+  { id: 3, text: '¿Y el envío a domicilio cuánto cuesta?' },
+] as const;
+// uis:end
+// uis:begin(contact-panel)
+const CONTACT_DETAILS = { phone: '+1 555 010 0123', address: 'Calle 1 #23', city: 'Ciudad Norte', region: 'Centro' } as const;
+const CONTACT_ORDERS = [
+  { id: 'o1', number: 1048, status: 'approved', total: 79 },
+  { id: 'o2', number: 1031, status: 'pending', total: 24 },
+] as const;
+const ORDER_LABELS = { approved: 'Aprobado', pending: 'Sin pagar' } as const;
+// uis:end
 // uis:begin(site-header)
 const SITE_LINKS = [
   { label: 'Novedades', href: '/novedades', active: true },
@@ -934,6 +963,163 @@ this.alerts.showSuccess('Guardado', 'Los cambios se guardaron.');`,
       named('pill', 'pill', 'Pastilla', { brand: 'Tu tienda', links: asRef('links', SITE_LINKS), actions: asRef('actions', SITE_ACTIONS), mode: 'pill' }),
       named('fixed', 'fixed', 'Fijo', { brand: 'Tu tienda', links: asRef('links', SITE_LINKS), actions: asRef('actions', SITE_ACTIONS), mode: 'fixed' }),
       named('narrow', 'en móvil', 'Móvil', { brand: 'Tu tienda', links: asRef('links', SITE_LINKS), actions: asRef('actions', SITE_ACTIONS), mode: 'pill' }, { boxClass: 'w-[22rem] max-w-full' }),
+    ],
+  },
+  // uis:end
+  // uis:begin(page-hero)
+  {
+    id: 'page-hero',
+    label: 'Cabecera de página',
+    selector: 'sa-page-hero',
+    description: 'La cabecera de una pantalla del panel: de qué sección es, su título, su descripción y, a la derecha, su acción.',
+    affects: [],
+    bySection: true,
+    previewClass: 'w-[40rem] max-w-full',
+    code: `<sa-page-hero eyebrow="Administración" heading="Órdenes" description="Revisa y aprueba los pedidos.">\n  <sa-button hero-actions label="Nueva" icon="Plus" />\n</sa-page-hero>`,
+    variants: [
+      named('basic', 'con descripción', 'Cabecera', { eyebrow: 'Administración', heading: 'Órdenes', description: 'Revisa y aprueba los pedidos.' }),
+      named('short', 'solo título', 'Cabecera', { eyebrow: 'General', heading: 'Métricas' }),
+    ],
+  },
+  // uis:end
+  // uis:begin(kpi-grid)
+  {
+    id: 'kpi-grid',
+    label: 'Indicadores',
+    selector: 'sa-kpi-grid',
+    description: 'Una tarjeta por cifra con su icono, su nombre y su detalle; mientras carga, las cifras son barras.',
+    affects: [],
+    bySection: true,
+    previewClass: 'w-[48rem] max-w-full',
+    code: `<sa-kpi-grid [items]="kpis" [loading]="loading()" />`,
+    variants: [
+      named('figures', 'cifras', 'Estado', { items: asRef('kpis', KPIS) }),
+      named('loading', 'cargando', 'Estado', { items: asRef('kpis', KPIS), loading: true }),
+    ],
+  },
+  // uis:end
+  // uis:begin(donut)
+  {
+    id: 'donut',
+    label: 'Gráfico de dona',
+    selector: 'sa-donut',
+    description: 'El reparto de un total en segmentos de color; al cambiar los valores, el anillo crece hasta el nuevo reparto.',
+    affects: [],
+    bySection: true,
+    code: `<sa-donut [segments]="segments" />`,
+    variants: [
+      named('segments', 'tres segmentos', 'Reparto', { segments: asRef('segments', SEGMENTS) }, { boxClass: 'w-40' }),
+      named('half', 'dos segmentos', 'Reparto', { segments: asRef('half', SEGMENTS.slice(0, 2)) }, { boxClass: 'w-40' }),
+    ],
+  },
+  // uis:end
+  // uis:begin(paginator)
+  {
+    id: 'paginator',
+    label: 'Paginador',
+    selector: 'sa-paginator',
+    description: 'Las páginas de una lista con anterior y siguiente, el tramo que se ve y, si se piden, las filas por página.',
+    affects: [],
+    bySection: true,
+    previewClass: 'w-[40rem] max-w-full',
+    notShown: ['end'],
+    code: `<sa-paginator [page]="page()" [pageSize]="20" [total]="total()" (pageSelect)="page.set($event)" />`,
+    variants: [
+      named('basic', 'páginas', 'Paginador', { page: 0, pageSize: 20, total: 134 }),
+      named('label', 'con nombre', 'Paginador', { page: 2, pageSize: 20, total: 134, itemLabel: 'pedidos' }),
+      named('sizes', 'filas por página', 'Paginador', { page: 0, pageSize: 20, total: 134, pageSizeOptions: asRef('sizes', [10, 20, 50]) }),
+    ],
+  },
+  // uis:end
+  // uis:begin(skeleton-region)
+  {
+    id: 'skeleton-region',
+    label: 'Región de carga',
+    selector: '[saSkeletonRegion]',
+    tag: 'div',
+    description: 'Dibuja el skeleton de una región desde su propio marcado: cada texto marcado con data-sk-dynamic se vuelve una barra mientras carga.',
+    affects: [],
+    bySection: true,
+    code: `<div [saSkeletonRegion]="loading()">\n  <p data-sk-dynamic>Ana López</p>\n  <p data-sk-dynamic>ana@ejemplo.com</p>\n</div>`,
+    variants: [named('loading', 'cargando', 'Estado', { saSkeletonRegion: true }), named('ready', 'listo', 'Estado', { saSkeletonRegion: false })],
+  },
+  // uis:end
+  // uis:begin(thread-find)
+  {
+    id: 'thread-find',
+    label: 'Buscar en la conversación',
+    selector: 'sa-thread-find',
+    description: 'Busca dentro de un hilo: marca las coincidencias y las recorre con las flechas o con Enter.',
+    affects: [],
+    bySection: true,
+    previewClass: 'w-[28rem] max-w-full',
+    notShown: ['within'],
+    code: `<sa-thread-find [messages]="messages" [within]="thread" (found)="go($event)" (closed)="finding.set(false)" />`,
+    variants: [
+      named('basic', 'buscador', 'Buscar', { messages: asRef('messages', THREAD) }),
+      named('short', 'un mensaje', 'Buscar', { messages: asRef('message', THREAD.slice(0, 1)) }),
+    ],
+  },
+  // uis:end
+  // uis:begin(conversation-card)
+  {
+    id: 'conversation-card',
+    label: 'Tarjeta de conversación',
+    selector: 'sa-conversation-card',
+    description: 'Una fila de la lista de conversaciones: el contacto, el canal, la vista previa, la hora, el estado y lo que no se ha leído.',
+    affects: [],
+    bySection: true,
+    previewClass: 'w-[24rem] max-w-full',
+    notShown: ['photo', 'tone', 'waiting'],
+    code: `<sa-conversation-card name="Ana López" preview="¿Tienen envío?" [unread]="2" [at]="lastAt" (choose)="open(chat)" />`,
+    variants: [
+      named('unread', 'sin leer', 'Chat', { name: 'Ana López', preview: '¿Tienen envío a domicilio?', unread: 2, at: '2026-12-24T10:00:00Z', meta: 'Chat web', status: 'Abierta' }),
+      named('active', 'abierta', 'Chat', { name: 'Carlos Méndez', preview: 'Gracias, ya envié el comprobante.', prefix: 'Tú', active: true, at: '2026-12-24T09:00:00Z', meta: 'Chat web', status: 'En espera' }),
+      named('mail', 'correo', 'Correo', { name: 'Lucía Herrera', preview: 'Factura de mi pedido', channel: 'mail', at: '2026-12-23T18:00:00Z', meta: 'Factura de mi pedido' }),
+      named('loading', 'cargando', 'Estado', { name: 'Nombre y apellido', preview: 'El último mensaje', loading: true }),
+    ],
+  },
+  // uis:end
+  // uis:begin(contact-panel)
+  {
+    id: 'contact-panel',
+    label: 'Panel del contacto',
+    selector: 'sa-contact-panel',
+    description: 'Lo necesario para atender a quien escribe: cuánto lleva esperando, quién es, cómo contactarlo y qué ha pedido, en tarjetas que se reordenan.',
+    affects: [],
+    bySection: true,
+    boxMinHeight: 'min-h-96',
+    previewClass: 'w-[22rem] max-w-full',
+    notShown: ['photo', 'loading', 'waiting', 'status', 'code', 'since', 'firstReply', 'answerable', 'messages', 'customerSince', 'formatPrice', 'ordersLink', 'verified'],
+    code: `<sa-contact-panel [name]="contact.name" [email]="contact.email" [details]="contact.profile" [orders]="contact.orders" [orderStatusLabels]="ORDER_STATUS" />`,
+    variants: [
+      named('chat', 'chat', 'Contacto', {
+        name: 'Ana López',
+        email: 'ana.lopez@ejemplo.com',
+        channel: 'chat',
+        details: asRef('details', CONTACT_DETAILS),
+        orders: asRef('orders', CONTACT_ORDERS),
+        orderStatusLabels: asRef('labels', ORDER_LABELS),
+      }),
+      named('mail', 'correo sin pedidos', 'Contacto', { name: 'Lucía Herrera', email: 'lucia.herrera@ejemplo.com', channel: 'mail' }),
+    ],
+  },
+  // uis:end
+  // uis:begin(composer)
+  {
+    id: 'composer',
+    label: 'Editor de respuestas',
+    selector: 'sa-composer',
+    description: 'Donde se responde un chat o un correo, o se deja una nota para el equipo: formato, menciones, respuestas guardadas, emojis y adjuntos.',
+    affects: [],
+    bySection: true,
+    boxMinHeight: 'min-h-72',
+    previewClass: 'w-[40rem] max-w-full',
+    notShown: ['busy', 'noReply', 'replyTo', 'contactName', 'brand'],
+    code: `<sa-composer [brand]="business.name" [contactName]="contact.name" (send)="send($event)" />`,
+    variants: [
+      named('chat', 'chat', 'Modo', { mode: 'chat' }),
+      named('email', 'correo', 'Modo', { mode: 'email', to: 'ana.lopez@ejemplo.com', suggestedSubject: 'Re: Tu pedido' }),
     ],
   },
   // uis:end

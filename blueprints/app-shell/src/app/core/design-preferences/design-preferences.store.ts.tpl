@@ -41,7 +41,10 @@ export class MemoryDesignPreferencesStore implements DesignPreferencesStore {
   }
 }
 
-export const DESIGN_PREFERENCES_STORE = new InjectionToken<DesignPreferencesStore>('DESIGN_PREFERENCES_STORE', {
-  providedIn: 'root',
-  factory: () => new MemoryDesignPreferencesStore(),
-});
+export const DESIGN_PREFERENCES_STORE = new InjectionToken<DesignPreferencesStore>(
+  'DESIGN_PREFERENCES_STORE',
+  {
+    providedIn: 'root',
+    factory: () => new MemoryDesignPreferencesStore(),
+  },
+);

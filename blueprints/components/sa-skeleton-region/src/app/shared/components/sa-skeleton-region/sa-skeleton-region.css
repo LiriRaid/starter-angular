@@ -31,7 +31,13 @@
   visibility: visible;
   border-radius: 6px;
   background:
-    linear-gradient(90deg, transparent 0, color-mix(in srgb, var(--app-text-subtle) 22%, transparent) 50%, transparent 100%) 0 0 / 200% 100% no-repeat,
+    linear-gradient(
+        90deg,
+        transparent 0,
+        color-mix(in srgb, var(--app-text-subtle) 22%, transparent) 50%,
+        transparent 100%
+      )
+      0 0 / 200% 100% no-repeat,
     color-mix(in srgb, var(--app-text-subtle) 13%, transparent);
   opacity: 0;
   pointer-events: none;
@@ -114,7 +120,13 @@
   /* Debajo de lo que la tarjeta pone sobre la foto. */
   z-index: 0;
   background:
-    linear-gradient(90deg, transparent 0, color-mix(in srgb, var(--app-text-subtle) 22%, transparent) 50%, transparent 100%) 0 0 / 200% 100% no-repeat,
+    linear-gradient(
+        90deg,
+        transparent 0,
+        color-mix(in srgb, var(--app-text-subtle) 22%, transparent) 50%,
+        transparent 100%
+      )
+      0 0 / 200% 100% no-repeat,
     color-mix(in srgb, var(--app-text-subtle) 13%, transparent);
   opacity: 1;
   animation: sa-skr-sweep 1.6s ease-in-out infinite;
@@ -126,11 +138,15 @@
 
 @keyframes sa-skr-sweep {
   from {
-    background-position: 200% 0, 0 0;
+    background-position:
+      200% 0,
+      0 0;
   }
 
   to {
-    background-position: -100% 0, 0 0;
+    background-position:
+      -100% 0,
+      0 0;
   }
 }
 

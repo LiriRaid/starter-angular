@@ -159,11 +159,21 @@ sa-table .sa-table-checkbox-td sa-checkbox {
     text-align: left;
   }
 
-  sa-table .sa-table-body > tr:has(> td[data-field='actions'] sa-button ~ sa-button, > td[data-field='actions'] span ~ span, > td.sa-table-expand-cell) > td[data-label]:first-of-type {
+  sa-table
+    .sa-table-body
+    > tr:has(
+      > td[data-field='actions'] sa-button ~ sa-button,
+      > td[data-field='actions'] span ~ span,
+      > td.sa-table-expand-cell
+    )
+    > td[data-label]:first-of-type {
     padding-right: 6rem;
   }
 
-  sa-table .sa-table-body > tr:has(> td[data-field='actions'] sa-button ~ sa-button ~ sa-button) > td[data-label]:first-of-type {
+  sa-table
+    .sa-table-body
+    > tr:has(> td[data-field='actions'] sa-button ~ sa-button ~ sa-button)
+    > td[data-label]:first-of-type {
     padding-right: 8.75rem;
   }
 
@@ -191,7 +201,10 @@ sa-table .sa-table-checkbox-td sa-checkbox {
     right: 3.625rem;
   }
 
-  sa-table .sa-table-body > tr:has(> td.sa-table-expand-cell):has(> td[data-field='actions'] sa-button ~ sa-button) > td[data-label]:first-of-type {
+  sa-table
+    .sa-table-body
+    > tr:has(> td.sa-table-expand-cell):has(> td[data-field='actions'] sa-button ~ sa-button)
+    > td[data-label]:first-of-type {
     padding-right: 9rem;
   }
 

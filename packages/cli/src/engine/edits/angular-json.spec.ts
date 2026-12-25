@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { addTestSetupFile, raiseInitialBudget } from './angular-json.js';
+import { addBuildOptions, addTestSetupFile, raiseInitialBudget } from './angular-json.js';
 
 /** The part of angular.json that `ng new` (Angular CLI 22.3) writes and the edit reads. */
 const ANGULAR_JSON = `{
@@ -136,5 +136,44 @@ describe('raiseInitialBudget', () => {
 
   it('rejects text that is not JSON', () => {
     expect(() => raiseInitialBudget('{ nope')).toThrow(/not valid JSON/);
+  });
+});
+
+describe('addBuildOptions', () => {
+  const ANGULAR_JSON = JSON.stringify(
+    {
+      projects: {
+        shop: {
+          architect: {
+            build: {
+              options: { assets: [{ glob: '**/*', input: 'public' }], styles: ['src/styles.css'] },
+            },
+          },
+        },
+      },
+    },
+    null,
+    2,
+  );
+
+  it('adds the assets and the CommonJS packages a feature needs, once', () => {
+    const worker = {
+      glob: 'pdf.worker.min.mjs',
+      input: 'node_modules/pdfjs-dist/build',
+      output: 'assets/pdfjs',
+    };
+    const once = addBuildOptions(ANGULAR_JSON, {
+      assets: [worker],
+      allowedCommonJsDependencies: ['canvg', 'raf'],
+    });
+    const twice = addBuildOptions(once, {
+      assets: [worker],
+      allowedCommonJsDependencies: ['canvg', 'raf'],
+    });
+    expect(twice).toBe(once);
+    const options = JSON.parse(once).projects.shop.architect.build.options;
+    expect(options.assets).toEqual([{ glob: '**/*', input: 'public' }, worker]);
+    expect(options.allowedCommonJsDependencies).toEqual(['canvg', 'raf']);
+    expect(options.styles).toEqual(['src/styles.css']);
   });
 });

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { formatPhoneNumber, groupNationalDigits, matchDialCode } from './format-phone-number';
+import { DEFAULT_PHONE_COUNTRY, dialedPhone, formatPhoneNumber, groupNationalDigits, matchDialCode } from './format-phone-number';
 
 describe('matchDialCode', () => {
   it('encuentra el país cuyo dialCode matchea el inicio de los dígitos', () => {
@@ -54,5 +54,15 @@ describe('formatPhoneNumber', () => {
     expect(formatPhoneNumber('')).toBe('');
     expect(formatPhoneNumber(null)).toBe('');
     expect(formatPhoneNumber(undefined)).toBe('');
+  });
+});
+
+describe('dialedPhone', () => {
+  it('writes a number with its country as it is dialed, with the flag of that country', () => {
+    expect(dialedPhone('+50499990000')).toEqual({ iso2: 'hn', text: '+504 9999 0000' });
+  });
+
+  it('takes a number saved without code as one of the country of the business', () => {
+    expect(dialedPhone('5550100123')).toEqual({ iso2: DEFAULT_PHONE_COUNTRY.iso2, text: `+${DEFAULT_PHONE_COUNTRY.dialCode} 555 010 0123` });
   });
 });

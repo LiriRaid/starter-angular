@@ -1,5 +1,10 @@
 <!-- Layout principal con sidebar fijo y header -->
-<div class="__PREFIX__-layout" [class.sidebar-collapsed]="layoutService.state() === SidebarStatus.COLLAPSED" animate.enter="fade-in-out-enter" animate.leave="fade-in-out-leave">
+<div
+  class="app-layout"
+  [class.sidebar-collapsed]="layoutService.state() === SidebarStatus.COLLAPSED"
+  animate.enter="fade-in-out-enter"
+  animate.leave="fade-in-out-leave"
+>
   @if (layoutService.shouldRender()) {
     <__PREFIX__-sidebar></__PREFIX__-sidebar>
   }
@@ -18,9 +23,4 @@
   </div>
 </div>
 
-@if (alertService.toastActive()) {
-  <sa-toast />
-}
-
 <__PREFIX__-design-update-notice />
-

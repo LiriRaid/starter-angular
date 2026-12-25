@@ -34,6 +34,15 @@ import {
   SaTooltip, // uis(tooltip)
   SaWeeklySchedule, // uis(weekly-schedule)
   type SaTab, // uis(tabs)
+  SaComposer, // uis(composer)
+  SaContactPanel, // uis(contact-panel)
+  SaConversationCard, // uis(conversation-card)
+  SaDonut, // uis(donut)
+  SaKpiGrid, // uis(kpi-grid)
+  SaPageHero, // uis(page-hero)
+  SaPaginator, // uis(paginator)
+  SaSkeletonRegion, // uis(skeleton-region)
+  SaThreadFind, // uis(thread-find)
 } from '@shared/components';
 import { AlertService } from '@shared/services'; // uis(toast)
 import { SA_COMPONENT_DEFAULTS, type ComponentDefaults } from '@core/component-defaults/component-defaults';
@@ -106,6 +115,7 @@ const entryOf = (id: string): UiComponentEntry => {
     SaTabs, // uis(tabs)
     SaToggle,
     SaTooltip, // uis(tooltip)
+    SaSkeletonRegion, // uis(skeleton-region)
   ],
   templateUrl: './ui-system.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -137,6 +147,14 @@ export class UiSystem {
     'weekly-schedule': SaWeeklySchedule, // uis(weekly-schedule)
     carousel: SaCarousel, // uis(carousel)
     timeline: SaTimeline, // uis(timeline)
+    'composer': SaComposer, // uis(composer)
+    'contact-panel': SaContactPanel, // uis(contact-panel)
+    'conversation-card': SaConversationCard, // uis(conversation-card)
+    'donut': SaDonut, // uis(donut)
+    'kpi-grid': SaKpiGrid, // uis(kpi-grid)
+    'page-hero': SaPageHero, // uis(page-hero)
+    'paginator': SaPaginator, // uis(paginator)
+    'thread-find': SaThreadFind, // uis(thread-find)
   };
 
   private readonly injector = inject(Injector);

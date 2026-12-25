@@ -1,4 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideSampleData } from '../../../../../data.providers';
+import { BUSINESS } from '@core/common/business';
 import { provideRouter, Router } from '@angular/router';
 import { NAV_APP_NAME_TOKEN } from '@core/navigation/navigation.tokens';
 import { NavigationGroup } from '@core/navigation/navigation.types';
@@ -9,9 +11,15 @@ const TREE: readonly NavigationGroup[] = [
   {
     label: 'General',
     items: [
-      { id: 'home', title: 'Inicio', link: '/home', icon: 'Home' },
+      { id: 'metrics', title: 'Métricas', link: '/metrics', icon: 'Home' },
       { id: 'users', title: 'Usuarios', link: '/users', icon: 'Users' },
-      { id: 'billing', title: 'Facturas', link: '/billing', icon: 'Receipt', children: [{ id: 'paid', title: 'Pagadas', link: '/billing/paid' }] },
+      {
+        id: 'billing',
+        title: 'Facturas',
+        link: '/billing',
+        icon: 'Receipt',
+        children: [{ id: 'paid', title: 'Pagadas', link: '/billing/paid' }],
+      },
       { id: 'secret', title: 'Secreto', link: '/secret', icon: 'Lock', hidden: () => true },
     ],
   },
@@ -23,17 +31,22 @@ const TREE: readonly NavigationGroup[] = [
         title: 'Configuración',
         icon: 'Settings',
         children: [
-          { id: 'general', title: 'General', link: '/settings/general' },
-          { id: 'notifications', title: 'Notificaciones', link: '/settings/notifications', children: [{ id: 'email', title: 'Correo', link: '/settings/notifications/email' }] },
+          { id: 'summary', title: 'Resumen', link: '/reports/summary' },
+          {
+            id: 'notifications',
+            title: 'Notificaciones',
+            link: '/reports/alerts',
+            children: [{ id: 'email', title: 'Correo', link: '/reports/alerts/email' }],
+          },
         ],
       },
       {
-        id: 'settings',
-        title: 'Ajustes',
+        id: 'reports',
+        title: 'Reportes',
         icon: 'Settings',
         children: [
-          { id: 'settings-hidden', title: 'Oculto', link: '/settings/hidden', hidden: () => true },
-          { id: 'settings-general', title: 'General', link: '/settings/general' },
+          { id: 'reports-hidden', title: 'Oculto', link: '/reports/hidden', hidden: () => true },
+          { id: 'reports-summary', title: 'Resumen', link: '/reports/summary' },
         ],
       },
     ],
@@ -45,18 +58,27 @@ class LayoutServiceMock {
 }
 
 describe('SidebarRail', () => {
+  // Las cifras del menú salen de los avisos: los datos de ejemplo los dan.
+  beforeEach(() => TestBed.configureTestingModule({ providers: [provideSampleData()] }));
   let fixture: ComponentFixture<SidebarRail>;
   let router: Router;
 
   const host = (): HTMLElement => fixture.nativeElement as HTMLElement;
-  const items = (): HTMLButtonElement[] => Array.from(host().querySelectorAll<HTMLButtonElement>('.rail-item'));
-  const item = (title: string): HTMLButtonElement | undefined => items().find((button) => button.textContent?.includes(title));
-  const subnavButtons = (): HTMLButtonElement[] => Array.from(host().querySelectorAll<HTMLButtonElement>('.rail-subnav button'));
+  const items = (): HTMLButtonElement[] =>
+    Array.from(host().querySelectorAll<HTMLButtonElement>('.rail-item'));
+  const item = (title: string): HTMLButtonElement | undefined =>
+    items().find((button) => button.textContent?.includes(title));
+  const subnavButtons = (): HTMLButtonElement[] =>
+    Array.from(host().querySelectorAll<HTMLButtonElement>('.rail-subnav button'));
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [SidebarRail],
-      providers: [provideRouter([]), { provide: LayoutService, useClass: LayoutServiceMock }, { provide: NAV_APP_NAME_TOKEN, useValue: 'inventory' }],
+      providers: [
+        provideRouter([]),
+        { provide: LayoutService, useClass: LayoutServiceMock },
+        { provide: NAV_APP_NAME_TOKEN, useValue: 'inventory' },
+      ],
     }).compileComponents();
     router = TestBed.inject(Router);
     vi.spyOn(router, 'navigateByUrl').mockResolvedValue(true);
@@ -66,17 +88,21 @@ describe('SidebarRail', () => {
 
   it('shows only the mark of the project as the logo', () => {
     const logo = host().querySelector('.rail-logo');
-    expect(logo?.textContent?.trim()).toBe('I');
+    expect(logo?.getAttribute('src')).toBe(BUSINESS.logo);
   });
 
   it('has no user menu: in the compact layouts it is in the header', () => {
-    expect(host().querySelector('__PREFIX__-user-menu')).toBeNull();
+    expect(host().querySelector('app-user-menu')).toBeNull();
   });
 
   it('shows every visible item of the navigation, with its icon above its label', () => {
-    expect(items().map((button) => button.querySelector('.rail-label')?.textContent?.trim())).toEqual(['Inicio', 'Usuarios', 'Facturas', 'Configuración', 'Ajustes']);
-    expect(item('Inicio')?.querySelector('sa-icon')).not.toBeNull();
-    const children = Array.from(item('Inicio')?.children ?? []).map((element) => element.tagName.toLowerCase());
+    expect(
+      items().map((button) => button.querySelector('.rail-label')?.textContent?.trim()),
+    ).toEqual(['Métricas', 'Usuarios', 'Facturas', 'Configuración', 'Reportes']);
+    expect(item('Métricas')?.querySelector('sa-icon')).not.toBeNull();
+    const children = Array.from(item('Métricas')?.children ?? []).map((element) =>
+      element.tagName.toLowerCase(),
+    );
     expect(children.indexOf('sa-icon')).toBeLessThan(children.indexOf('span'));
   });
 
@@ -86,32 +112,31 @@ describe('SidebarRail', () => {
     fixture.componentInstance.currentUrl.set('/users');
     await fixture.whenStable();
     expect(item('Usuarios')?.getAttribute('aria-current')).toBe('page');
-    expect(item('Inicio')?.getAttribute('aria-current')).toBeNull();
+    expect(item('Métricas')?.getAttribute('aria-current')).toBeNull();
   });
 
   describe('a folder', () => {
-    it('navigates to the first available settings route and marks the parent active', async () => {
-      item('Ajustes')?.click();
-      expect(router.navigateByUrl).toHaveBeenCalledWith('/settings/general');
-      expect(host().querySelector('.rail-subnav')).toBeNull();
-      fixture.componentInstance.currentUrl.set('/settings/general');
-      await fixture.whenStable();
-      expect(item('Ajustes')?.getAttribute('aria-current')).toBe('true');
-    });
     it('opens a small navigation next to the rail with what it holds', async () => {
       expect(item('Configuración')?.getAttribute('aria-expanded')).toBe('false');
       item('Configuración')?.click();
       await fixture.whenStable();
       expect(item('Configuración')?.getAttribute('aria-expanded')).toBe('true');
       expect(host().querySelector('.rail-subnav')?.textContent).toContain('Configuración');
-      expect(subnavButtons().map((button) => button.textContent?.trim())).toEqual(['General', 'Notificaciones', 'Correo']);
+      expect(subnavButtons().map((button) => button.textContent?.trim())).toEqual([
+        'Resumen',
+        'Notificaciones',
+        'Correo',
+      ]);
       expect(router.navigateByUrl).not.toHaveBeenCalled();
     });
 
     it('lists its own page first when it has one, so it can still be reached', async () => {
       item('Facturas')?.click();
       await fixture.whenStable();
-      expect(subnavButtons().map((button) => button.textContent?.trim())).toEqual(['Facturas', 'Pagadas']);
+      expect(subnavButtons().map((button) => button.textContent?.trim())).toEqual([
+        'Facturas',
+        'Pagadas',
+      ]);
       subnavButtons()[0].click();
       expect(router.navigateByUrl).toHaveBeenCalledWith('/billing');
     });
@@ -135,7 +160,7 @@ describe('SidebarRail', () => {
       await fixture.whenStable();
       subnavButtons()[1].click();
       await fixture.whenStable();
-      expect(router.navigateByUrl).toHaveBeenCalledWith('/settings/notifications');
+      expect(router.navigateByUrl).toHaveBeenCalledWith('/reports/alerts');
       expect(host().querySelector('.rail-subnav')).toBeNull();
     });
 
@@ -160,7 +185,7 @@ describe('SidebarRail', () => {
     });
 
     it('marks the folder as current while one of its pages is', async () => {
-      fixture.componentInstance.currentUrl.set('/settings/notifications/email');
+      fixture.componentInstance.currentUrl.set('/reports/alerts/email');
       await fixture.whenStable();
       expect(item('Configuración')?.getAttribute('aria-current')).toBe('true');
     });

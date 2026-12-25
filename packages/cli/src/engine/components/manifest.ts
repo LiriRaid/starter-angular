@@ -53,11 +53,15 @@ export const COMPONENTS: readonly ComponentDefinition[] = [
     extra: [{ from: 'sa-button/sa-ripple', names: ['SaRipple'] }],
     styles: ['button-styles'],
   }),
-  component('input', ['button', 'icon', 'select', 'tooltip'], ['SaInput'], { styles: ['input-styles'] }),
+  component('input', ['button', 'icon', 'select', 'tooltip'], ['SaInput'], {
+    styles: ['input-styles'],
+  }),
   component('textarea', ['icon', 'input'], ['SaTextarea']),
   component('checkbox', ['icon'], ['SaCheckbox']),
   component('toggle', [], ['SaToggle']),
-  component('select', ['avatar', 'icon', 'input', 'tooltip'], ['SaSelect'], { styles: ['select-styles'] }),
+  component('select', ['avatar', 'icon', 'input', 'tooltip'], ['SaSelect'], {
+    styles: ['select-styles'],
+  }),
   component('avatar', ['icon'], ['SaAvatar'], { styles: ['presence-indicator-styles'] }),
   component(
     'divider',
@@ -138,14 +142,25 @@ export const COMPONENTS: readonly ComponentDefinition[] = [
   component('page-hero', [], ['SaPageHero']),
   component('kpi-grid', ['icon', 'skeleton-region'], ['SaKpiGrid', 'type SaKpi']),
   component('donut', [], ['SaDonut', 'halfPose', 'type SaDonutSegment']),
-  component('thread-find', ['button', 'search'], ['SaThreadFind', 'matchRanges', 'shownText', 'type ThreadText'], {
-    styles: ['thread-find-styles'],
-  }),
+  component(
+    'thread-find',
+    ['button', 'search'],
+    ['SaThreadFind', 'matchRanges', 'shownText', 'type ThreadText'],
+    {
+      styles: ['thread-find-styles'],
+    },
+  ),
   component('conversation-card', ['avatar', 'icon'], ['SaConversationCard']),
   component(
     'contact-panel',
     ['avatar', 'icon', 'skeleton-region', 'tooltip'],
-    ['SaContactPanel', 'type ContactDetails', 'type ContactOrder', 'type ContactStatus', 'type ContactWaiting'],
+    [
+      'SaContactPanel',
+      'type ContactDetails',
+      'type ContactOrder',
+      'type ContactStatus',
+      'type ContactWaiting',
+    ],
   ),
   component(
     'composer',
@@ -155,7 +170,12 @@ export const COMPONENTS: readonly ComponentDefinition[] = [
       extra: [
         {
           from: 'sa-composer/sa-composer.source',
-          names: ['SA_COMPOSER_SOURCE', 'type SaComposerMember', 'type SaComposerSavedReply', 'type SaComposerSource'],
+          names: [
+            'SA_COMPOSER_SOURCE',
+            'type SaComposerMember',
+            'type SaComposerSavedReply',
+            'type SaComposerSource',
+          ],
         },
       ],
       styles: ['mention-styles'],
