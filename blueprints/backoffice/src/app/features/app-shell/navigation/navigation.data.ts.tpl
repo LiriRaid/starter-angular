@@ -44,7 +44,7 @@ export const APP_NAVIGATION: readonly NavigationGroup[] = [
         // Solo la abre el botón del menú de usuario; conserva su título y su breadcrumb.
         hidden: () => true,
       },
-      { id: 'docs', title: 'Guía del proyecto', icon: 'FileText', type: 'basic', link: '/docs', hidden: () => true },
+      { id: 'docs', title: 'Boletín del proyecto', icon: 'FileText', type: 'basic', link: '/docs' },
     ],
   },
 ];

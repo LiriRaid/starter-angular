@@ -1,7 +1,8 @@
 # docs
 
 The documentation of Starter Angular inside the application, in the style of the Angular guides: a side menu
-and one page per topic (`/docs/getting-started`, `/docs/design-base`, `/docs/components`,
+and one page per topic. The first is the project bulletin in Spanish (`/docs/boletin`: architecture,
+technologies and conventions); then `/docs/getting-started`, `/docs/design-base`, `/docs/components`,
 `/docs/app-shell` and `/docs/tutorials`). The welcome page links to it.
 
 - `docs.data.ts` holds the pages as data: a title, a summary and blocks (text, heading, list, code,

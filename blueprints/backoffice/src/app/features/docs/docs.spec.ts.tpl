@@ -23,9 +23,10 @@ describe('Docs', () => {
   it('opens the first page at /docs', async () => {
     const { open } = await setup();
     const page = await open('/docs');
-    expect(TestBed.inject(Router).url).toBe('/docs/getting-started');
+    expect(TestBed.inject(Router).url).toBe('/docs/boletin');
     expect(page.querySelector('.docs')?.classList.contains('py-6')).toBe(false);
-    expect(page.querySelector('h1')?.textContent).toContain('Getting started');
+    expect(page.querySelector('h1')?.textContent).toContain('Boletín del proyecto');
+    for (const heading of ['Arquitectura', 'Tecnologías', 'Convenciones']) expect(page.textContent).toContain(heading);
   }, SLOW_RENDER_MS);
 
   it('draws the page that the route names, for every page', async () => {
@@ -62,7 +63,7 @@ describe('Docs', () => {
     expect(middle.querySelector('.docs-prev')?.textContent).toContain('Getting started');
     expect(middle.querySelector('.docs-next')?.textContent).toContain('Native components');
 
-    const first = await open('/docs/getting-started');
+    const first = await open('/docs/boletin');
     expect(first.querySelector('.docs-prev')).toBeNull();
   });
 

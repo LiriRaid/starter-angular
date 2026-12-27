@@ -8,7 +8,7 @@
       </p>
       <div class="flex flex-wrap gap-2">
         <sa-button routerLink="/metrics" label="Ver métricas" icon="LayoutGrid" rounded="lg" />
-        <sa-button variant="outlined" routerLink="/docs" label="Guía del proyecto" icon="FileText" rounded="lg" />
+        <sa-button variant="outlined" routerLink="/docs" label="Boletín del proyecto" icon="FileText" rounded="lg" />
         <sa-button variant="text" [href]="repository" target="_blank" rel="noopener" label="Starter Angular" icon="GitHub" rounded="lg" />
       </div>
     </div>

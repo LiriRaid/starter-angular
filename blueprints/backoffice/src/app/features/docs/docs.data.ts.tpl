@@ -27,6 +27,69 @@ export interface DocSection {
   readonly pages: readonly DocPage[];
 }
 
+/** El boletín del proyecto: con qué está hecho, cómo está ordenado y qué reglas sigue. */
+const BULLETIN: DocPage = {
+  id: 'boletin',
+  title: 'Boletín del proyecto',
+  icon: 'FileText',
+  summary: 'La arquitectura, las tecnologías y las convenciones de __PROJECT_NAME__.',
+  blocks: [
+    { kind: 'heading', text: 'Arquitectura' },
+    { kind: 'text', text: 'Screaming Architecture: las carpetas dicen qué hace el producto, no qué piezas de Angular usa.' },
+    {
+      kind: 'list',
+      items: [
+        'src/app/core: la infraestructura que toda la aplicación necesita una vez (sesión, cliente HTTP, tema, navegación, preferencias de diseño, presencia).',
+        'src/app/features: una carpeta por capacidad del negocio, con sus rutas y sus servicios (pedidos, clientes, productos, conversaciones, buzón, métricas, usuarios).',
+        'src/app/shared: lo que usan dos o más features: los componentes sa-, y el dominio común en shared/orders, shared/products y shared/inbox.',
+      ],
+    },
+    { kind: 'note', text: 'Una feature importa de core y de shared, nunca de otra feature. Lo que dos features necesitan sube a shared/<dominio>.' },
+    { kind: 'heading', text: 'Los datos' },
+    { kind: 'text', text: 'Cada dominio está detrás de una puerta: una clase abstracta que la pantalla pide por inyección. Por defecto responde con datos de ejemplo que reaccionan a cada acción; al lado está el adaptador HTTP con los endpoints que espera.' },
+    { kind: 'code', language: 'ts', code: "// app.config.ts: cambia los datos de ejemplo por tu API.\nprovideSampleData(), // en desarrollo\nprovideHttpData(),   // contra tu backend" },
+    { kind: 'text', text: 'Para conectar tu backend completa los http-*.service.ts y escribe tu lógica en las features. La autenticación es el puerto SessionSource, en core/session.' },
+    { kind: 'heading', text: 'Tecnologías' },
+    {
+      kind: 'list',
+      items: [
+        'Angular con componentes standalone, señales y detección de cambios OnPush.',
+        'TypeScript en modo estricto.',
+        'Tailwind CSS, con los tokens del tema en src/styles/theme/theme-styles.css.',
+        'Componentes propios sa- en src/app/shared/components; iconos de Lucide.',
+        'RxJS donde hay flujos; señales para el estado.',
+        'Vitest para las pruebas; ESLint y Prettier si se eligieron al crear el proyecto.',
+        'GSAP (animación del inicio de sesión), Tiptap (editor de Conversaciones y Buzón), jsPDF, pdf.js y write-excel-file (reportes de Métricas).',
+      ],
+    },
+    { kind: 'note', text: 'La versión exacta de cada paquete está en package.json.' },
+    { kind: 'heading', text: 'Convenciones' },
+    {
+      kind: 'list',
+      items: [
+        'Los textos de la interfaz van en español.',
+        'Para un botón de acción, <sa-button>; para uno con diseño propio (chips, miniaturas, acordeones, asas), <button sa-button>.',
+        'Los componentes reutilizables viven en shared/components y reciben sus datos por inputs, no de un servicio de negocio.',
+        'Los colores salen de los tokens del tema, así el modo claro, el oscuro y la paleta funcionan solos.',
+        'Las pantallas que cargan datos dibujan su skeleton sobre la vista real.',
+        'Cada pieza nueva lleva su prueba (*.spec.ts) al lado.',
+      ],
+    },
+    { kind: 'heading', text: 'Antes de publicar' },
+    {
+      kind: 'list',
+      items: [
+        'La sesión de ejemplo acepta cualquier contraseña: cambia provideSampleData() por tus adaptadores y tu autenticación.',
+        'Tu hosting debe enviar Content-Security-Policy: frame-ancestors \'none\' (nadie puede meter el panel en un marco), X-Content-Type-Options: nosniff y Referrer-Policy: strict-origin-when-cross-origin.',
+        'La cookie de la sesión va HttpOnly, Secure y SameSite=Lax; lo que cambia datos comprueba el Origin.',
+        'El servidor comprueba cada permiso: lo que el panel oculta es comodidad, no seguridad.',
+      ],
+    },
+    { kind: 'heading', text: 'Comandos' },
+    { kind: 'code', language: 'bash', code: 'ng serve       # desarrollo, con recarga\nng test        # pruebas\nng build       # build de producción\nsa generate feature <nombre>   # una feature nueva, en el menú' },
+  ],
+};
+
 const GETTING_STARTED: DocPage = {
   id: 'getting-started',
   title: 'Getting started',
@@ -232,6 +295,7 @@ const TUTORIALS: DocPage = {
 
 /** The pages of the documentation, in the order of the side menu. */
 export const DOC_SECTIONS: readonly DocSection[] = [
+  { label: 'Proyecto', pages: [BULLETIN] },
   { label: 'Documentation', pages: [GETTING_STARTED, DESIGN_BASE, COMPONENTS, APP_SHELL] },
   { label: 'Learn', pages: [TUTORIALS] },
 ];
