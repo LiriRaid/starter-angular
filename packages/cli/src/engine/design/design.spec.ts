@@ -313,7 +313,10 @@ describe('design blueprint rules (ADR-0002 and ADR-0007)', () => {
   it('does not bring authentication, guards, interceptors or business', async () => {
     const files = await listBlueprintFiles(join(BLUEPRINTS_ROOT, 'design'));
     expect(
-      files.filter((file) => /auth|guard|interceptor|session|contact|ticket|whatsapp/i.test(file)),
+      files
+        // `contact-face` son las iniciales y el color de un avatar: no sabe de contactos.
+        .filter((file) => !/contact-face\./.test(file))
+        .filter((file) => /auth|guard|interceptor|session|contact|ticket|whatsapp/i.test(file)),
     ).toEqual([]);
   });
 });

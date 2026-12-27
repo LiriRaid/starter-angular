@@ -58,13 +58,3 @@ sa-popover {
   border-top: 1px solid var(--app-border-color);
   margin: 0;
 }
-
-.sa-popover-option.sa-btn.sa-popover-btn--danger {
-  color: var(--color-red-500);
-}
-
-.sa-popover-option.sa-btn.sa-popover-btn--danger:not(:disabled):hover,
-.sa-popover-option.sa-btn.sa-popover-btn--danger:not(:disabled):active {
-  background: var(--color-red-500) !important;
-  color: white;
-}

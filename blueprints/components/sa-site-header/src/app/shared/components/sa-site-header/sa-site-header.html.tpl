@@ -23,7 +23,7 @@
     <!-- Lo que se proyecta va primero entre los botones: un buscador que se expande hacia la izquierda. -->
     <ng-content />
     @for (action of actions(); track action.id) {
-      <span class="sa-site-header-action-wrap" [class.mobile-menu-action]="actionsInMenu() && (!mobileMenuActionIds().length || mobileMenuActionIds().includes(action.id))">
+      <span class="sa-site-header-action-wrap" [attr.data-only]="action.only ?? null" [class.mobile-menu-action]="actionsInMenu() && (!mobileMenuActionIds().length || mobileMenuActionIds().includes(action.id))">
         <sa-button styleClass="sa-site-header-action" variant="text" [icon]="action.icon" iconSize="18" [ariaLabel]="action.count ? action.label + ' (' + action.count + ')' : action.label" [saTooltip]="action.count ? action.label + ' (' + action.count + ')' : action.label" tooltipPosition="bottom" [showDelay]="300" (onClick)="actionClick.emit(action)" />
         @if (action.count) {
           <span class="sa-site-header-count text-caption-3-bold" aria-hidden="true">{{ action.count }}</span>
@@ -48,7 +48,7 @@
           <div class="sa-site-header-menu-actions">
             @for (action of actions(); track action.id) {
               @if (!mobileMenuActionIds().length || mobileMenuActionIds().includes(action.id)) {
-                <sa-button variant="text" styleClass="sa-site-header-menu-action" [icon]="action.icon" iconSize="18" [label]="action.label" (onClick)="onMenuAction(action)" />
+                <sa-button variant="text" styleClass="sa-site-header-menu-action" [attr.data-only]="action.only ?? null" [icon]="action.icon" iconSize="18" [label]="action.label" (onClick)="onMenuAction(action)" />
               }
             }
           </div>

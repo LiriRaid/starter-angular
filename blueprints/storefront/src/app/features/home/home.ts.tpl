@@ -1,4 +1,5 @@
 import { NgTemplateOutlet } from '@angular/common';
+import { SITE_NAME } from '@shared/storefront/store-site';
 import { ActivatedRoute } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { pageSections } from '@shared/store-design/store-pages';
@@ -10,19 +11,25 @@ import { StorefrontService } from '@shared/storefront/storefront.service';
 import { StoreSections } from '@shared/store-sections/store-sections';
 import { SaIcon } from '@shared/components/sa-icon/sa-icon';
 import { SaButton } from '@shared/components/sa-button/sa-button';
+import { SaNativeButton } from '@shared/components/sa-button/sa-native-button';
 import { SaAvatar } from '@shared/components/sa-avatar/sa-avatar';
 import { bothModeVariables } from '@shared/store-design/store-theme';
 import { scrollStoreToTop } from '@shared/utils/scroll-store-to-top';
 
 /** La portada de la tienda: las secciones del diseño publicado, con sus colores y el modo en que se ve. */
+// Cámbialos por lo que vendes y dónde: es lo que la gente busca.
+const HEADINGS: Readonly<Record<string, string>> = { home: `Tienda en línea ${SITE_NAME}`, store: 'Todos los productos' };
+
 @Component({
   selector: '__PREFIX__-home',
-  imports: [NgTemplateOutlet, StoreSections, SaIcon, SaButton, SaAvatar],
+  imports: [NgTemplateOutlet, StoreSections, SaIcon, SaButton, SaNativeButton, SaAvatar],
   templateUrl: './home.html',
   styleUrl: './home.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class Home {
+  /** El título principal de la portada y de la Tienda, para Google y lectores de pantalla: el diseño no lo lleva. */
+  protected readonly heading = computed(() => HEADINGS[this.page()?.id ?? ''] ?? '');
   protected readonly store = inject(StorefrontService);
   private readonly route = inject(ActivatedRoute, { optional: true });
   private readonly document = inject(DOCUMENT);

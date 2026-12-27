@@ -1,12 +1,12 @@
 import { TestBed } from '@angular/core/testing';
 
-import { SaPopover } from '../sa-popover/sa-popover';
+import { ChatsService } from '@shared/inbox/chats.service';
+import { SaPopover } from '@shared/components/sa-popover/sa-popover';
 import { SaComposer } from './sa-composer';
-import { SA_COMPOSER_SOURCE } from './sa-composer.source';
 
 describe('SaComposer, a mail nobody reads', () => {
   it('changes its help text with the thread, to the one of a note and back', async () => {
-    TestBed.configureTestingModule({ imports: [SaComposer], providers: [{ provide: SA_COMPOSER_SOURCE, useValue: { team: async () => [], replies: async () => [], saveReply: async () => [], deleteReply: async () => [] } }] });
+    TestBed.configureTestingModule({ imports: [SaComposer], providers: [{ provide: ChatsService, useValue: { team: async () => [], replies: async () => [] } }] });
     const fixture = TestBed.createComponent(SaComposer);
     fixture.componentRef.setInput('mode', 'email');
     await fixture.whenStable();
@@ -29,7 +29,7 @@ describe('SaComposer, the list of people to mention', () => {
     // jsdom no tiene la API de popover.
     vi.spyOn(SaPopover.prototype, 'show').mockImplementation(() => undefined);
     vi.spyOn(SaPopover.prototype, 'hide').mockImplementation(() => undefined);
-    TestBed.configureTestingModule({ imports: [SaComposer], providers: [{ provide: SA_COMPOSER_SOURCE, useValue: { team: async () => [], replies: async () => [], saveReply: async () => [], deleteReply: async () => [] } }] });
+    TestBed.configureTestingModule({ imports: [SaComposer], providers: [{ provide: ChatsService, useValue: { team: async () => [], replies: async () => [] } }] });
     const fixture = TestBed.createComponent(SaComposer);
     await fixture.whenStable();
     const anchor = (fixture.nativeElement as HTMLElement).querySelector<HTMLElement>('.composer-anchor')!;
@@ -41,6 +41,7 @@ describe('SaComposer, the list of people to mention', () => {
     expect([anchor.style.left, anchor.style.top]).toEqual(['200px', '350px']);
   });
   it('writes «Guardar nota» in white over its amber', async () => {
+    TestBed.configureTestingModule({ providers: [{ provide: ChatsService, useValue: { team: async () => [], replies: async () => [] } }] });
     TestBed.createComponent(SaComposer);
     const styles = Array.from(document.querySelectorAll('style'), (style) => style.textContent ?? '').join('\n');
     expect(styles).toMatch(/\.composer-save-note\.sa-btn:not\(:disabled\)\s*\{[^}]*color: #fff/);

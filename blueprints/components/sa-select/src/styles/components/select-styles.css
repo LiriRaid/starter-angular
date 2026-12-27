@@ -94,10 +94,6 @@
     padding-block: 0;
   }
 
-  sa-select .sa-select-field-label-container {
-    min-width: 0;
-  }
-
   sa-select .sa-select-field-label::placeholder {
     color: var(--app-text-subtle);
   }
@@ -264,27 +260,6 @@
     font-weight: 700;
   }
 
-  .sa-select-panel-header {
-    padding: 0.5rem;
-    border-bottom: 1px solid var(--app-border-color);
-  }
-
-  .sa-select-filter-input {
-    width: 100%;
-    padding: 0.5rem 0.75rem;
-    color: var(--app-control-surface-text);
-    background: var(--app-control-surface-bg);
-    border: 1px solid var(--app-control-surface-border);
-    border-radius: 0.5rem;
-    font-size: var(--font-size-caption-1, 0.875rem);
-  }
-
-  .sa-select-filter-input:focus {
-    outline: 0;
-    border-color: var(--app-control-focus-ring);
-    box-shadow: inset 0 0 0 1px var(--app-control-focus-ring);
-  }
-
   /* =========================
      Multi select options
   ========================= */
@@ -325,10 +300,7 @@
     font-weight: 700;
   }
 
-  .sa-select-panel--multi .sa-select-option-check-icon,
-  .sa-select-panel--multi .sa-select-option > .sa-select-icon,
-  .sa-select-panel--multi .sa-select-option > svg,
-  .sa-select-panel--multi .sa-select-option .sa-select-checkbox {
+  .sa-select-panel--multi .sa-select-option > svg {
     display: none !important;
     width: 0 !important;
     min-width: 0 !important;

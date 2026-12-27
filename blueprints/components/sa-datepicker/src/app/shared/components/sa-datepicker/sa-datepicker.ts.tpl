@@ -74,7 +74,7 @@ export class SaDatepicker implements ControlValueAccessor {
   readonly label = input<string | undefined>('Fecha');
   readonly placeholder = input<string>('Escriba o seleccione una fecha');
   readonly required = input(false);
-  /** Sin valor, el del default de la aplicación (ADR-0030) y, sin default, `over`: lo que se aplica es `resolvedVariant`. */
+  /** Sin valor, el del default de la aplicación y, sin default, `over`: lo que se aplica es `resolvedVariant`. */
   readonly variant = input<SaDatepickerVariant | undefined>(undefined);
   private readonly defaults = injectComponentDefaults<{ variant: SaDatepickerVariant }>(
     'datepicker',

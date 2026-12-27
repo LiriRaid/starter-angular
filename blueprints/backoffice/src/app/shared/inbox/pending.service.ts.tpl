@@ -3,10 +3,15 @@ import { Router } from '@angular/router';
 
 import { AlertService } from '@shared/services';
 import { askToNotify, away, notifyAway } from '@shared/utils/attention';
+import { SessionsDialogService } from '@shared/sessions/sessions-dialog.service';
 import { NotificationSound } from './notification-sound';
 import { PendingSource, type Pending, type PendingItem } from './pending.source';
 
 export type { Pending, PendingItem } from './pending.source';
+
+const ICONS: Record<PendingItem['kind'], string> = { order: 'Receipt', message: 'Mail', chat: 'MessagesSquare', mention: 'AtSign', 'mail-mention': 'AtSign', like: 'Heart', session: 'Smartphone' };
+/** El icono de cada clase de aviso, el mismo en la campana y en «Notificaciones». */
+export const noticeIcon = (kind: PendingItem['kind']): string => ICONS[kind];
 
 const TOAST_MS = 8000;
 
@@ -24,6 +29,7 @@ export class PendingService {
   private readonly alerts = inject(AlertService);
   private readonly router = inject(Router);
   private readonly sound = inject(NotificationSound);
+  private readonly sessions = inject(SessionsDialogService);
   private readonly document = inject(DOCUMENT);
 
   private readonly pendingOrders = signal(0);
@@ -37,6 +43,9 @@ export class PendingService {
   readonly items = this.list.asReadonly();
   private readonly week = signal<readonly PendingItem[]>([]);
   readonly history = this.week.asReadonly();
+  private readonly answer = signal<'loading' | 'ready' | 'failed'>('loading');
+  /** Si la semana de avisos ya llegó; `failed`, solo cuando nunca llegó. */
+  readonly historyState = this.answer.asReadonly();
   /** Lo que marcan la campana y «Notificaciones»: mirarlo lo deja en cero; «Órdenes» y «Buzón» siguen con lo que falta. */
   readonly total = this.unseen.asReadonly();
 
@@ -72,6 +81,7 @@ export class PendingService {
       this.pendingMessages.set(0);
       this.list.set([]);
       this.week.set([]);
+      this.answer.set('loading');
       this.unseen.set(0);
       this.pendingChats.set(0);
     };
@@ -79,13 +89,17 @@ export class PendingService {
 
   async refresh(): Promise<void> {
     const request = ++this.latest;
+    // Al reintentar tras un fallo se ve que está cargando.
+    if (this.answer() === 'failed') this.answer.set('loading');
     let pending: Pending;
     try {
       pending = await this.source.fetch();
     } catch {
+      if (request === this.latest && this.answer() === 'loading') this.answer.set('failed');
       return;
     }
     if (request !== this.latest) return;
+    this.answer.set('ready');
     this.pendingOrders.set(pending.orders ?? 0);
     this.pendingMessages.set(pending.messages ?? 0);
     this.pendingChats.set(pending.chats ?? 0);
@@ -115,6 +129,10 @@ export class PendingService {
   }
 
   open(item: PendingItem): void {
+    if (item.kind === 'session') {
+      this.sessions.open();
+      return;
+    }
     if (item.kind === 'like') {
       void this.router.navigate(['/notifications']);
       return;

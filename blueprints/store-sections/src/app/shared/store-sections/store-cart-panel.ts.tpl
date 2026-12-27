@@ -1,9 +1,10 @@
-import { ChangeDetectionStrategy, Component, ViewEncapsulation, input, output, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, ViewEncapsulation, computed, input, output, inject } from '@angular/core';
 
 import { SaButton, SaIcon } from '@shared/components';
 import { formatStorePrice } from './section-content';
 import { STORE_IMAGE } from './store-image';
 import { SaTooltip } from '../components/sa-tooltip/sa-tooltip.directive';
+import { SaNativeButton } from '../components/sa-button/sa-native-button';
 
 /** Una línea del carrito como se dibuja. */
 export interface StoreCartItem {
@@ -24,12 +25,12 @@ export interface StoreCartItem {
  */
 @Component({
   selector: '__PREFIX__-store-cart-panel',
-  imports: [SaButton, SaIcon, SaTooltip],
+  imports: [SaNativeButton, SaButton, SaIcon, SaTooltip],
   template: `
     <div class="store-cart">
       <header class="store-cart-header">
         <h2 id="cart-title" class="store-heading text-caption-2-regular">Tu carrito</h2>
-        <button type="button" class="store-cart-icon" aria-label="Cerrar el carrito" (click)="closed.emit()" saTooltip="Cerrar el carrito"><sa-icon name="X" size="18" /></button>
+        <button sa-button type="button" class="store-cart-icon" aria-label="Cerrar el carrito" (click)="closed.emit()" saTooltip="Cerrar el carrito"><sa-icon name="X" size="18" /></button>
       </header>
 
       <div class="store-cart-body">
@@ -37,7 +38,7 @@ export interface StoreCartItem {
           <p class="store-cart-muted">Tu carrito está vacío.</p>
         } @else if (failed()) {
           <p role="alert">No pudimos leer los productos.</p>
-          <button type="button" class="store-cart-link" (click)="retry.emit()">Reintentar</button>
+          <button sa-button type="button" class="store-cart-link" (click)="retry.emit()">Reintentar</button>
         } @else if (loading()) {
           <p role="status" class="store-cart-muted">Cargando…</p>
         } @else {
@@ -54,10 +55,10 @@ export interface StoreCartItem {
                     <span class="store-cart-problem">{{ item.problem }}</span>
                   }
                   <div class="store-cart-quantity">
-                    <button type="button" class="store-cart-icon" aria-label="Una menos" (click)="quantityChange.emit({ id: item.id, quantity: item.quantity - 1 })">−</button>
+                    <button sa-button type="button" class="store-cart-icon" aria-label="Una menos" (click)="quantityChange.emit({ id: item.id, quantity: item.quantity - 1 })">−</button>
                     <span aria-live="polite">{{ item.quantity }}</span>
-                    <button type="button" class="store-cart-icon" aria-label="Una más" [disabled]="item.quantity >= item.stock" (click)="quantityChange.emit({ id: item.id, quantity: item.quantity + 1 })">+</button>
-                    <button type="button" class="store-cart-link" (click)="removed.emit(item.id)">Quitar</button>
+                    <button sa-button type="button" class="store-cart-icon" aria-label="Una más" [disabled]="item.quantity >= item.stock" (click)="quantityChange.emit({ id: item.id, quantity: item.quantity + 1 })">+</button>
+                    <button sa-button type="button" class="store-cart-link" (click)="removed.emit(item.id)">Quitar</button>
                   </div>
                 </div>
               </li>
@@ -70,7 +71,10 @@ export interface StoreCartItem {
         <footer class="store-cart-footer">
           <p class="store-cart-total"><span>Total</span><strong>{{ price(total()) }}</strong></p>
           <p class="store-cart-muted">El envío se cobra aparte.</p>
-          <sa-button label="Continuar" styleClass="store-button w-full" (onClick)="checkout.emit()" />
+          @if (blocked()) {
+            <p class="store-cart-problem" role="status">Quita lo agotado o baja las unidades para continuar.</p>
+          }
+          <sa-button label="Continuar" styleClass="store-button w-full" [disabled]="blocked()" (onClick)="checkout.emit()" />
         </footer>
       }
     </div>
@@ -200,5 +204,7 @@ export class StoreCartPanel {
   readonly retry = output<void>();
   readonly checkout = output<void>();
 
+  /** Alguna línea no se puede pedir como está. */
+  protected readonly blocked = computed(() => this.items().some((item) => item.problem));
   protected readonly price = formatStorePrice;
 }

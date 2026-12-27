@@ -2,6 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 
 import { AlertService } from '@shared/services';
+import { SessionsDialogService } from '@shared/sessions/sessions-dialog.service';
 import { NotificationSound } from './notification-sound';
 import { PendingService, type Pending } from './pending.service';
 import { PendingSource } from './pending.source';
@@ -11,6 +12,8 @@ const message = { kind: 'message' as const, key: 'ana@example.test', title: 'Ana
 
 describe('PendingService', () => {
   let answer: Pending;
+  /** El origen no contesta. */
+  let failing = false;
   let ping: () => void;
   let listening = false;
   const markSeen = vi.fn(async () => undefined);
@@ -23,7 +26,7 @@ describe('PendingService', () => {
     router.url = '/metrics';
     TestBed.configureTestingModule({
       providers: [
-        { provide: PendingSource, useValue: { fetch: async () => answer, markSeen, watch: (listener: () => void) => ((ping = listener), (listening = true), () => ((ping = () => undefined), (listening = false))) } },
+        { provide: PendingSource, useValue: { fetch: async () => (failing ? Promise.reject(new Error('offline')) : answer), markSeen, watch: (listener: () => void) => ((ping = listener), (listening = true), () => ((ping = () => undefined), (listening = false))) } },
         { provide: NotificationSound, useValue: sound },
         { provide: AlertService, useValue: { showInfo: toasts } },
         { provide: Router, useValue: router },
@@ -33,7 +36,10 @@ describe('PendingService', () => {
   };
   const settle = () => new Promise((resolve) => setTimeout(resolve));
 
-  beforeEach(() => vi.clearAllMocks());
+  beforeEach(() => {
+    vi.clearAllMocks();
+    failing = false;
+  });
   afterEach(() => vi.unstubAllGlobals());
 
   it('keeps the week of notices for the bell and rings when a garment gets a new like', async () => {
@@ -60,6 +66,35 @@ describe('PendingService', () => {
     pending.start();
     await settle();
     expect(pending.history()).toEqual([recent, order]);
+  });
+
+  it('opens the sessions of the account from the notice of a new sign-in', async () => {
+    answer = { orders: 0, messages: 0, items: [] };
+    const pending = create();
+    pending.open({ kind: 'session', key: 's1', title: 'Se entró a tu cuenta', detail: 'Chrome · Android · teléfono', at: '2026-12-26T10:00:00Z' });
+    expect(TestBed.inject(SessionsDialogService).visible()).toBe(true);
+    expect(router.navigate).not.toHaveBeenCalled();
+  });
+
+  it('says whether the week has arrived, and that it failed only when it never did', async () => {
+    answer = { orders: 0, messages: 0, items: [], history: [message] };
+    const pending = create();
+    expect(pending.historyState()).toBe('loading');
+    failing = true;
+    const stop = pending.start();
+    await settle();
+    expect(pending.historyState()).toBe('failed');
+    failing = false;
+    const retry = pending.refresh();
+    // Mientras reintenta se ve que está cargando: el botón no queda mudo.
+    expect(pending.historyState()).toBe('loading');
+    await retry;
+    expect(pending.historyState()).toBe('ready');
+    failing = true;
+    await pending.refresh();
+    expect([pending.historyState(), pending.history().length]).toEqual(['ready', 1]);
+    stop();
+    expect(pending.historyState()).toBe('loading');
   });
 
   it('does not ring again when a heart is taken off and put back', async () => {

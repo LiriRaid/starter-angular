@@ -53,7 +53,7 @@ export interface SaTab {
 export class SaTabs {
   readonly tabs = input<readonly SaTab[]>([]);
   readonly ariaLabel = input<string>('');
-  /** Sin valor, el del default de la aplicación (ADR-0030) y, sin default, `default`: lo que se aplica es `resolvedVariant` y `resolvedSize`. */
+  /** Sin valor, el del default de la aplicación y, sin default, `default`: lo que se aplica es `resolvedVariant` y `resolvedSize`. */
   readonly variant = input<'default' | 'pills' | undefined>(undefined);
   readonly size = input<'default' | 'compact' | undefined>(undefined);
   private readonly defaults = injectComponentDefaults<{

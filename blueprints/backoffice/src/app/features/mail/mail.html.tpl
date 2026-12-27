@@ -14,7 +14,7 @@
           @if (inbox(); as current) {
             <span class="list-count text-caption-2-semibold">{{ current.total }}</span>
           }
-          <button type="button" class="list-search-toggle" [class.is-active]="searching()" [attr.aria-expanded]="searching()" aria-label="Buscar correo" (click)="toggleSearch()" saTooltip="Buscar correo">
+          <button sa-button type="button" class="list-search-toggle" [class.is-active]="searching()" [attr.aria-expanded]="searching()" aria-label="Buscar correo" (click)="toggleSearch()" saTooltip="Buscar correo">
             <sa-icon name="Search" size="18" />
           </button>
         </div>
@@ -37,7 +37,7 @@
                 [prefix]="item.direction === 'out' ? business.name : ''"
                 [preview]="item.snippet"
                 [meta]="item.subject || '(sin asunto)'"
-                [status]="isNoReply(item.email) ? 'Automático' : item.direction === 'out' ? 'Respondido' : 'Sin responder'"
+                [status]="statusOf(isNoReply(item.email), item.direction === 'out')"
                 [waiting]="item.direction === 'in' && !isNoReply(item.email)"
                 [unread]="item.unread"
                 [active]="selected() === item.email"
@@ -62,7 +62,7 @@
           } @else {
             <li role="status" aria-label="Cargando el buzón" [saSkeletonRegion]="true">
               @for (row of loadingRows(); track row.id) {
-                <sa-conversation-card channel="mail" [name]="row.name" [preview]="business.name + ': el último correo'" [meta]="row.subject" status="Respondido" [loading]="true" />
+                <sa-conversation-card channel="mail" [name]="row.name" [at]="row.at" [prefix]="row.out ? business.name : ''" [preview]="row.snippet" [meta]="row.subject" [status]="statusOf(row.auto, row.out)" [waiting]="!row.out && !row.auto" [unread]="row.unread" [loading]="true" />
               }
             </li>
           }
@@ -138,7 +138,7 @@
                   }
                   @for (file of message.files; track file.path) {
                     @if (file.type.startsWith('image/') && file.url) {
-                      <button type="button" class="mail-file text-caption-2-regular" [attr.aria-label]="'Ver ' + file.name" (click)="viewing.set({ url: file.url, name: file.name })"><sa-icon name="Images" size="13" />{{ file.name }}</button>
+                      <button sa-button type="button" class="mail-file text-caption-2-regular" [attr.aria-label]="'Ver ' + file.name" (click)="viewing.set({ url: file.url, name: file.name })"><sa-icon name="Images" size="13" />{{ file.name }}</button>
                     } @else {
                       <a class="mail-file text-caption-2-regular" [href]="file.url" target="_blank" rel="noopener"><sa-icon name="Paperclip" size="13" />{{ file.name }}</a>
                     }
@@ -191,7 +191,7 @@
           <p class="px-4 text-caption-1-regular text-(--app-error-color)" role="alert">{{ problem() }}</p>
         }
         @if (canReply()) {
-          <sa-composer mode="email" [brand]="business.name" [noReply]="isNoReply(selected()!)" [to]="selected()!" [suggestedSubject]="subject()" [contactName]="name()" [busy]="sending()" (send)="send($event)" />
+          <sa-composer mode="email" [noReply]="isNoReply(selected()!)" [to]="selected()!" [suggestedSubject]="subject()" [contactName]="name()" [busy]="sending()" (send)="send($event)" />
         }
       }
     </article>
@@ -215,8 +215,6 @@
           [details]="thread()?.contact ?? null"
           [customerSince]="thread()?.contact?.since ?? null"
           [orders]="thread()?.orders ?? []"
-          [orderStatusLabels]="statusNames"
-          [formatPrice]="price"
         />
       } @else {
         <div class="mail-blank">

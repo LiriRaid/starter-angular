@@ -44,7 +44,7 @@ export function isStoreLinkActive(href: string, currentUrl: string): boolean {
   selector: '__PREFIX__-store-header-section',
   imports: [SaSearch, SaSiteHeader],
   template: `
-    <sa-site-header class="store-header" homeHref="/home" [actionsInMenu]="true" [mobileMenuActionIds]="['account']" [brand]="text('brand')" [style.--sa-site-header-brand-font]="brandFont()" [logoUrl]="sized(text('logoUrl'), 192) || undefined" [links]="links()" [actions]="actions()" [mode]="text('mode') === 'fixed' ? 'fixed' : 'pill'" ariaLabel="Navegación de la tienda" (actionClick)="onAction($event)">
+    <sa-site-header class="store-header" homeHref="/home" [actionsInMenu]="true" [mobileMenuActionIds]="['account']" [brand]="text('brand')" [style.--sa-site-header-brand-font]="brandFont()" [logoUrl]="sized(text('logoUrl'), 112) || undefined" [links]="links()" [actions]="actions()" [mode]="text('mode') === 'fixed' ? 'fixed' : 'pill'" ariaLabel="Navegación de la tienda" (actionClick)="onAction($event)">
       @if (section().settings['showSearch'] === true) {
         <div site-header-desktop class="store-desktop-search">
           <sa-search class="store-header-search" [control]="searchControl" [mode]="searchOpen() ? 'input' : 'collapsed'" [widthRem]="searchWidth()" placeholder="Buscar productos" [source]="searchSource" resultsLabel="Productos" (collapsedSearchClick)="openSearch()" (resultSelect)="onResult($event)" (keydown.escape)="onSearchEscape($event)" (focusin)="onSearchFocusIn()" (focusout)="onSearchFocusOut($event)" />
@@ -153,6 +153,8 @@ export class StoreHeaderSection {
   /** El campo del buscador está abierto. */
   protected readonly searchOpen = signal(false);
   private openingSearch = false;
+  /** La app ya corre en el navegador: desde entonces se sabe el modo del visitante. */
+  private readonly running = signal(false);
 
   private readonly router = inject(Router, { optional: true });
   private readonly cartCount = inject(STORE_CART_COUNT);
@@ -165,6 +167,7 @@ export class StoreHeaderSection {
   private readonly refocusSearch = signal(false);
 
   constructor() {
+    afterNextRender(() => this.running.set(true));
     this.router?.events.pipe(takeUntilDestroyed()).subscribe((event) => {
       if (event instanceof NavigationEnd) this.currentUrl.set(event.urlAfterRedirects);
     });
@@ -197,14 +200,11 @@ export class StoreHeaderSection {
     const count = units > MAX_BADGE ? `${MAX_BADGE}+` : units || undefined;
     const actions: SaSiteHeaderAction[] = HEADER_ACTIONS.filter((action) => settings[action.setting] === true).map((action) => (action.id === CART_ACTION ? { ...action, count } : action));
     if (!theme.visitorSwitch) return actions;
-    return [
-      {
-        id: MODE_ACTION,
-        icon: mode === 'dark' ? 'Sun' : 'Moon',
-        label: mode === 'dark' ? 'Modo claro' : 'Modo oscuro',
-      },
-      ...actions,
-    ];
+    const toggle = (shown: StoreMode): SaSiteHeaderAction => ({ id: MODE_ACTION, icon: shown === 'dark' ? 'Sun' : 'Moon', label: shown === 'dark' ? 'Modo claro' : 'Modo oscuro' });
+    // El HTML del servidor no sabe el modo del visitante: lleva los dos y el CSS deja el suyo. Con la app en marcha (y en la
+    // vista previa) es un solo botón, el mismo al pulsarlo, así que no se pierde el foco.
+    if (this.preview() || this.running()) return [toggle(mode), ...actions];
+    return [{ ...toggle('light'), id: `${MODE_ACTION}-light`, only: 'light' }, { ...toggle('dark'), id: `${MODE_ACTION}-dark`, only: 'dark' }, ...actions];
   });
 
   protected readonly brandFont = computed(() => brandFontOf([this.section()]));
@@ -218,7 +218,7 @@ export class StoreHeaderSection {
       this.openSearch();
       return;
     }
-    if (action.id === MODE_ACTION) this.modeChange.emit(this.look().mode === 'dark' ? 'light' : 'dark');
+    if (action.id.startsWith(MODE_ACTION)) this.modeChange.emit(this.look().mode === 'dark' ? 'light' : 'dark');
     else if (action.id === 'account' || action.id === CART_ACTION) this.open(action.id);
   }
 

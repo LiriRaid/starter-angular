@@ -6,11 +6,11 @@ import { ActivatedRoute, Router, convertToParamMap, provideRouter } from '@angul
 import { of } from 'rxjs';
 
 import { ChatsService } from '@shared/inbox/chats.service';
-import { InboxService, type MailDraft, type MailInbox, type MailThread } from '@shared/inbox/inbox.service';
+import { InboxService, type MailDraft, type MailInbox, type MailThread } from './services/inbox.service';
 import { PendingService } from '@shared/inbox/pending.service';
 import { SkeletonHintsStore } from '@core/skeleton/skeleton-hints.store';
 import { SessionService } from '@core/session/session.service';
-import { SaComposer } from '@shared/components/sa-composer/sa-composer';
+import { SaComposer } from '@shared/inbox/sa-composer/sa-composer';
 import { SaPopover } from '@shared/components/sa-popover/sa-popover';
 import { Mail } from './mail';
 
@@ -270,6 +270,25 @@ describe('Mail', () => {
     await create(true, { thread: 'ana@example.test' });
     const panel = element.querySelector('sa-contact-panel')!.textContent!;
     for (const text of ['Ana López', 'ana@example.test', 'Correo', 'Pedido #1001']) expect(panel).toContain(text);
+  });
+
+  it('draws each loading row as announced: who wrote last, whether it is answered, the time and the unread', async () => {
+    api.list.mockReturnValueOnce(new Promise(() => undefined));
+    TestBed.configureTestingModule({
+      imports: [Mail],
+      providers: [provideRouter([]), { provide: InboxService, useValue: api }, { provide: PendingService, useValue: pending }, { provide: SessionService, useValue: { hasPermission: () => true } }, { provide: ActivatedRoute, useValue: { queryParamMap: of(convertToParamMap({})), paramMap: of(convertToParamMap({})) } }],
+    });
+    const at = Date.parse('2026-12-24T15:23:00');
+    TestBed.inject(SkeletonHintsStore).set({ mail: { rows: 2, 'rows:0:name': 500, 'rows:0:subject': 900, 'rows:0:snippet': 1200, 'rows:0:at': at, 'rows:0:auto': 1, 'rows:0:out': 0, 'rows:0:unread': 0, 'rows:1:name': 500, 'rows:1:subject': 900, 'rows:1:snippet': 1200, 'rows:1:at': at, 'rows:1:auto': 0, 'rows:1:out': 1, 'rows:1:unread': 2 } });
+    fixture = TestBed.createComponent(Mail);
+    element = fixture.nativeElement;
+    await fixture.whenStable();
+    const rows = conversations();
+    const status = rows.map((row) => row.querySelector('.conversation-status')!);
+    expect(status.map((each) => [each.textContent!.trim(), !!each.closest('[data-sk-dynamic]')])).toEqual([['Automático', true], ['Respondido', true]]);
+    expect(rows.map((row) => row.querySelector('.conversation-prefix')?.textContent ?? '')).toEqual(['', `${BUSINESS.name}:`]);
+    expect(rows[0]!.querySelector('time')!.textContent!.trim()).toBe('24/12');
+    expect(rows.map((row) => row.querySelector('.conversation-unread')?.textContent?.trim() ?? '')).toEqual(['', '2']);
   });
 
   it('says there is no mail right away when the API announced zero', async () => {

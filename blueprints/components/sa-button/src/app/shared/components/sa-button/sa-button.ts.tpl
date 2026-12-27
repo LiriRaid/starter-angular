@@ -58,7 +58,7 @@ export class SaButton {
   readonly trailingIconSize = input<string | number>('18');
   readonly trailingIconExtraClass = input<string>('');
 
-  /** Sin valor, el del default de la aplicación (ADR-0030) y, sin default, `medium`: lo que se aplica es `resolvedSize`. */
+  /** Sin valor, el del default de la aplicación y, sin default, `medium`: lo que se aplica es `resolvedSize`. */
   readonly size = input<ButtonSize | undefined>(undefined);
   /** Radio del borde: `default` (el de siempre), `lg` (1rem) o `full` (píldora). */
   readonly rounded = input<ButtonRounded>('default');

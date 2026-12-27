@@ -46,6 +46,6 @@ export interface SubscriberPage {
  * tu backend, `{ provide: CustomersService, useClass: HttpCustomersService }` en `app.config.ts`.
  */
 export abstract class CustomersService {
-  abstract list(search: string, page: number): Promise<CustomerPage>;
-  abstract subscribers(search: string, page: number): Promise<SubscriberPage>;
+  abstract list(search: string, page: number, size?: number): Promise<CustomerPage>;
+  abstract subscribers(search: string, page: number, size?: number): Promise<SubscriberPage>;
 }

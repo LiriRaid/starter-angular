@@ -17,7 +17,13 @@ describe('Login', () => {
     return { fixture, element: fixture.nativeElement as HTMLElement, navigate };
   };
 
-  afterEach(() => sessionStorage.clear());
+  it('explains that another device took over', async () => {
+    TestBed.configureTestingModule({ providers: [provideSampleData(), { provide: ActivatedRoute, useValue: { snapshot: { queryParamMap: convertToParamMap({ error: 'replaced' }) } } }] });
+    const fixture = TestBed.createComponent(Login);
+    await fixture.whenStable();
+    expect(fixture.nativeElement.querySelector('[role="alert"]').textContent).toContain('Tu sesión se cerró desde otro dispositivo.');
+    expect(fixture.nativeElement.querySelector('__PREFIX__-session-takeover')).toBeNull();
+  });
 
   it('asks for the email and the password, with Google as the other way in', async () => {
     const { element } = await create();
@@ -53,6 +59,6 @@ describe('Login', () => {
 
   it('explains that the session was closed because another device took it', async () => {
     const { element } = await create({ error: 'replaced' });
-    expect(element.querySelector('.login-error')?.textContent).toContain('entraste en otro dispositivo');
+    expect(element.querySelector('.login-error')?.textContent).toContain('desde otro dispositivo');
   });
 });

@@ -67,7 +67,7 @@ export class SaAvatar {
   readonly color = input<string>('#ffffff');
   readonly size = input<number>(40);
   readonly cssSize = input<string | null>(null);
-  /** Sin valor, el del default de la aplicación (ADR-0030) y, sin default, `circle`: lo que se aplica es `resolvedShape`. */
+  /** Sin valor, el del default de la aplicación y, sin default, `circle`: lo que se aplica es `resolvedShape`. */
   readonly shape = input<'circle' | 'rounded' | undefined>(undefined);
   private readonly defaults = injectComponentDefaults<{ shape: 'circle' | 'rounded' }>('avatar');
   readonly resolvedShape = computed<'circle' | 'rounded'>(

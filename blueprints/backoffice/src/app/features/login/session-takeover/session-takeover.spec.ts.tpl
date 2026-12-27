@@ -1,69 +1,138 @@
 import { TestBed } from '@angular/core/testing';
-import { Router, provideRouter } from '@angular/router';
+import { Router } from '@angular/router';
+import { SessionSource } from '@core/session/session.source';
+import { HttpSessionSource } from '@core/session/http-session.source';
+import { openedAgo } from '@shared/sessions/open-session';
+import { SessionTakeover } from './session-takeover';
 
-import { SessionService } from '@core/session/session.service';
-import type { OpenSession } from '@core/session/session.source';
-import { SessionTakeover, openedAgo } from './session-takeover';
-
-const SESSIONS: readonly OpenSession[] = [
-  { device: 'Chrome · Windows', mobile: false, openedAt: new Date(Date.now() - 2 * 3600_000).toISOString() },
-  { device: 'Safari · iPhone', mobile: true, openedAt: new Date(Date.now() - 3 * 86_400_000).toISOString() },
+const SESSIONS = [
+  { id: 'a1', device: 'Chrome · Windows', mobile: false, openedAt: new Date(Date.now() - 2 * 3600_000).toISOString() },
+  { id: 'b2', device: 'Safari · iPhone', mobile: true, openedAt: new Date(Date.now() - 3 * 86_400_000).toISOString() },
 ];
+const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status });
 const settle = () => new Promise((resolve) => setTimeout(resolve));
 const button = (label: string) => Array.from(document.body.querySelectorAll('button')).find((item) => item.textContent?.trim() === label) as HTMLButtonElement;
 
+async function open(...responses: Response[]) {
+  const fetcher = vi.fn();
+  for (const response of responses) fetcher.mockResolvedValueOnce(response);
+  vi.stubGlobal('fetch', fetcher);
+  const navigate = vi.spyOn(TestBed.inject(Router), 'navigateByUrl').mockResolvedValue(true);
+  const fixture = TestBed.createComponent(SessionTakeover);
+  const closed = vi.fn();
+  fixture.componentInstance.closed.subscribe(closed);
+  fixture.detectChanges();
+  await settle();
+  fixture.detectChanges();
+  await fixture.whenStable();
+  return { fixture, fetcher, navigate, closed };
+}
+
+/** Elige una sesión de la lista. */
+async function pick(fixture: { detectChanges(): void; whenStable(): Promise<unknown> }, device: string) {
+  Array.from(document.body.querySelectorAll('label')).find((item) => item.textContent!.includes(device))!.querySelector<HTMLInputElement>('input[type="radio"]')!.click();
+  fixture.detectChanges();
+  await fixture.whenStable();
+}
+
 describe('SessionTakeover', () => {
-  const session = { openSessions: vi.fn(), takeOver: vi.fn(async () => true), signOut: vi.fn(async () => true) };
-
-  async function open(sessions: readonly OpenSession[] | null) {
-    session.openSessions.mockResolvedValueOnce(sessions);
-    TestBed.configureTestingModule({ providers: [provideRouter([]), { provide: SessionService, useValue: session }] });
-    const navigate = vi.spyOn(TestBed.inject(Router), 'navigateByUrl').mockResolvedValue(true);
-    const fixture = TestBed.createComponent(SessionTakeover);
-    const closed = vi.fn();
-    fixture.componentInstance.closed.subscribe(closed);
-    fixture.detectChanges();
-    await settle();
-    await fixture.whenStable();
-    return { fixture, navigate, closed };
-  }
-
-  beforeEach(() => vi.clearAllMocks());
+  beforeEach(() => TestBed.configureTestingModule({ providers: [{ provide: SessionSource, useClass: HttpSessionSource }] }));
+  afterEach(() => vi.unstubAllGlobals());
 
   it('lists the open sessions and closes nothing until asked', async () => {
-    const { navigate } = await open(SESSIONS);
+    const { fetcher, navigate } = await open(json({ sessions: SESSIONS }));
     const text = document.body.textContent ?? '';
-    expect(text).toContain('Ya tienes sesiones abiertas');
+    expect(text).toContain('Ya tienes 2 sesiones abiertas');
+    expect(text).toContain('Elige cuál cerrar');
+    // Sin elegir no se puede cerrar ninguna.
+    expect(button('Cerrar y entrar aquí').disabled).toBe(true);
     expect(text).toContain('Chrome · Windows');
     expect(text).toContain('Abierta hace 2 horas');
-    expect(session.takeOver).not.toHaveBeenCalled();
+    expect(text).toContain('Abierta hace 3 días');
+    expect(fetcher).toHaveBeenCalledTimes(1);
     expect(navigate).not.toHaveBeenCalled();
   });
 
-  it('takes over and goes to the start', async () => {
-    const { navigate } = await open(SESSIONS.slice(0, 1));
+  it('closes the chosen one and goes home', async () => {
+    const { fixture, fetcher, navigate } = await open(json({ sessions: SESSIONS }), json({ ok: true }), json({ user: { id: 'u1', name: 'Ana', email: 'ana@ejemplo.com', avatarUrl: null }, roles: [], permissions: [] }));
+    await pick(fixture, 'Safari · iPhone');
     button('Cerrar y entrar aquí').click();
     await settle();
-    expect(session.takeOver).toHaveBeenCalled();
+    expect(fetcher).toHaveBeenCalledWith('/api/auth/takeover', expect.objectContaining({ method: 'POST', body: JSON.stringify({ close: 'b2' }) }));
     expect(navigate).toHaveBeenCalledWith('/home');
   });
 
-  it('goes straight in when there is nothing left to decide', async () => {
-    const { navigate } = await open(null);
-    expect(navigate).toHaveBeenCalledWith('/home');
+  it('stays and says so when the takeover fails', async () => {
+    const { fixture, navigate } = await open(json({ sessions: SESSIONS }), json({ error: { code: 'X' } }, 503));
+    await pick(fixture, 'Chrome · Windows');
+    button('Cerrar y entrar aquí').click();
+    await settle();
+    fixture.detectChanges();
+    expect(document.body.textContent).toContain('No se pudo cerrar la otra sesión');
+    expect(navigate).not.toHaveBeenCalled();
   });
 
-  it('cancels by signing out here and leaving the other session as it was', async () => {
-    const { navigate, closed } = await open(SESSIONS);
+  it('asks again with the new list when the room was taken meanwhile', async () => {
+    const later = [SESSIONS[0], { id: 'c3', device: 'Edge · Windows', mobile: false, openedAt: new Date().toISOString() }];
+    const { fixture, navigate } = await open(json({ sessions: SESSIONS }), json({ error: { code: 'SESSION_LIMIT' } }, 409), json({ sessions: later }));
+    await pick(fixture, 'Safari · iPhone');
+    button('Cerrar y entrar aquí').click();
+    await settle();
+    fixture.detectChanges();
+    await fixture.whenStable();
+    expect(document.body.textContent).toContain('Edge · Windows');
+    expect(document.body.textContent).toContain('Las sesiones cambiaron. Elige otra vez.');
+    expect(button('Cerrar y entrar aquí').disabled).toBe(true);
+    expect(navigate).not.toHaveBeenCalled();
+  });
+
+  it('cancelling leaves the other session and signs this one out', async () => {
+    const { fetcher, navigate, closed } = await open(json({ sessions: SESSIONS }), json({ ok: true }));
     button('Cancelar').click();
     await settle();
-    expect(session.signOut).toHaveBeenCalled();
+    expect(fetcher).toHaveBeenLastCalledWith('/api/auth/logout', expect.objectContaining({ method: 'POST' }));
     expect(navigate).toHaveBeenCalledWith('/login', { replaceUrl: true });
     expect(closed).toHaveBeenCalledWith('');
   });
 
-  it('tells how long ago a session was opened', () => {
-    expect(openedAgo(new Date().toISOString())).toBe('hace un momento');
-    expect(openedAgo(new Date(Date.now() - 5 * 60_000).toISOString())).toBe('hace 5 minutos');
+  it('goes home when nothing is waiting, and reports a session that is over', async () => {
+    const done = await open(json({ sessions: null }));
+    expect(done.navigate).toHaveBeenCalledWith('/home');
+    const over = await open(json({ error: { code: 'SESSION_EXPIRED' } }, 401));
+    expect(over.closed).toHaveBeenCalledWith('La sesión venció. Vuelve a entrar.');
+  });
+
+  it('takes over at once when the other session is already gone', async () => {
+    const { fetcher, navigate } = await open(json({ sessions: [] }), json({ ok: true }), json({ user: { id: 'u1', name: 'Ana', email: 'ana@ejemplo.com', avatarUrl: null }, roles: [], permissions: [] }));
+    await settle();
+    expect(fetcher).toHaveBeenCalledWith('/api/auth/takeover', expect.objectContaining({ method: 'POST' }));
+    expect(navigate).toHaveBeenCalledWith('/home');
+  });
+
+  it('counts the time since it was opened in words', () => {
+    const now = Date.parse('2026-12-23T12:00:00Z');
+    expect(openedAgo('2026-12-23T11:59:40Z', now)).toBe('hace un momento');
+    expect(openedAgo('2026-12-23T11:55:00Z', now)).toBe('hace 5 minutos');
+    expect(openedAgo('2026-12-22T11:00:00Z', now)).toBe('ayer');
+    expect(openedAgo('', now)).toBe('hace un momento');
+  });
+
+  it('keeps asking when cancelling could not close this session', async () => {
+    const { fixture, navigate, closed } = await open(json({ sessions: SESSIONS }), json({ error: { code: 'LOGOUT_FAILED' } }, 502));
+    button('Cancelar').click();
+    await settle();
+    fixture.detectChanges();
+    expect(document.body.textContent).toContain('No se pudo cancelar');
+    expect(button('Cerrar y entrar aquí')).toBeDefined();
+    expect(navigate).not.toHaveBeenCalled();
+    expect(closed).not.toHaveBeenCalled();
+  });
+
+  it('goes back to the login, not to an empty question, when it cannot take over an already closed session', async () => {
+    const { closed, navigate } = await open(json({ sessions: [] }), json({ error: { code: 'X' } }, 503));
+    await settle();
+    expect(closed).toHaveBeenCalledWith('No se pudo entrar. Vuelve a entrar.');
+    expect(document.body.querySelector('[role="dialog"]')).toBeNull();
+    expect(navigate).not.toHaveBeenCalled();
   });
 });

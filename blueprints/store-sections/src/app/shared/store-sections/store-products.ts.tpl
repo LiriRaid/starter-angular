@@ -45,7 +45,7 @@ export interface StoreLikes {
   toggle(productId: string): void;
   /** Lo que este visitante sumó o quitó desde que se leyeron los productos, para que su corazón se note al momento. */
   readonly shift?: Signal<Readonly<Record<string, number>>>;
-  /** El total que respondió el catálogo para lo que este visitante marcó: manda sobre el que traíal producto. */
+  /** El total que respondió el catálogo para lo que este visitante marcó: manda sobre el que traía el producto. */
   readonly totals?: Signal<Readonly<Record<string, number>>>;
 }
 
@@ -200,7 +200,7 @@ export function productsFor(products: readonly StoreProduct[], source: string): 
   return source === 'featured' ? newest.filter((product) => product.featured) : newest;
 }
 
-/** Cuántas productos se sugieren al pie de una ficha. */
+/** Cuántos productos se sugieren al pie de una ficha. */
 const RELATED_PRODUCTS = 4;
 
 /** Las que se sugieren junto a una: con existencias, sin repetir y sin ella, primero las de su tipo. */

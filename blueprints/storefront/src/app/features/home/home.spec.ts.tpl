@@ -1,4 +1,6 @@
 import { DeferBlockState, TestBed } from '@angular/core/testing';
+import { ActivatedRoute, convertToParamMap } from '@angular/router';
+import { of } from 'rxjs';
 
 import { createSection, type SectionTypeId } from '@shared/store-design/store-design';
 import { StoreDocumentSource } from '@shared/storefront/store-document';
@@ -60,7 +62,7 @@ describe('Home', () => {
     await fixture.whenStable();
     expect(fixture.nativeElement.querySelector('[role="alert"]')).not.toBeNull();
     expect(fixture.nativeElement.textContent).toContain('Volvamos a intentarlo');
-    expect(fixture.nativeElement.querySelector('.store-state sa-button').textContent).toContain('Reintentar');
+    expect(fixture.nativeElement.querySelector('.retry-button').textContent).toContain('Reintentar');
   });
   afterEach(() => document.documentElement.classList.remove('dark'));
 
@@ -115,6 +117,30 @@ describe('Home', () => {
     });
     expect(document.documentElement.classList.contains('dark')).toBe(true);
     expect((element.querySelector('.store-page') as HTMLElement).style.getPropertyValue('--dark-store-bg')).toBe('#161412');
+  });
+});
+
+describe('Home heading', () => {
+  const heading = async (page: string): Promise<string | undefined> => {
+    TestBed.configureTestingModule({
+      imports: [Home],
+      providers: [
+        { provide: StoreDocumentSource, useValue: { load: () => Promise.resolve(SAMPLE_STORE_DOCUMENT) } },
+        { provide: ActivatedRoute, useValue: { snapshot: { paramMap: convertToParamMap({ page }) }, paramMap: of(convertToParamMap({ page })) } },
+      ],
+    });
+    await TestBed.inject(StorefrontService).load();
+    const fixture = TestBed.createComponent(Home);
+    await fixture.whenStable();
+    return (fixture.nativeElement as HTMLElement).querySelector('h1.sr-only')?.textContent?.trim();
+  };
+
+  // Una prueba por página: reiniciar el módulo a mitad pierde los iconos que registra el arranque de las pruebas.
+  it.each([
+    ['home', `Tienda en línea ${SITE_NAME}`],
+    ['store', 'Todos los productos'],
+  ])('names what %s sells for Google and screen readers, without changing the design', async (page, title) => {
+    expect(await heading(page)).toBe(title);
   });
 });
 

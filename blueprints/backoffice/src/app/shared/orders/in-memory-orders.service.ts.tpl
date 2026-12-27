@@ -71,11 +71,11 @@ export class InMemoryOrdersService extends OrdersService {
   private orders = sample();
   private readonly listeners = new Set<() => void>();
 
-  override async list(status: OrderStatus | '', page: number): Promise<OrderPage> {
+  override async list(status: OrderStatus | '', page: number, size = ORDERS_PAGE_SIZE): Promise<OrderPage> {
     await sampleDelay();
     const matching = status ? this.orders.filter((order) => order.status === status) : this.orders;
     return clone({
-      items: matching.slice(page * ORDERS_PAGE_SIZE, (page + 1) * ORDERS_PAGE_SIZE),
+      items: matching.slice(page * size, (page + 1) * size),
       total: matching.length,
       inReview: this.orders.filter((order) => order.status === 'review').length,
       summary: this.summary(),

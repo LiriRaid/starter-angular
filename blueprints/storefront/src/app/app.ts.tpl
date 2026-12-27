@@ -4,15 +4,15 @@ import { CartService } from '@shared/cart/cart.service';
 import { CartDrawer } from '@features/cart/cart-drawer';
 import { ChatPlaceholder } from '@features/chat/chat-placeholder';
 import { ChatWidget } from '@features/chat/chat-widget';
-import { SaButton } from '@shared/components/sa-button/sa-button';
+import { SaNativeButton } from '@shared/components/sa-button/sa-native-button';
 import { SaToast } from '@shared/components/sa-toast/sa-toast';
 import { AlertService } from '@shared/services/alert.service';
 
 @Component({
-  imports: [RouterOutlet, CartDrawer, ChatPlaceholder, ChatWidget, SaButton, SaToast],
+  imports: [RouterOutlet, CartDrawer, ChatPlaceholder, ChatWidget, SaNativeButton, SaToast],
   selector: '__PREFIX__-root',
   // El carrito no se descarga con la primera página; se adelanta cuando el navegador queda libre.
-  template: '<router-outlet />@defer (when cart.open(); prefetch on idle) { <__PREFIX__-cart-drawer /> } @error { <p role="alert" class="cart-failed">No pudimos abrir el carrito. <sa-button label="Recargar la página" variant="text" size="small" (onClick)="reload()" /></p> }@defer (when alerts.toastActive(); prefetch on idle) { <sa-toast /> }@defer (on idle; on interaction) { <__PREFIX__-chat-widget [startOpen]="chatWanted()" /> } @placeholder { <__PREFIX__-chat-placeholder (pressed)="chatWanted.set(true)" /> }',
+  template: '<router-outlet />@defer (when cart.open(); prefetch on idle) { <__PREFIX__-cart-drawer /> } @error { <p role="alert" class="cart-failed">No pudimos abrir el carrito. <button sa-button type="button" (click)="reload()">Recargar la página</button></p> }@defer (when alerts.toastActive(); prefetch on idle) { <sa-toast /> }@defer (on idle; on interaction) { <__PREFIX__-chat-widget [startOpen]="chatWanted()" /> } @placeholder { <__PREFIX__-chat-placeholder (pressed)="chatWanted.set(true)" /> }',
   styles: `
     .cart-failed {
       position: fixed;
@@ -24,6 +24,10 @@ import { AlertService } from '@shared/services/alert.service';
       border-radius: 0.75rem;
       color: var(--store-text, #f5f1ea);
       background: var(--store-bg, #161412);
+    }
+
+    .cart-failed button {
+      text-decoration: underline;
     }
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,

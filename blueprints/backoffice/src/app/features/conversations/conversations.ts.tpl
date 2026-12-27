@@ -1,10 +1,11 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, computed, effect, inject, signal, untracked, viewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, computed, effect, inject, signal, untracked, viewChild } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
-import { FormControl, FormsModule } from '@angular/forms';
+import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { debounceTime, map } from 'rxjs';
 
 import { ChatsService, type ChatFile, type ChatMessage, type ChatStatus, type ChatSummary, type ChatThread } from '@shared/inbox/chats.service';
+import { InboxScreen } from '@shared/inbox/inbox-screen';
 import { PendingService } from '@shared/inbox/pending.service';
 import { SkeletonRowsService } from '@shared/services/skeleton-rows.service';
 import { BUSINESS } from '@core/common/business';
@@ -13,16 +14,15 @@ import { ORDER_STATUS } from '@shared/orders/orders.service';
 import { formatPrice } from '@shared/utils/format-price';
 import { SaAvatar, SaButton, SaIcon, SaPopover, SaSearch, SaSelect, SaTooltip } from '@shared/components';
 import { SaMediaPreview } from '@shared/components/sa-media-preview/sa-media-preview';
-import { SaComposer, type ComposedMessage, type QuotedMessage } from '@shared/components/sa-composer/sa-composer';
-import { SA_COMPOSER_SOURCE } from '@shared/components/sa-composer/sa-composer.source';
-import { SaContactPanel, type ContactWaiting } from '@shared/components/sa-contact-panel/sa-contact-panel';
+import { SaComposer, type ComposedMessage, type QuotedMessage } from '@shared/inbox/sa-composer/sa-composer';
+import { SaContactPanel, type ContactWaiting } from '@shared/inbox/sa-contact-panel/sa-contact-panel';
 import { SaConversationCard } from '@shared/components/sa-conversation-card/sa-conversation-card';
 import { SaSkeletonRegion } from '@shared/components/sa-skeleton-region/sa-skeleton-region';
 import { SaThreadFind, shownText } from '@shared/components/sa-thread-find/sa-thread-find';
-import { accentFor as avatarColor } from '@shared/utils/avatar-accent';
-import { deriveInitials as initials } from '@shared/utils/derive-initials';
+import { avatarColor, initials } from '@shared/utils/contact-face';
 import { dayLabel, fullTimestamp, slugsByKey, timeAgo } from '@shared/utils/conversation-time';
 import { SwipeReply } from './swipe-reply';
+import { SaNativeButton } from '@shared/components/sa-button/sa-native-button';
 
 /** El nombre del canal, como se distinguirá de otros cuando los haya. */
 const CHANNEL_CODE = 'ChatWeb-1';
@@ -38,6 +38,8 @@ const STATUS_OPTIONS: readonly { readonly value: ChatStatus; readonly label: str
   { value: 'resolved', label: 'Resuelto', icon: 'CircleCheck', color: 'var(--color-emerald-500)' },
 ];
 const STATUS_LABELS = Object.fromEntries(STATUS_OPTIONS.map(({ value, label }) => [value, label])) as Readonly<Record<ChatStatus, string>>;
+/** En el orden en que el API manda el estado de cada fila. */
+const CHAT_STATUSES: readonly ChatStatus[] = STATUS_OPTIONS.map(({ value }) => value);
 /** Lo que se anota en el hilo: cuándo se resolvió y cuándo el cliente volvió a escribir. */
 const EVENTS: Readonly<Record<string, string>> = {
   resolved: 'Conversación resuelta',
@@ -57,14 +59,13 @@ type Entry =
  */
 @Component({
   selector: '__PREFIX__-conversations',
-  imports: [FormsModule, SaAvatar, SaButton, SaComposer, SaContactPanel, SaConversationCard, SaIcon, SaMediaPreview, SaPopover, SaSearch, SaSelect, SaSkeletonRegion, SaThreadFind, SaTooltip, SwipeReply],
+  imports: [SaNativeButton, FormsModule, SaAvatar, SaButton, SaComposer, SaContactPanel, SaConversationCard, SaIcon, SaMediaPreview, SaPopover, SaSearch, SaSelect, SaSkeletonRegion, SaThreadFind, SaTooltip, SwipeReply],
   templateUrl: './conversations.html',
-  styleUrls: ['./conversations.css', './conversations-thread.css'],
+  styleUrls: ['../../shared/inbox/inbox-screen.css', './conversations.css', './conversations-thread.css'],
   changeDetection: ChangeDetectionStrategy.OnPush,
   // El composer menciona al equipo y usa las respuestas guardadas del chat.
-  providers: [{ provide: SA_COMPOSER_SOURCE, useExisting: ChatsService }],
 })
-export class Conversations {
+export class Conversations extends InboxScreen {
   protected readonly business = BUSINESS;
   protected readonly orderStatus = ORDER_STATUS;
   protected readonly price = formatPrice;
@@ -74,8 +75,6 @@ export class Conversations {
   private readonly skeleton = inject(SkeletonRowsService);
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
-  private readonly messages = viewChild<ElementRef<HTMLElement>>('messages');
-  protected readonly messagesList = computed(() => this.messages()?.nativeElement);
   private readonly composer = viewChild(SaComposer);
   private readonly filters = viewChild(SaPopover);
 
@@ -88,27 +87,16 @@ export class Conversations {
   protected readonly color = avatarColor;
   protected readonly ago = timeAgo;
   protected readonly full = fullTimestamp;
-  /** La foto que se mira en grande. */
-  protected readonly viewing = signal<{ readonly url: string; readonly name: string } | null>(null);
-  /** En pantallas angostas los datos del cliente entran deslizando. */
-  protected readonly showClient = signal(false);
-  protected readonly search = new FormControl('', { nonNullable: true });
-  protected readonly searching = signal(false);
-  /** La lupa solo se anima cuando se usa: al entrar ya está cerrada. */
-  protected readonly searched = signal(false);
   protected readonly filter = signal<Filter>('all');
   protected readonly status = signal<StatusFilter>('all');
   private readonly all = signal<readonly ChatSummary[] | null>(null);
   protected readonly selected = signal<string | null>(null);
   private readonly thread = signal<ChatThread | null>(null);
-  /** Buscando dentro de la conversación abierta, y el mensaje encontrado. */
-  protected readonly finding = signal(false);
-  protected readonly found = signal<number | null>(null);
-  /** Con ancho para su columna, los datos del cliente ya están a la vista. */
-  private readonly wide = signal(false);
   /** En el ancho de un teléfono el estado se ve solo con su icono. */
-  protected readonly phone = signal(false);
-  protected readonly menu = computed(() => [...(this.wide() ? [] : [{ id: 'info', label: 'Ver información', icon: 'Info' }]), { id: 'find', label: 'Buscar en la conversación', icon: 'Search' }]);
+  protected readonly phone = computed(() => {
+    const width = this.width();
+    return width !== null && width <= 44 * 16;
+  });
   protected readonly searchable = computed(() => (this.current()?.messages ?? []).filter((message) => message.from !== 'event').map((message) => ({ id: message.id, text: [message.from === 'visitor' ? message.body : shownText(message.body), ...(message.files ?? []).map((file) => file.name)].join(' ') })));
   protected readonly links = signal<Readonly<Record<string, { readonly url: string; readonly at: number }>>>({});
   protected readonly replying = signal<QuotedMessage | null>(null);
@@ -126,7 +114,12 @@ export class Conversations {
   protected readonly loading = computed(() => this.all() === null && !this.listError());
   /** Se dice «no hay» sin esperar cuando el API ya anunció cero. */
   protected readonly knownEmpty = computed(() => this.loading() && this.skeleton.count('conversations', 'rows') === 0);
-  protected readonly loadingRows = computed(() => this.skeleton.pending('conversations', 'rows', { name: 'Nombre y apellido', preview: 'Último mensaje de la conversación' }, 0));
+  /** Cada fila con lo que el API anunció: su estado, quién contestó, la hora y lo que falta leer. */
+  protected readonly loadingRows = computed(() =>
+    this.skeleton
+      .pending('conversations', 'rows', { name: 'Nombre y apellido', preview: 'Último mensaje de la conversación', at: 0, status: 0, support: false, unread: 0 }, 0)
+      .map((row) => ({ ...row, status: CHAT_STATUSES[row.status] ?? 'open', at: row.at ? new Date(row.at).toISOString() : '' })),
+  );
 
   /** El hilo abierto, solo cuando ya es el de la conversación elegida. */
   protected readonly current = computed(() => (this.thread()?.id === this.selected() ? this.thread() : null));
@@ -178,7 +171,7 @@ export class Conversations {
   });
 
   constructor() {
-    this.watchWidth();
+    super();
     void this.load();
     this.search.valueChanges.pipe(debounceTime(300), takeUntilDestroyed()).subscribe(() => void this.load());
     const destroy = inject(DestroyRef);
@@ -204,19 +197,6 @@ export class Conversations {
     });
   }
 
-  protected toEnd(): void {
-    setTimeout(() => {
-      const element = this.messages()?.nativeElement;
-      if (element) element.scrollTop = element.scrollHeight;
-    });
-  }
-
-  protected toggleSearch(): void {
-    this.searched.set(true);
-    this.searching.update((open) => !open);
-    if (!this.searching() && this.search.value) this.search.setValue('');
-  }
-
   protected async open(id: string): Promise<void> {
     if (this.selected() !== id) {
       this.stopFinding();
@@ -235,32 +215,6 @@ export class Conversations {
   protected seen(message: ChatMessage): boolean {
     const read = this.current()?.visitorReadAt;
     return !!read && new Date(message.at) <= new Date(read);
-  }
-
-protected menuAction(action: string): void {
-    if (action === 'info') this.showClient.set(true);
-    else this.finding.set(true);
-  }
-
-  protected showFound(id: number | null): void {
-    this.found.set(id);
-    if (id !== null) this.messages()?.nativeElement.querySelector(`[data-message="${id}"]`)?.scrollIntoView?.({ block: 'center' });
-  }
-
-  protected stopFinding(): void {
-    this.finding.set(false);
-    this.found.set(null);
-  }
-
-  private watchWidth(): void {
-    const host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
-    if (typeof ResizeObserver === 'undefined') return;
-    const observer = new ResizeObserver(() => {
-      this.wide.set(host.clientWidth > 70 * 16);
-      this.phone.set(host.clientWidth <= 44 * 16);
-    });
-    observer.observe(host);
-    inject(DestroyRef).onDestroy(() => observer.disconnect());
   }
 
   protected close(): void {
@@ -288,7 +242,7 @@ protected menuAction(action: string): void {
 
   /** La cita lleva al mensaje que cita. */
   protected goTo(id: number): void {
-    this.messages()?.nativeElement.querySelector(`[data-message="${id}"]`)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    this.messagesList()?.querySelector(`[data-message="${id}"]`)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
   }
 
   protected size(file: ChatFile): string {
@@ -357,7 +311,10 @@ protected menuAction(action: string): void {
       if (search !== this.search.value.trim()) return;
       this.all.set(chats);
       this.listError.set('');
-      if (!search) this.skeleton.learn('conversations', { rows: chats.map(({ name, preview, count }) => ({ name, preview, count: count ?? 0 })) });
+      if (!search) {
+        const seen = chats.map(({ name, preview, count, lastAt, from, status, unread }) => ({ name, preview, count: count ?? 0, at: Date.parse(lastAt) || 0, support: from === 'support', status: CHAT_STATUSES.indexOf(status), unread }));
+        this.skeleton.learn('conversations', { rows: seen });
+      }
     } catch (failure) {
       this.listError.set(failure instanceof Error ? failure.message : 'No se pudieron cargar las conversaciones.');
     }

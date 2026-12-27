@@ -1,7 +1,7 @@
 import { asRef, inputsOf, snippet, type UiProps } from './ui-system.code';
 
 /** Qué token de la pestaña UI cambia a un componente (ver `core/design-preferences/README.md`). */
-export type UiToken = 'Tamaño de botones' | 'Radio de bordes' | 'Densidad' | 'Tamaño de fuente';
+type UiToken = 'Tamaño de botones' | 'Radio de bordes' | 'Densidad' | 'Tamaño de fuente';
 
 /**
  * Una forma de usar un componente: las propiedades con las que se pinta su vista previa y de las que
@@ -171,14 +171,6 @@ const THREAD = [
   { id: 2, text: 'Sí, enviamos a todo el país en 2 o 3 días.' },
   { id: 3, text: '¿Y el envío a domicilio cuánto cuesta?' },
 ] as const;
-// uis:end
-// uis:begin(contact-panel)
-const CONTACT_DETAILS = { phone: '+1 555 010 0123', address: 'Calle 1 #23', city: 'Ciudad Norte', region: 'Centro' } as const;
-const CONTACT_ORDERS = [
-  { id: 'o1', number: 1048, status: 'approved', total: 79 },
-  { id: 'o2', number: 1031, status: 'pending', total: 24 },
-] as const;
-const ORDER_LABELS = { approved: 'Aprobado', pending: 'Sin pagar' } as const;
 // uis:end
 // uis:begin(site-header)
 const SITE_LINKS = [
@@ -998,6 +990,23 @@ this.alerts.showSuccess('Guardado', 'Los cambios se guardaron.');`,
     ],
   },
   // uis:end
+  // uis:begin(chip)
+  {
+    id: 'chip',
+    label: 'Chip',
+    selector: 'sa-chip',
+    description: 'Un dato corto en una píldora de su color, con un icono si lo lleva: un estado, una etiqueta.',
+    affects: [],
+    bySection: true,
+    code: `<sa-chip icon="CircleCheck" color="var(--app-status-online)">Activo</sa-chip>`,
+    variants: [
+      named('active', 'activo', 'Estados', { color: 'var(--app-status-online)', icon: 'CircleCheck' }, { text: 'Activo' }),
+      named('inactive', 'inactivo', 'Estados', { color: 'var(--app-status-away)', icon: 'Clock' }, { text: 'Inactivo' }),
+      named('blocked', 'bloqueado', 'Estados', { color: 'var(--app-status-busy)', icon: 'Lock' }, { text: 'Bloqueado' }),
+      named('plain', 'sin icono', 'Estados', { color: 'var(--app-text-subtle)' }, { text: 'Apagado' }),
+    ],
+  },
+  // uis:end
   // uis:begin(donut)
   {
     id: 'donut',
@@ -1080,49 +1089,6 @@ this.alerts.showSuccess('Guardado', 'Los cambios se guardaron.');`,
     ],
   },
   // uis:end
-  // uis:begin(contact-panel)
-  {
-    id: 'contact-panel',
-    label: 'Panel del contacto',
-    selector: 'sa-contact-panel',
-    description: 'Lo necesario para atender a quien escribe: cuánto lleva esperando, quién es, cómo contactarlo y qué ha pedido, en tarjetas que se reordenan.',
-    affects: [],
-    bySection: true,
-    boxMinHeight: 'min-h-96',
-    previewClass: 'w-[22rem] max-w-full',
-    notShown: ['photo', 'loading', 'waiting', 'status', 'code', 'since', 'firstReply', 'answerable', 'messages', 'customerSince', 'formatPrice', 'ordersLink', 'verified'],
-    code: `<sa-contact-panel [name]="contact.name" [email]="contact.email" [details]="contact.profile" [orders]="contact.orders" [orderStatusLabels]="ORDER_STATUS" />`,
-    variants: [
-      named('chat', 'chat', 'Contacto', {
-        name: 'Ana López',
-        email: 'ana.lopez@ejemplo.com',
-        channel: 'chat',
-        details: asRef('details', CONTACT_DETAILS),
-        orders: asRef('orders', CONTACT_ORDERS),
-        orderStatusLabels: asRef('labels', ORDER_LABELS),
-      }),
-      named('mail', 'correo sin pedidos', 'Contacto', { name: 'Lucía Herrera', email: 'lucia.herrera@ejemplo.com', channel: 'mail' }),
-    ],
-  },
-  // uis:end
-  // uis:begin(composer)
-  {
-    id: 'composer',
-    label: 'Editor de respuestas',
-    selector: 'sa-composer',
-    description: 'Donde se responde un chat o un correo, o se deja una nota para el equipo: formato, menciones, respuestas guardadas, emojis y adjuntos.',
-    affects: [],
-    bySection: true,
-    boxMinHeight: 'min-h-72',
-    previewClass: 'w-[40rem] max-w-full',
-    notShown: ['busy', 'noReply', 'replyTo', 'contactName', 'brand'],
-    code: `<sa-composer [brand]="business.name" [contactName]="contact.name" (send)="send($event)" />`,
-    variants: [
-      named('chat', 'chat', 'Modo', { mode: 'chat' }),
-      named('email', 'correo', 'Modo', { mode: 'email', to: 'ana.lopez@ejemplo.com', suggestedSubject: 'Re: Tu pedido' }),
-    ],
-  },
-  // uis:end
 ];
 
 /** Las variantes de una tarjeta, juntas por grupo y en el orden en que aparecen. */
@@ -1140,4 +1106,4 @@ export function codeOfVariant(entry: UiComponentEntry, item: UiVariant, extra: U
   return snippet(entry.tag ?? entry.selector, props, content);
 }
 
-export { PLANS, STATUSES, AGENTS, ACTIONS };
+export { ACTIONS };

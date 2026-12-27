@@ -78,6 +78,53 @@ describe('CartDrawer', () => {
     expect(cart.count()).toBe(0);
   });
 
+  const soldOut = [{ id: 'p1', name: 'Blusa', price: 250, images: [], sizes: [{ size: 'S', stock: 0 }] }];
+
+  it('says a sold out garment is sold out, and does not go on until it is removed', async () => {
+    orders.products.mockResolvedValueOnce(soldOut);
+    const { cart, show, element, button, fixture } = await create();
+    cart.add('p1:S', 1);
+    await show();
+    expect(element.textContent).toContain('Agotado');
+    expect(element.textContent).toContain('Quita lo agotado o baja las unidades para continuar.');
+    expect(button('Continuar').disabled).toBe(true);
+    button('Quitar').click();
+    await fixture.whenStable();
+    expect(element.textContent).not.toContain('Agotado');
+  });
+
+  it('reads the stock again when the page comes back into view', async () => {
+    const { cart, show, element, fixture } = await create();
+    cart.add('p1:S', 1);
+    await show();
+    expect(element.textContent).not.toContain('Agotado');
+    orders.products.mockResolvedValueOnce(soldOut);
+    document.dispatchEvent(new Event('visibilitychange'));
+    await new Promise((resolve) => setTimeout(resolve));
+    await fixture.whenStable();
+    expect(element.textContent).toContain('Agotado');
+  });
+
+  it('keeps what it showed when reading again fails', async () => {
+    const { cart, show, element, fixture } = await create();
+    cart.add('p1:S', 1);
+    await show();
+    orders.products.mockRejectedValueOnce(new Error('sin señal'));
+    document.dispatchEvent(new Event('visibilitychange'));
+    await new Promise((resolve) => setTimeout(resolve));
+    await fixture.whenStable();
+    expect(element.textContent).toContain('Blusa');
+    expect(element.textContent).not.toContain('No pudimos leer los productos');
+  });
+
+  it('does not call sold out a size the garment no longer has', async () => {
+    const { cart, show, element } = await create();
+    cart.add('p1:XL', 1);
+    await show();
+    expect(element.textContent).toContain('Ya no está disponible');
+    expect(element.textContent).not.toContain('Agotado');
+  });
+
   it('reads the products once when it opens, not again on every change of quantity', async () => {
     const { cart, show, button, fixture } = await create();
     cart.add('p1:S', 1);

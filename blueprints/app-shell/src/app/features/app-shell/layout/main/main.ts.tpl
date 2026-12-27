@@ -12,10 +12,11 @@ import { DesignUpdateNotice } from '../design-update-notice/design-update-notice
 import { LayoutService } from '../../services/layout.service';
 import { Header } from '../header/header';
 import { AlertService } from '@shared/services/alert.service';
+import { SessionsDialog } from '@shared/sessions/sessions-dialog';
 
 @Component({
   selector: '__PREFIX__-main',
-  imports: [RouterOutlet, Sidebar, Header, DesignUpdateNotice],
+  imports: [SessionsDialog, RouterOutlet, Sidebar, Header, DesignUpdateNotice],
   templateUrl: './main.html',
   styleUrl: './main.css',
   changeDetection: ChangeDetectionStrategy.OnPush,

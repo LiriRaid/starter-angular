@@ -5,7 +5,7 @@ import { FormControl } from '@angular/forms';
 import { Router } from '@angular/router';
 import { debounceTime } from 'rxjs';
 
-import { CUSTOMERS_PAGE_SIZE, CustomersService, type Customer, type CustomerPage, type Subscriber, type SubscriberPage } from '@features/customers/services/customers.service';
+import { CustomersService, type Customer, type CustomerPage, type Subscriber, type SubscriberPage } from '@features/customers/services/customers.service';
 import { SkeletonRowsService } from '@shared/services/skeleton-rows.service';
 import { SessionService } from '@core/session/session.service';
 import { SaAvatar, SaButton, SaInput, SaTable, SaTabs, SaTooltip, type SaTab } from '@shared/components';
@@ -13,9 +13,12 @@ import { SaKpiGrid, type SaKpi } from '@shared/components/sa-kpi-grid/sa-kpi-gri
 import { SaPageHero } from '@shared/components/sa-page-hero/sa-page-hero';
 import type { SaTableColumn } from '@shared/components/sa-table/sa-table';
 import { formatPrice } from '@shared/utils/format-price';
-import { accentFor as avatarColor } from '@shared/utils/avatar-accent';
-import { deriveInitials as initials } from '@shared/utils/derive-initials';
+import { avatarColor, initials } from '@shared/utils/contact-face';
 import { dialedPhone } from '@shared/utils/format-phone-number';
+
+/** Con lo que se mide una fila de la que el API no dio el detalle. */
+const SAMPLE_PHONE = '+1 555 000 0000';
+const SAMPLE_DATE = Date.parse('2026-01-01T12:00:00Z');
 
 /** Quienes se registraron en la tienda: cómo contactarlos, dónde se les entrega y cuánto han comprado. */
 @Component({
@@ -57,7 +60,7 @@ import { dialedPhone } from '@shared/utils/format-phone-number';
           }
         </span>
       </ng-template>
-      <ng-template #cityCell let-row><span data-sk-dynamic>{{ row.city ? row.city + ', ' + row.region : '—' }}</span></ng-template>
+      <ng-template #cityCell let-row><span data-sk-dynamic>{{ place(row) || '—' }}</span></ng-template>
       <ng-template #ordersCell let-row><span data-sk-dynamic>{{ row.orders }}</span></ng-template>
       <ng-template #spentCell let-row><span data-sk-dynamic>{{ price(row.spent) }}</span></ng-template>
       <ng-template #sinceCell let-row><span data-sk-dynamic>{{ row.since | date: 'd/M/y' }}</span></ng-template>
@@ -87,13 +90,12 @@ import { dialedPhone } from '@shared/utils/format-phone-number';
           [loading]="!subscribers() && !subscribersError()"
           [skeletonPendingRows]="pendingSubscribers()"
           [pageReset]="pageReset()"
-          [rows]="pageSize"
-          [rowsPerPageOptions]="[pageSize]"
+          [rows]="subscriberSize()"
           [lazy]="true"
           [lazyTotalRecords]="subscribers()?.total ?? 0"
-          (pageChange)="page($event.page)"
+          (pageChange)="page($event.page, $event.perPage)"
           tableMinWidth="40rem"
-          [emptyMessage]="search.value ? 'Ningún correo coincide con la búsqueda.' : 'Todavía nadie se ha suscrito.'"
+          [emptyMessage]="empty('subscribers', !subscribers() && !subscribersError(), subscribersError(), search.value ? 'Ningún correo coincide con la búsqueda.' : 'Todavía nadie se ha suscrito.')"
         />
       } @else {
       <sa-table
@@ -104,13 +106,12 @@ import { dialedPhone } from '@shared/utils/format-phone-number';
         [loading]="(!data() || stale()) && !error()"
         [skeletonPendingRows]="pendingRows()"
         [pageReset]="pageReset()"
-        [rows]="pageSize"
-        [rowsPerPageOptions]="[pageSize]"
+        [rows]="size()"
         [lazy]="true"
         [lazyTotalRecords]="data()?.total ?? 0"
-        (pageChange)="page($event.page)"
+        (pageChange)="page($event.page, $event.perPage)"
         tableMinWidth="86rem"
-        [emptyMessage]="search.value ? 'Ningún cliente coincide con la búsqueda.' : 'Todavía no se ha registrado ningún cliente.'"
+        [emptyMessage]="empty('rows', (!data() || stale()) && !error(), error(), search.value ? 'Ningún cliente coincide con la búsqueda.' : 'Todavía no se ha registrado ningún cliente.')"
       />
       }
     </section>
@@ -122,7 +123,9 @@ export class Customers {
   private readonly skeleton = inject(SkeletonRowsService);
   private readonly session = inject(SessionService);
   private readonly router = inject(Router);
-  protected readonly pageSize = CUSTOMERS_PAGE_SIZE;
+  /** Las filas por página elegidas en cada pestaña. */
+  protected readonly size = signal(10);
+  protected readonly subscriberSize = signal(10);
   protected readonly initials = initials;
   protected readonly color = avatarColor;
   protected readonly price = formatPrice;
@@ -166,11 +169,14 @@ export class Customers {
   ];
   protected readonly subscriberRows = computed(() => [...(this.subscribers()?.items ?? [])]);
   protected readonly pendingSubscribers = computed<Subscriber[]>(() =>
-    this.skeleton.pending('customers', 'subscribers', { email: 'correo@ejemplo.com' }, 0).map((row) => ({ ...row, at: '2026-01-01', welcomed: true, account: true })),
+    this.skeleton.pending('customers', 'subscribers', { email: 'correo@ejemplo.com', at: SAMPLE_DATE, welcomed: true, account: true }, 0).map((row) => ({ ...row, at: new Date(row.at).toISOString() })),
   );
   /** Solo las filas que anunció el API. */
   protected readonly pendingRows = computed<Customer[]>(() =>
-    this.skeleton.pending('customers', 'rows', { name: 'Nombre y apellido', email: 'correo@ejemplo.com', city: 'Ciudad' }, 0).map((row) => ({ ...row, phone: '+1 555 0000', address: '', region: '', photo: null, since: '2026-01-01', orders: 0, spent: 0 })),
+    this.skeleton
+      .pending('customers', 'rows', { name: 'Nombre y apellido', email: 'correo@ejemplo.com', phone: SAMPLE_PHONE, city: 'Ciudad, Región', orders: 0, spent: 0, since: SAMPLE_DATE }, 0)
+      // El API dice si hay teléfono; la ciudad ya viene entera, con su región.
+      .map((row) => ({ ...row, phone: row.phone && SAMPLE_PHONE, address: '', region: '', photo: null, since: new Date(row.since).toISOString() })),
   );
   protected readonly kpis = computed<readonly SaKpi[]>(() => {
     const summary = this.data()?.summary ?? (this.error() ? null : this.skeleton.figures('customers', { total: 0, recent: 0, buyers: 0 }));
@@ -211,13 +217,26 @@ export class Customers {
     this.subscribersError.set('');
     try {
       const search = (this.search.value ?? '').trim().slice(0, 80);
-      const result = await this.api.subscribers(search, this.index);
+      const result = await this.api.subscribers(search, this.index, this.subscriberSize());
       if (request !== this.latestSubscribers) return;
       this.subscribers.set(result);
-      if (!search && !this.index) this.skeleton.learn('customers', { subscribers: result.items.map((row) => ({ email: row.email })) });
+      if (!search && !this.index) this.skeleton.learn('customers', { subscribers: result.items.map((row) => ({ email: row.email, at: Date.parse(row.at) || 0, welcomed: row.welcomed, account: row.account })) });
     } catch (failure) {
       if (request === this.latestSubscribers) this.subscribersError.set(failure instanceof Error ? failure.message : 'No se pudo cargar el boletín.');
     }
+  }
+
+  /** Lo que se dice sin filas. Cargando, «no hay» solo si el API ya anunció cero. */
+  protected empty(list: 'rows' | 'subscribers', loading: boolean, failure: string, none: string): string {
+    // Si no se pudo leer, no se sabe si hay alguien.
+    if (failure) return 'La lista no se pudo cargar.';
+    if (!loading || this.skeleton.count('customers', list) === 0) return none;
+    return list === 'rows' ? 'Cargando clientes…' : 'Cargando correos…';
+  }
+
+  /** La ciudad con su departamento; vacío si no la ha dicho. */
+  protected place(customer: Pick<Customer, 'city' | 'region'>): string {
+    return [customer.city, customer.region].filter(Boolean).join(', ');
   }
 
   protected chat(customer: Customer): void {
@@ -228,7 +247,8 @@ export class Customers {
     void this.router.navigate(['/mail'], { queryParams: { thread: customer.email } });
   }
 
-  protected page(page: number): void {
+  protected page(page: number, size: number): void {
+    (this.view() === 'newsletter' ? this.subscriberSize : this.size).set(size);
     this.index = page - 1;
     this.reload();
   }
@@ -238,13 +258,14 @@ export class Customers {
     this.error.set('');
     try {
       const search = (this.search.value ?? '').trim().slice(0, 80);
-      const result = await this.api.list(search, this.index);
+      const result = await this.api.list(search, this.index, this.size());
       // Una respuesta de una búsqueda anterior no pisa a la nueva.
       if (request !== this.latest) return;
       this.data.set(result);
       this.stale.set(false);
       if (!search && !this.index) {
-        this.skeleton.learn('customers', { rows: result.items.map((row) => ({ name: row.name || row.email, email: row.email, city: row.city ?? '' })), summary: [result.summary] });
+        const seen = result.items.map((row) => ({ name: row.name || row.email, email: row.email, phone: row.phone ? SAMPLE_PHONE : '', city: this.place(row), orders: row.orders, spent: row.spent, since: Date.parse(row.since) || 0 }));
+        this.skeleton.learn('customers', { rows: seen, summary: [result.summary] });
       }
     } catch (failure) {
       if (request === this.latest) this.error.set(failure instanceof Error ? failure.message : 'No se pudieron cargar los clientes.');

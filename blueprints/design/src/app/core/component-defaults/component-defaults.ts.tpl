@@ -10,7 +10,7 @@ export type ComponentDefaultsOf = Readonly<Record<string, ComponentDefaultValue>
 export type ComponentDefaults = Readonly<Record<string, ComponentDefaultsOf>>;
 
 /**
- * What can be a default (ADR-0030): for each component, the inputs it accepts one for and the values each of them may
+ * What can be a default: for each component, the inputs it accepts one for and the values each of them may
  * take. It is the only thing `sanitizeComponentDefaults` lets through, so a document that was edited or is old never
  * gives a component a value it does not understand. A component enters the list when it reads its default; the value
  * a component has when no default is set is not part of it: no entry means "the component's own".
@@ -89,7 +89,7 @@ export function sameComponentDefaults(a: ComponentDefaults, b: ComponentDefaults
 }
 
 /**
- * The defaults of the application (ADR-0030). The design preferences put here what the document of the platform says, so
+ * The defaults of the application. The design preferences put here what the document of the platform says, so
  * a change shows at once in every component that reads it; a component reads it through `SA_COMPONENT_DEFAULTS`.
  */
 @Injectable({ providedIn: 'root' })

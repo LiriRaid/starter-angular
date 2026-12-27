@@ -54,7 +54,7 @@ const CLOSE_TRANSITION_MS = 320;
 })
 export class SaDrawer {
   readonly visible = model(false);
-  /** Sin valor, el del default de la aplicación (ADR-0030) y, sin default, `left`: lo que se aplica es `resolvedPosition`. */
+  /** Sin valor, el del default de la aplicación y, sin default, `left`: lo que se aplica es `resolvedPosition`. */
   readonly position = input<SaDrawerPosition | undefined>(undefined);
   readonly dismissible = input(true);
   readonly closeOnEscape = input(true);

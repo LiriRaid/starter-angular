@@ -1,15 +1,6 @@
 :host {
   display: block;
 }
-.access-status {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  color: var(--app-status-online);
-}
-.access-status--inactive {
-  color: var(--app-text-muted);
-}
 .role-icon-box {
   display: inline-flex;
   width: 2.75rem;

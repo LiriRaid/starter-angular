@@ -22,8 +22,10 @@ describe('Notifications', () => {
   };
   const order = { id: 'o1', number: 1001, name: 'Ana López', total: 500, receiptUploadedAt: '2026-12-23T10:00:00Z' } as AdminOrder;
 
+  const pending = { items: mail, total: unseen, markSeen, history: signal([]), historyState: signal('ready') };
+
   const create = async () => {
-    await TestBed.configureTestingModule({ imports: [Notifications], providers: [provideRouter([]), { provide: OrdersService, useValue: orders }, { provide: PendingService, useValue: { items: mail, total: unseen, markSeen } }] }).compileComponents();
+    await TestBed.configureTestingModule({ imports: [Notifications], providers: [provideRouter([]), { provide: OrdersService, useValue: orders }, { provide: PendingService, useValue: pending }] }).compileComponents();
     const fixture = TestBed.createComponent(Notifications);
     await fixture.whenStable();
     return { fixture, element: fixture.nativeElement as HTMLElement };
@@ -133,7 +135,7 @@ describe('Notifications', () => {
 
   it('draws the announced rows while it loads', async () => {
     orders.list.mockReturnValueOnce(new Promise(() => undefined));
-    await TestBed.configureTestingModule({ imports: [Notifications], providers: [provideRouter([]), { provide: OrdersService, useValue: orders }, { provide: PendingService, useValue: { items: mail, total: unseen, markSeen } }] }).compileComponents();
+    await TestBed.configureTestingModule({ imports: [Notifications], providers: [provideRouter([]), { provide: OrdersService, useValue: orders }, { provide: PendingService, useValue: { items: mail, total: unseen, markSeen, history: signal([]), historyState: signal('ready') } }] }).compileComponents();
     TestBed.inject(SkeletonHintsStore).set({ notifications: { waiting: 3 } });
     const fixture = TestBed.createComponent(Notifications);
     fixture.detectChanges();
@@ -153,7 +155,7 @@ describe('Notifications', () => {
 
   it('draws the photo boxes of the liked garments while they load', async () => {
     orders.popularity.mockReturnValueOnce(new Promise(() => undefined));
-    await TestBed.configureTestingModule({ imports: [Notifications], providers: [provideRouter([]), { provide: OrdersService, useValue: orders }, { provide: PendingService, useValue: { items: mail, total: unseen, markSeen } }] }).compileComponents();
+    await TestBed.configureTestingModule({ imports: [Notifications], providers: [provideRouter([]), { provide: OrdersService, useValue: orders }, { provide: PendingService, useValue: { items: mail, total: unseen, markSeen, history: signal([]), historyState: signal('ready') } }] }).compileComponents();
     TestBed.inject(SkeletonHintsStore).set({ notifications: { today: 2 } });
     const fixture = TestBed.createComponent(Notifications);
     fixture.detectChanges();
@@ -164,7 +166,7 @@ describe('Notifications', () => {
 
   it('draws no likes rows while loading unless the API announced them', async () => {
     orders.popularity.mockReturnValueOnce(new Promise(() => undefined));
-    await TestBed.configureTestingModule({ imports: [Notifications], providers: [provideRouter([]), { provide: OrdersService, useValue: orders }, { provide: PendingService, useValue: { items: mail, total: unseen, markSeen } }] }).compileComponents();
+    await TestBed.configureTestingModule({ imports: [Notifications], providers: [provideRouter([]), { provide: OrdersService, useValue: orders }, { provide: PendingService, useValue: { items: mail, total: unseen, markSeen, history: signal([]), historyState: signal('ready') } }] }).compileComponents();
     TestBed.inject(SkeletonHintsStore).set({ notifications: { today: 0 } });
     const fixture = TestBed.createComponent(Notifications);
     fixture.detectChanges();

@@ -1,4 +1,4 @@
-import { Injectable, computed, effect, inject, signal, untracked } from '@angular/core';
+import { DOCUMENT, DestroyRef, Injectable, computed, effect, inject, signal, untracked } from '@angular/core';
 
 import { CartService, parseCartLine, productIdOf } from '@shared/cart/cart.service';
 import { CartProductsService, type CartProduct } from '@shared/cart/cart-products.service';
@@ -23,8 +23,9 @@ export class CartLinesService {
     return this.cart.lines().map((line) => {
       const { productId, size, quantity } = parseCartLine(line);
       const product = products.get(productId);
-      const stock = product?.sizes.find((entry) => entry.size === size)?.stock ?? 0;
-      const problem = !product || product.price <= 0 || stock === 0 ? 'Ya no está disponible' : quantity > stock ? `Solo quedan ${stock}` : '';
+      const kept = product?.sizes.find((entry) => entry.size === size);
+      const stock = kept?.stock ?? 0;
+      const problem = !product || product.price <= 0 || !kept ? 'Ya no está disponible' : stock === 0 ? 'Agotado' : quantity > stock ? `Solo quedan ${stock}` : '';
       return { id: line.productId, size, quantity, name: product?.name ?? 'Producto', image: (product && sizePhoto(product, size)) ?? '', price: product?.price ?? 0, stock, problem };
     });
   });
@@ -37,6 +38,13 @@ export class CartLinesService {
     effect(() => {
       if (this.read() !== null && this.unread()) untracked(() => void this.refresh());
     });
+    // Otra persona pudo comprar mientras la pestaña estaba detrás: al volver se releen las unidades.
+    const document = inject(DOCUMENT);
+    const again = () => {
+      if (document.visibilityState === 'visible' && this.read() !== null && this.cart.lines().length) void this.refresh();
+    };
+    document.addEventListener('visibilitychange', again);
+    inject(DestroyRef).onDestroy(() => document.removeEventListener('visibilitychange', again));
   }
 
   /** Vuelve a leer precios y unidades: cambian mientras el cliente mira. */
@@ -50,7 +58,8 @@ export class CartLinesService {
       const found = new Map(products.map((product) => [product.id, product]));
       this.read.set(new Map(ids.map(productIdOf).map((id) => [id, found.get(id)])));
     } catch {
-      if (request === this.latest) this.failed.set(true);
+      // Releer lo que ya se ve no lo cambia por un error: si la red falla, se queda como está.
+      if (request === this.latest && (this.read() === null || this.unread())) this.failed.set(true);
     }
   }
 }

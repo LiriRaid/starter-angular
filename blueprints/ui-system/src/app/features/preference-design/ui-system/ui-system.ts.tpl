@@ -34,9 +34,8 @@ import {
   SaTooltip, // uis(tooltip)
   SaWeeklySchedule, // uis(weekly-schedule)
   type SaTab, // uis(tabs)
-  SaComposer, // uis(composer)
-  SaContactPanel, // uis(contact-panel)
   SaConversationCard, // uis(conversation-card)
+  SaChip, // uis(chip)
   SaDonut, // uis(donut)
   SaKpiGrid, // uis(kpi-grid)
   SaPageHero, // uis(page-hero)
@@ -49,6 +48,7 @@ import { SA_COMPONENT_DEFAULTS, type ComponentDefaults } from '@core/component-d
 import type { ToastPosition } from '@shared/components/sa-toast/sa-toast.types'; // uis(toast)
 import { ACTIONS, UI_COMPONENTS, codeOfVariant, groupsOf, type UiComponentEntry, type UiOption, type UiVariant } from './ui-system.catalog';
 import { inputsOf, type UiProps } from './ui-system.code';
+import { SaNativeButton } from '@shared/components/sa-button/sa-native-button';
 
 // uis:begin(modal)
 /** Lo que recibe el modal de la vista previa: las propiedades de la variante elegida y de los interruptores. */
@@ -90,14 +90,14 @@ const entryOf = (id: string): UiComponentEntry => {
 };
 
 /**
- * El UI System (ADR-0010, ADR-0012): el catálogo de los componentes `sa-` instalados, cada uno con todas
+ * El UI System: el catálogo de los componentes `sa-` instalados, cada uno con todas
  * sus variantes a la vista, el código de la que se elige y los tokens de la pestaña UI que lo cambian.
  * Las variantes son solo de este catálogo: los tokens (radio, tamaño de botones, densidad, tamaño de
  * fuente) siguen cambiando por variables CSS y todas las vistas previas los siguen.
  */
 @Component({
   selector: '__PREFIX__-ui-system',
-  imports: [
+  imports: [SaNativeButton, 
     NgComponentOutlet,
     ReactiveFormsModule,
     SaButton,
@@ -147,9 +147,8 @@ export class UiSystem {
     'weekly-schedule': SaWeeklySchedule, // uis(weekly-schedule)
     carousel: SaCarousel, // uis(carousel)
     timeline: SaTimeline, // uis(timeline)
-    'composer': SaComposer, // uis(composer)
-    'contact-panel': SaContactPanel, // uis(contact-panel)
     'conversation-card': SaConversationCard, // uis(conversation-card)
+    'chip': SaChip, // uis(chip)
     'donut': SaDonut, // uis(donut)
     'kpi-grid': SaKpiGrid, // uis(kpi-grid)
     'page-hero': SaPageHero, // uis(page-hero)

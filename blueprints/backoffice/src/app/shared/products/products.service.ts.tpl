@@ -40,9 +40,14 @@ export interface AdminProduct {
 }
 
 /** Lo que se envía al guardar; sin `id`, es un producto nuevo. */
-export type ProductInput = Pick<AdminProduct, 'name' | 'description' | 'price' | 'brandId' | 'categoryId' | 'typeId' | 'images' | 'sizes' | 'published' | 'featured'> & {
+export type ProductInput = Pick<AdminProduct, 'name' | 'description' | 'price' | 'brandId' | 'categoryId' | 'typeId' | 'images' | 'published' | 'featured'> & {
   readonly id?: string;
+  /** `from` y `was`: el nombre y las unidades que tenía la talla al abrir el editor, para no pisar lo vendido después. */
+  readonly sizes: readonly { readonly size: string; readonly stock: number; readonly from?: string; readonly was?: number }[];
 };
+
+/** Lo que responde guardar cuando las unidades se movieron mientras se editaba. */
+export const STOCK_CHANGED = 'Las unidades cambiaron mientras editabas.';
 
 export interface ProductList {
   readonly products: readonly AdminProduct[];

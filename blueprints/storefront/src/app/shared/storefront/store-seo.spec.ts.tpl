@@ -46,6 +46,26 @@ describe('StoreSeo', () => {
     expect(content('property="og:title"')).toBe(SITE_NAME);
   });
 
+  it('tells Google the price of a garment and whether it is in stock, and takes it away on other pages', () => {
+    const photo = 'https://abc.supabase.co/storage/v1/object/public/media/top.png';
+    const garment = { name: 'Top </script>', description: 'Rayas', brand: 'Lovito', price: 250, images: [photo], sizes: [{ stock: 0 }, { stock: 1 }] };
+    const data = () => document.head.querySelector('script#store-product');
+    seo.apply({ id: 'p1', name: 'Top', slug: 'product/top' }, photo, garment);
+    // Un nombre no puede cerrar el bloque donde viaja.
+    expect(data()!.textContent).not.toContain('<');
+    expect(JSON.parse(data()!.textContent!)).toMatchObject({
+      '@type': 'Product',
+      name: 'Top </script>',
+      brand: { '@type': 'Brand', name: 'Lovito' },
+      offers: { '@type': 'Offer', price: 250, priceCurrency: 'HNL', availability: 'https://schema.org/InStock', url: `${SITE_ORIGIN}/product/top` },
+    });
+    seo.apply({ id: 'p1', name: 'Top', slug: 'product/top' }, photo, { ...garment, sizes: [{ stock: 0 }] });
+    expect(JSON.parse(data()!.textContent!).offers.availability).toBe('https://schema.org/OutOfStock');
+    expect(document.head.querySelectorAll('script#store-product')).toHaveLength(1);
+    seo.apply({ id: 'about', name: 'Nosotros', slug: 'about' });
+    expect(data()).toBeNull();
+  });
+
   it('falls back to the description of the store when the page has none', () => {
     seo.apply({ id: 'about', name: 'Nosotros', slug: 'about' });
     expect(content('name="description"')).toBe(DEFAULT_DESCRIPTION);

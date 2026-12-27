@@ -7,6 +7,7 @@ import { ActivatedRoute, convertToParamMap } from '@angular/router';
 
 import { OrdersService, type AdminOrder } from '@shared/orders/orders.service';
 import { SessionService } from '@core/session/session.service';
+import { SkeletonHintsStore } from '@core/skeleton/skeleton-hints.store';
 import { SaTable } from '@shared/components';
 import { AlertService } from '@shared/services/alert.service';
 import { Orders } from './orders';
@@ -61,7 +62,7 @@ describe('Orders', () => {
     expect(element.textContent).toContain('1001');
     expect(element.textContent).toContain('En revisión');
     await press('Por revisar');
-    expect(orders.list).toHaveBeenLastCalledWith('review', 0);
+    expect(orders.list).toHaveBeenLastCalledWith('review', 0, 10);
   });
 
   it('draws ten rows while the API has not said how many there are', async () => {
@@ -72,16 +73,36 @@ describe('Orders', () => {
     expect((fixture.nativeElement as HTMLElement).querySelectorAll('tbody tr')).toHaveLength(10);
   });
 
+  it('draws the announced total, status and date of each loading row', async () => {
+    orders.list.mockReturnValueOnce(new Promise(() => {}));
+    await TestBed.configureTestingModule({ imports: [Orders], providers: [{ provide: OrdersService, useValue: orders }, { provide: SessionService, useValue: session }, { provide: ActivatedRoute, useValue: { snapshot: { queryParamMap: convertToParamMap({}) } } }] }).compileComponents();
+    TestBed.inject(SkeletonHintsStore).set({ orders: { rows: 1, 'rows:0:number': 100, 'rows:0:name': 500, 'rows:0:total': 450, 'rows:0:status': 3, 'rows:0:createdAt': Date.parse('2026-12-25T18:00:00Z'), 'rows:0:store': 1 } });
+    const fixture = TestBed.createComponent(Orders);
+    fixture.detectChanges();
+    const text = (fixture.nativeElement as HTMLElement).querySelector('tbody tr')!.textContent!;
+    for (const shown of [`${CURRENCY_SYMBOL} 450.00`, 'Aprobado', '25/12/2026', 'Cobrada en persona']) expect(text).toContain(shown);
+  });
+
+  it('starts with ten rows and asks for as many as chosen', async () => {
+    const { fixture } = await create();
+    expect(orders.list).toHaveBeenLastCalledWith('', 0, 10);
+    const table = fixture.debugElement.query(By.directive(SaTable)).componentInstance as SaTable;
+    expect(table.pageOptions()).toEqual([10, 25, 50]);
+    table.setPageSize(50);
+    await fixture.whenStable();
+    expect(orders.list).toHaveBeenLastCalledWith('', 0, 50);
+  });
+
   it('asks the server for pages counted from zero', async () => {
     orders.list.mockResolvedValue({ items: [order()], total: 50, inReview: 1 });
     const { fixture } = await create();
     const table = fixture.debugElement.query(By.directive(SaTable)).componentInstance as SaTable;
     table.nextPage();
     await fixture.whenStable();
-    expect(orders.list).toHaveBeenLastCalledWith('', 1);
+    expect(orders.list).toHaveBeenLastCalledWith('', 1, 10);
     table.prevPage();
     await fixture.whenStable();
-    expect(orders.list).toHaveBeenLastCalledWith('', 0);
+    expect(orders.list).toHaveBeenLastCalledWith('', 0, 10);
   });
 
   it('keeps the list of the last filter pressed, even if an earlier answer arrives later', async () => {
@@ -103,10 +124,10 @@ describe('Orders', () => {
     const { fixture } = await create();
     const table = fixture.debugElement.query(By.directive(SaTable)).componentInstance as SaTable;
     orders.list.mockClear();
-    (fixture.componentInstance as unknown as { goTo: (page: number) => void }).goTo(1);
+    (fixture.componentInstance as unknown as { goTo: (page: number, size: number) => void }).goTo(1, 10);
     await new Promise((resolve) => setTimeout(resolve));
     await fixture.whenStable();
-    expect(orders.list).toHaveBeenLastCalledWith('', 0);
+    expect(orders.list).toHaveBeenLastCalledWith('', 0, 10);
     expect(table).toBeTruthy();
     orders.list.mockImplementation(async () => ({ items: [order()], total: 1, inReview: 1 }));
   });
@@ -222,11 +243,29 @@ describe('Orders', () => {
     expect(find('Cancelar pedido')).toBeUndefined();
   });
 
+  it('shows the status of each order in a chip with its colour and icon', async () => {
+    const { element } = await create();
+    const chip = element.querySelector<HTMLElement>('td[data-field="status"] sa-chip')!;
+    expect([chip.getAttribute('data-status'), chip.style.getPropertyValue('--sa-chip-color'), !!chip.querySelector('sa-icon')]).toEqual(['review', '#0ea5e9', true]);
+  });
+
   it('opens straight away the order a notification points to', async () => {
     query = { order: 'o1', status: 'review' };
     await create();
-    expect(orders.list).toHaveBeenCalledWith('review', 0);
+    expect(orders.list).toHaveBeenCalledWith('review', 0, 10);
     expect(document.body.textContent).toContain('Barrio 1');
+  });
+
+  it('opens the order of a notice even when it is on a later page of its filter', async () => {
+    query = { order: 'o9', status: 'approved' };
+    const page = (patch: Partial<AdminOrder>) => ({ items: [order({ status: 'approved', ...patch })], total: 21, inReview: 0 });
+    orders.list.mockResolvedValueOnce(page({})).mockResolvedValueOnce(page({ id: 'o9', number: 900, address: 'Barrio 9' }));
+    const { fixture } = await create();
+    await new Promise((resolve) => setTimeout(resolve));
+    await fixture.whenStable();
+    // Primero la página de la tabla y luego, al no estar, por tandas grandes.
+    expect(orders.list.mock.calls).toEqual([['approved', 0, 10], ['approved', 0, 50]]);
+    expect(document.body.textContent).toContain('Barrio 9');
   });
 
   it('sums up the orders of every status above the list', async () => {

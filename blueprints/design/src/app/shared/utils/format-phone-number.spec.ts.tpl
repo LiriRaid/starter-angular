@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { DEFAULT_PHONE_COUNTRY, dialedPhone, formatPhoneNumber, groupNationalDigits, matchDialCode } from './format-phone-number';
+import { DEFAULT_PHONE_COUNTRY, dialedPhone, groupNationalDigits, matchDialCode } from './format-phone-number';
 
 describe('matchDialCode', () => {
   it('encuentra el país cuyo dialCode matchea el inicio de los dígitos', () => {
@@ -34,26 +34,6 @@ describe('groupNationalDigits', () => {
 
   it('cae al agrupamiento genérico si el iso2 no tiene patrón listado', () => {
     expect(groupNationalDigits('123456789012', 'zz')).toBe('1234 5678 9012');
-  });
-});
-
-describe('formatPhoneNumber', () => {
-  it('formatea un número E.164 con "+", código de país y agrupado en bloques de 4', () => {
-    expect(formatPhoneNumber('+50499990000')).toBe('+504 9999 0000');
-  });
-
-  it('formatea igual un número sin "+" ni espacios', () => {
-    expect(formatPhoneNumber('50499990000')).toBe('+504 9999 0000');
-  });
-
-  it('solo antepone "+" si no matchea ningún código de país conocido', () => {
-    expect(formatPhoneNumber('0000000000')).toBe('+0000000000');
-  });
-
-  it('retorna string vacío si no hay dígitos (incluyendo null/undefined)', () => {
-    expect(formatPhoneNumber('')).toBe('');
-    expect(formatPhoneNumber(null)).toBe('');
-    expect(formatPhoneNumber(undefined)).toBe('');
   });
 });
 

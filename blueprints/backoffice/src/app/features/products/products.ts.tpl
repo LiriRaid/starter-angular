@@ -14,6 +14,7 @@ import { ProductEditor } from './product-editor';
 import { StoreSale } from './store-sale';
 import { AlertService } from '@shared/services/alert.service';
 import { SaTooltip } from '@shared/components/sa-tooltip/sa-tooltip.directive';
+import { SaChip, STATE_COLORS } from '@shared/components/sa-chip/sa-chip';
 
 /** Cada tipo de producto junto, por su nombre y sin tipo al final; dentro, se conserva el orden en que llegan (lo más nuevo primero). */
 const byKind = (a: AdminProduct, b: AdminProduct): number => Number(!a.type) - Number(!b.type) || (a.type ?? '').localeCompare(b.type ?? '', 'es');
@@ -21,11 +22,12 @@ const byKind = (a: AdminProduct, b: AdminProduct): number => Number(!a.type) - N
 /** El catálogo de la tienda: la lista de productos con su precio, sus unidades y si se ven; se crean, editan y borran. */
 @Component({
   selector: '__PREFIX__-products',
-  imports: [FormsModule, MediaDecisionDialog, ProductEditor, SaButton, SaIcon, SaInput, SaKpiGrid, SaMediaPreview, SaPageHero, SaSelect, SaTable, StoreSale, SaTooltip],
+  imports: [SaChip, FormsModule, MediaDecisionDialog, ProductEditor, SaButton, SaIcon, SaInput, SaKpiGrid, SaMediaPreview, SaPageHero, SaSelect, SaTable, StoreSale, SaTooltip],
   templateUrl: './products.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class Products {
+  protected readonly state = STATE_COLORS;
   private readonly alerts = inject(AlertService);
   protected readonly session = inject(SessionService);
   protected readonly catalog = inject(ProductsService);
@@ -50,7 +52,7 @@ export class Products {
     { field: 'price', header: 'Precio' },
     { field: 'size', header: 'Variante' },
     { field: 'stock', header: 'Unidades' },
-    { field: 'published', header: 'Estado' },
+    { field: 'published', header: 'Estado', width: '8rem' },
     { field: 'actions', header: 'Acciones', align: 'center', width: '12rem' },
   ];
   private readonly skeleton = inject(SkeletonRowsService);
@@ -80,8 +82,8 @@ export class Products {
       .sort(byKind);
   });
   protected readonly pendingRows = computed<AdminProduct[]>(() =>
-    this.skeleton.pending('products', 'rows', { name: 'Nombre del producto', brand: 'Marca', category: 'Categoría', type: 'Tipo', size: 'M', stock: 10, published: true, photo: true }, 10).map(
-      (row) => ({ id: row.id, name: row.name, brand: row.brand, category: row.category, type: row.type, price: 0, images: row.photo ? [''] : [], published: row.published, featured: false, sizes: row.size ? [{ size: row.size, stock: row.stock }] : [] }) as unknown as AdminProduct,
+    this.skeleton.pending('products', 'rows', { name: 'Nombre del producto', brand: 'Marca', category: 'Categoría', type: 'Tipo', price: 0, size: 'M', stock: 10, published: true, featured: false, photo: true }, 10).map(
+      (row) => ({ id: row.id, name: row.name, brand: row.brand, category: row.category, type: row.type, price: row.price, images: row.photo ? [''] : [], published: row.published, featured: row.featured, sizes: row.size ? [{ size: row.size, stock: row.stock }] : [] }) as unknown as AdminProduct,
     ),
   );
   protected readonly kpis = computed<readonly SaKpi[]>(() => {
@@ -139,7 +141,7 @@ export class Products {
     try {
       await this.catalog.load();
       // En el orden en que la tabla las muestra: así cada barra mide lo de su fila.
-      this.skeleton.learn('products', { rows: [...this.catalog.products()].sort(byKind).map((product) => ({ name: product.name, brand: product.brand ?? '', category: product.category ?? '', type: product.type ?? '', size: product.sizes.map((entry) => entry.size).join(' · '), stock: totalStock(product), published: product.published, photo: product.images.length > 0 })), summary: [this.figures()] });
+      this.skeleton.learn('products', { rows: [...this.catalog.products()].sort(byKind).map((product) => ({ name: product.name, brand: product.brand ?? '', category: product.category ?? '', type: product.type ?? '', price: product.price, featured: product.featured, size: product.sizes.map((entry) => entry.size).join(' · '), stock: totalStock(product), published: product.published, photo: product.images.length > 0 })), summary: [this.figures()] });
     } catch (failure) {
       this.error.set(failure instanceof Error ? failure.message : 'No se pudieron cargar los productos.');
     } finally {

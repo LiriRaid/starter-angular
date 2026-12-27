@@ -1,6 +1,6 @@
 export interface PendingItem {
-  /** `mention` es que alguien del equipo te nombró en la nota de una conversación. */
-  readonly kind: 'order' | 'message' | 'chat' | 'mention' | 'mail-mention' | 'like';
+  /** `mention` es que alguien del equipo te nombró en la nota de una conversación; `session`, una entrada a la cuenta desde otro equipo. */
+  readonly kind: 'order' | 'message' | 'chat' | 'mention' | 'mail-mention' | 'like' | 'session';
   /** De un «me gusta»: la foto del producto y cuántos van ese día. */
   readonly image?: string;
   readonly likes?: number;

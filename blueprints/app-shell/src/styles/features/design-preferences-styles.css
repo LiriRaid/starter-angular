@@ -1,4 +1,4 @@
-/* ── Design preferences (ADR-0010) ───────────────────────────────────────────
+/* ── Design preferences ───────────────────────────────────────────
    The tokens that features/preference-design changes in real time. `DesignPreferencesService` sets the
    four --sa-ui-* scales on <html>; the variables of Tailwind CSS that the utilities read are derived
    from them here, so every rounded-*, spacing utility and rem size follows without touching a

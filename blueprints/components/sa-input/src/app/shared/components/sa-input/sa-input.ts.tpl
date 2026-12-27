@@ -67,7 +67,7 @@ export class SaInput implements ControlValueAccessor {
   readonly tagPlaceholder = input<string>('Escribe para agregar un Tag');
   readonly currencySymbol = input<string>('$');
 
-  /** Sin valor, el del default de la aplicación (ADR-0030) y, sin default, `on`: lo que se aplica es `resolvedVariant`. */
+  /** Sin valor, el del default de la aplicación y, sin default, `on`: lo que se aplica es `resolvedVariant`. */
   readonly variant = input<SaVariant | undefined>(undefined);
   private readonly defaults = injectComponentDefaults<{ variant: SaVariant }>('input');
   readonly resolvedVariant = computed<SaVariant>(

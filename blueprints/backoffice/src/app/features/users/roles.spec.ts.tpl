@@ -25,6 +25,15 @@ describe('Roles screen', () => {
     ] });
   });
 
+  it('counts the permissions of each role in a chip with the colour of the role', async () => {
+    const fixture = TestBed.createComponent(Roles);
+    await fixture.whenStable();
+    const element = fixture.nativeElement as HTMLElement;
+    const chip = element.querySelector<HTMLElement>('td[data-field="permissions"] sa-chip')!;
+    expect(chip.textContent!.trim()).toBe('2 permisos');
+    expect(chip.style.getPropertyValue('--sa-chip-color')).toBe(element.querySelector<HTMLElement>('.role-icon-box')!.style.getPropertyValue('--role-color'));
+  });
+
   it('offers table and card layouts and edits protected Administrator in the original modal', async () => {
     const fixture = TestBed.createComponent(Roles);
     await fixture.whenStable();

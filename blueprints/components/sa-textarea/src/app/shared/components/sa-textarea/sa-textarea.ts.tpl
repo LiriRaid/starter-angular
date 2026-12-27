@@ -65,7 +65,7 @@ export class SaTextarea implements ControlValueAccessor {
   readonly readonlyInput = input<boolean>(false);
   /** Default `'on'` preserva el comportamiento de siempre para todo consumidor que no lo pase
    *  explícito (label sobre el borde, legend cutout) — solo `add-contact-modal` pasa `'over'`. */
-  /** Sin valor, el del default de la aplicación (ADR-0030) y, sin default, `on`: lo que se aplica es `resolvedVariant`. */
+  /** Sin valor, el del default de la aplicación y, sin default, `on`: lo que se aplica es `resolvedVariant`. */
   readonly variant = input<SaVariant | undefined>(undefined);
   private readonly defaults = injectComponentDefaults<{ variant: SaVariant }>('textarea');
   readonly resolvedVariant = computed<SaVariant>(

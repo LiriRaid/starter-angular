@@ -2,7 +2,7 @@ import { DatePipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, DestroyRef, computed, effect, inject, signal, untracked } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
-import { PendingService } from '@shared/inbox/pending.service';
+import { PendingService, noticeIcon } from '@shared/inbox/pending.service';
 import { OrdersService, type AdminOrder, type Popularity } from '@shared/orders/orders.service';
 import { SkeletonRowsService } from '@shared/services/skeleton-rows.service';
 import { SaButton, SaIcon } from '@shared/components';
@@ -10,11 +10,12 @@ import { SaKpiGrid, type SaKpi } from '@shared/components/sa-kpi-grid/sa-kpi-gri
 import { SaPageHero } from '@shared/components/sa-page-hero/sa-page-hero';
 import { SaSkeletonRegion } from '@shared/components/sa-skeleton-region/sa-skeleton-region';
 import { formatPrice } from '@shared/utils/format-price';
+import { NotificationHistory } from './notification-history';
 
 /** Lo que espera al administrador: los comprobantes por revisar, al momento, y los productos que más gustan. */
 @Component({
   selector: '__PREFIX__-notifications',
-  imports: [DatePipe, RouterLink, SaButton, SaIcon, SaKpiGrid, SaPageHero, SaSkeletonRegion],
+  imports: [DatePipe, NotificationHistory, RouterLink, SaButton, SaIcon, SaKpiGrid, SaPageHero, SaSkeletonRegion],
   templateUrl: './notifications.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -22,10 +23,11 @@ export class Notifications {
   private readonly orders = inject(OrdersService);
   private readonly pendingWork = inject(PendingService);
   /** Los correos sin leer, los mismos de la campana. */
-  protected readonly unread = computed(() => this.pendingWork.items().filter((item) => item.kind !== 'order'));
+  protected readonly unread = computed(() => this.pendingWork.items().filter((item) => item.kind !== 'order' && item.kind !== 'session'));
   /** Los pedidos recién hechos que todavía no traen comprobante. */
   protected readonly placed = computed(() => this.pendingWork.items().filter((item) => item.status === 'pending'));
   protected readonly price = formatPrice;
+  protected readonly icon = noticeIcon;
   protected readonly waiting = signal<readonly AdminOrder[] | null>(null);
   protected readonly popular = signal<Popularity | null>(null);
   protected readonly error = signal('');

@@ -18,6 +18,8 @@ class FakeSource implements SessionSource {
   signInWithGoogle = vi.fn(async () => ({ state: STATE, problem: null }));
   openSessions = vi.fn(async () => null);
   takeOver = vi.fn(async () => ({ state: STATE, problem: null }));
+  sessions = vi.fn(async () => []);
+  closeSession = vi.fn(async () => undefined);
   signOut = vi.fn(async () => true);
 }
 

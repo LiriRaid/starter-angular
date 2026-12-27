@@ -2,21 +2,22 @@ import { DatePipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, DestroyRef, computed, inject, input, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
-import { accentFor } from '@shared/utils/avatar-accent';
+import { ORDER_STATUS, type OrderStatus } from '@shared/orders/orders.service';
+import { formatPrice } from '@shared/utils/format-price';
 import { CardDragReorder } from '@shared/utils/card-drag-reorder';
+import { avatarColor, initials } from '@shared/utils/contact-face';
 import { elapsedLabel, timeAgo } from '@shared/utils/conversation-time';
-import { deriveInitials } from '@shared/utils/derive-initials';
 import { dialedPhone } from '@shared/utils/format-phone-number';
-import { SaAvatar } from '../sa-avatar/sa-avatar';
-import { SaIcon } from '../sa-icon/sa-icon';
-import { SaSkeletonRegion } from '../sa-skeleton-region/sa-skeleton-region';
-import { SaTooltip } from '../sa-tooltip/sa-tooltip.directive';
+import { SaAvatar } from '@shared/components/sa-avatar/sa-avatar';
+import { SaIcon } from '@shared/components/sa-icon/sa-icon';
+import { SaSkeletonRegion } from '@shared/components/sa-skeleton-region/sa-skeleton-region';
+import { SaTooltip } from '@shared/components/sa-tooltip/sa-tooltip.directive';
+import { SaNativeButton } from '@shared/components/sa-button/sa-native-button';
 
 export interface ContactOrder {
   readonly id: string;
   readonly number: number;
-  /** La clave del estado; su nombre sale de `orderStatusLabels`. `approved` cuenta como comprado. */
-  readonly status: string;
+  readonly status: OrderStatus;
   readonly total: number;
   readonly createdAt?: string;
 }
@@ -48,15 +49,13 @@ const WAITING: Readonly<Record<ContactWaiting['kind'], { readonly title: string;
 
 const CARDS = ['conversation', 'contact', 'orders'] as const;
 
-const formatAmount = (amount: number): string => amount.toLocaleString('es', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-
 /**
  * Lo necesario para atender a quien escribe: cuánto lleva esperando, quién es, cómo va la conversación, cómo contactarlo
  * y qué ha pedido. Las tarjetas de abajo se reordenan arrastrando su asa (o con las flechas).
  */
 @Component({
   selector: 'sa-contact-panel',
-  imports: [DatePipe, RouterLink, SaAvatar, SaIcon, SaSkeletonRegion, SaTooltip],
+  imports: [SaNativeButton, DatePipe, RouterLink, SaAvatar, SaIcon, SaSkeletonRegion, SaTooltip],
   templateUrl: './sa-contact-panel.html',
   styleUrl: './sa-contact-panel.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -79,16 +78,12 @@ export class SaContactPanel {
   readonly details = input<ContactDetails | null>(null);
   readonly customerSince = input<string | null>(null);
   readonly orders = input<readonly ContactOrder[]>([]);
-  /** El nombre de cada estado de pedido, por su clave. */
-  readonly orderStatusLabels = input<Readonly<Record<string, string>>>({});
-  /** Cómo se escribe un importe, con la moneda del negocio. */
-  readonly formatPrice = input<(amount: number) => string>(formatAmount);
-  /** La pantalla de pedidos a la que lleva cada pedido; sin ella, los pedidos no son enlaces. */
-  readonly ordersLink = input<string | null>('/orders');
 
   protected readonly drag = new CardDragReorder(CARDS);
-  protected readonly initials = deriveInitials;
-  protected readonly color = accentFor;
+  protected readonly initials = initials;
+  protected readonly color = avatarColor;
+  protected readonly price = formatPrice;
+  protected readonly statusNames = ORDER_STATUS;
   protected readonly statusLabels = STATUS_LABELS;
   protected readonly ago = timeAgo;
   protected readonly dialed = computed(() => (this.details()?.phone ? dialedPhone(this.details()!.phone!) : null));

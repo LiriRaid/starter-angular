@@ -16,12 +16,12 @@ import { InMemoryUsersService } from '@features/users/in-memory-users.service';
 import { UsersService } from '@features/users/users.service';
 import { ChatsService } from '@shared/inbox/chats.service';
 import { HttpChatsService } from '@shared/inbox/http-chats.service';
-import { HttpInboxService } from '@shared/inbox/http-inbox.service';
+import { HttpInboxService } from '@features/mail/services/http-inbox.service';
 import { HttpPendingSource } from '@shared/inbox/http-pending.source';
-import { InboxService } from '@shared/inbox/inbox.service';
+import { InboxService } from '@features/mail/services/inbox.service';
 import { InMemoryChatsService } from '@shared/inbox/in-memory-chats.service';
-import { InMemoryInboxService } from '@shared/inbox/in-memory-inbox.service';
-import { InMemoryPendingSource } from '@shared/inbox/in-memory-pending.source';
+import { InMemoryInboxService } from '@features/mail/services/in-memory-inbox.service';
+import { InMemoryPendingSource, SAMPLE_UNREAD_MAIL } from '@shared/inbox/in-memory-pending.source';
 import { PendingSource } from '@shared/inbox/pending.source';
 import { HttpMediaLibrary } from '@shared/media-library/http-media-library';
 import { HttpMediaUploader } from '@shared/media-library/http-media-uploader';
@@ -54,6 +54,8 @@ export function provideSampleData(): EnvironmentProviders {
     { provide: ChatsService, useExisting: InMemoryChatsService },
     InMemoryInboxService,
     { provide: InboxService, useExisting: InMemoryInboxService },
+    // El correo sin leer que la campana de ejemplo cuenta: lo da el buzón, que es de su feature.
+    { provide: SAMPLE_UNREAD_MAIL, useExisting: InMemoryInboxService },
     { provide: PendingSource, useClass: InMemoryPendingSource },
     { provide: UsersService, useClass: InMemoryUsersService },
     { provide: CustomersService, useClass: InMemoryCustomersService },

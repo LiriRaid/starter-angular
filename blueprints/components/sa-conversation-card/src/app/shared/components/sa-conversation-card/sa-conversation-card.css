@@ -140,6 +140,11 @@
   gap: 0.5rem;
 }
 
+.conversation-state {
+  display: inline-flex;
+  flex-shrink: 0;
+}
+
 .conversation-status {
   display: inline-flex;
   flex-shrink: 0;

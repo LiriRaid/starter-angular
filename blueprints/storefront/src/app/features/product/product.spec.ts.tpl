@@ -70,6 +70,20 @@ describe('Product', () => {
     expect(element.querySelector('.product-related')?.textContent).not.toContain('Blusa café a rayas');
   });
 
+  it('hands Google the price and the stock of the garment', async () => {
+    await render();
+    const data = JSON.parse(document.head.querySelector('script#store-product')!.textContent!);
+    expect([data.name, data.offers.price, data.offers.availability]).toEqual(['Blusa café a rayas', 350, 'https://schema.org/InStock']);
+  });
+
+  it('takes the data of the garment away on leaving its page', async () => {
+    await render();
+    expect(document.head.querySelector('script#store-product')).not.toBeNull();
+    // Al salir se destruye la ficha, vaya a donde vaya después.
+    TestBed.resetTestingModule();
+    expect(document.head.querySelector('script#store-product')).toBeNull();
+  });
+
   it('ties each photo to its size: choosing one shows its photo, and pressing a photo marks its size', async () => {
     found = item({ images: ['https://cdn.test/s.webp', 'https://cdn.test/m.webp'], sizes: [{ size: 'S', stock: 1 }, { size: 'M', stock: 1 }] });
     const element = await render();

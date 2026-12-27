@@ -56,7 +56,7 @@
       <ul class="flex flex-col divide-y divide-(--app-border-color)">
         @for (item of unread(); track item.key) {
           <li class="flex flex-wrap items-center gap-3 py-3">
-            <span class="flex size-10 shrink-0 items-center justify-center rounded-lg bg-(--app-badge-soft-bg) text-(--app-badge-soft-text)"><sa-icon [name]="item.kind === 'chat' ? 'MessagesSquare' : item.kind === 'mention' || item.kind === 'mail-mention' ? 'AtSign' : 'Mail'" size="20" /></span>
+            <span class="flex size-10 shrink-0 items-center justify-center rounded-lg bg-(--app-badge-soft-bg) text-(--app-badge-soft-text)"><sa-icon [name]="icon(item.kind)" size="20" /></span>
             <div class="min-w-0 flex-1">
               <p class="truncate text-caption-1-semibold text-(--app-text-color)">{{ item.title }}</p>
               <p class="truncate text-caption-2-regular text-(--app-text-muted)">{{ item.detail }} · {{ item.at | date: 'd/M, h:mm a' }}</p>
@@ -93,4 +93,6 @@
       </section>
     }
   </div>
+
+  <__PREFIX__-notification-history />
 </section>

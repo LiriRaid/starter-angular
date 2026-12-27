@@ -65,7 +65,7 @@ export class SaPopover {
 
   readonly actions = input(false, { transform: booleanAttribute });
   readonly items = input<readonly SaPopoverActionItem[]>([]);
-  /** Sin valor, el del default de la aplicación (ADR-0030) y, sin default, `top`: lo que se aplica es `resolvedPosition`. */
+  /** Sin valor, el del default de la aplicación y, sin default, `top`: lo que se aplica es `resolvedPosition`. */
   readonly position = input<SaPopoverPosition | undefined>(undefined);
 
   readonly triggerIcon = input<string | null>('EllipsisVertical');

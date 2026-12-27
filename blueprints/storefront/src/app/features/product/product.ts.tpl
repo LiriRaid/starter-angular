@@ -1,5 +1,5 @@
 import { Location } from '@angular/common';
-import { ChangeDetectionStrategy, Component, computed, effect, inject, input, resource } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, computed, effect, inject, input, resource } from '@angular/core';
 import { Title } from '@angular/platform-browser';
 import { Router } from '@angular/router';
 
@@ -82,13 +82,14 @@ export class Product {
   protected readonly liked = computed(() => this.catalog.liked().has(this.product()?.id ?? ''));
 
   constructor() {
+    inject(DestroyRef).onDestroy(() => this.seo.forgetProduct());
     effect(() => {
       const product = this.product();
       if (this.missing()) this.seo.apply(undefined);
       if (!product) return;
       this.title.setTitle(`${product.name} | ${SITE_NAME}`);
       const address = productKey(product);
-      this.seo.apply({ id: product.id, name: product.name, slug: `product/${address}`, description: product.description }, product.images[0]);
+      this.seo.apply({ id: product.id, name: product.name, slug: `product/${address}`, description: product.description }, product.images[0], product);
       // Un enlace con el id queda con el nombre, sin volver a cargar la ficha.
       if (address !== this.id()) this.location.replaceState(`/product/${address}`);
     });

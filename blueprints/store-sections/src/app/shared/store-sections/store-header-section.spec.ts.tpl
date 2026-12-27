@@ -2,11 +2,61 @@ import { TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 
 import { createSection } from '@shared/store-design/store-design';
+import { FACTORY_STORE_LOOK } from '@shared/store-design/store-theme';
 import { STORE_HEADER_OPEN } from './store-header-open';
+import { STORE_IMAGE } from './store-image';
 import { StoreHeaderSection, isStoreLinkActive } from './store-header-section';
 import { SaSearch } from '@shared/components';
 
 describe('StoreHeaderSection', () => {
+  const modeHeader = async (platform: 'server' | 'browser', preview = false) => {
+    // En el servidor no corre lo que espera al primer pintado.
+    vi.stubGlobal('ngServerMode', platform === 'server');
+    TestBed.configureTestingModule({ imports: [StoreHeaderSection] });
+    const fixture = TestBed.createComponent(StoreHeaderSection);
+    fixture.componentRef.setInput('section', createSection('header', 'header'));
+    fixture.componentRef.setInput('preview', preview);
+    fixture.componentRef.setInput('look', { ...FACTORY_STORE_LOOK, mode: 'light', theme: { ...FACTORY_STORE_LOOK.theme, visitorSwitch: true } });
+    const asked = vi.fn();
+    fixture.componentInstance.modeChange.subscribe(asked);
+    await fixture.whenStable();
+    const element = fixture.nativeElement as HTMLElement;
+    const toggles = () => Array.from(element.querySelectorAll<HTMLElement>('.sa-site-header-action-wrap'), (wrap) => [wrap.getAttribute('data-only'), wrap.querySelector('button')!.getAttribute('aria-label')!]).filter(([, label]) => label!.startsWith('Modo'));
+    return { fixture, element, asked, toggles };
+  };
+
+  afterEach(() => vi.unstubAllGlobals());
+
+  it('sends both mode buttons from the server, each for its mode, since it does not know which one is on', async () => {
+    const { toggles } = await modeHeader('server');
+    expect(toggles()).toEqual([['light', 'Modo oscuro'], ['dark', 'Modo claro']]);
+  });
+
+  it('keeps one button once the app runs, so pressing it does not lose the focus', async () => {
+    const { fixture, element, asked, toggles } = await modeHeader('browser');
+    expect(toggles()).toEqual([[null, 'Modo oscuro']]);
+    const button = element.querySelector<HTMLButtonElement>('button[aria-label="Modo oscuro"]')!;
+    button.click();
+    expect(asked).toHaveBeenCalledWith('dark');
+    fixture.componentRef.setInput('look', { ...FACTORY_STORE_LOOK, mode: 'dark', theme: { ...FACTORY_STORE_LOOK.theme, visitorSwitch: true } });
+    await fixture.whenStable();
+    expect(element.querySelector('button[aria-label="Modo claro"]')).toBe(button);
+  });
+
+  it('shows the preview only the mode it is looking at', async () => {
+    const { toggles } = await modeHeader('server', true);
+    expect(toggles()).toEqual([[null, 'Modo oscuro']]);
+  });
+
+  it('asks for the logo at twice the size it is shown, not more', async () => {
+    TestBed.configureTestingModule({ imports: [StoreHeaderSection], providers: [{ provide: STORE_IMAGE, useValue: (url: string, width: number) => `${url}?w=${width}` }] });
+    const fixture = TestBed.createComponent(StoreHeaderSection);
+    const header = createSection('header', 'header');
+    fixture.componentRef.setInput('section', { ...header, settings: { ...header.settings, logoUrl: 'https://cdn.test/logo.webp' } });
+    await fixture.whenStable();
+    expect((fixture.nativeElement as HTMLElement).querySelector('.sa-site-header-logo')!.getAttribute('src')).toBe('https://cdn.test/logo.webp?w=112');
+  });
+
   it('marks only Inicio when preview links share the same target', async () => {
     await TestBed.configureTestingModule({ imports: [StoreHeaderSection] }).compileComponents();
     const fixture = TestBed.createComponent(StoreHeaderSection);

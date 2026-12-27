@@ -83,7 +83,8 @@ export const ORDERS_PAGE_SIZE = 20;
  * backend, completa `HttpOrdersService` y dalo en `app.config.ts`: `{ provide: OrdersService, useClass: HttpOrdersService }`.
  */
 export abstract class OrdersService {
-  abstract list(status: OrderStatus | '', page: number): Promise<OrderPage>;
+  /** Sin `size`, las 20 de siempre (las que usa «Notificaciones»). */
+  abstract list(status: OrderStatus | '', page: number, size?: number): Promise<OrderPage>;
   /** Aprueba o rechaza el pago de un pedido en revisión; rechazar pide el motivo. */
   abstract review(id: string, approve: boolean, reason: string): Promise<void>;
   abstract cancel(id: string): Promise<void>;

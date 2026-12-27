@@ -24,3 +24,4 @@
 </div>
 
 <__PREFIX__-design-update-notice />
+<__PREFIX__-sessions-dialog />

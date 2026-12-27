@@ -1,6 +1,7 @@
 import { Injectable } from '@angular/core';
 
-import { apiFetch, apiRequest } from '@core/http/api-request';
+import { apiRequest } from '@core/http/api-request';
+import { ATTACHMENT_MESSAGES, uploadAttachment } from './attachment-upload';
 import { ChatsService, type ChatFile, type ChatStatus, type ChatSummary, type ChatThread, type SavedReply, type TeamMember } from './chats.service';
 import { keepPhoto } from './keep-photo';
 
@@ -8,9 +9,7 @@ const MESSAGES: Readonly<Record<string, string>> = {
   FORBIDDEN: 'No tienes permiso para esta acción del chat.',
   INVALID_CHAT: 'Revisa el mensaje: está vacío o es demasiado largo.',
   CHAT_LIMIT: 'Se llegó al tope de esta conversación o de archivos. Inténtalo en unos minutos.',
-  BODY_TOO_LARGE: 'El archivo pesa más de 5 MB.',
-  UNSUPPORTED_MEDIA_TYPE: 'Solo fotos o PDF.',
-  INVALID_IMAGE: 'El archivo no es una foto ni un PDF válido.',
+  ...ATTACHMENT_MESSAGES,
 };
 
 /**
@@ -44,17 +43,8 @@ export class HttpChatsService extends ChatsService {
     return keepPhoto(await apiRequest<ChatThread>('/api/chats', { method: 'PUT', body: { thread, status }, messages: MESSAGES }));
   }
 
-  override async upload(thread: string, file: File): Promise<ChatFile> {
-    const response = await apiFetch(`/api/chats/files?thread=${encodeURIComponent(thread)}`, {
-      method: 'POST',
-      credentials: 'same-origin',
-      headers: { 'content-type': file.type, 'x-file-name': encodeURIComponent(file.name) },
-      body: file,
-      signal: AbortSignal.timeout(60000),
-    }).catch(() => null);
-    const data = (await response?.json().catch(() => undefined)) as (ChatFile & { error?: { code?: string } }) | undefined;
-    if (!response?.ok || !data) throw new Error(MESSAGES[data?.error?.code ?? ''] ?? 'No se pudo subir el archivo.');
-    return data;
+  override upload(thread: string, file: File): Promise<ChatFile> {
+    return uploadAttachment(`/api/chats/files?thread=${encodeURIComponent(thread)}`, file, (_status, code) => MESSAGES[code] ?? 'No se pudo subir el archivo.');
   }
 
   override async fileUrl(path: string): Promise<string> {

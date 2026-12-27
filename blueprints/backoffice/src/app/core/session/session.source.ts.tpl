@@ -15,7 +15,7 @@ export interface SessionState {
   readonly skeletonHints?: unknown;
 }
 
-/** `replaced`: otro dispositivo se quedó con la sesión. `pending`: hay otra abierta y la persona debe decidir. */
+/** `replaced`: la sesión se cerró desde otro dispositivo. `pending`: no queda sitio y la persona debe elegir cuál cerrar. */
 export type SessionProblem = 'replaced' | 'pending' | null;
 
 export interface SessionAnswer {
@@ -29,12 +29,18 @@ export interface Credentials {
   readonly remember: boolean;
 }
 
-/** Otra sesión abierta de la misma persona, para que decida si la cierra. */
+/** Una sesión abierta del panel, como la cuenta tu API. */
 export interface OpenSession {
+  readonly id: string;
   readonly device: string;
   readonly mobile: boolean;
   readonly openedAt: string;
+  /** La de este equipo. */
+  readonly current?: boolean;
 }
+
+/** Lo que se contesta al cerrar una sesión cuando la lista cambió mientras se elegía. */
+export const SESSIONS_CHANGED = 'Las sesiones cambiaron. Elige otra vez.';
 
 /**
  * De dónde sale la sesión: el puerto de autenticación de la app. Por defecto es `InMemorySessionSource` (en
@@ -48,9 +54,12 @@ export abstract class SessionSource {
   abstract signIn(credentials: Credentials): Promise<SessionAnswer>;
   /** Entrar con Google: normalmente redirige al proveedor y vuelve a la app ya con la sesión. */
   abstract signInWithGoogle(): Promise<SessionAnswer | void>;
-  /** Las otras sesiones abiertas, cuando `current` contestó `pending`; `null` si ya no hay nada que decidir. */
+  /** Las sesiones que ocupan sitio, cuando `current` contestó `pending`; `null` si ya no hay nada que decidir. */
   abstract openSessions(): Promise<readonly OpenSession[] | null>;
-  /** Cierra la otra sesión y se queda con esta. */
-  abstract takeOver(): Promise<SessionAnswer>;
+  /** Cierra la sesión `close` (si hace falta cerrar una) y entra en este equipo. */
+  abstract takeOver(close?: string): Promise<SessionAnswer>;
+  /** «Mis sesiones»: todas las de esta persona, la de este equipo marcada con `current`. */
+  abstract sessions(): Promise<readonly OpenSession[]>;
+  abstract closeSession(id: string): Promise<void>;
   abstract signOut(): Promise<boolean>;
 }

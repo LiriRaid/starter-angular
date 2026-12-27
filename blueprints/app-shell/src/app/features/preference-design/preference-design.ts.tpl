@@ -10,7 +10,7 @@ import { ThemeTab } from './tabs/theme-tab';
 import { UiTab } from './tabs/ui-tab';
 
 /**
- * Preferencias de diseño (ADR-0010): una página, no un drawer. Cada pestaña cambia el diseño en
+ * Preferencias de diseño: una página, no un drawer. Cada pestaña cambia el diseño en
  * tiempo real; "Guardar cambios" lo conserva al recargar y "Restablecer" devuelve a fábrica, y guarda, solo lo de la
  * pestaña abierta. La página llena el alto que deja el layout: la pestaña hace scroll y los botones quedan abajo.
  */

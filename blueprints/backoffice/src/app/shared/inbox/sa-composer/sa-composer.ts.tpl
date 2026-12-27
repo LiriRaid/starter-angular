@@ -6,18 +6,19 @@ import Mention from '@tiptap/extension-mention';
 import { Placeholder } from '@tiptap/extensions';
 import StarterKit from '@tiptap/starter-kit';
 
-import { accentFor } from '@shared/utils/avatar-accent';
-import { deriveInitials } from '@shared/utils/derive-initials';
-import { SA_COMPOSER_SOURCE, type SaComposerMember as TeamMember, type SaComposerSavedReply as SavedReply } from './sa-composer.source';
-import { SaAvatar } from '../sa-avatar/sa-avatar';
-import { SaButton } from '../sa-button/sa-button';
-import { SaIcon } from '../sa-icon/sa-icon';
-import { SaInput } from '../sa-input/sa-input';
-import { SaModal } from '../sa-modal/sa-modal';
-import { SaPopover, type SaPopoverActionItem } from '../sa-popover/sa-popover';
-import { SaSearch } from '../sa-search/sa-search';
-import { SaTextarea } from '../sa-textarea/sa-textarea';
-import { SaTooltip } from '../sa-tooltip/sa-tooltip.directive';
+import { BUSINESS } from '@core/common/business';
+import { ChatsService, type SavedReply, type TeamMember } from '@shared/inbox/chats.service';
+import { avatarColor, initials } from '@shared/utils/contact-face';
+import { SaAvatar } from '@shared/components/sa-avatar/sa-avatar';
+import { SaButton } from '@shared/components/sa-button/sa-button';
+import { SaIcon } from '@shared/components/sa-icon/sa-icon';
+import { SaInput } from '@shared/components/sa-input/sa-input';
+import { SaModal } from '@shared/components/sa-modal/sa-modal';
+import { SaPopover, type SaPopoverActionItem } from '@shared/components/sa-popover/sa-popover';
+import { SaSearch } from '@shared/components/sa-search/sa-search';
+import { SaTextarea } from '@shared/components/sa-textarea/sa-textarea';
+import { SaTooltip } from '@shared/components/sa-tooltip/sa-tooltip.directive';
+import { SaNativeButton } from '@shared/components/sa-button/sa-native-button';
 
 export interface ComposedMessage {
   /** HTML corto del editor; vacío si solo van archivos. */
@@ -87,7 +88,7 @@ const plain = (html: string): string => {
  */
 @Component({
   selector: 'sa-composer',
-  imports: [FormsModule, SaAvatar, SaButton, SaIcon, SaInput, SaModal, SaPopover, SaSearch, SaTextarea, SaTooltip],
+  imports: [SaNativeButton, FormsModule, SaAvatar, SaButton, SaIcon, SaInput, SaModal, SaPopover, SaSearch, SaTextarea, SaTooltip],
   templateUrl: './sa-composer.html',
   styleUrls: ['./sa-composer.css', './sa-composer-panels.css'],
   // El contenido del editor lo crea TipTap y los paneles salen fuera: los estilos tienen que alcanzarlos.
@@ -95,7 +96,7 @@ const plain = (html: string): string => {
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class SaComposer {
-  private readonly source = inject(SA_COMPOSER_SOURCE, { optional: true });
+  private readonly chats = inject(ChatsService);
   private readonly host = viewChild.required<ElementRef<HTMLElement>>('editor');
   private readonly emojiPopover = viewChild<SaPopover>('emojiPopover');
   private readonly mentionPopover = viewChild<SaPopover>('mentionPopover');
@@ -112,16 +113,14 @@ export class SaComposer {
   readonly suggestedSubject = input('');
   /** Para completar «{{cliente}}» en una respuesta guardada. */
   readonly contactName = input('');
-  /** Para completar «{{marca}}» en una respuesta guardada: el nombre del negocio. */
-  readonly brand = input('');
   readonly send = output<ComposedMessage>();
   readonly cancelReply = output();
 
   protected readonly tools = TOOLS;
   protected readonly emojis = EMOJIS;
   protected readonly attachItems = ATTACH_ITEMS;
-  protected readonly initials = deriveInitials;
-  protected readonly color = accentFor;
+  protected readonly initials = initials;
+  protected readonly color = avatarColor;
   protected readonly presence = PRESENCE;
   protected readonly kind = linkedSignal<'support' | 'note'>(() => (this.noReply() ? 'note' : 'support'));
   protected readonly subject = linkedSignal(() => this.suggestedSubject());
@@ -281,7 +280,7 @@ export class SaComposer {
   }
 
   private async loadTeam(): Promise<void> {
-    const team = await this.source?.team().catch(() => null);
+    const team = await this.chats.team().catch(() => null);
     if (!team) return;
     this.team.set(team);
     // Con la lista abierta, se refresca la presencia sin cambiar a quiénes muestra.
@@ -370,12 +369,11 @@ export class SaComposer {
     this.replySearch.setValue('');
     this.editing.set(null);
     this.repliesOpen.set(true);
-    const source = this.source;
-    if (source) void this.changeReplies(() => source.replies());
+    void this.changeReplies(() => this.chats.replies());
   }
 
   protected useReply(reply: SavedReply): void {
-    const body = reply.body.replaceAll('{{cliente}}', escape(this.contactName().split(' ')[0] || 'cliente')).replaceAll('{{marca}}', escape(this.brand()));
+    const body = reply.body.replaceAll('{{cliente}}', escape(this.contactName().split(' ')[0] || 'cliente')).replaceAll('{{marca}}', escape(BUSINESS.name));
     this.repliesOpen.set(false);
     this.editor?.chain().focus().insertContent(body).run();
   }
@@ -395,13 +393,11 @@ export class SaComposer {
     const title = this.draftTitle().trim();
     const body = this.draftBody().trim();
     if (!editing || !title || !body) return;
-    const source = this.source;
-    if (source && (await this.changeReplies(() => source.saveReply(editing === 'new' ? null : editing.id, title, paragraphs(body))))) this.editing.set(null);
+    if (await this.changeReplies(() => this.chats.saveReply(editing === 'new' ? null : editing.id, title, paragraphs(body)))) this.editing.set(null);
   }
 
   protected async forgetReply(reply: SavedReply): Promise<void> {
-    const source = this.source;
-    if (source) await this.changeReplies(() => source.deleteReply(reply.id));
+    await this.changeReplies(() => this.chats.deleteReply(reply.id));
   }
 
   protected submit(): void {

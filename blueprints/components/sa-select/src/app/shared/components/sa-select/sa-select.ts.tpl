@@ -102,7 +102,7 @@ export class SaSelect implements ControlValueAccessor {
   readonly required = input<boolean>(false);
   readonly inputId = input<string>('');
 
-  /** Sin valor, el del default de la aplicación (ADR-0030) y, sin default, `on`: lo que se aplica es `resolvedVariant`. */
+  /** Sin valor, el del default de la aplicación y, sin default, `on`: lo que se aplica es `resolvedVariant`. */
   readonly variant = input<SaSelectVariant | undefined>(undefined);
   private readonly defaults = injectComponentDefaults<{ variant: SaSelectVariant }>('select');
   readonly resolvedVariant = computed<SaSelectVariant>(

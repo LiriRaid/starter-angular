@@ -46,21 +46,6 @@ export function groupNationalDigits(digits: string, iso2?: string): string {
   return groups.join(' ');
 }
 
-/** Formatea un telefono crudo/E.164 (ej. "+50499990000", "50499990000" o ya con espacios)
- *  agrupando el numero nacional segun el patron real de su pais (ej. "+504 9999 0000") — mismo
- *  criterio que el modo `phoneCountryPicker` de `sa-input`. Si no matchea ningun
- *  codigo de pais conocido, solo antepone el "+" sin agrupar. */
-export function formatPhoneNumber(phone: string | null | undefined): string {
-  const digits = (phone ?? '').replace(/\D/g, '');
-  if (!digits) return phone ?? '';
-
-  const match = matchDialCode(digits);
-  if (!match) return `+${digits}`;
-
-  const national = groupNationalDigits(digits.slice(match.dialCode.length), match.iso2);
-  return `+${match.dialCode} ${national}`.trim();
-}
-
 /**
  * El país de los teléfonos guardados sin código: el del negocio. Cámbialo por el tuyo (`{ iso2: 'mx', dialCode: '52' }`,
  * `{ iso2: 'hn', dialCode: '504' }`…).

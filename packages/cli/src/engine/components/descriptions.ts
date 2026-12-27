@@ -41,8 +41,5 @@ export const COMPONENT_DESCRIPTIONS: Readonly<Record<string, string>> = {
   'thread-find': 'Find in a conversation: highlights the matches and steps through them.',
   'conversation-card':
     'Row of a conversation list: contact, preview, time, state and unread count.',
-  'contact-panel':
-    'Panel of the person in a conversation: waiting time, contact data and orders, in cards to reorder.',
-  composer:
-    'Editor to reply to a chat or a mail, or write a note: format, mentions, saved replies, emojis and files.',
+  chip: 'Short value in a pill of its colour, with an optional icon: a state, a tag.',
 };

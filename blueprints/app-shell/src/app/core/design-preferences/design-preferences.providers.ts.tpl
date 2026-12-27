@@ -16,7 +16,7 @@ export interface DesignPreferencesOptions {
   readonly notifier?: () => DesignChangeNotifier;
 }
 
-/** Loads the design of the platform before the first render and applies it (ADR-0029). */
+/** Loads the design of the platform before the first render and applies it. */
 export const provideDesignPreferences = (
   options: DesignPreferencesOptions = {},
 ): EnvironmentProviders =>

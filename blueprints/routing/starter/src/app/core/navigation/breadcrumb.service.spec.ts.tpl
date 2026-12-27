@@ -36,20 +36,4 @@ describe('BreadcrumbService', () => {
     await router.navigateByUrl('/reports');
     expect(labels()).toEqual(['Reports']);
   });
-
-  it('adds a dynamic crumb and clears it on the next navigation', async () => {
-    await router.navigateByUrl('/admin/users/42');
-    service.setDynamicLabel('Ada');
-    expect(labels()).toEqual(['Admin', 'Users', 'Ada']);
-
-    await router.navigateByUrl('/admin/users');
-    expect(labels()).toEqual(['Admin', 'Users']);
-  });
-
-  it('can clear the dynamic crumb by hand', async () => {
-    await router.navigateByUrl('/admin/users/42');
-    service.setDynamicCrumb({ label: 'Ada', icon: 'user' });
-    service.clearDynamicLabel();
-    expect(labels()).toEqual(['Admin', 'Users']);
-  });
 });

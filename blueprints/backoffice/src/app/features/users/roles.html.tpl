@@ -29,7 +29,7 @@
   </ng-template>
   <ng-template #codeCell let-row><span data-sk-dynamic>{{ row.id }}</span></ng-template>
   <ng-template #permissionCount let-row>
-    <span class="access-status" data-sk-dynamic data-sk-box="pill"><sa-icon name="Lock" size="14" />{{ row.permissions.length }} {{ row.permissions.length === 1 ? 'permiso' : 'permisos' }}</span>
+    <sa-chip data-sk-dynamic data-sk-box="pill" icon="Lock" [color]="roleColorValue(row.color)">{{ row.permissions.length }} {{ row.permissions.length === 1 ? 'permiso' : 'permisos' }}</sa-chip>
   </ng-template>
   <ng-template #roleActions let-row>
     @if (session.hasPermission('roles.manage') && session.hasPermission('permissions.read')) {

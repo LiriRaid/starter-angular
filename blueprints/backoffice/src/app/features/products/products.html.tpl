@@ -53,11 +53,18 @@
   <ng-template #stockCell let-row><span data-sk-dynamic>{{ stock(row) === 0 ? 'Sin stock' : stock(row) }}</span></ng-template>
   <ng-template #stateCell let-row>
     <!-- Sin unidades ya no sale en la tienda: se dice, aunque siga marcada como visible. -->
-    @if (row.published && row.sizes && stock(row) === 0) {
-      <span class="inline-block rounded-full bg-red-500/15 px-2.5 py-0.5 text-caption-2-bold text-danger-ink" data-state="soldOut" data-sk-dynamic>Agotado</span>
-    } @else {
-      <span data-sk-dynamic>{{ row.published ? (row.featured ? 'Visible · Destacado' : 'Visible') : 'Oculto' }}</span>
-    }
+    <span class="inline-flex flex-wrap items-center gap-1.5">
+      @if (row.published && row.sizes && stock(row) === 0) {
+        <sa-chip data-state="soldOut" data-sk-dynamic data-sk-box="pill" icon="Cancel" [color]="state.blocked">Agotado</sa-chip>
+      } @else if (row.published) {
+        <sa-chip data-sk-dynamic data-sk-box="pill" icon="Eye" [color]="state.active">Visible</sa-chip>
+        @if (row.featured) {
+          <sa-chip data-sk-dynamic data-sk-box="pill" icon="Star" color="var(--sa-primary-color)">Destacado</sa-chip>
+        }
+      } @else {
+        <sa-chip data-sk-dynamic data-sk-box="pill" icon="EyeOff" [color]="state.disabled">Oculto</sa-chip>
+      }
+    </span>
   </ng-template>
   <ng-template #actionsCell let-row>
     <div class="flex items-center justify-center gap-2">

@@ -150,17 +150,17 @@ export function resolveTextareaFieldStyles(
   };
 }
 
-export function resolveControlBackground(disabled: boolean, readonly: boolean): string {
+function resolveControlBackground(disabled: boolean, readonly: boolean): string {
   return disabled || readonly ? 'var(--app-control-disabled-bg)' : 'var(--app-control-surface-bg)';
 }
 
-export function resolveInputTextColor(disabled: boolean, readonly: boolean): string {
+function resolveInputTextColor(disabled: boolean, readonly: boolean): string {
   return disabled || readonly
     ? 'var(--app-control-disabled-text)'
     : 'var(--app-control-surface-text)';
 }
 
-export function resolveInputBorderColor(
+function resolveInputBorderColor(
   hasErrors: boolean,
   disabled: boolean,
   readonly: boolean,
@@ -171,7 +171,7 @@ export function resolveInputBorderColor(
     : 'var(--app-control-surface-border)';
 }
 
-export function resolveFocusBoxShadow(hasErrors: boolean, focused: boolean): string {
+function resolveFocusBoxShadow(hasErrors: boolean, focused: boolean): string {
   if (hasErrors && focused) return 'inset 0 0 0 2px rgba(229, 29, 33, 0.4)';
   return focused ? 'inset 0 0 0 2px var(--app-control-focus-ring)' : 'none';
 }
@@ -261,7 +261,7 @@ export function unformatPrice(input: string): string {
   return parts.length > 1 ? parts[0] + '.' + parts.slice(1).join('') : stripped;
 }
 
-export function formatPrice(raw: string): string {
+function formatPrice(raw: string): string {
   if (!raw) return '';
 
   const sign = raw.startsWith('-') ? '-' : '';

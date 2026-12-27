@@ -15,7 +15,7 @@
 
   <section class="contact-card contact-head text-caption-1-regular">
     @if (drag.orderChanged()) {
-      <button type="button" class="contact-reset" aria-label="Restablecer el orden de las tarjetas" title="Restablecer orden" (click)="drag.reset()" saTooltip="Restablecer el orden de las tarjetas">
+      <button sa-button type="button" class="contact-reset" aria-label="Restablecer el orden de las tarjetas" title="Restablecer orden" (click)="drag.reset()" saTooltip="Restablecer el orden de las tarjetas">
         <sa-icon name="CornerUpLeft" size="14" />
       </button>
     }
@@ -41,7 +41,7 @@
       (dragend)="drag.onDragEnd($event)"
     >
       <header class="contact-card-head">
-        <button type="button" class="contact-grip" aria-label="Reordenar tarjeta (flechas arriba y abajo)" (mousedown)="drag.armHandle(card, $event)" (mouseup)="drag.disarm($event)" (keydown)="onGripKey(card, $event)" saTooltip="Reordenar tarjeta (flechas arriba y abajo)">
+        <button sa-button type="button" class="contact-grip" aria-label="Reordenar tarjeta (flechas arriba y abajo)" (mousedown)="drag.armHandle(card, $event)" (mouseup)="drag.disarm($event)" (keydown)="onGripKey(card, $event)" saTooltip="Reordenar tarjeta (flechas arriba y abajo)">
           <sa-icon name="GripVertical" size="14" />
         </button>
         @switch (card) {
@@ -115,24 +115,24 @@
             </div>
           } @else {
             @for (order of orders(); track order.id; let first = $first) {
-              <a class="contact-order" [routerLink]="ordersLink()" [queryParams]="{ status: order.status, order: order.id }" [attr.aria-label]="'Abrir el pedido #' + order.number">
+              <a class="contact-order" routerLink="/orders" [queryParams]="{ status: order.status, order: order.id }" [attr.aria-label]="'Abrir el pedido #' + order.number">
                 <span class="contact-order-icon"><sa-icon name="Receipt" size="14" /></span>
                 <span class="contact-order-text">
                   <span class="contact-order-number">Pedido #{{ order.number }}</span>
-                  <span class="contact-note">{{ formatPrice()(order.total) }}{{ order.createdAt ? ' · ' + ago(order.createdAt) : '' }}</span>
+                  <span class="contact-note">{{ price(order.total) }}{{ order.createdAt ? ' · ' + ago(order.createdAt) : '' }}</span>
                 </span>
                 <span class="contact-order-chips">
                   @if (first) {
                     <span class="contact-order-chip is-current text-caption-2-bold">Actual</span>
                   }
-                  <span class="contact-order-chip text-caption-2-bold" [attr.data-status]="order.status">{{ orderStatusLabels()[order.status] ?? order.status }}</span>
+                  <span class="contact-order-chip text-caption-2-bold" [attr.data-status]="order.status">{{ statusNames[order.status] }}</span>
                 </span>
               </a>
             } @empty {
               <p class="contact-missing">Todavía no ha pedido.</p>
             }
             @if (spent()) {
-              <p class="contact-note">Comprado y aprobado: {{ formatPrice()(spent()) }}</p>
+              <p class="contact-note">Comprado y aprobado: {{ price(spent()) }}</p>
             }
           }
         }

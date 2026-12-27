@@ -31,6 +31,8 @@ export interface SaSiteHeaderAction {
   readonly label: string;
   /** Un número sobre el icono (los productos del carrito); sin él, o en cero, no se dibuja. */
   readonly count?: number | string;
+  /** Solo se ve en ese modo de `<html>`: quien dibuja en el servidor no sabe cuál está puesto y manda los dos. */
+  readonly only?: 'light' | 'dark';
 }
 
 export interface SaSiteHeaderNavigation {

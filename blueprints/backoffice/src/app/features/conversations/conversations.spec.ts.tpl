@@ -7,7 +7,7 @@ import { ChatsService, type ChatSummary, type ChatThread } from '@shared/inbox/c
 import { PendingService } from '@shared/inbox/pending.service';
 import { SkeletonHintsStore } from '@core/skeleton/skeleton-hints.store';
 import { SessionService } from '@core/session/session.service';
-import { SaComposer } from '@shared/components/sa-composer/sa-composer';
+import { SaComposer } from '@shared/inbox/sa-composer/sa-composer';
 import { SaPopover, SaSelect } from '@shared/components';
 import { Conversations } from './conversations';
 
@@ -221,6 +221,18 @@ describe('Conversations', () => {
     await create();
     expect(element.querySelector('.list-count')!.textContent!.trim()).toBe('0');
     expect(element.querySelector('.list-empty sa-icon')).not.toBeNull();
+  });
+
+  it('draws each loading row as announced: its state, who answered last, the time and the unread', async () => {
+    chats.list.mockReturnValueOnce(new Promise(() => undefined));
+    const at = Date.parse('2026-12-24T15:23:00');
+    await create({}, () => TestBed.inject(SkeletonHintsStore).set({ conversations: { rows: 1, 'rows:0:name': 500, 'rows:0:preview': 900, 'rows:0:at': at, 'rows:0:status': 1, 'rows:0:support': 1, 'rows:0:unread': 3 } }));
+    const row = element.querySelector('.conversation-card')!;
+    const status = row.querySelector('.conversation-status')!;
+    expect([status.textContent!.trim(), !!status.closest('[data-sk-dynamic]')]).toEqual(['En espera', true]);
+    expect(row.querySelector('.conversation-prefix')!.textContent).toBe('Soporte:');
+    expect(row.querySelector('time')!.textContent!.trim()).toBe('24/12');
+    expect(row.querySelector('.conversation-unread')!.textContent!.trim()).toBe('3');
   });
 
   it('draws no rows while it loads unless the API announced some', async () => {

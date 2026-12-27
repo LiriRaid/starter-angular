@@ -145,9 +145,38 @@
   border-radius: 50%;
   background: var(--store-primary);
 }
+.retry-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.65rem;
+  min-height: 3rem;
+  padding: 0.8rem 1.5rem;
+  background: var(--store-primary);
+  color: var(--store-on-primary);
+  border-radius: 0.7rem;
+  font-size: 0.8rem;
+  font-weight: 650;
+  cursor: pointer;
+  transition: opacity 0.2s;
+}
+.retry-button:hover {
+  opacity: 0.85;
+}
+.retry-button:disabled {
+  cursor: wait;
+  opacity: 0.65;
+}
+.retry-button:focus-visible {
+  outline: 2px solid var(--store-primary);
+  outline-offset: 4px;
+}
 .state-hint {
   font-size: 0.7rem;
   color: var(--store-muted);
+}
+.is-spinning {
+  animation: state-spin 1s linear infinite;
 }
 @keyframes state-entrance {
   from {
@@ -159,8 +188,17 @@
     transform: translateY(0);
   }
 }
+@keyframes state-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
 @media (prefers-reduced-motion: reduce) {
-  .state-content {
+  .state-content,
+  .is-spinning {
     animation: none;
+  }
+  .retry-button {
+    transition: none;
   }
 }

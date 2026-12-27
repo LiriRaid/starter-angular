@@ -11,7 +11,7 @@ const MESSAGES: Readonly<Record<string, string>> = {
 };
 
 /**
- * Los pedidos contra tu API. Endpoints que espera (cámbialos por los tuyos): `GET /api/orders?status=&page=` →
+ * Los pedidos contra tu API. Endpoints que espera (cámbialos por los tuyos): `GET /api/orders?status=&page=&size=` →
  * `OrderPage`; `PUT /api/orders` con `{ id, action: 'approve' | 'reject' | 'cancel' | 'shipping', reason?, amount? }`;
  * `POST /api/orders` con la venta en tienda; `GET /api/orders/receipt?path=` → `{ url }`; `GET /api/popularity`.
  */
@@ -19,8 +19,8 @@ const MESSAGES: Readonly<Record<string, string>> = {
 export class HttpOrdersService extends OrdersService {
   private readonly listeners = new Set<() => void>();
 
-  override list(status: OrderStatus | '', page: number): Promise<OrderPage> {
-    return apiRequest<OrderPage>(`/api/orders?status=${status}&page=${page}`, { messages: MESSAGES });
+  override list(status: OrderStatus | '', page: number, size?: number): Promise<OrderPage> {
+    return apiRequest<OrderPage>(`/api/orders?status=${status}&page=${page}${size ? `&size=${size}` : ''}`, { messages: MESSAGES });
   }
 
   override async review(id: string, approve: boolean, reason: string): Promise<void> {

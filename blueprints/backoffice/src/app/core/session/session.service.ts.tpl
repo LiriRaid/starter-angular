@@ -85,15 +85,24 @@ export class SessionService {
     return this.active();
   }
 
-  async takeOver(): Promise<boolean> {
+  async takeOver(close?: string): Promise<boolean> {
     this.revision++;
-    this.apply(await this.source.takeOver());
+    this.apply(await this.source.takeOver(close));
     return this.active();
   }
 
-  /** Las otras sesiones abiertas de esta persona; `null` si no queda nada que decidir. */
+  /** Las sesiones que ocupan sitio; `null` si no queda nada que decidir. */
   openSessions() {
     return this.source.openSessions();
+  }
+
+  /** Todas las sesiones de esta persona, para «Mis sesiones». */
+  mySessions() {
+    return this.source.sessions();
+  }
+
+  closeSession(id: string): Promise<void> {
+    return this.source.closeSession(id);
   }
 
   async signOut(): Promise<boolean> {

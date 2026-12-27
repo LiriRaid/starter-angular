@@ -1,8 +1,7 @@
 import { DatePipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
 
-import { accentFor } from '@shared/utils/avatar-accent';
-import { deriveInitials } from '@shared/utils/derive-initials';
+import { avatarColor, initials } from '@shared/utils/contact-face';
 import { SaAvatar } from '../sa-avatar/sa-avatar';
 import { SaIcon } from '../sa-icon/sa-icon';
 
@@ -26,7 +25,7 @@ import { SaIcon } from '../sa-icon/sa-icon';
       <span class="conversation-text">
         <span class="conversation-line">
           <span class="conversation-name text-caption-1-bold" data-sk-dynamic>{{ name() }}</span>
-          <time class="conversation-time text-caption-2-regular" data-sk-dynamic>{{ loading() ? '00:00 a. m.' : (at() | date: (today() ? 'h:mm a' : 'd/M')) }}</time>
+          <time class="conversation-time text-caption-2-regular" data-sk-dynamic>{{ at() ? (at() | date: (today() ? 'h:mm a' : 'd/M')) : '00:00 a. m.' }}</time>
         </span>
         <span class="conversation-line">
           <span class="conversation-preview text-caption-2-regular" data-sk-dynamic>
@@ -36,13 +35,14 @@ import { SaIcon } from '../sa-icon/sa-icon';
             {{ preview() }}
           </span>
           @if (unread()) {
-            <span class="conversation-unread text-caption-2-bold" [attr.aria-label]="unread() + ' sin leer'">{{ unread() }}</span>
+            <span class="conversation-unread text-caption-2-bold" data-sk-dynamic data-sk-box="pill" [attr.aria-label]="unread() + ' sin leer'">{{ unread() }}</span>
           }
         </span>
         <span class="conversation-meta text-caption-2-regular">
           <span class="conversation-code" data-sk-dynamic>{{ meta() }}</span>
           @if (status()) {
-            <span class="conversation-status" [class.is-waiting]="waiting()" [attr.data-tone]="tone() || null">{{ status() }}</span>
+            <!-- La barra del skeleton y el punto del estado usan el mismo pseudoelemento: cada uno en su caja. -->
+            <span class="conversation-state" data-sk-dynamic><span class="conversation-status" [class.is-waiting]="waiting()" [attr.data-tone]="tone() || null">{{ status() }}</span></span>
           }
         </span>
       </span>
@@ -71,8 +71,8 @@ export class SaConversationCard {
   readonly loading = input(false);
   readonly choose = output();
 
-  protected readonly initials = deriveInitials;
+  protected readonly initials = initials;
 
-  protected readonly color = accentFor;
+  protected readonly color = avatarColor;
   protected readonly today = computed(() => new Date(this.at()).toDateString() === new Date().toDateString());
 }

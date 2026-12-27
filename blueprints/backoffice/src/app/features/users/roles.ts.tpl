@@ -11,10 +11,11 @@ import { permissionColor, permissionIcon, permissionModule } from './permission-
 import { ROLE_COLORS, ROLE_ICONS } from './role-appearance';
 import { AlertService } from '@shared/services/alert.service';
 import { SaTooltip } from '@shared/components/sa-tooltip/sa-tooltip.directive';
+import { SaChip } from '@shared/components/sa-chip/sa-chip';
 
 @Component({
   selector: '__PREFIX__-backoffice-roles',
-  imports: [FormsModule, SaButton, SaCheckbox, SaIcon, SaInput, SaKpiGrid, SaModal, SaPageHero, SaSelect, SaTable, SaTooltip],
+  imports: [SaChip, FormsModule, SaButton, SaCheckbox, SaIcon, SaInput, SaKpiGrid, SaModal, SaPageHero, SaSelect, SaTable, SaTooltip],
   templateUrl: './roles.html',
   styleUrl: './users.css',
   changeDetection: ChangeDetectionStrategy.OnPush,

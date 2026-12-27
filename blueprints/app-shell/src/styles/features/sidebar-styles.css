@@ -55,13 +55,6 @@
       padding 0.4s ease !important;
   }
 
-  __PREFIX__-sidebar .sidebar-menu-item.sa-btn .sa-btn__content {
-    display: flex !important;
-    align-items: center !important;
-    flex: 1;
-    min-width: 0;
-  }
-
   __PREFIX__-sidebar .chevron {
     margin-left: auto !important;
     align-self: center;
@@ -75,9 +68,9 @@
     text-align: left !important;
   }
 
-  /* Recogido queda solo el icono: el relleno lo deja en el centro del botón de 40px sin saltar de alineación. */
+  /* Recogido queda solo el icono: el relleno lo deja en el centro del botón de 40px sin saltar de alineación. El hueco con el
+     texto se conserva: quitado de golpe, el texto se iba encima del icono mientras se desvanecía. */
   __PREFIX__-sidebar .sidebar-menu-item.sidebar-menu-item--collapsed.sa-btn {
-    gap: 0;
     padding-inline: 0.6875rem;
   }
 

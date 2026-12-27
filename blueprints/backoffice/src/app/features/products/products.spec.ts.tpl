@@ -1,3 +1,4 @@
+import { SkeletonHintsStore } from '@core/skeleton/skeleton-hints.store';
 import { TestBed, type ComponentFixture } from '@angular/core/testing';
 import { provideHttpData } from '../../data.providers';
 import { CURRENCY_SYMBOL } from '@shared/utils/format-price';
@@ -45,6 +46,15 @@ describe('Products', () => {
     TestBed.configureTestingModule({ providers: [{ provide: SessionService, useValue: { hasPermission: () => true } }] });
   };
   afterEach(() => vi.unstubAllGlobals());
+
+  it('marks the state of each garment with chips: shown, featured, hidden or sold out', async () => {
+    serve([product({ featured: true }), product({ id: 'p2', name: 'Short', published: false }), product({ id: 'p3', name: 'Falda', sizes: [{ size: 'M', stock: 0 }] })]);
+    const fixture = TestBed.createComponent(Products);
+    await fixture.whenStable();
+    const cells = Array.from((fixture.nativeElement as HTMLElement).querySelectorAll('td[data-field="published"]'), (cell) => Array.from(cell.querySelectorAll<HTMLElement>('sa-chip'), (chip) => `${chip.textContent!.trim()} ${chip.style.getPropertyValue('--sa-chip-color')}`));
+    expect(cells.flat().sort()).toEqual(['Agotado var(--app-status-busy)', 'Destacado var(--sa-primary-color)', 'Oculto var(--app-text-subtle)', 'Visible var(--app-status-online)']);
+    expect(cells.find((chips) => chips.length === 2)).toEqual(['Visible var(--app-status-online)', 'Destacado var(--sa-primary-color)']);
+  });
 
   it('lists the products with their price, stock and whether the store shows them', async () => {
     serve([product(), product({ id: 'p2', name: 'Short', brand: null, published: false, sizes: [] })]);
@@ -147,6 +157,16 @@ describe('Products', () => {
     expect((fixture.nativeElement as HTMLElement).querySelectorAll('tbody tr')).toHaveLength(10);
   });
 
+  it('draws the announced price and marks of each loading row', async () => {
+    serve([]);
+    vi.stubGlobal('fetch', () => new Promise(() => {}));
+    TestBed.inject(SkeletonHintsStore).set({ products: { rows: 1, 'rows:0:name': 500, 'rows:0:price': 350, 'rows:0:size': 80, 'rows:0:stock': 2, 'rows:0:published': 1, 'rows:0:featured': 1 } });
+    const fixture = TestBed.createComponent(Products);
+    fixture.detectChanges();
+    const text = (fixture.nativeElement as HTMLElement).querySelector('tbody tr')!.textContent!;
+    for (const shown of [`${CURRENCY_SYMBOL} 350.00`, 'Visible', 'Destacado']) expect(text).toContain(shown);
+  });
+
   it('keeps the published ones for the store preview, and none as samples', async () => {
     serve([product({ published: false })]);
     const catalog = TestBed.inject(ProductsService);
@@ -239,6 +259,69 @@ describe('Products', () => {
     expect(sent?.[2]).toEqual({
       product: { name: 'Falda', price: 200, description: '', brandId: null, categoryId: 'c', typeId: null, sizes: [{ size: 'S', stock: 2 }], images: ['https://cdn.test/f.png'], published: true, featured: false },
     });
+  });
+
+  // Mientras se edita, otra persona puede comprar: lo vendido no vuelve a la tienda al guardar.
+  it('sends what it saw of each size, and shows the new number instead of saving over a sale', async () => {
+    let listed = [product({ sizes: [{ size: 'S', stock: 1 }, { size: 'M', stock: 5 }] })];
+    serve([]);
+    const sent: unknown[] = [];
+    vi.stubGlobal('fetch', async (_url: string, init: RequestInit) => {
+      if (init.method === 'GET') return answer({ products: listed, options: [] });
+      sent.push((JSON.parse(String(init.body)) as { product: AdminProduct }).product.sizes);
+      return sent.length === 1 ? answer({ error: { code: 'STOCK_CHANGED' } }, 409) : answer({ id: 'p1' });
+    });
+    const fixture = await editor(listed[0]!);
+    const form = fixture.componentInstance;
+    form.name.set('Blusa nueva');
+    form.setSize(0, { stock: '3' });
+    listed = [product({ sizes: [{ size: 'S', stock: 0 }, { size: 'M', stock: 4 }] })];
+    await form.save();
+    expect(sent[0]).toEqual([{ size: 'S', stock: 3, from: 'S', was: 1 }, { size: 'M', stock: 5, from: 'M', was: 5 }]);
+    expect(form.visible()).toBe(true);
+    expect(form.error()).toBe('Las unidades cambiaron mientras editabas. Talla S: quedan 0. Talla M: quedan 4. Revisa y guarda otra vez.');
+    expect(form.sizes().map((entry) => entry.stock)).toEqual(['0', '4']);
+    expect(form.name()).toBe('Blusa nueva');
+    await form.save();
+    expect(sent[1]).toEqual([{ size: 'S', stock: 0, from: 'S', was: 0 }, { size: 'M', stock: 4, from: 'M', was: 4 }]);
+    expect(form.visible()).toBe(false);
+  });
+
+  /** Guarda contra una respuesta de «las unidades cambiaron» y anota las tallas que se mandan. */
+  const refused = async (opened: AdminProduct, later: () => Response) => {
+    serve([]);
+    const sent: unknown[] = [];
+    vi.stubGlobal('fetch', async (_url: string, init: RequestInit) => {
+      if (init.method === 'GET') return later();
+      sent.push((JSON.parse(String(init.body)) as { product: AdminProduct }).product.sizes);
+      return sent.length === 1 ? answer({ error: { code: 'STOCK_CHANGED' } }, 409) : answer({ id: 'p1' });
+    });
+    const fixture = await editor(opened);
+    return { form: fixture.componentInstance, sent };
+  };
+
+  it('takes the sizes as they are now when one of them was renamed meanwhile', async () => {
+    const { form, sent } = await refused(product({ sizes: [{ size: 'M', stock: 5 }] }), () => answer({ products: [product({ sizes: [{ size: 'Mediana', stock: 1 }] })], options: [] }));
+    await form.save();
+    expect(form.error()).toBe('Las unidades cambiaron mientras editabas. La talla M ya no estaba: las tallas quedaron como están ahora. Revisa y guarda otra vez.');
+    await form.save();
+    expect(sent[1]).toEqual([{ size: 'Mediana', stock: 1, from: 'Mediana', was: 1 }]);
+  });
+
+  it('still says what it saw of a size that was removed and written again', async () => {
+    const { form, sent } = await refused(product({ sizes: [{ size: 'S', stock: 1 }] }), () => answer({ products: [], options: [] }));
+    form.removeSize(0);
+    form.addSize();
+    form.setSize(0, { size: 'S' });
+    await form.save();
+    expect(sent[0]).toEqual([{ size: 'S', stock: 1, from: 'S', was: 1 }]);
+  });
+
+  it('says it could not read the units of now, instead of showing old ones as new', async () => {
+    let reads = 0;
+    const { form } = await refused(product(), () => (reads++ ? answer({ error: {} }, 500) : answer({ products: [], options: [] })));
+    await form.save();
+    expect(form.error()).toBe('Las unidades cambiaron mientras editabas. No se pudieron leer las de ahora: guarda otra vez en un momento.');
   });
 
   it('counts a saved product as saved even when the list cannot be read again', async () => {

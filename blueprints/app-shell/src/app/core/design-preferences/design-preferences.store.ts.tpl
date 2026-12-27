@@ -9,7 +9,7 @@ export interface DesignPreferencesDocument {
 }
 
 /**
- * Where the design of the platform lives (ADR-0029): one document for every user, kept by your backend. The
+ * Where the design of the platform lives: one document for every user, kept by your backend. The
  * administrator saves it, the others load it when the application starts. It is never the storage of the browser,
  * which would be seen by one person only.
  */

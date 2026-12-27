@@ -62,7 +62,7 @@
   border-radius: 1rem;
 }
 
-/* El producto se ve entera: la foto no se recorta. Su hueco lleva el color del tema mientras llega y blanco cuando ya está. */
+/* El producto se ve entero: la foto no se recorta. Su hueco lleva el color del tema mientras llega y blanco cuando ya está. */
 .product-photo {
   width: 100%;
   aspect-ratio: 4 / 5;

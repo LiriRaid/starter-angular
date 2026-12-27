@@ -1,16 +1,26 @@
-import { Injectable, inject } from '@angular/core';
+import { Injectable, InjectionToken, inject } from '@angular/core';
 
 import { ago } from '@shared/data/sample-delay';
 import { sampleImage } from '@shared/data/sample-image';
 import { OrdersService, type AdminOrder } from '@shared/orders/orders.service';
 import { InMemoryChatsService } from './in-memory-chats.service';
-import { InMemoryInboxService } from './in-memory-inbox.service';
 import { PendingSource, type Pending, type PendingItem } from './pending.source';
+
+/** El correo sin leer de ejemplo: lo da quien tiene el buzón (`data.providers.ts`), para que `shared` no lo importe de su feature. */
+export interface SampleUnreadMail {
+  unreadThreads(): readonly { readonly email: string; readonly name: string; readonly subject: string; readonly at: string }[];
+  watch(listener: () => void): () => void;
+}
+
+export const SAMPLE_UNREAD_MAIL = new InjectionToken<SampleUnreadMail>('SAMPLE_UNREAD_MAIL');
 
 const LIKES: readonly PendingItem[] = [
   { kind: 'like', key: 'p-3:hoy', title: 'Auriculares inalámbricos', detail: 'Me gusta de hoy', likes: 4, image: sampleImage(90, 'Auriculares'), at: ago(90) },
   { kind: 'like', key: 'p-1:hoy', title: 'Taza de cerámica', detail: 'Me gusta de hoy', likes: 2, image: sampleImage(0, 'Taza'), at: ago(200) },
 ];
+
+/** Una entrada a la cuenta desde otro equipo: solo queda en el historial. */
+const SESSION: PendingItem = { kind: 'session', key: 's-phone', title: 'Se entró a tu cuenta', detail: 'Chrome · Android', at: ago(120) };
 
 const money = (amount: number): string => amount.toLocaleString('es', { style: 'currency', currency: 'USD' });
 
@@ -22,7 +32,7 @@ const money = (amount: number): string => amount.toLocaleString('es', { style: '
 export class InMemoryPendingSource extends PendingSource {
   private readonly orders = inject(OrdersService);
   private readonly chats = inject(InMemoryChatsService, { optional: true });
-  private readonly inbox = inject(InMemoryInboxService, { optional: true });
+  private readonly inbox = inject(SAMPLE_UNREAD_MAIL, { optional: true });
   private seenAt = 0;
 
   override async fetch(): Promise<Pending> {
@@ -47,7 +57,7 @@ export class InMemoryPendingSource extends PendingSource {
       chats: this.chats?.unreadThreads().length ?? 0,
       unseen: items.filter((item) => Date.parse(item.at) > this.seenAt).length,
       items,
-      history: [...items, ...LIKES],
+      history: [...items, ...LIKES, SESSION],
     };
   }
 

@@ -3,15 +3,19 @@ import { TestBed } from '@angular/core/testing';
 import { InMemoryOrdersService } from '@shared/orders/in-memory-orders.service';
 import { OrdersService } from '@shared/orders/orders.service';
 import { InMemoryChatsService } from './in-memory-chats.service';
-import { InMemoryInboxService } from './in-memory-inbox.service';
-import { InMemoryPendingSource } from './in-memory-pending.source';
+import { InMemoryPendingSource, SAMPLE_UNREAD_MAIL, type SampleUnreadMail } from './in-memory-pending.source';
+
+const MAIL: SampleUnreadMail = {
+  unreadThreads: () => [1, 2].map((n) => ({ email: `c${n}@ejemplo.com`, name: `Cliente ${n}`, subject: 'Mi pedido', at: '2026-12-24T10:00:00Z' })),
+  watch: () => () => undefined,
+};
 
 describe('InMemoryPendingSource', () => {
   let source: InMemoryPendingSource;
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      providers: [{ provide: OrdersService, useClass: InMemoryOrdersService }, InMemoryChatsService, InMemoryInboxService, InMemoryPendingSource],
+      providers: [{ provide: OrdersService, useClass: InMemoryOrdersService }, InMemoryChatsService, { provide: SAMPLE_UNREAD_MAIL, useValue: MAIL }, InMemoryPendingSource],
     });
     source = TestBed.inject(InMemoryPendingSource);
   });

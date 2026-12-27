@@ -1,9 +1,12 @@
 import { TestBed, type ComponentFixture } from '@angular/core/testing';
 import { CURRENCY_SYMBOL } from '@shared/utils/format-price';
+import { By } from '@angular/platform-browser';
+import { SaTable } from '@shared/components';
 import { Router, provideRouter } from '@angular/router';
 
 import { CustomersService } from '@features/customers/services/customers.service';
 import { SkeletonRowsService } from '@shared/services/skeleton-rows.service';
+import { SkeletonHintsStore } from '@core/skeleton/skeleton-hints.store';
 import { SessionService } from '@core/session/session.service';
 import { Customers } from './customers';
 
@@ -40,6 +43,52 @@ describe('Customers', () => {
     await fixture.whenStable();
   });
 
+  it('draws each loading row as the API announced it: no phone stays a dash, and the newsletter keeps each answer', async () => {
+    TestBed.inject(SkeletonHintsStore).set({ customers: { rows: 2, 'rows:0:name': 500, 'rows:0:email': 900, 'rows:0:orders': 0, 'rows:0:spent': 0, 'rows:1:name': 500, 'rows:1:email': 900, 'rows:1:phone': 800, 'rows:1:orders': 1, 'rows:1:spent': 350, subscribers: 1, 'subscribers:0:email': 900, 'subscribers:0:welcomed': 0, 'subscribers:0:account': 0 } });
+    api.list.mockReturnValueOnce(new Promise(() => undefined));
+    api.subscribers.mockReturnValueOnce(new Promise(() => undefined));
+    const early = TestBed.createComponent(Customers);
+    early.detectChanges();
+    const cells = (field: string) => Array.from((early.nativeElement as HTMLElement).querySelectorAll(`tbody td[data-field="${field}"]`), (cell) => cell.textContent!.trim());
+    expect(cells('phone')).toEqual(['—', '+1 555 000 0000']);
+    expect(cells('spent')).toEqual([`${CURRENCY_SYMBOL} 0.00`, `${CURRENCY_SYMBOL} 350.00`]);
+    (early.componentInstance as unknown as { show(view: string): void }).show('newsletter');
+    early.detectChanges();
+    expect([cells('welcomed'), cells('account')]).toEqual([['—'], ['Todavía no']]);
+  });
+
+  it('starts with ten rows and asks for as many as chosen, each tab on its own', async () => {
+    expect(api.list).toHaveBeenLastCalledWith('', 0, 10);
+    const table = () => fixture.debugElement.query(By.directive(SaTable)).componentInstance as SaTable;
+    expect(table().pageOptions()).toEqual([10, 25, 50]);
+    table().setPageSize(25);
+    await fixture.whenStable();
+    expect(api.list).toHaveBeenLastCalledWith('', 0, 25);
+    Array.from(element.querySelectorAll<HTMLElement>('sa-tabs button')).find((tab) => tab.textContent?.includes('Boletín'))!.click();
+    await fixture.whenStable();
+    expect(api.subscribers).toHaveBeenLastCalledWith('', 0, 10);
+  });
+
+  it('does not claim there is nobody when the list could not be read', async () => {
+    api.list.mockRejectedValueOnce(new Error('No se pudieron cargar los clientes.'));
+    const failed = TestBed.createComponent(Customers);
+    await failed.whenStable();
+    const text = (failed.nativeElement as HTMLElement).textContent!;
+    expect(text).not.toContain('Todavía no se ha registrado');
+    expect(text).toContain('La lista no se pudo cargar.');
+  });
+
+  it('says it is loading, and not that there is nobody, while the API has not said how many', async () => {
+    api.list.mockReturnValueOnce(new Promise(() => undefined));
+    // La carga de antes dejó las filas aprendidas: esta es la primera vez que se entra.
+    TestBed.inject(SkeletonHintsStore).clear();
+    const early = TestBed.createComponent(Customers);
+    early.detectChanges();
+    const text = (early.nativeElement as HTMLElement).textContent!;
+    expect(text).toContain('Cargando clientes…');
+    expect(text).not.toContain('Todavía no se ha registrado');
+  });
+
   it('lists the registered customers with their data and what they bought', () => {
     const row = element.querySelector('tbody tr')!.textContent!;
     for (const text of ['Ana María López', 'ana@example.test', '+1 555 010 0123', 'Ciudad Norte, Centro', `${CURRENCY_SYMBOL} 500.00`]) expect(row).toContain(text);
@@ -51,7 +100,7 @@ describe('Customers', () => {
     expect(api.subscribers).not.toHaveBeenCalled();
     Array.from(element.querySelectorAll<HTMLElement>('sa-tabs button')).find((tab) => tab.textContent?.includes('Boletín'))!.click();
     await fixture.whenStable();
-    expect(api.subscribers).toHaveBeenCalledWith('', 0);
+    expect(api.subscribers).toHaveBeenCalledWith('', 0, 10);
     const rows = Array.from(element.querySelectorAll('tbody tr'), (row) => row.textContent!.replace(/\s+/g, ' '));
     expect(rows[0]).toContain('nueva@example.test');
     expect(rows[0]).toContain('Enviada');

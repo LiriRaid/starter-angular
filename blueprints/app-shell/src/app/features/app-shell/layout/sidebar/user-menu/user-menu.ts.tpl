@@ -3,13 +3,15 @@ import { Router } from '@angular/router';
 
 import { SaAvatar, SaButton, SaIcon, SaPopover } from '@shared/components';
 import { SessionService } from '@core/session/session.service';
+import { SessionsDialogService } from '@shared/sessions/sessions-dialog.service';
 import { UserStatusMenu } from './user-status';
 import { AlertService } from '@shared/services/alert.service';
+import { SaNativeButton } from '@shared/components/sa-button/sa-native-button';
 
 @Component({
   selector: '__PREFIX__-user-menu',
   standalone: true,
-  imports: [SaAvatar, SaButton, SaIcon, SaPopover],
+  imports: [SaNativeButton, SaAvatar, SaButton, SaIcon, SaPopover],
   templateUrl: './user-menu.html',
   styleUrl: './user-menu.css',
   encapsulation: ViewEncapsulation.None,
@@ -20,6 +22,7 @@ export class UserMenu {
   /** Where the menu opens: the sidebar is at the bottom of the screen, the header (compact layouts) at the top. */
   readonly position = input<'top' | 'bottom'>('top');
 
+  private readonly sessionsDialog = inject(SessionsDialogService);
   private readonly alerts = inject(AlertService);
   private readonly router = inject(Router);
 
@@ -47,6 +50,11 @@ export class UserMenu {
     if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
     return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
   });
+
+  openSessions(): void {
+    this.popoverRef()?.hide();
+    this.sessionsDialog.open();
+  }
 
   /** Las preferencias de diseño son una página, no un drawer. */
   openPreferences(): void {

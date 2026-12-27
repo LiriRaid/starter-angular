@@ -89,7 +89,7 @@ export function pluckOption(option: unknown, key: string | undefined): unknown {
   return option;
 }
 
-export function filterSelectOptions(
+function filterSelectOptions(
   options: unknown[],
   term: string,
   searchable: boolean,
@@ -101,7 +101,7 @@ export function filterSelectOptions(
     : options;
 }
 
-export function getSelectedOptions(
+function getSelectedOptions(
   values: readonly unknown[],
   options: readonly unknown[],
   optionValueOf: (option: unknown) => unknown,
@@ -111,14 +111,14 @@ export function getSelectedOptions(
     .filter((option): option is NonNullable<typeof option> => option !== null);
 }
 
-export function allVisibleOptionsSelected(
+function allVisibleOptionsSelected(
   selectedValues: readonly unknown[],
   visibleValues: readonly unknown[],
 ): boolean {
   return visibleValues.length > 0 && visibleValues.every((value) => selectedValues.includes(value));
 }
 
-export function resolveSelectErrorMessage(
+function resolveSelectErrorMessage(
   errors: ValidationErrors | null | undefined,
   label: string,
 ): string {
@@ -126,7 +126,7 @@ export function resolveSelectErrorMessage(
   return errors['required'] ? `${label} es requerido` : `${label} es inválido`;
 }
 
-export function resolveSelectFieldsetBoxShadow(
+function resolveSelectFieldsetBoxShadow(
   hasErrors: boolean,
   focused: boolean,
   disabled: boolean,
@@ -135,7 +135,7 @@ export function resolveSelectFieldsetBoxShadow(
   return resolveFieldsetBoxShadow(hasErrors, focused, disabled, readonly);
 }
 
-export function resolveSelectLabelBackground(
+function resolveSelectLabelBackground(
   variant: SaSelectVariant,
   disabled: boolean,
   readonly: boolean,
@@ -144,7 +144,7 @@ export function resolveSelectLabelBackground(
   return disabled || readonly ? 'var(--app-control-disabled-bg)' : 'var(--app-control-surface-bg)';
 }
 
-export function resolveSelectLabelColor(
+function resolveSelectLabelColor(
   hasErrors: boolean,
   disabled: boolean,
   focused: boolean,
@@ -153,7 +153,7 @@ export function resolveSelectLabelColor(
   return resolveLabelColor(hasErrors, disabled, focused, hasValue);
 }
 
-export function resolveSelectLabelClass(
+function resolveSelectLabelClass(
   variant: SaSelectVariant,
   shouldFloat: boolean,
   hasLeftIcon: boolean,

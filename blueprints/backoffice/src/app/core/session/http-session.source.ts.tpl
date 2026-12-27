@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { apiFetch, apiRequest } from '@core/http/api-request';
-import { SessionSource, type Credentials, type OpenSession, type SessionAnswer, type SessionState } from './session.source';
+import { SESSIONS_CHANGED, SessionSource, type Credentials, type OpenSession, type SessionAnswer, type SessionState } from './session.source';
 
 const MESSAGES: Readonly<Record<string, string>> = {
   INVALID_CREDENTIALS: 'El correo o la contraseña no coinciden.',
@@ -11,7 +11,8 @@ const MESSAGES: Readonly<Record<string, string>> = {
  * La sesión contra tu API, con una cookie `httpOnly` que pone el servidor. Endpoints que espera (cámbialos por los
  * tuyos): `GET /api/auth/session` → `{ user, roles, permissions }` (401 sin sesión, 409 `SESSION_REPLACED` o
  * `SESSION_PENDING`); `POST /api/auth/login`; `GET /api/auth/google` (redirige al proveedor y vuelve con la cookie);
- * `GET /api/auth/pending`; `POST /api/auth/takeover`; `POST /api/auth/logout`. Con Supabase, Firebase o Auth0, llama
+ * `GET /api/auth/pending`; `POST /api/auth/takeover` (`{ close }`, y 409 si la lista cambió); `GET /api/sessions` y
+ * `DELETE /api/sessions` (`{ id }`); `POST /api/auth/logout`. Con Supabase, Firebase o Auth0, llama
  * aquí a su SDK y devuelve lo mismo.
  */
 @Injectable()
@@ -37,8 +38,18 @@ export class HttpSessionSource extends SessionSource {
     return (await apiRequest<{ sessions: readonly OpenSession[] | null }>('/api/auth/pending', { messages: (status) => (status === 401 ? 'La sesión venció. Vuelve a entrar.' : 'No se pudo revisar tus sesiones. Vuelve a entrar.') })).sessions;
   }
 
-  override takeOver(): Promise<SessionAnswer> {
-    return apiRequest<SessionState>('/api/auth/takeover', { method: 'POST' }).then((state) => ({ state, problem: null }));
+  override async takeOver(close?: string): Promise<SessionAnswer> {
+    const failed = close ? 'No se pudo cerrar la otra sesión. Inténtalo de nuevo.' : 'No se pudo entrar. Vuelve a entrar.';
+    await apiRequest('/api/auth/takeover', { method: 'POST', ...(close && { body: { close } }), messages: (status) => (status === 401 ? 'La sesión venció. Vuelve a entrar.' : status === 409 ? SESSIONS_CHANGED : failed) });
+    return this.current(false);
+  }
+
+  override async sessions(): Promise<readonly OpenSession[]> {
+    return (await apiRequest<{ sessions: readonly OpenSession[] }>('/api/sessions', { messages: () => 'No se pudieron leer tus sesiones.' })).sessions;
+  }
+
+  override async closeSession(id: string): Promise<void> {
+    await apiRequest('/api/sessions', { method: 'DELETE', body: { id }, messages: (status) => (status === 409 ? 'Esa sesión ya estaba cerrada.' : 'No se pudo cerrar la sesión.') });
   }
 
   override async signOut(): Promise<boolean> {

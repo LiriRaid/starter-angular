@@ -39,14 +39,14 @@
   <ng-template #emailCell let-row><span data-sk-dynamic>{{ row.email }}</span></ng-template>
   <ng-template #roleCell let-row><span data-sk-dynamic>{{ roleNames(row.roles, row.roleNames, row.id) }}</span></ng-template>
   <ng-template #statusCell let-row>
-    <span class="access-status" data-sk-dynamic data-sk-box="pill" [class.access-status--inactive]="!row.active"> <sa-icon [name]="row.active ? 'CircleCheck' : 'X'" size="15" />{{ row.active ? 'Activo' : 'Inactivo' }} </span>
+    <sa-chip data-sk-dynamic data-sk-box="pill" [color]="row.active ? state.active : state.inactive" [icon]="row.active ? 'CircleCheck' : 'X'">{{ row.active ? 'Activo' : 'Inactivo' }}</sa-chip>
   </ng-template>
   <ng-template #actionsCell let-row>
     @if (session.hasPermission('users.manage') && session.hasPermission('roles.read')) {
       <sa-button data-sk-dynamic data-sk-round size="small" variant="outlined" rounded="full" icon="Edit" [ariaLabel]="'Editar acceso de ' + row.name" saTooltip="Editar" (onClick)="editUser(row)" />
     }
   </ng-template>
-  <sa-table [value]="users()" [columns]="columns" [dataKey]="'id'" [cellTemplates]="{ user: userCell, email: emailCell, roles: roleCell, active: statusCell, actions: actionsCell }" [loading]="loading()" [skeletonPendingRows]="pendingUsers()" [pageReset]="pageReset()" [rows]="25" [rowsPerPageOptions]="[25]" [lazy]="true" [lazyTotalRecords]="total()" (pageChange)="page($event.page)" tableMinWidth="54rem" [emptyMessage]="filtering() ? 'Ninguna cuenta coincide con los filtros.' : 'Aún no hay usuarios con acceso administrativo. Usa Asignar acceso para agregar una cuenta verificada.'" />
+  <sa-table [value]="users()" [columns]="columns" [dataKey]="'id'" [cellTemplates]="{ user: userCell, email: emailCell, roles: roleCell, active: statusCell, actions: actionsCell }" [loading]="loading()" [skeletonPendingRows]="pendingUsers()" [pageReset]="pageReset()" [rows]="size()" [lazy]="true" [lazyTotalRecords]="total()" (pageChange)="page($event.page, $event.perPage)" tableMinWidth="54rem" [emptyMessage]="filtering() ? 'Ninguna cuenta coincide con los filtros.' : 'Aún no hay usuarios con acceso administrativo. Usa Asignar acceso para agregar una cuenta verificada.'" />
 
   <sa-modal [(visible)]="editorOpen" title="Acceso del usuario" titleIcon="UserPlus" [draggable]="false" [showFooter]="true" width="min(38rem, calc(100vw - 2rem))">
     <form id="user-access-form" class="flex min-w-0 flex-col gap-5" (ngSubmit)="saveUser()">

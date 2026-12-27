@@ -32,7 +32,7 @@ export interface DesignPreferences {
   readonly fontSize: UiFontSize;
   readonly showBreadcrumb: boolean;
   readonly animations: boolean;
-  /** The default of each component, by input (ADR-0030); empty means every component keeps its own. */
+  /** The default of each component, by input; empty means every component keeps its own. */
   readonly componentDefaults: ComponentDefaults;
 }
 
@@ -73,15 +73,15 @@ export const DESIGN_SCOPES: Readonly<Record<string, readonly (keyof DesignPrefer
 };
 
 /** Cada token es un multiplicador de la variable CSS que lo aplica (ver `design-preferences-styles.css`). */
-export const RADIUS_SCALE: Record<UiRadius, number> = {
+const RADIUS_SCALE: Record<UiRadius, number> = {
   sharp: 0.25,
   soft: 0.6,
   default: 1,
   rounded: 1.6,
 };
-export const BUTTON_SCALE: Record<UiButtonSize, number> = { small: 0.9, medium: 1, large: 1.1 };
-export const DENSITY_SCALE: Record<UiDensity, number> = { compact: 0.875, normal: 1, wide: 1.125 };
-export const FONT_SCALE: Record<UiFontSize, number> = { small: 0.875, normal: 1, large: 1.125 };
+const BUTTON_SCALE: Record<UiButtonSize, number> = { small: 0.9, medium: 1, large: 1.1 };
+const DENSITY_SCALE: Record<UiDensity, number> = { compact: 0.875, normal: 1, wide: 1.125 };
+const FONT_SCALE: Record<UiFontSize, number> = { small: 0.875, normal: 1, large: 1.125 };
 
 /** How long the application waits for the store before it starts with the defaults. */
 export const LOAD_TIMEOUT_MS = 5000;
@@ -118,7 +118,7 @@ const sameAs = (a: DesignPreferences, b: DesignPreferences): boolean =>
   );
 
 /**
- * El diseño de la plataforma (ADR-0029). Lo que ve cada usuario es el documento que guarda `DESIGN_PREFERENCES_STORE`;
+ * El diseño de la plataforma. Lo que ve cada usuario es el documento que guarda `DESIGN_PREFERENCES_STORE`;
  * el administrador lo cambia desde la página de preferencias y `DESIGN_CHANGE_NOTIFIER` avisa a los demás, que lo
  * ven al recargar. Nada de esto usa el almacenamiento del navegador.
  */

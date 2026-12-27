@@ -37,7 +37,10 @@
         <span class="state-eyebrow">UN MOMENTO, POR FAVOR</span>
         <h1 id="connection-title">Volvamos a intentarlo.</h1>
         <p>No pudimos conectar con la tienda en este momento. Es una pausa, no una despedida.</p>
-        <sa-button [label]="retrying() ? 'Conectando…' : 'Reintentar'" icon="Refresh" [loading]="retrying()" [disabled]="retrying()" size="large" styleClass="[background:var(--store-primary)] [color:var(--store-on-primary)] [border-color:var(--store-primary)]" (onClick)="retry()" />
+        <button sa-button class="retry-button" type="button" (click)="retry()" [disabled]="retrying()">
+          <sa-icon name="Refresh" size="17" [class.is-spinning]="retrying()" />
+          {{ retrying() ? 'Conectando…' : 'Reintentar' }}
+        </button>
         <span class="state-hint" role="status">{{ retrying() ? 'Estamos comprobando la conexión.' : 'Si continúa, vuelve a visitarnos en unos minutos.' }}</span>
       </div>
     </section>
@@ -59,6 +62,9 @@
       </div>
     </section>
   } @else {
+    @if (heading()) {
+      <h1 class="sr-only">{{ heading() }}</h1>
+    }
     <__PREFIX__-store-sections [sections]="sections()" [look]="store.look()" (modeChange)="store.setMode($event)" />
   }
 </main>

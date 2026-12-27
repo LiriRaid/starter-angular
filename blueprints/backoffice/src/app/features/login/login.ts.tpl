@@ -74,7 +74,7 @@ export class Login implements AfterViewInit {
   protected readonly entering = signal(false);
   protected readonly clearing = signal(false);
   protected readonly cleared = signal('');
-  private static readonly replacedMessage = 'Tu sesión se cerró porque entraste en otro dispositivo.';
+  private static readonly replacedMessage = 'Tu sesión se cerró desde otro dispositivo.';
   protected readonly error = signal(
     this.reason === 'forbidden' ? 'Esta cuenta no tiene permiso para entrar al panel.' : this.reason === 'replaced' ? Login.replacedMessage : this.reason ? 'No se pudo iniciar sesión. Inténtalo nuevamente.' : '',
   );

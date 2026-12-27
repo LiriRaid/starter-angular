@@ -5,7 +5,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute } from '@angular/router';
 import { of } from 'rxjs';
 
-import { ORDERS_PAGE_SIZE, ORDER_STATUS, OrdersService, type AdminOrder, type OrderStatus, type OrdersSummary } from '@shared/orders/orders.service';
+import { ORDER_STATUS, OrdersService, type AdminOrder, type OrderStatus, type OrdersSummary } from '@shared/orders/orders.service';
 import { SkeletonRowsService } from '@shared/services/skeleton-rows.service';
 import { SaKpiGrid, type SaKpi } from '@shared/components/sa-kpi-grid/sa-kpi-grid';
 import { SaPageHero } from '@shared/components/sa-page-hero/sa-page-hero';
@@ -15,15 +15,19 @@ import type { SaTableColumn } from '@shared/components/sa-table/sa-table';
 import { CURRENCY_SYMBOL, formatPrice } from '@shared/utils/format-price';
 import { AlertService } from '@shared/services/alert.service';
 import { SaTooltip } from '@shared/components/sa-tooltip/sa-tooltip.directive';
+import { SaChip, STATE_COLORS } from '@shared/components/sa-chip/sa-chip';
 
-/** Cada estado con su color: lo aprobado en verde. */
-const STATUS_CHIP: Readonly<Record<OrderStatus, string>> = {
-  pending: 'bg-amber-500/15 text-amber-700 dark:text-amber-300',
-  review: 'bg-sky-500/15 text-sky-700 dark:text-sky-300',
-  approved: 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300',
-  rejected: 'bg-red-500/15 text-danger-ink',
-  cancelled: 'bg-red-500/15 text-danger-ink',
+/** Cada estado con su color y su icono: lo que espera pago en ámbar, por revisar en azul, lo aprobado en verde. */
+const STATUS_CHIP: Readonly<Record<OrderStatus, { readonly color: string; readonly icon: string }>> = {
+  pending: { color: STATE_COLORS.inactive, icon: 'Clock' },
+  review: { color: '#0ea5e9', icon: 'Eye' },
+  approved: { color: STATE_COLORS.active, icon: 'CircleCheck' },
+  rejected: { color: STATE_COLORS.blocked, icon: 'CloseCircle' },
+  cancelled: { color: STATE_COLORS.blocked, icon: 'Cancel' },
 };
+
+/** En el orden de `ORDER_STATUS`: la pista del skeleton trae la posición. */
+const STATUSES = Object.keys(ORDER_STATUS) as OrderStatus[];
 
 const FILTERS: readonly { readonly status: OrderStatus | ''; readonly label: string }[] = [
   { status: '', label: 'Todas' },
@@ -35,9 +39,13 @@ const FILTERS: readonly { readonly status: OrderStatus | ''; readonly label: str
 ];
 
 /** Las órdenes de la tienda: se revisa el comprobante y se aprueba, rechaza o cancela. */
+/** Hasta dónde se busca el pedido de un aviso: 4 tandas de 50, de sobra para los de una semana. */
+const SEARCHED_PAGES = 4;
+const SEARCH_SIZE = 50;
+
 @Component({
   selector: '__PREFIX__-orders',
-  imports: [DatePipe, SaButton, SaKpiGrid, SaModal, SaPageHero, SaTable, SaTextarea, SaTooltip, SaInput],
+  imports: [SaChip, DatePipe, SaButton, SaKpiGrid, SaModal, SaPageHero, SaTable, SaTextarea, SaTooltip, SaInput],
   templateUrl: './orders.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -49,7 +57,8 @@ export class Orders {
   protected readonly filters = FILTERS;
   protected readonly statusNames = ORDER_STATUS;
   protected readonly price = formatPrice;
-  protected readonly pageSize = ORDERS_PAGE_SIZE;
+  /** Las filas por página elegidas en la tabla. */
+  protected readonly size = signal(10);
   protected readonly chip = STATUS_CHIP;
   protected readonly dialed = dialedPhone;
   /**
@@ -70,6 +79,8 @@ export class Orders {
 
   protected readonly status = signal<OrderStatus | ''>('');
   private page = 0;
+  /** El pedido que pide la dirección: una búsqueda anterior que llegue tarde ya no abre nada. */
+  private wanted: string | null = null;
   /** Solo cuenta la respuesta de la última lectura: un filtro, una página o un aviso pueden pisarse. */
   private latest = 0;
   /** Al cambiar de filtro, la tabla vuelve a la primera página. */
@@ -83,8 +94,8 @@ export class Orders {
   private readonly summary = signal<OrdersSummary | null>(null);
   protected readonly loadingSummary = computed(() => this.loading() && !this.summary());
   protected readonly pendingRows = computed<AdminOrder[]>(() =>
-    this.skeleton.pending('orders', 'rows', { number: '1001', name: 'Nombre y apellido', email: 'correo@ejemplo.com' }, 10).map(
-      (row) => ({ id: row.id, number: row.number, name: row.name, email: row.email, total: 0, status: 'pending', createdAt: '2026-01-01T12:00:00Z' }) as unknown as AdminOrder,
+    this.skeleton.pending('orders', 'rows', { number: '1001', name: 'Nombre y apellido', email: 'correo@ejemplo.com', total: 0, createdAt: Date.parse('2026-01-01T12:00:00Z'), status: 0, store: false }, 10).map(
+      (row) => ({ id: row.id, number: row.number, name: row.name, email: row.email, total: row.total, status: STATUSES[row.status] ?? 'pending', channel: row.store ? 'store' : 'web', createdAt: new Date(row.createdAt).toISOString() }) as unknown as AdminOrder,
     ),
   );
   protected readonly kpis = computed<readonly SaKpi[]>(() => {
@@ -127,10 +138,25 @@ export class Orders {
       this.status.set(status as OrderStatus);
       this.page = 0;
     }
-    void this.load().then(() => {
-      const order = this.rows().find((row) => row.id === wanted);
-      if (order) this.open(order);
-    });
+    this.wanted = wanted;
+    void this.load().then(() => this.reveal(wanted));
+  }
+
+  /** Abre el pedido que trae un aviso, también si ya no está en la primera página de su filtro. */
+  private async reveal(wanted: string | null): Promise<void> {
+    if (!wanted) return;
+    const status = this.status();
+    const pages = Math.min(SEARCHED_PAGES, Math.ceil(this.total() / SEARCH_SIZE));
+    let order = this.rows().find((row) => row.id === wanted);
+    try {
+      for (let page = 0; !order && page < pages && wanted === this.wanted; page++) {
+        order = (await this.orders.list(status, page, SEARCH_SIZE)).items.find((row) => row.id === wanted);
+      }
+    } catch (failure) {
+      this.error.set(failure instanceof Error ? failure.message : 'No se pudo abrir el pedido.');
+    }
+    // Si mientras tanto abrió otro a mano, ese se queda.
+    if (order && wanted === this.wanted && !this.detailOpen()) this.open(order);
   }
 
   protected asOrder(row: unknown): AdminOrder {
@@ -142,17 +168,20 @@ export class Orders {
     this.loading.set(true);
     this.error.set('');
     try {
-      const { items, total, summary } = await this.orders.list(this.status(), this.page);
+      const { items, total, summary } = await this.orders.list(this.status(), this.page, this.size());
       if (request !== this.latest) return;
       // La página se quedó vacía (se revisó su única orden): se vuelve a la anterior con datos.
       if (!items.length && this.page > 0) {
-        this.page = Math.max(0, Math.min(this.page - 1, Math.ceil(total / this.pageSize) - 1));
+        this.page = Math.max(0, Math.min(this.page - 1, Math.ceil(total / this.size()) - 1));
         return await this.load();
       }
       this.rows.set([...items]);
       this.total.set(total);
       this.summary.set(summary ?? null);
-      if (!this.status() && !this.page) this.skeleton.learn('orders', { rows: items.map((order) => ({ number: String(order.number), name: order.name, email: order.email })), ...(summary && { summary: [summary] }) });
+      if (!this.status() && !this.page) {
+        const seen = items.map((order) => ({ number: String(order.number), name: order.name, email: order.email, total: order.total, createdAt: Date.parse(order.createdAt) || 0, status: STATUSES.indexOf(order.status), store: order.channel === 'store' }));
+        this.skeleton.learn('orders', { rows: seen, ...(summary && { summary: [summary] }) });
+      }
     } catch (failure) {
       if (request === this.latest) this.error.set(failure instanceof Error ? failure.message : 'No se pudieron cargar las órdenes.');
     } finally {
@@ -167,8 +196,9 @@ export class Orders {
     void this.load();
   }
 
-  protected goTo(page: number): void {
-    if (page === this.page) return;
+  protected goTo(page: number, size: number): void {
+    if (page === this.page && size === this.size()) return;
+    this.size.set(size);
     this.page = page;
     void this.load();
   }

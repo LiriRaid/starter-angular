@@ -28,7 +28,7 @@ export class InMemoryUsersService extends UsersService {
   private people = clone(USERS);
   private roleList = clone(ROLES);
 
-  override async users(offset = 0, filters: Partial<UsersFilters> = {}): Promise<UsersPage> {
+  override async users(offset = 0, filters: Partial<UsersFilters> = {}, size = USERS_PAGE_SIZE): Promise<UsersPage> {
     await sampleDelay();
     const query = filters.q?.trim().toLowerCase() ?? '';
     const named = this.people.map((user) => ({ ...user, roleNames: user.roles.map((id) => this.roleList.find((role) => role.id === id)?.name ?? id) }));
@@ -39,7 +39,7 @@ export class InMemoryUsersService extends UsersService {
         (!filters.role || user.roles.includes(filters.role)),
     );
     return clone({
-      items: matching.slice(offset, offset + USERS_PAGE_SIZE),
+      items: matching.slice(offset, offset + size),
       total: matching.length,
       summary: {
         total: this.people.length,

@@ -8,11 +8,11 @@
       <ul class="bell-list">
         @for (item of pending.history(); track item.kind + item.key + item.title + item.at) {
           <li>
-            <button type="button" class="bell-item" (click)="go(item)">
+            <button sa-button type="button" class="bell-item" (click)="go(item)">
               @if (item.kind === 'like' && item.image) {
                 <img class="size-8 shrink-0 rounded-lg object-cover" [src]="item.image" alt="" />
               } @else {
-              <span class="bell-item-icon" [class.bell-item-icon--order]="item.kind === 'order'" aria-hidden="true"><sa-icon [name]="item.kind === 'order' ? 'Receipt' : item.kind === 'chat' ? 'MessagesSquare' : item.kind === 'mention' || item.kind === 'mail-mention' ? 'AtSign' : 'Mail'" size="16" /></span>
+              <span class="bell-item-icon" [class.bell-item-icon--order]="item.kind === 'order'" aria-hidden="true"><sa-icon [name]="icon(item.kind)" size="16" /></span>
               }
               <span class="flex min-w-0 flex-1 flex-col text-left">
                 <span class="truncate text-caption-1-bold text-(--app-text-color)">{{ item.title }}</span>

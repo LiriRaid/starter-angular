@@ -61,7 +61,7 @@ export class SaTooltip {
   readonly content = input<string | TemplateRef<unknown> | undefined | null>(undefined, {
     alias: 'saTooltip',
   });
-  /** Sin valor, el del default de la aplicación (ADR-0030) y, sin default, `bottom`: lo que se aplica es `resolvedPosition`. */
+  /** Sin valor, el del default de la aplicación y, sin default, `bottom`: lo que se aplica es `resolvedPosition`. */
   readonly tooltipPosition = input<SaTooltipPosition | undefined>(undefined);
   private readonly defaults = injectComponentDefaults<{ tooltipPosition: SaTooltipPosition }>(
     'tooltip',

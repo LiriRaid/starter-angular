@@ -44,7 +44,7 @@ export const USERS_PAGE_SIZE = 25;
  * `provideSampleData()`); para tu backend, `{ provide: UsersService, useClass: HttpUsersService }` en `app.config.ts`.
  */
 export abstract class UsersService {
-  abstract users(offset?: number, filters?: Partial<UsersFilters>): Promise<UsersPage>;
+  abstract users(offset?: number, filters?: Partial<UsersFilters>, size?: number): Promise<UsersPage>;
   abstract roles(): Promise<BackofficeRole[]>;
   abstract permissions(): Promise<BackofficePermission[]>;
   /** Da acceso a una cuenta (por su correo) con sus roles, o lo quita con `active: false`. */

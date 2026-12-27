@@ -5,13 +5,14 @@ import { debounceTime } from 'rxjs';
 import { SkeletonRowsService } from '@shared/services/skeleton-rows.service';
 import { PresenceService } from '@core/presence/presence.service';
 import { SessionService } from '@core/session/session.service';
-import { SaAvatar, SaButton, SaCheckbox, SaIcon, SaInput, SaModal, SaSelect, SaTable } from '@shared/components';
+import { SaAvatar, SaButton, SaCheckbox, SaInput, SaModal, SaSelect, SaTable } from '@shared/components';
 import { SaKpiGrid, type SaKpi } from '@shared/components/sa-kpi-grid/sa-kpi-grid';
 import { SaPageHero } from '@shared/components/sa-page-hero/sa-page-hero';
 import type { SaTableColumn } from '@shared/components/sa-table/sa-table';
 import { UsersService, type BackofficeUser, type BackofficeRole, type UsersFilters, type UsersSummary } from './users.service';
 import { AlertService } from '@shared/services/alert.service';
 import { SaTooltip } from '@shared/components/sa-tooltip/sa-tooltip.directive';
+import { SaChip, STATE_COLORS } from '@shared/components/sa-chip/sa-chip';
 
 const NO_FILTERS: UsersFilters = { q: '', status: '', role: '' };
 /** La fila de ejemplo del skeleton: lo que se ve de cada cuenta. */
@@ -21,12 +22,13 @@ const PENDING_SUMMARY = { total: 0, active: 0, administrators: 0 };
 
 @Component({
   selector: '__PREFIX__-users',
-  imports: [FormsModule, SaAvatar, SaButton, SaCheckbox, SaIcon, SaInput, SaKpiGrid, SaModal, SaPageHero, SaSelect, SaTable, SaTooltip],
+  imports: [FormsModule, SaAvatar, SaButton, SaCheckbox, SaChip, SaInput, SaKpiGrid, SaModal, SaPageHero, SaSelect, SaTable, SaTooltip],
   templateUrl: './users.html',
   styleUrl: './users.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class Users {
+  protected readonly state = STATE_COLORS;
   private readonly alerts = inject(AlertService);
   readonly session = inject(SessionService);
   private readonly api = inject(UsersService);
@@ -34,6 +36,8 @@ export class Users {
   readonly roles = signal<BackofficeRole[]>([]);
   readonly total = signal(0);
   readonly offset = signal(0);
+  /** Las filas por página elegidas en la tabla. */
+  readonly size = signal(10);
   readonly loading = signal(false);
   readonly saving = signal(false);
   readonly error = signal('');
@@ -114,7 +118,7 @@ export class Users {
     this.loading.set(true);
     this.error.set('');
     try {
-      const page = await this.api.users(this.offset(), this.filters());
+      const page = await this.api.users(this.offset(), this.filters(), this.size());
       // Una respuesta de una búsqueda anterior no pisa a la nueva.
       if (request !== this.latest) return;
       this.users.set(page.items);
@@ -171,8 +175,9 @@ export class Users {
     return user.avatarUrl ?? (current?.id === user.id ? current.avatarUrl : null);
   }
 
-  async page(page: number): Promise<void> {
-    this.offset.set((page - 1) * 25);
+  async page(page: number, size: number): Promise<void> {
+    this.size.set(size);
+    this.offset.set((page - 1) * size);
     await this.load();
   }
 

@@ -4,10 +4,11 @@ import { FormsModule } from '@angular/forms';
 
 import { productFolder } from '@shared/media-library/media-folder';
 import { AlertService } from '@shared/services/alert.service';
-import { ProductsService, type AdminProduct, type OptionKind, type ProductInput } from '@shared/products/products.service';
+import { ProductsService, STOCK_CHANGED, type AdminProduct, type OptionKind, type ProductInput } from '@shared/products/products.service';
 import { isTemporaryImage } from '@shared/utils/safe-image';
 import { SaButton, SaIcon, SaInput, SaMediaPreview, SaModal, SaSelect, SaTextarea, SaToggle } from '@shared/components';
 import { ImageField } from '@shared/media-library/image-field';
+import { SaNativeButton } from '@shared/components/sa-button/sa-native-button';
 
 const MAX_IMAGES = 8;
 const MAX_SIZES = 20;
@@ -22,12 +23,15 @@ const OPTION_FIELDS: readonly { readonly kind: OptionKind; readonly label: strin
 interface SizeDraft {
   readonly size: string;
   readonly stock: string;
+  /** El nombre y las unidades con que se abrió; una talla nueva no los tiene. */
+  readonly from?: string;
+  readonly was?: number;
 }
 
 /** El formulario de un producto: sus datos, sus variantes con unidades, sus fotos y si sale en la tienda. */
 @Component({
   selector: '__PREFIX__-product-editor',
-  imports: [FormsModule, ImageField, SaButton, SaIcon, SaInput, SaMediaPreview, SaModal, SaSelect, SaTextarea, SaToggle],
+  imports: [SaNativeButton, FormsModule, ImageField, SaButton, SaIcon, SaInput, SaMediaPreview, SaModal, SaSelect, SaTextarea, SaToggle],
   templateUrl: './product-editor.html',
   // Cerrado no muestra nada: tampoco ocupa sitio (ni separación) en la página.
   host: { class: 'contents' },
@@ -46,6 +50,8 @@ export class ProductEditor {
   protected readonly maxImages = MAX_IMAGES;
   protected readonly maxSizes = MAX_SIZES;
 
+  /** Las unidades de cada talla al abrir. */
+  private opened = new Map<string, number>();
   readonly name = signal('');
   readonly price = signal('');
   readonly description = signal('');
@@ -88,11 +94,12 @@ export class ProductEditor {
     this.description.set(product?.description ?? '');
     this.selected.set({ brand: product?.brandId ?? '', category: product?.categoryId ?? '', type: product?.typeId ?? '' });
     this.added.set({ brand: '', category: '', type: '' });
-    this.sizes.set(product?.sizes.map((entry) => ({ size: entry.size, stock: String(entry.stock) })) ?? [{ size: '', stock: '1' }]);
+    this.sizes.set(product?.sizes.map((entry) => ({ size: entry.size, stock: String(entry.stock), from: entry.size, was: entry.stock })) ?? [{ size: '', stock: '1' }]);
     this.images.set(product?.images.length ? product.images : ['']);
     this.published.set(product?.published ?? false);
     this.featured.set(product?.featured ?? false);
     this.error.set('');
+    this.opened = new Map(product?.sizes.map((entry) => [entry.size, entry.stock]));
   }
 
   choose(kind: OptionKind, value: string): void {
@@ -181,6 +188,42 @@ export class ProductEditor {
     return null;
   }
 
+  /** Lo que se veía de una talla. Una fila quitada y vuelta a escribir sigue siendo esa talla. */
+  private seen(entry: SizeDraft): { readonly from?: string; readonly was?: number } {
+    if (entry.from !== undefined) return { from: entry.from, was: entry.was };
+    const size = entry.size.trim();
+    const was = this.opened.get(size);
+    return was === undefined || this.sizes().some((other) => other.from === size) ? {} : { from: size, was };
+  }
+
+  /** Las unidades se movieron: se releen y las tallas quedan con las de ahora; lo demás que se escribió se conserva. */
+  private async takeStock(id: string): Promise<string> {
+    try {
+      await this.catalog.load();
+    } catch {
+      return `${STOCK_CHANGED} No se pudieron leer las de ahora: guarda otra vez en un momento.`;
+    }
+    const current = this.catalog.products().find((product) => product.id === id)?.sizes ?? [];
+    const now = new Map(current.map((entry) => [entry.size, entry.stock]));
+    const rows = () => current.map((entry) => ({ size: entry.size, stock: String(entry.stock), from: entry.size, was: entry.stock }));
+    this.opened = new Map(now);
+    // Si una talla ya no está (la quitaron o le cambiaron el nombre), las filas de antes no sirven para guardar.
+    const gone = this.sizes().find((entry) => entry.from !== undefined && !now.has(entry.from));
+    if (gone) {
+      this.sizes.set(rows());
+      return `${STOCK_CHANGED} La talla ${gone.from} ya no estaba: las tallas quedaron como están ahora. Revisa y guarda otra vez.`;
+    }
+    const changes: string[] = [];
+    this.sizes.update((sizes) => sizes.map((entry) => {
+      const from = entry.from ?? entry.size.trim();
+      const stock = now.get(from);
+      if (stock === undefined || stock === entry.was) return entry;
+      changes.push(`Talla ${from}: quedan ${stock}.`);
+      return { ...entry, from, stock: String(stock), was: stock };
+    }));
+    return [STOCK_CHANGED, ...changes, 'Revisa y guarda otra vez.'].join(' ');
+  }
+
   async save(): Promise<void> {
     if (this.saving()) return;
     const id = this.product()?.id;
@@ -196,7 +239,7 @@ export class ProductEditor {
       // Solo se descarta la fila que nadie tocó; una con unidades y sin variante se señala.
       sizes: this.sizes()
         .filter((entry) => entry.size.trim() !== '' || !['', '1'].includes(entry.stock.trim()))
-        .map((entry) => ({ size: entry.size.trim(), stock: entry.stock.trim() === '' ? Number.NaN : Number(entry.stock) })),
+        .map((entry) => ({ size: entry.size.trim(), stock: entry.stock.trim() === '' ? Number.NaN : Number(entry.stock), ...this.seen(entry) })),
       images: this.images().filter((url) => url !== ''),
       published: this.published(),
       featured: this.featured(),
@@ -214,7 +257,8 @@ export class ProductEditor {
       this.visible.set(false);
       this.alerts.showSuccess(id ? 'Producto guardado' : 'Producto creado', input.name);
     } catch (failure) {
-      this.error.set(failure instanceof Error ? failure.message : 'No se pudo guardar.');
+      const message = failure instanceof Error ? failure.message : 'No se pudo guardar.';
+      this.error.set(message === STOCK_CHANGED && id ? await this.takeStock(id) : message);
       this.alerts.showError('No se guardó el producto', this.error());
     } finally {
       this.saving.set(false);

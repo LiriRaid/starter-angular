@@ -10,6 +10,7 @@ theme/
   theme-palettes.ts               PRIMARY_COLORS and SURFACE_COLORS, each a 50-950 ramp
   theme-palette.ts                the palette: which colours are on, the added ones and their ramps
   theme-palette.initial.ts        INITIAL_THEME_PALETTE: the palette the project starts with
+  palette-draft.ts                PaletteDraft: a palette while it is edited, for the platform and for the store
   theme-preferences.storage.ts    what the user chose, kept in localStorage
   theme.initializer.ts            provideThemeInitializer(): applies the saved theme at startup
   theme.service.spec.ts

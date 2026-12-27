@@ -27,7 +27,7 @@
     </div>
   </ng-template>
   <ng-template #totalCell let-row><span data-sk-dynamic>{{ price(row.total) }}</span></ng-template>
-  <ng-template #statusCell let-row><span class="inline-block rounded-full px-2.5 py-0.5 text-caption-2-bold" [class]="chip[asOrder(row).status]" [attr.data-status]="asOrder(row).status" data-sk-dynamic>{{ statusNames[asOrder(row).status] }}</span></ng-template>
+  <ng-template #statusCell let-row><sa-chip data-sk-dynamic data-sk-box="pill" [color]="chip[asOrder(row).status].color" [icon]="chip[asOrder(row).status].icon" [attr.data-status]="asOrder(row).status">{{ statusNames[asOrder(row).status] }}</sa-chip></ng-template>
   <ng-template #dateCell let-row><span data-sk-dynamic>{{ row.createdAt | date: 'd/M/y, h:mm a' }}</span></ng-template>
   <ng-template #actionsCell let-row>
     <sa-button data-sk-dynamic data-sk-round size="small" variant="outlined" rounded="full" icon="Eye" [ariaLabel]="'Ver el pedido #' + row.number" saTooltip="Ver" (onClick)="open(row)" />
@@ -41,12 +41,11 @@
     [cellTemplates]="{ number: numberCell, name: nameCell, total: totalCell, status: statusCell, createdAt: dateCell, actions: actionsCell }"
     [loading]="loading()"
     [skeletonPendingRows]="pendingRows()"
-    [rows]="pageSize"
-    [rowsPerPageOptions]="[pageSize]"
+    [rows]="size()"
     [lazy]="true"
     [lazyTotalRecords]="total()"
     [pageReset]="reset()"
-    (pageChange)="goTo($event.page - 1)"
+    (pageChange)="goTo($event.page - 1, $event.perPage)"
     tableMinWidth="48rem"
     emptyMessage="No hay órdenes con este estado."
   />
@@ -56,7 +55,7 @@
       <div class="grid min-w-0 grid-cols-1 gap-10" [class.lg:grid-cols-2]="order.receiptPath">
       <div class="flex min-w-0 flex-col gap-6">
         <p class="flex flex-wrap items-center gap-3 text-body-1-bold text-(--app-text-color)">
-          <span class="inline-block rounded-full px-3 py-1 text-caption-2-bold" [class]="chip[order.status]" [attr.data-status]="order.status">{{ statusNames[order.status] }}</span>
+          <sa-chip [color]="chip[order.status].color" [icon]="chip[order.status].icon" [attr.data-status]="order.status">{{ statusNames[order.status] }}</sa-chip>
           {{ price(order.total) }}
           @let cost = order.shippingCost ?? null;
           @if (cost !== null) {

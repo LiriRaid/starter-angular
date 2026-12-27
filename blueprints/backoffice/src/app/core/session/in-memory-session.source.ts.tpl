@@ -55,6 +55,20 @@ export class InMemorySessionSource extends SessionSource {
     return { state: SAMPLE, problem: null };
   }
 
+  /** La de este equipo y otra de ejemplo, que se puede cerrar. */
+  private others: readonly OpenSession[] = [{ id: 's-phone', device: 'Chrome · Android', mobile: true, openedAt: new Date(Date.now() - 2 * 3_600_000).toISOString() }];
+  private readonly openedAt = new Date().toISOString();
+
+  override async sessions(): Promise<readonly OpenSession[]> {
+    await wait();
+    return [{ id: 's-current', device: 'Este navegador', mobile: false, openedAt: this.openedAt, current: true }, ...this.others];
+  }
+
+  override async closeSession(id: string): Promise<void> {
+    await wait();
+    this.others = this.others.filter((open) => open.id !== id);
+  }
+
   override async signOut(): Promise<boolean> {
     this.signedIn = false;
     return true;

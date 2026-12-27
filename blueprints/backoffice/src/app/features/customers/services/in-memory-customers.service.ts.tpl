@@ -35,19 +35,19 @@ const matches = (search: string, ...fields: (string | null)[]): boolean => !sear
 /** Los clientes y suscriptores de ejemplo, para ver la pantalla antes de conectar tu API (`HttpCustomersService`). */
 @Injectable()
 export class InMemoryCustomersService extends CustomersService {
-  override async list(search: string, page: number): Promise<CustomerPage> {
+  override async list(search: string, page: number, size = CUSTOMERS_PAGE_SIZE): Promise<CustomerPage> {
     await sampleDelay();
     const items = CUSTOMERS.filter((customer) => matches(search, customer.name, customer.email, customer.city));
     return clone({
-      items: items.slice(page * CUSTOMERS_PAGE_SIZE, (page + 1) * CUSTOMERS_PAGE_SIZE),
+      items: items.slice(page * size, (page + 1) * size),
       total: items.length,
       summary: { total: CUSTOMERS.length, recent: CUSTOMERS.filter((customer) => Date.now() - Date.parse(customer.since) < 30 * 86_400_000).length, buyers: CUSTOMERS.filter((customer) => customer.orders > 0).length },
     });
   }
 
-  override async subscribers(search: string, page: number): Promise<SubscriberPage> {
+  override async subscribers(search: string, page: number, size = CUSTOMERS_PAGE_SIZE): Promise<SubscriberPage> {
     await sampleDelay();
     const items = SUBSCRIBERS.filter((subscriber) => matches(search, subscriber.email));
-    return clone({ items: items.slice(page * CUSTOMERS_PAGE_SIZE, (page + 1) * CUSTOMERS_PAGE_SIZE), total: items.length });
+    return clone({ items: items.slice(page * size, (page + 1) * size), total: items.length });
   }
 }

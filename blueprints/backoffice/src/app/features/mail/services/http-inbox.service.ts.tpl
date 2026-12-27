@@ -1,15 +1,14 @@
 import { Injectable } from '@angular/core';
 
-import { apiFetch, apiRequest } from '@core/http/api-request';
+import { apiRequest } from '@core/http/api-request';
+import { ATTACHMENT_MESSAGES, uploadAttachment } from '@shared/inbox/attachment-upload';
 import { InboxService, type MailDraft, type MailFile, type MailInbox, type MailThread } from './inbox.service';
-import { keepPhoto } from './keep-photo';
+import { keepPhoto } from '@shared/inbox/keep-photo';
 
 const MESSAGES: Readonly<Record<string, string>> = {
   FORBIDDEN: 'No tienes permiso para esta acción del buzón.',
   INVALID_MAIL: 'Revisa el asunto y el mensaje.',
-  BODY_TOO_LARGE: 'El archivo pesa más de 5 MB.',
-  UNSUPPORTED_MEDIA_TYPE: 'Solo fotos o PDF.',
-  INVALID_IMAGE: 'El archivo no es una foto ni un PDF válido.',
+  ...ATTACHMENT_MESSAGES,
 };
 
 /**
@@ -38,17 +37,8 @@ export class HttpInboxService extends InboxService {
     return keepPhoto(await apiRequest<MailThread>('/api/messages', { method: 'PUT', body: { email, ...draft }, messages: MESSAGES }));
   }
 
-  override async upload(file: File): Promise<MailFile> {
-    const response = await apiFetch('/api/messages/files', {
-      method: 'POST',
-      credentials: 'same-origin',
-      headers: { 'content-type': file.type, 'x-file-name': encodeURIComponent(file.name) },
-      body: file,
-      signal: AbortSignal.timeout(60000),
-    }).catch(() => null);
-    const data = (await response?.json().catch(() => undefined)) as (MailFile & { error?: { code?: string } }) | undefined;
-    if (!response?.ok || !data) throw new Error(MESSAGES[data?.error?.code ?? ''] ?? 'No se pudo subir el archivo.');
-    return data;
+  override upload(file: File): Promise<MailFile> {
+    return uploadAttachment('/api/messages/files', file, (_status, code) => MESSAGES[code] ?? 'No se pudo subir el archivo.');
   }
 
   /** Conecta aquí tu canal en tiempo real y llama a cada `listener` cuando llegue, se lea o salga un correo. */

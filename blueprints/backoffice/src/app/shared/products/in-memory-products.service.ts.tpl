@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 
 import { sampleImage } from '@shared/data/sample-image';
 import { ago, clone, sampleDelay, sampleId } from '@shared/data/sample-delay';
-import { ProductsService, type AdminProduct, type OptionKind, type ProductInput, type ProductList, type ProductOption } from './products.service';
+import { ProductsService, STOCK_CHANGED, type AdminProduct, type OptionKind, type ProductInput, type ProductList, type ProductOption } from './products.service';
 
 const OPTIONS: ProductOption[] = [
   { id: 'b-norte', kind: 'brand', name: 'Norte' },
@@ -76,11 +76,15 @@ export class InMemoryProductsService extends ProductsService {
     await sampleDelay(200);
     const name = (kind: OptionKind, id: string | null) => this.choices.find((option) => option.kind === kind && option.id === id)?.name ?? null;
     const current = input.id ? this.items.find((item) => item.id === input.id) : undefined;
+    // Como el servidor: si las unidades se movieron mientras se editaba (una venta), no se pisan.
+    const sold = current && input.sizes.some(({ from, was }) => from !== undefined && current.sizes.find((size) => size.size === from)?.stock !== was);
+    if (sold) throw new Error(STOCK_CHANGED);
     const product: AdminProduct = {
       likes: 0,
       createdAt: new Date().toISOString(),
       ...current,
       ...input,
+      sizes: input.sizes.map(({ size, stock }) => ({ size, stock })),
       id: current?.id ?? sampleId('p'),
       brand: name('brand', input.brandId),
       category: name('category', input.categoryId),

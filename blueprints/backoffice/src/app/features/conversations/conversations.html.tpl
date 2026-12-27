@@ -4,7 +4,7 @@
       <div class="list-title">
         <h1>Conversaciones</h1>
         <span class="list-count text-caption-2-semibold">{{ total() }}</span>
-        <button type="button" class="list-search-toggle" [class.is-active]="searching()" [attr.aria-expanded]="searching()" aria-label="Buscar conversación" (click)="toggleSearch()" saTooltip="Buscar conversación">
+        <button sa-button type="button" class="list-search-toggle" [class.is-active]="searching()" [attr.aria-expanded]="searching()" aria-label="Buscar conversación" (click)="toggleSearch()" saTooltip="Buscar conversación">
           <sa-icon name="Search" size="18" />
         </button>
       </div>
@@ -16,9 +16,9 @@
       </div>
       <div class="list-filters">
         <div class="list-channels" role="group" aria-label="Canal">
-          <button type="button" class="channel channel--all text-caption-2-bold" [class.is-active]="filter() === 'all'" [attr.aria-pressed]="filter() === 'all'" (click)="filter.set('all')">Todos</button>
+          <button sa-button type="button" class="channel channel--all text-caption-2-bold" [class.is-active]="filter() === 'all'" [attr.aria-pressed]="filter() === 'all'" (click)="filter.set('all')">Todos</button>
           @for (channel of channels; track channel.id) {
-            <button type="button" class="channel text-caption-2-bold" [class.is-active]="filter() === channel.id" [attr.aria-pressed]="filter() === channel.id" [attr.aria-label]="channel.label" [title]="channel.label" (click)="filter.set(channel.id)" [saTooltip]="channel.label">
+            <button sa-button type="button" class="channel text-caption-2-bold" [class.is-active]="filter() === channel.id" [attr.aria-pressed]="filter() === channel.id" [attr.aria-label]="channel.label" [title]="channel.label" (click)="filter.set(channel.id)" [saTooltip]="channel.label">
               <sa-icon [name]="channel.icon" size="15" />
             </button>
           }
@@ -27,7 +27,7 @@
           <div class="list-statuses" role="group" aria-label="Estado">
             <p>Estado</p>
             @for (option of statuses; track option.id) {
-              <button type="button" [class.is-active]="status() === option.id" [attr.aria-pressed]="status() === option.id" (click)="chooseStatus(option.id)">{{ option.label }}</button>
+              <button sa-button type="button" [class.is-active]="status() === option.id" [attr.aria-pressed]="status() === option.id" (click)="chooseStatus(option.id)">{{ option.label }}</button>
             }
           </div>
         </sa-popover>
@@ -72,7 +72,7 @@
       } @else {
         <li role="status" aria-label="Cargando las conversaciones" [saSkeletonRegion]="true">
           @for (row of loadingRows(); track row.id) {
-            <sa-conversation-card [name]="row.name" [preview]="row.preview" [meta]="channelCode" status="Abierto" [loading]="true" />
+            <sa-conversation-card [name]="row.name" [tone]="row.status" [at]="row.at" [prefix]="row.support ? 'Soporte' : ''" [preview]="row.preview" [meta]="channelCode" [status]="statusLabels[row.status]" [unread]="row.unread" [loading]="true" />
           }
         </li>
       }
@@ -132,13 +132,13 @@
                       {{ entry.message.from !== 'note' ? author(entry.message.from) : entry.message.author ? entry.message.author + ' · Nota interna, solo la ve el equipo' : 'Nota interna · solo la ve el equipo' }}
                     </span>
                     @if (canReply()) {
-                      <button type="button" class="bubble-reply" aria-label="Responder a este mensaje" saTooltip="Responder" (click)="reply(entry.message)">
+                      <button sa-button type="button" class="bubble-reply" aria-label="Responder a este mensaje" saTooltip="Responder" (click)="reply(entry.message)">
                         <sa-icon name="CornerUpLeft" size="12" />
                       </button>
                     }
                   </div>
                   @if (entry.message.replyTo; as quoted) {
-                    <button type="button" class="bubble-quote text-caption-2-regular" [attr.aria-label]="'Ir al mensaje citado de ' + author(quoted.from)" (click)="goTo(quoted.id)">
+                    <button sa-button type="button" class="bubble-quote text-caption-2-regular" [attr.aria-label]="'Ir al mensaje citado de ' + author(quoted.from)" (click)="goTo(quoted.id)">
                       <strong>{{ author(quoted.from) }}</strong>
                       <span>{{ quoted.preview }}</span>
                     </button>
@@ -152,7 +152,7 @@
                   }
                   @for (file of entry.message.files; track file.path) {
                     @if (file.type.startsWith('image/') && links()[file.path]; as link) {
-                      <button type="button" class="bubble-photo" [attr.aria-label]="'Ver ' + file.name" (click)="viewing.set({ url: link.url, name: file.name })" [saTooltip]="'Ver ' + file.name"><img class="bubble-image" [src]="link.url" [alt]="file.name" (load)="toEnd()" /></button>
+                      <button sa-button type="button" class="bubble-photo" [attr.aria-label]="'Ver ' + file.name" (click)="viewing.set({ url: link.url, name: file.name })" [saTooltip]="'Ver ' + file.name"><img class="bubble-image" [src]="link.url" [alt]="file.name" (load)="toEnd()" /></button>
                     } @else {
                       <a class="bubble-file text-caption-2-regular" [href]="links()[file.path]?.url" target="_blank" rel="noopener">
                         <sa-icon name="FileText" size="16" />
@@ -206,7 +206,7 @@
       </ol>
 
       @if (canReply()) {
-        <sa-composer [brand]="business.name" [busy]="busy()" [replyTo]="replying()" [contactName]="contact()?.name ?? ''" (send)="send($event)" (cancelReply)="replying.set(null)" />
+        <sa-composer [busy]="busy()" [replyTo]="replying()" [contactName]="contact()?.name ?? ''" (send)="send($event)" (cancelReply)="replying.set(null)" />
       }
     } @else {
       <div class="thread-empty text-caption-1-regular">
@@ -239,8 +239,6 @@
         [details]="current()?.profile ?? null"
         [customerSince]="current()?.customerSince ?? null"
         [orders]="current()?.orders ?? []"
-        [orderStatusLabels]="orderStatus"
-        [formatPrice]="price"
       />
     } @else {
       <div class="thread-empty text-caption-1-regular">

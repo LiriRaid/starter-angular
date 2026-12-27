@@ -70,7 +70,7 @@
       <p>Mencionar — se le envía una notificación</p>
       <div role="listbox" aria-label="Personas del equipo para mencionar">
         @for (person of people(); track person.id; let index = $index) {
-          <button type="button" role="option" class="composer-person text-caption-1-semibold" [class.is-active]="index === chosen()" [attr.aria-selected]="index === chosen()" (mousedown)="$event.preventDefault()" (click)="mention(person)">
+          <button sa-button type="button" role="option" class="composer-person text-caption-1-semibold" [class.is-active]="index === chosen()" [attr.aria-selected]="index === chosen()" (mousedown)="$event.preventDefault()" (click)="mention(person)">
             <sa-avatar [size]="30" mode="presence" [presenceStatus]="person.presence ?? 'invisible'" [imageUrl]="person.avatarUrl ?? null" [label]="initials(person.name)" [background]="color(person.name)" [alt]="person.name" />
             <span class="composer-person-text">
               <span>{{ person.name }}</span>
@@ -95,7 +95,7 @@
       <sa-popover #emojiPopover position="top" triggerIcon="Emoji" triggerIconSize="18" triggerVariant="text" triggerSize="small" triggerAriaLabel="Insertar emoji" triggerTooltip="Insertar emoji">
         <div class="composer-emojis">
           @for (emoji of emojis; track emoji) {
-            <button type="button" class="composer-emoji" [attr.aria-label]="emoji" (click)="addEmoji(emoji)">{{ emoji }}</button>
+            <button sa-button type="button" class="composer-emoji" [attr.aria-label]="emoji" (click)="addEmoji(emoji)">{{ emoji }}</button>
           }
         </div>
       </sa-popover>
@@ -129,7 +129,7 @@
     <ul class="composer-replies">
       @for (reply of found(); track reply.id) {
         <li class="composer-reply-row">
-          <button type="button" class="composer-reply" (click)="useReply(reply)">
+          <button sa-button type="button" class="composer-reply" (click)="useReply(reply)">
             <span class="composer-reply-title text-caption-1-semibold">{{ reply.title }}</span>
             <span class="composer-reply-body text-caption-2-regular">{{ preview(reply.body) }}</span>
           </button>

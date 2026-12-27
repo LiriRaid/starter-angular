@@ -50,7 +50,10 @@ const component = (
 export const COMPONENTS: readonly ComponentDefinition[] = [
   component('icon', [], ['SaIcon']),
   component('button', ['icon', 'tooltip'], ['SaButton', 'type ButtonSeverity'], {
-    extra: [{ from: 'sa-button/sa-ripple', names: ['SaRipple'] }],
+    extra: [
+      { from: 'sa-button/sa-ripple', names: ['SaRipple'] },
+      { from: 'sa-button/sa-native-button', names: ['SaNativeButton'] },
+    ],
     styles: ['button-styles'],
   }),
   component('input', ['button', 'icon', 'select', 'tooltip'], ['SaInput'], {
@@ -151,43 +154,7 @@ export const COMPONENTS: readonly ComponentDefinition[] = [
     },
   ),
   component('conversation-card', ['avatar', 'icon'], ['SaConversationCard']),
-  component(
-    'contact-panel',
-    ['avatar', 'icon', 'skeleton-region', 'tooltip'],
-    [
-      'SaContactPanel',
-      'type ContactDetails',
-      'type ContactOrder',
-      'type ContactStatus',
-      'type ContactWaiting',
-    ],
-  ),
-  component(
-    'composer',
-    ['avatar', 'button', 'icon', 'input', 'modal', 'popover', 'search', 'textarea', 'tooltip'],
-    ['SaComposer', 'type ComposedMessage', 'type QuotedMessage'],
-    {
-      extra: [
-        {
-          from: 'sa-composer/sa-composer.source',
-          names: [
-            'SA_COMPOSER_SOURCE',
-            'type SaComposerMember',
-            'type SaComposerSavedReply',
-            'type SaComposerSource',
-          ],
-        },
-      ],
-      styles: ['mention-styles'],
-      packages: {
-        '@tiptap/core': '^3.35.3',
-        '@tiptap/extension-mention': '^3.35.3',
-        '@tiptap/extensions': '^3.35.3',
-        '@tiptap/starter-kit': '^3.35.3',
-        '@tiptap/suggestion': '^3.35.3',
-      },
-    },
-  ),
+  component('chip', ['icon'], ['SaChip', 'STATE_COLORS']),
 ];
 
 /** The `recommended` collection, in the order the documentation lists it. */

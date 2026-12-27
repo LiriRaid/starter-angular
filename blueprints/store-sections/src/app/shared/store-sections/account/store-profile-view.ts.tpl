@@ -3,7 +3,7 @@ import { ChangeDetectionStrategy, Component, computed, effect, inject, input, ou
 import { SaButton } from '../../components/sa-button/sa-button';
 import { SaSkeletonRegion } from '../../components/sa-skeleton-region/sa-skeleton-region';
 import { AlertService } from '../../services/alert.service';
-import { deriveInitials as initials } from '../../utils/derive-initials';
+import { initials } from '../../utils/contact-face';
 import { STORE_ACCOUNT, type AccountHint } from './account-port';
 import { AddressBook } from './store-address-book';
 

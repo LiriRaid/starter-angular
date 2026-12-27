@@ -1,7 +1,7 @@
 import type { OrderStatus } from '@shared/orders/orders.service';
 
 /** `note` es una nota interna: solo la ve el equipo. `event` es un suceso del historial (`resolved`, `reopened`, `pending`, `opened`). */
-export type ChatSender = 'visitor' | 'support' | 'note' | 'event';
+type ChatSender = 'visitor' | 'support' | 'note' | 'event';
 export type ChatStatus = 'open' | 'pending' | 'resolved';
 
 export interface ChatFile {
@@ -29,7 +29,7 @@ export interface ChatSummary {
   readonly shape?: readonly MessageShape[];
 }
 
-export interface MessageShape {
+interface MessageShape {
   readonly from: ChatSender;
   readonly kind: 'text' | 'image' | 'file' | 'event';
   readonly lines: number;
@@ -37,7 +37,7 @@ export interface MessageShape {
   readonly at: string;
 }
 
-export interface ChatReply {
+interface ChatReply {
   readonly id: number;
   readonly from: ChatSender;
   readonly preview: string;

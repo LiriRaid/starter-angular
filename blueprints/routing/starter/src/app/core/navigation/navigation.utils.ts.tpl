@@ -1,4 +1,4 @@
-import type { BreadcrumbItem, DynamicBreadcrumb } from './breadcrumb.types';
+import type { BreadcrumbItem } from './breadcrumb.types';
 import type { NavigationGroup, NavigationItem } from './navigation.types';
 
 /** The item chain (root first) that matches a URL, and the label of the group it belongs to. */
@@ -7,12 +7,12 @@ export interface NavigationMatch {
   readonly path: readonly NavigationItem[];
 }
 
-export function normalizeUrl(url: string): string {
+function normalizeUrl(url: string): string {
   return url.split('?')[0]?.split('#')[0] ?? '';
 }
 
 /** `my-profile` becomes `My Profile`. */
-export function humanizeSegment(segment: string): string {
+function humanizeSegment(segment: string): string {
   return segment
     .split('-')
     .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
@@ -57,13 +57,12 @@ function isBetter(
 }
 
 /**
- * The breadcrumbs of a URL: the group, the item chain and an optional dynamic crumb. A URL that
- * matches no item falls back to its route segments.
+ * The breadcrumbs of a URL: the group and the item chain. A URL that matches no item falls back to
+ * its route segments.
  */
 export function buildBreadcrumbs(
   tree: readonly NavigationGroup[],
   url: string,
-  dynamic: DynamicBreadcrumb | null = null,
 ): BreadcrumbItem[] {
   const match = findNavigationMatch(tree, url);
   const crumbs: Omit<BreadcrumbItem, 'isLast'>[] = [];
@@ -88,34 +87,9 @@ export function buildBreadcrumbs(
     }
   }
 
-  if (dynamic) crumbs.push({ label: dynamic.label, icon: dynamic.icon });
-
   return crumbs.map((crumb, index) => {
     const isLast = index === crumbs.length - 1;
     return { ...crumb, link: isLast ? undefined : crumb.link, isLast };
-  });
-}
-
-/**
- * The tree a sidebar shows: without hidden items, without the ones `canAccess` denies, and without
- * the groups or link-less parents that end up empty. The tree it receives is not changed.
- */
-export function filterNavigation(
-  tree: readonly NavigationGroup[],
-  canAccess: (permission: string) => boolean = () => true,
-): NavigationGroup[] {
-  const filterItems = (items: readonly NavigationItem[]): NavigationItem[] =>
-    items.flatMap((item) => {
-      const denied = item.permission !== undefined && !canAccess(item.permission);
-      if (isHidden(item) || denied) return [];
-      if (!item.children) return [item];
-      const children = filterItems(item.children);
-      return children.length === 0 && !item.link ? [] : [{ ...item, children }];
-    });
-
-  return tree.flatMap((group) => {
-    const items = filterItems(group.items);
-    return items.length === 0 ? [] : [{ ...group, items }];
   });
 }
 

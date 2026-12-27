@@ -5,9 +5,3 @@ export interface BreadcrumbItem {
   readonly icon?: string;
   readonly isLast: boolean;
 }
-
-/** The crumb a detail page adds after the ones the navigation tree provides (for example a name). */
-export interface DynamicBreadcrumb {
-  readonly label: string;
-  readonly icon?: string;
-}

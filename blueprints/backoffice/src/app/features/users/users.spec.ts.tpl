@@ -1,4 +1,5 @@
 import { SaTooltip } from '@shared/components/sa-tooltip/sa-tooltip.directive';
+import { SaTable } from '@shared/components';
 import { By } from '@angular/platform-browser';
 import { TestBed } from '@angular/core/testing';
 import { Users } from './users';
@@ -28,11 +29,30 @@ describe('Users screen', () => {
     });
   });
 
+  it('starts with ten rows and asks for as many as chosen, from the first page', async () => {
+    const fixture = TestBed.createComponent(Users);
+    await fixture.whenStable();
+    const table = fixture.debugElement.query(By.directive(SaTable)).componentInstance as SaTable;
+    expect([table.pageSize(), table.pageOptions()]).toEqual([10, [10, 25, 50]]);
+    table.setPageSize(25);
+    await fixture.whenStable();
+    expect(api.users).toHaveBeenLastCalledWith(0, { q: '', status: '', role: '' }, 25);
+  });
+
+  it('says whether each account is active in a chip with the colour of its state', async () => {
+    const ana = { id: 'u1', name: 'Ana', email: 'ana@example.test', avatarUrl: null, active: true, roles: [] };
+    api.users.mockResolvedValueOnce({ items: [ana, { ...ana, id: 'u2', name: 'Bea', active: false }], total: 2 });
+    const fixture = TestBed.createComponent(Users);
+    await fixture.whenStable();
+    const chips = Array.from((fixture.nativeElement as HTMLElement).querySelectorAll<HTMLElement>('td[data-field="active"] sa-chip'), (chip) => [chip.textContent!.trim(), chip.style.getPropertyValue('--sa-chip-color')]);
+    expect(chips).toEqual([['Activo', 'var(--app-status-online)'], ['Inactivo', 'var(--app-status-away)']]);
+  });
+
   it('shows Auth users with their profile avatar, a real compact edit button, and no tabs', async () => {
     const fixture = TestBed.createComponent(Users);
     await fixture.whenStable();
     const element = fixture.nativeElement as HTMLElement;
-    expect(api.users).toHaveBeenCalledWith(0, { q: '', status: '', role: '' });
+    expect(api.users).toHaveBeenCalledWith(0, { q: '', status: '', role: '' }, 10);
     expect(element.querySelector('sa-avatar img')?.getAttribute('src')).toBe('https://lh3.googleusercontent.com/ana');
     expect(element.querySelector('sa-avatar img')?.getAttribute('referrerpolicy')).toBe('no-referrer');
     expect(element.querySelector('sa-tabs')).toBeNull();
@@ -116,13 +136,13 @@ describe('Users screen', () => {
     const fixture = TestBed.createComponent(Users);
     await fixture.whenStable();
     const users = fixture.componentInstance;
-    await users.page(2);
+    await users.page(2, 10);
     await users.filter({ status: 'inactive' });
-    expect(api.users).toHaveBeenLastCalledWith(0, { q: '', status: 'inactive', role: '' });
+    expect(api.users).toHaveBeenLastCalledWith(0, { q: '', status: 'inactive', role: '' }, 10);
     await users.filter({ role: 'editor' });
-    expect(api.users).toHaveBeenLastCalledWith(0, { q: '', status: 'inactive', role: 'editor' });
+    expect(api.users).toHaveBeenLastCalledWith(0, { q: '', status: 'inactive', role: 'editor' }, 10);
     await users.clearFilters();
-    expect(api.users).toHaveBeenLastCalledWith(0, { q: '', status: '', role: '' });
+    expect(api.users).toHaveBeenLastCalledWith(0, { q: '', status: '', role: '' }, 10);
   });
 
   it('sizes the indicator bars with the real figures the API announced', async () => {
@@ -166,7 +186,7 @@ describe('Users screen', () => {
     await users.clearFilters();
     users.search.setValue('ana');
     await wait();
-    expect(api.users).toHaveBeenLastCalledWith(0, { q: 'ana', status: '', role: '' });
+    expect(api.users).toHaveBeenLastCalledWith(0, { q: 'ana', status: '', role: '' }, 10);
     users.search.setValue('a'.repeat(120));
     await wait();
     expect((api.users.mock.lastCall as [number, { q: string }])[1].q).toHaveLength(80);

@@ -194,6 +194,12 @@
   display: inline-flex;
 }
 
+/* De los dos botones que dependen del modo, se ve el del modo puesto. */
+:root:not(.dark) sa-site-header [data-only='dark'],
+:root.dark sa-site-header [data-only='light'] {
+  display: none !important;
+}
+
 .sa-site-header .sa-site-header-action.sa-btn:hover,
 .sa-site-header .sa-site-header-link.sa-btn:hover,
 .sa-site-header .sa-site-header-link.sa-btn[aria-current='page'] {

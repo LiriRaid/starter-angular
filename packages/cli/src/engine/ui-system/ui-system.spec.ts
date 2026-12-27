@@ -218,16 +218,16 @@ describe('UI System catalog by installed components', () => {
     expect(await read(`${SYSTEM}/ui-system.catalog.ts`)).not.toContain("id: 'timeline'");
   });
 
-  it('shows the 39 components of the collection "all", every one with its preview', async () => {
+  it('shows the 38 components of the collection "all", every one with its preview', async () => {
     await build('all');
     await apply();
     const ids = await catalogIds();
-    expect(ids).toHaveLength(39);
+    expect(ids).toHaveLength(38);
     const catalog = await read(`${SYSTEM}/ui-system.catalog.ts`);
     expect(catalog).not.toMatch(/noPreview: true/);
   });
 
-  it('shows the 37 components of a backoffice, without the ones of a store', async () => {
+  it('shows the 36 components of a backoffice, without the ones of a store', async () => {
     await build(BACKOFFICE_COMPONENT_IDS);
     await apply();
     const ids = await catalogIds();
