@@ -58,7 +58,8 @@ export interface StoreChatPort {
   /** Si la conversación ya no existe, rechaza con `code: 'NOT_FOUND'`: se olvida y se empieza otra. */
   history(session: ChatSession): Promise<ChatHistory>;
   upload(session: ChatSession, file: File): Promise<string>;
-  fileUrl(path: string): Promise<string | null>;
+  /** El enlace a un adjunto de esta conversación; con la sesión, para que tu backend compruebe que es suyo. */
+  fileUrl(session: ChatSession, path: string): Promise<string | null>;
   watch(id: string, listener: () => void): Promise<() => void>;
   /** Ya se vio lo que escribió la tienda. */
   seen(session: ChatSession): Promise<void>;

@@ -21,7 +21,7 @@ describe('ChatWidget', () => {
     watch: vi.fn(async (_id: string, listener: () => void) => ((change = listener), () => undefined)),
     upload: vi.fn(async (_session: unknown, file: File) => `c1/${file.name}`),
     mine: vi.fn(async (): Promise<{ id: string } | null> => null),
-    fileUrl: vi.fn(async (path: string) => `https://files.test/${path}`),
+    fileUrl: vi.fn(async (_session: unknown, path: string) => `https://files.test/${path}`),
     seen: vi.fn(async () => undefined),
   };
   const customer = signal<Customer | null | undefined>(null);

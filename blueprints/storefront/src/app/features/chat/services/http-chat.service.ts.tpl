@@ -17,10 +17,17 @@ const WATCH_EVERY_MS = 5000;
 /**
  * El chat contra tu API; lo que llega lo contesta tu equipo desde Conversaciones del backoffice. Endpoints que espera
  * (cámbialos por los tuyos): `GET /api/chat/mine` → `{ id } | null`; `POST /api/chat` con `{ name, email, message, captcha? }`
- * → el hilo con su `token`; `POST /api/chat/:id/messages` con `{ token, message, files }`; `GET /api/chat/:id?token=`;
- * `POST /api/chat/:id/seen` con `{ token }`; `POST /api/chat/:id/files?token=` con el archivo en `file` → `{ path }`;
- * `GET /api/chat/file?path=` → `{ url }`.
+ * → el hilo con su `token`; `POST /api/chat/:id/messages` con `{ token, message, files }`; `GET /api/chat/:id`;
+ * `POST /api/chat/:id/seen` con `{ token }`; `POST /api/chat/:id/files` con el archivo en `file` → `{ path }`;
+ * `GET /api/chat/:id/file?path=` → `{ url }`.
+ *
+ * La llave de la conversación viaja en la cabecera `x-chat-token`, nunca en la dirección (quedaría en los registros). Tu
+ * servidor la comprueba en cada llamada (con cuenta no llega: vale la sesión) y entrega un archivo solo si su ruta es de
+ * esa conversación. Si tu API está en otro dominio, permite la cabecera en CORS.
  */
+/** La llave de la conversación, si este navegador la tiene. */
+const key = ({ token }: ChatSession): Record<string, string> => (token ? { 'x-chat-token': token } : {});
+
 @Injectable()
 export class HttpChatService extends ChatService {
   override mine(): Promise<{ readonly id: string } | null> {
@@ -40,18 +47,18 @@ export class HttpChatService extends ChatService {
   }
 
   override history(session: ChatSession): Promise<ChatHistory> {
-    return apiRequest<ChatHistory>(`/api/chat/${session.id}?token=${encodeURIComponent(session.token)}`, { messages: MESSAGES });
+    return apiRequest<ChatHistory>(`/api/chat/${session.id}`, { headers: key(session), messages: MESSAGES });
   }
 
   override async upload(session: ChatSession, file: File): Promise<string> {
     const form = new FormData();
     form.append('file', file);
-    const { path } = await apiRequest<{ path: string }>(`/api/chat/${session.id}/files?token=${encodeURIComponent(session.token)}`, { method: 'POST', body: form, timeout: 60000, messages: MESSAGES });
+    const { path } = await apiRequest<{ path: string }>(`/api/chat/${session.id}/files`, { method: 'POST', headers: key(session), body: form, timeout: 60000, messages: MESSAGES });
     return path;
   }
 
-  override async fileUrl(path: string): Promise<string | null> {
-    return (await apiRequest<{ url: string | null }>(`/api/chat/file?path=${encodeURIComponent(path)}`).catch(() => ({ url: null }))).url;
+  override async fileUrl(session: ChatSession, path: string): Promise<string | null> {
+    return (await apiRequest<{ url: string | null }>(`/api/chat/${session.id}/file?path=${encodeURIComponent(path)}`, { headers: key(session) }).catch(() => ({ url: null }))).url;
   }
 
   override async watch(_id: string, listener: () => void): Promise<() => void> {

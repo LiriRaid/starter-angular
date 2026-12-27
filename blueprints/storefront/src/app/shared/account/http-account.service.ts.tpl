@@ -15,7 +15,8 @@ const MESSAGES: Readonly<Record<string, string>> = {
  * La cuenta del cliente contra tu API, con la sesión en una cookie que pone tu backend. Endpoints que espera (cámbialos
  * por los tuyos): `GET /api/account/session` → `Customer | null`; `POST /api/account/code` con `{ email, captcha? }`;
  * `POST /api/account/verify` con `{ email, code }` → `Customer`; `PATCH /api/account` con `{ name }` → `Customer`;
- * `GET /api/account/google?redirect=` empieza la entrada con Google y vuelve a `redirect`; `POST /api/account/sign-out`;
+ * `GET /api/account/google?redirect=` empieza la entrada con Google y vuelve a `redirect` (tu servidor solo acepta una
+ * dirección de tu propia tienda: cualquier otra se rechaza, o serviría para llevar a tu cliente a otro sitio); `POST /api/account/sign-out`;
  * `GET /api/account/photo` → `{ url }`, `PUT` con el archivo en `photo` y `DELETE`.
  */
 @Injectable()

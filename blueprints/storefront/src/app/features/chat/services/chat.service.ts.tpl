@@ -18,8 +18,8 @@ export abstract class ChatService {
   abstract history(session: ChatSession): Promise<ChatHistory>;
   /** Sube un archivo a la conversación; devuelve su ruta para mandarla en el mensaje. */
   abstract upload(session: ChatSession, file: File): Promise<string>;
-  /** El enlace a un archivo del hilo, o `null`. */
-  abstract fileUrl(path: string): Promise<string | null>;
+  /** El enlace a un archivo de esta conversación, o `null`. */
+  abstract fileUrl(session: ChatSession, path: string): Promise<string | null>;
   /** Avisa cuando cambia la conversación; el aviso no trae datos. Devuelve cómo dejar de escuchar. */
   abstract watch(id: string, listener: () => void): Promise<() => void>;
 }

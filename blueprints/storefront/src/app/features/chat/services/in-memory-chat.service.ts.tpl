@@ -63,7 +63,7 @@ export class InMemoryChatService extends ChatService {
     return path;
   }
 
-  override async fileUrl(path: string): Promise<string | null> {
+  override async fileUrl(_session: ChatSession, path: string): Promise<string | null> {
     return this.files.get(path) ?? null;
   }
 

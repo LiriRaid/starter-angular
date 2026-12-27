@@ -62,4 +62,13 @@ describe('MailDesign, a mail from outside', () => {
     await load();
     expect(told).toBe(1);
   });
+
+  it('does not let a mail of the business fetch from any site either', async () => {
+    fixture = TestBed.createComponent(MailDesign);
+    fixture.componentRef.setInput('html', '<img src="https://rastreo.test/a.png">');
+    await fixture.whenStable();
+    expect(frame().srcdoc).toContain("default-src 'none'");
+    expect(frame().srcdoc).toContain("img-src data: 'self' ");
+    expect(frame().srcdoc).not.toContain('img-src data: https:');
+  });
 });

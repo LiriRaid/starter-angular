@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, inject, input, output, si
 import { DomSanitizer } from '@angular/platform-browser';
 
 import { BUSINESS } from '@core/common/business';
+import { SaNativeButton } from '@shared/components/sa-button/sa-native-button';
 
 /** El marco con el que sale todo correo de la tienda, para ver una respuesta como la recibe el cliente. */
 const framed = (body: string): string =>
@@ -50,8 +51,9 @@ const inert = (html: string): { readonly markup: string; readonly remote: boolea
  */
 @Component({
   selector: '__PREFIX__-mail-design',
+  imports: [SaNativeButton],
   template: `@if (remote() && !images()) {
-      <button type="button" class="mail-design-images text-caption-2-semibold" (click)="images.set(true)">Mostrar imágenes</button>
+      <button sa-button type="button" class="mail-design-images text-caption-2-semibold" (click)="images.set(true)">Mostrar imágenes</button>
     }
     <iframe title="Así se ve el correo" sandbox="allow-same-origin allow-popups allow-popups-to-escape-sandbox" [srcdoc]="page()" [style.height.px]="height()" (load)="fit($event)"></iframe>`,
   styles: `
@@ -94,7 +96,9 @@ export class MailDesign {
   private told = false;
   protected readonly page = computed(() => {
     const foreign = this.foreign();
-    const policy = foreign ? `<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:${this.images() ? ' https:' : ''}; font-src data:;">` : '';
+    // Lo que sale del negocio tampoco carga de cualquier sitio: un dato del cliente sin escapar podría meter una imagen que rastrea.
+    const images = foreign ? `data:${this.images() ? ' https:' : ''}` : `data: 'self' ${new URL(BUSINESS.logo, BUSINESS.site).origin}`;
+    const policy = `<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src ${images}; font-src data:;">`;
     const body = foreign ? foreign.markup : `<body style="margin:0;padding:16px;background:#fff">${this.frame() ? framed(this.html()) : this.html()}</body>`;
     return this.sanitizer.bypassSecurityTrustHtml(`<!doctype html><meta charset="utf-8">${policy}<base target="_blank">${MARK}${body}`);
   });

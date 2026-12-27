@@ -34,7 +34,7 @@ function provideStoreChat(): Provider {
         send: (session, message, files) => chat.send(session, message, files),
         history: (session) => chat.history(session),
         upload: (session, file) => chat.upload(session, file),
-        fileUrl: (path) => chat.fileUrl(path),
+        fileUrl: (session, path) => chat.fileUrl(session, path),
         watch: (id, listener) => chat.watch(id, listener),
         seen: (session) => chat.seen(session),
         stored: () => {

@@ -168,8 +168,9 @@ export class StoreChat {
   }
 
   private async link(file: ChatFile): Promise<void> {
-    if (this.links()[file.path]) return;
-    const url = await this.port.fileUrl(file.path).catch(() => null);
+    const session = this.session();
+    if (!session || this.links()[file.path]) return;
+    const url = await this.port.fileUrl(session, file.path).catch(() => null);
     if (url) this.links.update((links) => ({ ...links, [file.path]: url }));
   }
 
