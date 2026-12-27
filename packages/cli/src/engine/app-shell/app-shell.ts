@@ -3,7 +3,7 @@ import { join } from 'node:path';
 import { BACKOFFICE_COMPONENT_IDS } from '../../config/components.js';
 import { BLUEPRINTS_ROOT, copyBlueprint } from '../blueprint.js';
 import { componentsProfile } from '../components/components.js';
-import { addBuildOptions, type AssetEntry } from '../edits/angular-json.js';
+import { addBuildOptions, setBackofficeBudgets, type AssetEntry } from '../edits/angular-json.js';
 import {
   addComponentProvider,
   addNavigationGroups,
@@ -14,12 +14,23 @@ import { addDependencies } from '../edits/package-json.js';
 import { planEdit, writeEdits, type PlannedEdit } from '../edits/planned.js';
 import { addIgnoredBuilds } from '../edits/pnpm-workspace.js';
 import { pathExists } from '../fs.js';
-import { addFeatureStyles } from '../edits/styles.js';
-import { addProvider, addRoutes, type RouteSpec } from '../edits/typescript.js';
+import { addToHead, setDocumentLanguage } from '../edits/html.js';
+import { addComponentStyles, addFeatureStyles } from '../edits/styles.js';
+import {
+  addProvider,
+  addRoutes,
+  addToastHost,
+  TOAST_HOST,
+  type RouteSpec,
+} from '../edits/typescript.js';
 import type { FilePlan } from '../plan.js';
 import { planGeneratedReadmes, refreshGeneratedReadmes } from '../readme.js';
 
 const APP = 'src/app/app.ts';
+const APP_TEMPLATE = 'src/app/app.html';
+const INDEX_HTML = 'src/index.html';
+/** Only for a new panel: in a project with its own site it would take its pages out of the search engines. */
+const ROBOTS = 'public/robots.txt';
 const APP_CONFIG = 'src/app/app.config.ts';
 const APP_ROUTES = 'src/app/app.routes.ts';
 const STYLES = 'src/styles.css';
@@ -39,6 +50,9 @@ export const SHELL_COMPONENTS: readonly string[] = BACKOFFICE_COMPONENT_IDS;
 
 /** The design preferences page of the user menu (ADR-0010). */
 export const PREFERENCE_DESIGN_FEATURE = 'preference-design';
+
+/** The script that marks light or dark on `<html>` before the first paint. */
+const THEME_INIT = '/assets/theme-init.js';
 
 /** The modules of the backoffice (ADR-0035), in the order of the menu. */
 export const BACKOFFICE_FEATURES = [
@@ -64,13 +78,27 @@ const SHELL_STYLES = [
   'presence-styles',
 ];
 
-/** The packages the modules import: the PDF and Excel files of Métricas, the animation of the login. */
+/** Global stylesheets of the modules below `src/styles/components`, next to the ones of the components. */
+const MODULE_STYLES = [
+  'access-message-styles',
+  'channel-styles',
+  'mention-styles',
+  'report-table-styles',
+];
+
+/** The packages the modules import: the PDF and Excel files of Métricas, the animation of the login, the composer. */
 export const BACKOFFICE_PACKAGES: Readonly<Record<string, string>> = {
   gsap: '^3.15.0',
   jspdf: '4.2.1',
   'jspdf-autotable': '5.0.9',
   'pdfjs-dist': '^6.5.438',
   'write-excel-file': '4.1.23',
+  // The editor of the composer of Conversaciones and Buzón.
+  '@tiptap/core': '^3.35.3',
+  '@tiptap/extension-mention': '^3.35.3',
+  '@tiptap/extensions': '^3.35.3',
+  '@tiptap/starter-kit': '^3.35.3',
+  '@tiptap/suggestion': '^3.35.3',
 };
 
 /** The worker of pdf.js, which draws the preview of the PDF of Métricas, served next to the application. */
@@ -134,6 +162,7 @@ const MODULE_GROUPS: readonly NavigationGroupSpec[] = [
     label: 'Sistema',
     items: [
       { id: 'products', title: 'Productos', icon: 'Tag', link: '/products' },
+      { id: 'docs', title: 'Boletín del proyecto', icon: 'FileText', link: '/docs' },
       {
         id: PREFERENCE_DESIGN_FEATURE,
         title: 'Preferencias de Diseño',
@@ -171,6 +200,7 @@ export const appShellProfile = {
     'src/app/features/app-shell/providers/layout.providers.ts',
     'src/app/features/app-shell/services/layout.service.ts',
     ...SHELL_STYLES.map((name) => `src/styles/features/${name}.css`),
+    ...MODULE_STYLES.map((name) => `src/styles/components/${name}.css`),
     `src/app/features/${PREFERENCE_DESIGN_FEATURE}/${PREFERENCE_DESIGN_FEATURE}.ts`,
     'src/app/core/design-preferences/design-preferences.service.ts',
     'src/app/core/presence/presence.service.ts',
@@ -212,7 +242,15 @@ export const appShellProfile = {
       variables: { PROJECT_NAME: name, PREFIX: prefix },
       ...(fresh
         ? { overwrite: [APP_ROUTES, TREE, ...HOME_FILES] }
-        : { exclude: [APP_ROUTES, TREE, ...HOME_FILES, 'src/app/features/home/home.data.ts'] }),
+        : {
+            exclude: [
+              APP_ROUTES,
+              TREE,
+              ...HOME_FILES,
+              'src/app/features/home/home.data.ts',
+              ROBOTS,
+            ],
+          }),
     });
     await componentsProfile.apply({ targetDir, name, prefix, set: SHELL_COMPONENTS });
     // Planned again: the components have added their own stylesheets to `styles.css` meanwhile.
@@ -222,7 +260,7 @@ export const appShellProfile = {
 
   /** The files `apply` would create and change, recorded in `files` without writing anything. */
   async plan(files: FilePlan): Promise<void> {
-    for (const file of [STYLES, APP, APP_CONFIG, PACKAGE_JSON, ANGULAR_JSON])
+    for (const file of [STYLES, APP, APP_CONFIG, INDEX_HTML, PACKAGE_JSON, ANGULAR_JSON])
       await files.edit(file);
     if (await files.exists(PNPM_WORKSPACE)) await files.edit(PNPM_WORKSPACE);
     await files.blueprint(join(BLUEPRINTS_ROOT, 'app-shell'));
@@ -234,21 +272,41 @@ export const appShellProfile = {
 
 async function planEdits(targetDir: string, fresh: boolean): Promise<PlannedEdit[]> {
   return [
-    await planEdit(targetDir, STYLES, (text) => addFeatureStyles(text, SHELL_STYLES)),
+    await planEdit(targetDir, STYLES, (text) =>
+      addComponentStyles(addFeatureStyles(text, SHELL_STYLES), MODULE_STYLES),
+    ),
     await planEdit(targetDir, APP, (text) =>
-      addComponentProvider(
-        text,
+      addToastHost(
+        addComponentProvider(
+          text,
+          'App',
+          '...provideLayout(APP_NAVIGATION, SidebarStatus.EXPANDED)',
+          [
+            { module: '@features/app-shell/providers/layout.providers', names: ['provideLayout'] },
+            { module: '@features/app-shell/navigation/navigation.data', names: ['APP_NAVIGATION'] },
+            {
+              module: '@features/app-shell/layout/enums/sidebar-status.enum',
+              names: ['SidebarStatus'],
+            },
+          ],
+        ),
         'App',
-        '...provideLayout(APP_NAVIGATION, SidebarStatus.EXPANDED)',
-        [
-          { module: '@features/app-shell/providers/layout.providers', names: ['provideLayout'] },
-          { module: '@features/app-shell/navigation/navigation.data', names: ['APP_NAVIGATION'] },
-          {
-            module: '@features/app-shell/layout/enums/sidebar-status.enum',
-            names: ['SidebarStatus'],
-          },
-        ],
       ),
+    ),
+    // A root component with its template in a file gets the toasts there.
+    ...((await readFile(join(targetDir, APP), 'utf8').catch(() => '')).includes('templateUrl') &&
+    (await pathExists(join(targetDir, APP_TEMPLATE)))
+      ? [
+          await planEdit(targetDir, APP_TEMPLATE, (text) =>
+            text.includes('<sa-toast') ? text : `${text.trimEnd()}\n${TOAST_HOST}\n`,
+          ),
+        ]
+      : []),
+    await planEdit(targetDir, INDEX_HTML, (text) =>
+      addToHead(setDocumentLanguage(text, 'es'), THEME_INIT, [
+        '<!-- Corre antes del primer pintado: así al recargar en oscuro no destella en claro. -->',
+        `<script src="${THEME_INIT}"></script>`,
+      ]),
     ),
     await planEdit(targetDir, APP_CONFIG, (text) =>
       [
@@ -275,7 +333,9 @@ async function planEdits(targetDir: string, fresh: boolean): Promise<PlannedEdit
     ),
     await planEdit(targetDir, PACKAGE_JSON, (text) => addDependencies(text, BACKOFFICE_PACKAGES)),
     await planEdit(targetDir, ANGULAR_JSON, (text) =>
-      addBuildOptions(text, { assets: [PDF_WORKER], allowedCommonJsDependencies: COMMONJS }),
+      setBackofficeBudgets(
+        addBuildOptions(text, { assets: [PDF_WORKER], allowedCommonJsDependencies: COMMONJS }),
+      ),
     ),
     // With pnpm, the install script of core-js (from jsPDF) is acknowledged so `pnpm install` does not stop on it.
     ...((await pathExists(join(targetDir, PNPM_WORKSPACE)))

@@ -373,6 +373,7 @@ describe('App Shell profile', () => {
       'shared/orders/orders.service.ts',
       'shared/products/products.service.ts',
       'shared/inbox/chats.service.ts',
+      'features/mail/services/inbox.service.ts',
       'core/session/session.source.ts',
       'data.providers.ts',
     ]) {
@@ -393,6 +394,19 @@ describe('App Shell profile', () => {
     const app = await read('src/app/app.ts');
     expect(app).toContain('providers: [...provideLayout(APP_NAVIGATION, SidebarStatus.EXPANDED)]');
     expect(app).toContain('<router-outlet />');
+    // Los avisos (toast) se dibujan en la raíz, así salen también en el inicio de sesión.
+    expect(app).toContain('<sa-toast />');
+    expect(app).toContain('inject(AlertService)');
+    const html = await read('src/index.html');
+    expect(html).toContain('<html lang="es">');
+    expect(html).toContain('<script src="/assets/theme-init.js"></script>');
+    expect(await read('public/assets/theme-init.js')).toContain('demo:theme-mode');
+    expect(await read('src/styles.css')).toContain(
+      "@import './styles/components/channel-styles.css';",
+    );
+    expect(await read('src/app/features/app-shell/navigation/navigation.data.ts')).toContain(
+      'Boletín del proyecto',
+    );
 
     const styles = await read('src/styles.css');
     for (const name of ['sidebar', 'breadcrumb', 'user-menu']) {
@@ -479,6 +493,19 @@ describe('App Shell profile', () => {
   it('refuses to overwrite files that already exist', async () => {
     await apply();
     await expect(apply()).rejects.toThrow(/overwrite/);
+  });
+
+  it('keeps search engines on the site of a project that already had a menu of its own', async () => {
+    const tree = join(project, 'src/app/features/app-shell/navigation/navigation.data.ts');
+    const own = (await readFile(tree, 'utf8')).replace(
+      'items: [',
+      "items: [\n      { id: 'shop', title: 'Shop', link: '/shop' },\n      { id: 'blog', title: 'Blog', link: '/blog' },",
+    );
+    await writeFile(tree, own);
+    await mkdir(join(project, 'public'), { recursive: true });
+    await writeFile(join(project, 'public/robots.txt'), 'User-agent: *\nAllow: /\n');
+    await apply();
+    expect(await read('public/robots.txt')).toBe('User-agent: *\nAllow: /\n');
   });
 
   it('lists the files the verification stage must find', () => {

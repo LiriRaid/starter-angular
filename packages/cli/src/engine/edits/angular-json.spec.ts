@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { addBuildOptions, addTestSetupFile, raiseInitialBudget } from './angular-json.js';
+import {
+  addBuildOptions,
+  addTestSetupFile,
+  raiseInitialBudget,
+  setBackofficeBudgets,
+} from './angular-json.js';
 
 /** The part of angular.json that `ng new` (Angular CLI 22.3) writes and the edit reads. */
 const ANGULAR_JSON = `{
@@ -175,5 +180,41 @@ describe('addBuildOptions', () => {
     expect(options.assets).toEqual([{ glob: '**/*', input: 'public' }, worker]);
     expect(options.allowedCommonJsDependencies).toEqual(['canvg', 'raf']);
     expect(options.styles).toEqual(['src/styles.css']);
+  });
+});
+
+describe('setBackofficeBudgets', () => {
+  const json = (initial: string, style: string) =>
+    JSON.stringify({
+      projects: {
+        demo: {
+          architect: {
+            build: {
+              configurations: {
+                production: {
+                  budgets: [
+                    { type: 'initial', maximumWarning: initial, maximumError: '2MB' },
+                    { type: 'anyComponentStyle', maximumWarning: style, maximumError: '8kB' },
+                  ],
+                },
+              },
+            },
+          },
+        },
+      },
+    });
+  const budgets = (text: string) =>
+    JSON.parse(text).projects.demo.architect.build.configurations.production.budgets;
+
+  it('takes the budgets of the backoffice', () => {
+    expect(budgets(setBackofficeBudgets(json('1MB', '4kB')))).toEqual([
+      { type: 'initial', maximumWarning: '1.1MB', maximumError: '2MB' },
+      { type: 'anyComponentStyle', maximumWarning: '7kB', maximumError: '8kB' },
+    ]);
+  });
+
+  it('leaves a budget the developer changed', () => {
+    const custom = json('3MB', '6kB');
+    expect(setBackofficeBudgets(custom)).toBe(custom);
   });
 });

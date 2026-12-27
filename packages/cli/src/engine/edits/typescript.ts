@@ -1,4 +1,4 @@
-import { IndentationText, Node, Project, QuoteKind, SyntaxKind, Writers } from 'ts-morph';
+import { IndentationText, Node, Project, QuoteKind, Scope, SyntaxKind, Writers } from 'ts-morph';
 import type { ArrayLiteralExpression, ObjectLiteralExpression, SourceFile } from 'ts-morph';
 
 /**
@@ -103,6 +103,41 @@ export function addComponentImport(
   }
   addNamedImports(file, { module, names: [name] });
   return file.getFullText();
+}
+
+/** What the root component draws after its outlet: the toasts, loaded with the first one. */
+export const TOAST_HOST = '@defer (when alerts.toastActive(); prefetch on idle) { <sa-toast /> }';
+
+/**
+ * Puts the toasts of `AlertService` in the root component, so every screen (the login too) can show them. A component
+ * with an external template keeps it: the caller adds `TOAST_HOST` to that file.
+ */
+export function addToastHost(source: string, className: string): string {
+  if (source.includes('SaToast')) return source;
+  const file = parseSource(source);
+  const template = componentMetadata(file, className)
+    .getProperty('template')
+    ?.asKind(SyntaxKind.PropertyAssignment)
+    ?.getInitializer();
+  if (template && Node.isStringLiteral(template)) {
+    template.setLiteralValue(`${template.getLiteralValue().trimEnd()}${TOAST_HOST}`);
+  } else if (template && Node.isNoSubstitutionTemplateLiteral(template)) {
+    template.setLiteralValue(`${template.getLiteralText().trimEnd()}\n${TOAST_HOST}\n`);
+  }
+  file.getClassOrThrow(className).insertProperty(0, {
+    name: 'alerts',
+    scope: Scope.Protected,
+    isReadonly: true,
+    initializer: 'inject(AlertService)',
+  });
+  addNamedImports(file, { module: '@angular/core', names: ['inject'] });
+  addNamedImports(file, { module: '@shared/services/alert.service', names: ['AlertService'] });
+  return addComponentImport(
+    file.getFullText(),
+    className,
+    'SaToast',
+    '@shared/components/sa-toast/sa-toast',
+  );
 }
 
 /**

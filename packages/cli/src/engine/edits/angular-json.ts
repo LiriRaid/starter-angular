@@ -163,3 +163,57 @@ export function addBuildOptions(
   append('allowedCommonJsDependencies', add.allowedCommonJsDependencies ?? [], (a, b) => a === b);
   return next;
 }
+
+/** The budgets of the backoffice, over the ones of the design base or of `ng new`. */
+const BACKOFFICE_BUDGETS: Readonly<
+  Record<string, { from: readonly string[]; warning: string; error: string }>
+> = {
+  initial: { from: ['1MB/2MB', '500kB/1MB'], warning: '1.1MB', error: '2MB' },
+  anyComponentStyle: { from: ['4kB/8kB'], warning: '7kB', error: '8kB' },
+};
+
+/**
+ * Gives the production build the budgets the screens of the backoffice were measured with. A budget the developer
+ * already changed is left as it is.
+ */
+export function setBackofficeBudgets(text: string): string {
+  const errors: ParseError[] = [];
+  const config = parse(text, errors, { allowTrailingComma: true }) as {
+    projects?: Record<
+      string,
+      { architect?: { build?: { configurations?: { production?: { budgets?: Budget[] } } } } }
+    >;
+  };
+  if (errors.length > 0) throw new Error('The angular.json file is not valid JSON.');
+  const [project, definition] = Object.entries(config.projects ?? {})[0] ?? [];
+  const budgets = definition?.architect?.build?.configurations?.production?.budgets ?? [];
+  let result = text;
+  for (const [index, budget] of budgets.entries()) {
+    const wanted = BACKOFFICE_BUDGETS[budget.type ?? ''];
+    if (
+      project === undefined ||
+      !wanted?.from.includes(`${budget.maximumWarning}/${budget.maximumError}`)
+    )
+      continue;
+    const path = [
+      'projects',
+      project,
+      'architect',
+      'build',
+      'configurations',
+      'production',
+      'budgets',
+      index,
+    ];
+    for (const [key, value] of [
+      ['maximumWarning', wanted.warning],
+      ['maximumError', wanted.error],
+    ] as const) {
+      result = applyEdits(
+        result,
+        modify(result, [...path, key], value, { formattingOptions: FORMATTING }),
+      );
+    }
+  }
+  return result;
+}
