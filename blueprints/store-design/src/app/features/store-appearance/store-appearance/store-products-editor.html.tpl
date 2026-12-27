@@ -55,7 +55,7 @@
             data-drag-ghost
             class="store-section-card relative flex w-full min-w-0 flex-col gap-3 rounded-xl border border-(--app-border-color) bg-(--app-panel-bg) py-3 pr-3 pl-5"
           >
-            <button
+            <button sa-button
               type="button"
               class="store-section-grip"
               [disabled]="uploads() > 0"

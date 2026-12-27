@@ -29,10 +29,11 @@ import { SaIcon, SaRipple, SaSearch, SaTooltip, type SaSearchResult } from '@sha
 import { APP_SEARCH_SOURCE } from '../../providers/app-search.providers';
 import { SidebarRail } from './sidebar-rail/sidebar-rail';
 import { UserMenu } from './user-menu/user-menu';
+import { SaNativeButton } from '@shared/components/sa-button/sa-native-button';
 
 @Component({
   selector: '__PREFIX__-sidebar',
-  imports: [ReactiveFormsModule, SaIcon, SaRipple, SaSearch, SaTooltip, SidebarRail, UserMenu],
+  imports: [SaNativeButton, ReactiveFormsModule, SaIcon, SaRipple, SaSearch, SaTooltip, SidebarRail, UserMenu],
   templateUrl: './sidebar.html',
   styleUrl: './sidebar.css',
   changeDetection: ChangeDetectionStrategy.OnPush,

@@ -9,6 +9,7 @@ import { STORE_IMAGE } from '../store-image';
 import { SaButton } from '../../components/sa-button/sa-button';
 import { SaIcon } from '../../components/sa-icon/sa-icon';
 import { STORE_ACCOUNT, type BankAccount, type Order, type OrderStatus } from './account-port';
+import { SaNativeButton } from '../../components/sa-button/sa-native-button';
 
 const STATUS: Readonly<Record<OrderStatus, string>> = {
   pending: 'Sin pagar',
@@ -26,7 +27,7 @@ const CANCELLED: Readonly<Record<NonNullable<Order['cancelReason']>, string>> = 
 /** Los pedidos de quien entró: dónde pagar, subir el comprobante y cancelar mientras no se ha pagado. */
 @Component({
   selector: '__PREFIX__-my-orders',
-  imports: [DatePipe, SaTable, SaButton, SaIcon],
+  imports: [SaNativeButton, DatePipe, SaTable, SaButton, SaIcon],
   templateUrl: './store-orders.html',
   styleUrls: ['./store-buttons.css', './store-orders.css'],
   changeDetection: ChangeDetectionStrategy.OnPush,

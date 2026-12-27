@@ -10,6 +10,7 @@ import { StoreProductCard } from './store-product-card';
 import { pendingProduct, type StoreProduct, STORE_LIKES, likeCount } from './store-products';
 import { STORE_IMAGE } from './store-image';
 import { SaTooltip } from '../components/sa-tooltip/sa-tooltip.directive';
+import { SaNativeButton } from '../components/sa-button/sa-native-button';
 
 /** La variante y las unidades que se quieren llevar. */
 export interface ProductChoice {
@@ -23,7 +24,7 @@ export interface ProductChoice {
  */
 @Component({
   selector: '__PREFIX__-store-product-view',
-  imports: [SaButton, SaIcon, SaSkeletonRegion, StoreAnimate, StorePhoto, StoreProductCard, SaTooltip],
+  imports: [SaNativeButton, SaButton, SaIcon, SaSkeletonRegion, StoreAnimate, StorePhoto, StoreProductCard, SaTooltip],
   templateUrl: './store-product-view.html',
   styleUrl: './store-product-view.css',
   changeDetection: ChangeDetectionStrategy.OnPush,

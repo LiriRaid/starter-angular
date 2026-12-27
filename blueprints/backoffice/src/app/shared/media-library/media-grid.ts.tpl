@@ -8,6 +8,7 @@ import type { MediaAsset } from '@shared/media-library/media-uploader';
 import { SkeletonRowsService } from '@shared/services/skeleton-rows.service';
 import { SaButton, SaInput, SaMediaPreview } from '@shared/components';
 import { SaSkeletonRegion } from '@shared/components/sa-skeleton-region/sa-skeleton-region';
+import { SaNativeButton } from '@shared/components/sa-button/sa-native-button';
 
 const PAGE_SIZE = 24;
 const SEARCH_DELAY_MS = 300;
@@ -19,7 +20,7 @@ const SEARCH_DELAY_MS = 300;
  */
 @Component({
   selector: '__PREFIX__-media-grid',
-  imports: [NgTemplateOutlet, SaButton, SaInput, SaMediaPreview, SaSkeletonRegion],
+  imports: [SaNativeButton, NgTemplateOutlet, SaButton, SaInput, SaMediaPreview, SaSkeletonRegion],
   templateUrl: './media-grid.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

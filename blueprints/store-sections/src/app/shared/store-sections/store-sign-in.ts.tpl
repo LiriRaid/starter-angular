@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, input, output, signal } from '@angular/core';
 
 import { SaButton, SaInput } from '@shared/components';
+import { SaNativeButton } from '../components/sa-button/sa-native-button';
 
 /**
  * Entrar a la cuenta: Google o un código al correo. Solo dibuja y avisa; la tienda pone la sesión y la vista previa del
@@ -8,7 +9,7 @@ import { SaButton, SaInput } from '@shared/components';
  */
 @Component({
   selector: '__PREFIX__-store-sign-in',
-  imports: [SaButton, SaInput],
+  imports: [SaNativeButton, SaButton, SaInput],
   template: `
     <div class="store-sign-in">
       @if (askName()) {
@@ -33,7 +34,7 @@ import { SaButton, SaInput } from '@shared/components';
         }
         <sa-button type="submit" [label]="sentTo() ? 'Entrar' : 'Enviarme un código'" variant="outlined" size="high" icon="Mail" iconSize="21" trailingIcon="ArrowRight" trailingIconSize="17" styleClass="w-full" labelClass="flex-1 text-center" [loading]="busy()" />
         @if (sentTo()) {
-          <button type="button" class="store-sign-in-link" (click)="restart()">Usar otro correo</button>
+          <button sa-button type="button" class="store-sign-in-link" (click)="restart()">Usar otro correo</button>
         }
       </form>
       }

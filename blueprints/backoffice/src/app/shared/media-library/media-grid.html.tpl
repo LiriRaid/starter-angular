@@ -45,7 +45,7 @@
               <sa-button size="xsmall" variant="text" icon="Eye" styleClass="sa-icon-overlay-btn" [ariaLabel]="'Ver ' + asset.name" (onClick)="previewing.set(asset)" />
             </span>
             @if (mode() === 'pick') {
-              <button type="button" class="flex min-w-0 cursor-pointer flex-col gap-1.5 rounded-lg text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--sa-primary-color)" data-media-pick [attr.aria-label]="'Elegir ' + asset.name" (click)="picked.emit(asset)">
+              <button sa-button type="button" class="flex min-w-0 cursor-pointer flex-col gap-1.5 rounded-lg text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--sa-primary-color)" data-media-pick [attr.aria-label]="'Elegir ' + asset.name" (click)="picked.emit(asset)">
                 <ng-container *ngTemplateOutlet="thumb; context: { $implicit: asset, alt: '' }" />
                 <ng-container *ngTemplateOutlet="caption; context: { $implicit: asset }" />
               </button>

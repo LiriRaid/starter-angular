@@ -6,6 +6,7 @@ import { formatStorePrice } from './section-content';
 import { StorePhoto } from './store-photo';
 import { STORE_CART_ADD, STORE_LIKES, STORE_PRODUCT_LINK, productKey, type StoreProduct, likeCount, sizePhoto } from './store-products';
 import { SaTooltip } from '../components/sa-tooltip/sa-tooltip.directive';
+import { SaNativeButton } from '../components/sa-button/sa-native-button';
 
 const HEART = 'M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z';
 
@@ -15,7 +16,7 @@ const HEART = 'M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4
  */
 @Component({
   selector: '__PREFIX__-store-product-card',
-  imports: [NgTemplateOutlet, SaButton, SaIcon, StorePhoto, SaTooltip],
+  imports: [SaNativeButton, NgTemplateOutlet, SaButton, SaIcon, StorePhoto, SaTooltip],
   template: `
     <article class="store-card">
       <div class="store-card-photo" data-sk-dynamic data-sk-box [attr.data-sold-out]="soldOut() ? '' : null">
@@ -33,7 +34,7 @@ const HEART = 'M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4
           }
         </ng-template>
         <span class="store-card-stock" [class.is-out]="!available()">{{ available() ? available() + ' en stock' : 'Agotado' }}</span>
-        <button type="button" class="store-card-like" [class.is-liked]="liked()" [attr.aria-pressed]="liked()" [attr.aria-label]="'Me gusta ' + product().name + (count() ? ' (' + count() + ')' : '')" (click)="likes.toggle(product().id)" saTooltip="Me gusta">
+        <button sa-button type="button" class="store-card-like" [class.is-liked]="liked()" [attr.aria-pressed]="liked()" [attr.aria-label]="'Me gusta ' + product().name + (count() ? ' (' + count() + ')' : '')" (click)="likes.toggle(product().id)" saTooltip="Me gusta">
           <svg viewBox="0 0 24 24" [attr.fill]="liked() ? 'currentColor' : 'none'" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path [attr.d]="heart" /></svg>
           @if (count()) {
             <span class="store-like-count" aria-hidden="true">{{ count() }}</span>
@@ -42,7 +43,7 @@ const HEART = 'M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4
         @if (product().sizes.length) {
           <div class="store-card-sizes" role="group" [attr.aria-label]="'Variante de ' + product().name">
             @for (entry of product().sizes; track entry.size) {
-              <button type="button" [class.is-selected]="entry.size === size()" [attr.aria-pressed]="entry.size === size()" [disabled]="entry.stock === 0" (click)="size.set(entry.size)">
+              <button sa-button type="button" [class.is-selected]="entry.size === size()" [attr.aria-pressed]="entry.size === size()" [disabled]="entry.stock === 0" (click)="size.set(entry.size)">
                 {{ entry.size }}
               </button>
             }
@@ -57,9 +58,9 @@ const HEART = 'M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4
         <span class="store-card-price" data-sk-dynamic>{{ price() }}</span>
         <div class="store-card-buy" [attr.data-sold-out]="soldOut() ? '' : null">
           <div class="store-card-quantity" data-sk-dynamic data-sk-box="pill">
-            <button type="button" [attr.aria-label]="'Una menos de ' + product().name" [disabled]="quantity() <= 1" (click)="step(-1)" saTooltip="Una menos"><sa-icon name="Minus" size="14" /></button>
+            <button sa-button type="button" [attr.aria-label]="'Una menos de ' + product().name" [disabled]="quantity() <= 1" (click)="step(-1)" saTooltip="Una menos"><sa-icon name="Minus" size="14" /></button>
             <input type="number" inputmode="numeric" min="1" [max]="available() || 1" [value]="quantity()" [disabled]="!available()" [attr.aria-label]="'Cantidad de ' + product().name" (change)="write($event)" />
-            <button type="button" [attr.aria-label]="'Una más de ' + product().name" [disabled]="quantity() >= available()" (click)="step(1)" saTooltip="Una más"><sa-icon name="Plus" size="14" /></button>
+            <button sa-button type="button" [attr.aria-label]="'Una más de ' + product().name" [disabled]="quantity() >= available()" (click)="step(1)" saTooltip="Una más"><sa-icon name="Plus" size="14" /></button>
           </div>
           <sa-button data-sk-dynamic data-sk-box="pill" styleClass="store-button store-card-add" icon="ShoppingCart" [label]="available() ? 'Añadir' : 'No disponible'" [ariaLabel]="available() ? 'Añadir ' + product().name + ' al carrito' : product().name + ': no disponible'" [disabled]="!available()" (onClick)="add()" />
         </div>

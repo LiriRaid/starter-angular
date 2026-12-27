@@ -121,7 +121,7 @@
 
 @if (failed()) {
   <p role="alert">No pudimos leer tus pedidos.</p>
-  <button type="button" class="orders-link" (click)="load()">Reintentar</button>
+  <button sa-button type="button" class="orders-link" (click)="load()">Reintentar</button>
 } @else if (list()?.length === 0 || (!list() && expected() === 0)) {
   <p class="orders-muted">Todavía no tienes pedidos.</p>
 } @else if (list() || expected()) {

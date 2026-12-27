@@ -3,11 +3,12 @@ import { ChangeDetectionStrategy, Component, computed, input, signal } from '@an
 import type { StoreSection } from '@shared/store-design/store-design';
 import { SaIcon } from '@shared/components';
 import { settingItems, settingText } from './section-content';
+import { SaNativeButton } from '../components/sa-button/sa-native-button';
 
 /** Preguntas que se abren para leer su respuesta, con el mismo acordeón del admin (`sa-collapse-grid`). La respuesta va en la página aunque esté cerrada. */
 @Component({
   selector: '__PREFIX__-store-faq-section',
-  imports: [SaIcon],
+  imports: [SaNativeButton, SaIcon],
   template: `
     <div class="store-block">
       @if (heading()) {
@@ -18,7 +19,7 @@ import { settingItems, settingText } from './section-content';
           @let shown = open().has($index);
           <div class="store-question" [class.is-open]="shown">
             <h3>
-              <button type="button" [id]="id($index) + '-title'" [attr.aria-expanded]="shown" [attr.aria-controls]="id($index)" (click)="toggle($index)">
+              <button sa-button type="button" [id]="id($index) + '-title'" [attr.aria-expanded]="shown" [attr.aria-controls]="id($index)" (click)="toggle($index)">
                 <span>{{ item['question'] }}</span>
                 <sa-icon name="ChevronDown" size="16" />
               </button>

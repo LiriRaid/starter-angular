@@ -10,6 +10,7 @@ import { CardDragReorder, focusGrip } from '@shared/utils/card-drag-reorder';
 import { SectionFields } from '../store-appearance/section-fields';
 import { StoreColors } from '../store-appearance/store-colors';
 import { STORE_SCREENS, StorePreview, type StoreScreen } from '../store-appearance/store-preview';
+import { SaNativeButton } from '@shared/components/sa-button/sa-native-button';
 
 /** Debajo de esto las columnas ya no se encogen: la página hace scroll. */
 export const MIN_PANE_HEIGHT = 320;
@@ -64,7 +65,7 @@ function contentBelow(host: HTMLElement, scroller: HTMLElement): number {
  */
 @Component({
   selector: '__PREFIX__-store-appearance-tab',
-  imports: [FormsModule, SaInput, SaSelect, SaButton, SaDivider, SaIcon, SaModal, SaInput, SaSelect, SaTabs, SaTextarea, SaToggle, SaTooltip, SectionFields, StoreColors, StorePreview],
+  imports: [SaNativeButton, FormsModule, SaInput, SaSelect, SaButton, SaDivider, SaIcon, SaModal, SaInput, SaSelect, SaTabs, SaTextarea, SaToggle, SaTooltip, SectionFields, StoreColors, StorePreview],
   templateUrl: './store-appearance-tab.html',
   styleUrls: ['./store-appearance-tab.css', '../store-appearance/drag-cards.css'],
   changeDetection: ChangeDetectionStrategy.OnPush,

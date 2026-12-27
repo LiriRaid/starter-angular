@@ -50,7 +50,7 @@
                   @if (first && hasHiddenContext()) {
                     <span class="breadcrumb-dropdown-floating-label">{{ hiddenContextLabel() }}</span>
                   }
-                  <button class="breadcrumb-dropdown-item" [class.breadcrumb-dropdown-item--with-context]="first && hasHiddenContext()" type="button" [class.is-current]="crumb.isLast" [disabled]="!isCrumbClickable(crumb)" (click)="onCrumbClick(crumb)">
+                  <button sa-button class="breadcrumb-dropdown-item" [class.breadcrumb-dropdown-item--with-context]="first && hasHiddenContext()" type="button" [class.is-current]="crumb.isLast" [disabled]="!isCrumbClickable(crumb)" (click)="onCrumbClick(crumb)">
                     @if (crumb.icon && crumb.isLast) {
                       <sa-icon [name]="crumb.icon" size="16" class="breadcrumb-dropdown-icon shrink-0"></sa-icon>
                     }
@@ -93,7 +93,7 @@
       }
     </div>
 
-    <button
+    <button sa-button
       class="breadcrumb-collapse breadcrumb-collapse--measure inline-flex items-center"
       type="button"
       tabindex="-1"

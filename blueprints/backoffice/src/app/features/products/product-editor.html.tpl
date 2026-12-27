@@ -4,7 +4,7 @@
       <div class="flex min-w-0 flex-col gap-4 sm:flex-row">
         <div class="flex w-32 shrink-0 self-center sm:self-stretch">
           @if (cover()) {
-            <button type="button" class="relative block min-h-40 w-full cursor-pointer overflow-hidden rounded-xl border border-(--app-border-color) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--sa-primary-color)" aria-label="Ver en grande la foto del producto" (click)="viewing.set(true)">
+            <button sa-button type="button" class="relative block min-h-40 w-full cursor-pointer overflow-hidden rounded-xl border border-(--app-border-color) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--sa-primary-color)" aria-label="Ver en grande la foto del producto" (click)="viewing.set(true)">
               <span class="absolute inset-0 block"><img class="size-full object-cover" [src]="cover()" alt="" decoding="async" /></span>
             </button>
           } @else {

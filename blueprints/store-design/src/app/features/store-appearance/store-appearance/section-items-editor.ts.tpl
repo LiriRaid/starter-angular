@@ -12,6 +12,7 @@ import { ImageField } from '@shared/media-library/image-field';
 import { LinkField } from './link-field';
 import { StorePreview } from './store-preview';
 import { SaTooltip } from '../../../shared/components/sa-tooltip/sa-tooltip.directive';
+import { SaNativeButton } from '@shared/components/sa-button/sa-native-button';
 
 /**
  * El modal de una lista de una sección (las diapositivas de un carrusel, las imágenes de «Cuatro imágenes»): una tarjeta
@@ -21,7 +22,7 @@ import { SaTooltip } from '../../../shared/components/sa-tooltip/sa-tooltip.dire
  */
 @Component({
   selector: '__PREFIX__-section-items-editor',
-  imports: [FormsModule, ImageField, LinkField, SaButton, SaIcon, SaInput, SaModal, SaSelect, SaTextarea, StorePreview, SaTooltip],
+  imports: [SaNativeButton, FormsModule, ImageField, LinkField, SaButton, SaIcon, SaInput, SaModal, SaSelect, SaTextarea, StorePreview, SaTooltip],
   templateUrl: './section-items-editor.html',
   styleUrls: ['./section-items-editor.css', './drag-cards.css'],
   changeDetection: ChangeDetectionStrategy.OnPush,

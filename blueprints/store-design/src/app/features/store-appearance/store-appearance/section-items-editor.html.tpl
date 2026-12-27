@@ -9,7 +9,7 @@
           }
 
           <article data-drag-ghost class="store-section-card relative flex w-full flex-col gap-3 rounded-2xl border border-(--app-border-color) bg-(--app-panel-bg) py-3 pr-3 pl-5">
-            <button type="button" class="store-section-grip" [disabled]="uploads() > 0" (mousedown)="drag.armHandle('' + index, $event)" (mouseup)="drag.disarm($event)" (keydown)="onGripKey(index, $event)" aria-keyshortcuts="ArrowUp ArrowDown" [attr.aria-label]="'Reordenar ' + field().itemLabel.toLowerCase() + ' ' + (index + 1) + ' (flechas arriba y abajo)'" [saTooltip]="'Reordenar ' + field().itemLabel.toLowerCase() + ' ' + (index + 1) + ' (flechas arriba y abajo)'">
+            <button sa-button type="button" class="store-section-grip" [disabled]="uploads() > 0" (mousedown)="drag.armHandle('' + index, $event)" (mouseup)="drag.disarm($event)" (keydown)="onGripKey(index, $event)" aria-keyshortcuts="ArrowUp ArrowDown" [attr.aria-label]="'Reordenar ' + field().itemLabel.toLowerCase() + ' ' + (index + 1) + ' (flechas arriba y abajo)'" [saTooltip]="'Reordenar ' + field().itemLabel.toLowerCase() + ' ' + (index + 1) + ' (flechas arriba y abajo)'">
               <sa-icon name="GripVertical" size="14" />
             </button>
 

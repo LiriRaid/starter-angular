@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 
 import { DesignPreferencesService, type UiButtonSize, type UiDensity, type UiFontSize, type UiRadius } from '@core/design-preferences/design-preferences.service';
 import { SaButton, SaToggle } from '@shared/components';
+import { SaNativeButton } from '@shared/components/sa-button/sa-native-button';
 
 export interface OptionGroup {
   readonly id: string;
@@ -18,7 +19,7 @@ export interface OptionGroup {
  */
 @Component({
   selector: '__PREFIX__-ui-tab',
-  imports: [SaButton, SaToggle],
+  imports: [SaNativeButton, SaButton, SaToggle],
   templateUrl: './ui-tab.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

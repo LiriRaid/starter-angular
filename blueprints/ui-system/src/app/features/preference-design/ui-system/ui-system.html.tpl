@@ -33,7 +33,7 @@
           @if (entry.bySection) {
             <div class="flex flex-wrap items-center gap-2" role="group" aria-label="Secciones">
               @for (group of groupsOf(entry); track group.name) {
-                <button type="button" data-section-chip class="rounded-full border bg-(--app-control-surface-bg) px-2.5 py-1 text-caption-2-semibold transition-colors" [class]="isSection(entry, group.name) ? 'border-(--app-badge-soft-text) text-(--app-badge-soft-text)' : 'border-(--app-border-color) text-(--app-text-subtle) hover:text-(--app-text-color)'" [attr.aria-pressed]="isSection(entry, group.name)" (click)="setSection(entry, group.name)">{{ group.name }}</button>
+                <button sa-button type="button" data-section-chip class="rounded-full border bg-(--app-control-surface-bg) px-2.5 py-1 text-caption-2-semibold transition-colors" [class]="isSection(entry, group.name) ? 'border-(--app-badge-soft-text) text-(--app-badge-soft-text)' : 'border-(--app-border-color) text-(--app-text-subtle) hover:text-(--app-text-color)'" [attr.aria-pressed]="isSection(entry, group.name)" (click)="setSection(entry, group.name)">{{ group.name }}</button>
               }
             </div>
           }
@@ -161,7 +161,7 @@
                             }
                           }
                         </div>
-                        <button type="button" data-chip class="rounded-full border bg-(--app-control-surface-bg) px-2 py-0.5 text-caption-2-semibold transition-colors" [class]="isSelected(entry, item) ? 'border-(--app-badge-soft-text) text-(--app-badge-soft-text)' : 'border-(--app-border-color) text-(--app-text-subtle) hover:text-(--app-text-color)'" [attr.aria-pressed]="isSelected(entry, item)" (click)="choose(entry, item)">{{ item.label }}</button>
+                        <button sa-button type="button" data-chip class="rounded-full border bg-(--app-control-surface-bg) px-2 py-0.5 text-caption-2-semibold transition-colors" [class]="isSelected(entry, item) ? 'border-(--app-badge-soft-text) text-(--app-badge-soft-text)' : 'border-(--app-border-color) text-(--app-text-subtle) hover:text-(--app-text-color)'" [attr.aria-pressed]="isSelected(entry, item)" (click)="choose(entry, item)">{{ item.label }}</button>
                       </figure>
                     }
                   </div>
@@ -234,7 +234,7 @@
               Código de <code class="text-(--app-text-color)">{{ selectedOf(entry).label }}</code>
             </h5>
             <pre class="overflow-x-auto rounded-lg bg-(--app-panel-muted-bg) p-3 text-caption-2-regular text-(--app-text-color)"><code data-selected-code>{{ codeOf(entry) }}</code></pre>
-            <button type="button" data-all-code-toggle class="flex w-fit items-center gap-1.5 text-caption-2-semibold text-(--app-text-color)" [attr.aria-expanded]="isCodeOpen(entry.id)" (click)="toggleCode(entry.id)">
+            <button sa-button type="button" data-all-code-toggle class="flex w-fit items-center gap-1.5 text-caption-2-semibold text-(--app-text-color)" [attr.aria-expanded]="isCodeOpen(entry.id)" (click)="toggleCode(entry.id)">
               <span aria-hidden="true" class="inline-block transition-transform duration-200" [class.rotate-90]="isCodeOpen(entry.id)">▸</span>
               Código de todas las variantes
             </button>

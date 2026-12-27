@@ -4,11 +4,12 @@ import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { DesignPreferencesService } from '@core/design-preferences/design-preferences.service';
 import { ENABLED_LAYOUT_MODES, LAYOUT_MODES, type LayoutMode } from '@core/design-preferences/layout-modes';
 import { SaSelect } from '@shared/components';
+import { SaNativeButton } from '@shared/components/sa-button/sa-native-button';
 
 /** La pestaña Apariencia: el layout de la aplicación. Cambia en tiempo real; "Guardar cambios" lo deja para toda la plataforma. */
 @Component({
   selector: '__PREFIX__-appearance-tab',
-  imports: [ReactiveFormsModule, SaSelect],
+  imports: [SaNativeButton, ReactiveFormsModule, SaSelect],
   templateUrl: './appearance-tab.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

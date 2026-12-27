@@ -18,6 +18,7 @@ import { PendingService } from '@shared/inbox/pending.service';
 import { SaIcon } from '@shared/components';
 import { LayoutService } from '../../../services/layout.service';
 import { isNavigationItemActive, normalizeSidebarUrl } from '../sidebar-navigation.utils';
+import { SaNativeButton } from '@shared/components/sa-button/sa-native-button';
 
 interface SubnavEntry {
   readonly id: string;
@@ -33,7 +34,7 @@ interface SubnavEntry {
  */
 @Component({
   selector: '__PREFIX__-sidebar-rail',
-  imports: [SaIcon],
+  imports: [SaNativeButton, SaIcon],
   templateUrl: './sidebar-rail.html',
   styleUrl: './sidebar-rail.css',
   changeDetection: ChangeDetectionStrategy.OnPush,

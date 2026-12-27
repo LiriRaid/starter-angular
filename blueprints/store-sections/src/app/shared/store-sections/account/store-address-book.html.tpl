@@ -86,7 +86,7 @@
         </div>
       </form>
     } @else if (room()) {
-      <button type="button" class="address-add" (click)="add()"><sa-icon name="Plus" size="18" />Agregar dirección</button>
+      <button sa-button type="button" class="address-add" (click)="add()"><sa-icon name="Plus" size="18" />Agregar dirección</button>
     }
   }
 </section>

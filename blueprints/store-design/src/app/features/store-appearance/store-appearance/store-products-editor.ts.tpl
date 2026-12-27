@@ -25,6 +25,7 @@ import { STORE_PRODUCTS } from '@shared/store-sections/store-products';
 import { StorePreview } from './store-preview';
 import { ImageField } from '@shared/media-library/image-field';
 import { SaTooltip } from '../../../shared/components/sa-tooltip/sa-tooltip.directive';
+import { SaNativeButton } from '@shared/components/sa-button/sa-native-button';
 
 /**
  * Lo que sale en una sección de productos. Con catálogo, los productos publicadas que dibuja, solo para verlas; sin él, los
@@ -32,7 +33,7 @@ import { SaTooltip } from '../../../shared/components/sa-tooltip/sa-tooltip.dire
  */
 @Component({
   selector: '__PREFIX__-store-products-editor',
-  imports: [SaIcon, SaInput, SaModal, StorePreview, ImageField, SaTooltip],
+  imports: [SaNativeButton, SaIcon, SaInput, SaModal, StorePreview, ImageField, SaTooltip],
   templateUrl: './store-products-editor.html',
   styleUrls: ['./section-items-editor.css', './drag-cards.css'],
   changeDetection: ChangeDetectionStrategy.OnPush,

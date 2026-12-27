@@ -7,6 +7,7 @@ import { AlertService } from '../../services/alert.service';
 import { STORE_ACCOUNT, type DeliveryDetails, type SavedAddress } from './account-port';
 import { DeliveryFields, EMPTY_DELIVERY, deliveryProblem, dialedPhone, trimmedDelivery, type DeliveryField } from './delivery-fields';
 import { SaTooltip } from '../../components/sa-tooltip/sa-tooltip.directive';
+import { SaNativeButton } from '../../components/sa-button/sa-native-button';
 
 const LIMIT = 10;
 
@@ -16,7 +17,7 @@ const LIMIT = 10;
  */
 @Component({
   selector: '__PREFIX__-address-book',
-  imports: [DeliveryFields, SaButton, SaIcon, SaSkeletonRegion, SaTooltip],
+  imports: [SaNativeButton, DeliveryFields, SaButton, SaIcon, SaSkeletonRegion, SaTooltip],
   templateUrl: './store-address-book.html',
   styleUrls: ['./store-buttons.css', './store-address-book.css'],
   changeDetection: ChangeDetectionStrategy.OnPush,

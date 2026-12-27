@@ -28,7 +28,7 @@
         @if (item.images.length > 1) {
           <div class="product-thumbs" role="group" aria-label="Fotos">
             @for (image of item.images; track image) {
-              <button type="button" [class.is-selected]="$index === photo()" [attr.aria-pressed]="$index === photo()" [attr.aria-label]="'Foto ' + ($index + 1)" (click)="pickPhoto($index)" [saTooltip]="'Foto ' + ($index + 1)">
+              <button sa-button type="button" [class.is-selected]="$index === photo()" [attr.aria-pressed]="$index === photo()" [attr.aria-label]="'Foto ' + ($index + 1)" (click)="pickPhoto($index)" [saTooltip]="'Foto ' + ($index + 1)">
                 <img [src]="sized(image, 160)" alt="" />
               </button>
             }
@@ -45,7 +45,7 @@
         }
         <div class="product-title">
           <h1 class="store-heading text-caption-2-regular" data-sk-dynamic>{{ item.name }}</h1>
-          <button type="button" class="product-like" [class.is-liked]="liked()" [attr.aria-pressed]="liked()" [attr.aria-label]="'Me gusta ' + item.name + (count() ? ' (' + count() + ')' : '')" (click)="like.emit()" saTooltip="Me gusta">
+          <button sa-button type="button" class="product-like" [class.is-liked]="liked()" [attr.aria-pressed]="liked()" [attr.aria-label]="'Me gusta ' + item.name + (count() ? ' (' + count() + ')' : '')" (click)="like.emit()" saTooltip="Me gusta">
             <svg viewBox="0 0 24 24" [attr.fill]="liked() ? 'currentColor' : 'none'" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z" /></svg>
             @if (count()) {
               <span class="store-like-count" aria-hidden="true">{{ count() }}</span>
@@ -65,7 +65,7 @@
             <span class="product-label text-caption-2-semibold">Variante {{ size() }}</span>
             <div role="group" aria-label="Variante" data-sk-dynamic data-sk-box="pill">
               @for (entry of item.sizes; track entry.size) {
-                <button type="button" [class.is-selected]="entry.size === size()" [attr.aria-pressed]="entry.size === size()" [disabled]="entry.stock === 0" (click)="size.set(entry.size)">{{ entry.size }}</button>
+                <button sa-button type="button" [class.is-selected]="entry.size === size()" [attr.aria-pressed]="entry.size === size()" [disabled]="entry.stock === 0" (click)="size.set(entry.size)">{{ entry.size }}</button>
               }
             </div>
           </div>
@@ -75,9 +75,9 @@
 
         <div class="product-buy">
           <div class="product-quantity" data-sk-dynamic data-sk-box="pill">
-            <button type="button" aria-label="Una menos" [disabled]="quantity() <= 1" (click)="step(-1)" saTooltip="Una menos"><sa-icon name="Minus" size="16" /></button>
+            <button sa-button type="button" aria-label="Una menos" [disabled]="quantity() <= 1" (click)="step(-1)" saTooltip="Una menos"><sa-icon name="Minus" size="16" /></button>
             <span aria-live="polite">{{ quantity() }}</span>
-            <button type="button" aria-label="Una más" [disabled]="quantity() >= available()" (click)="step(1)" saTooltip="Una más"><sa-icon name="Plus" size="16" /></button>
+            <button sa-button type="button" aria-label="Una más" [disabled]="quantity() >= available()" (click)="step(1)" saTooltip="Una más"><sa-icon name="Plus" size="16" /></button>
           </div>
           <sa-button class="product-add" data-sk-dynamic data-sk-box="pill" styleClass="store-button" icon="ShoppingCart" [label]="available() ? 'Agregar al carrito' : 'No disponible'" [disabled]="!available()" (onClick)="choose(add)" />
         </div>

@@ -17,11 +17,12 @@ import { DropdownCoordinatorService } from '../../services/dropdown-coordinator.
 import { LayoutService } from '../../services/layout.service';
 import { SidebarStatus } from '../../layout/enums/sidebar-status.enum';
 import { SaIcon, SaPopover } from '@shared/components';
+import { SaNativeButton } from '@shared/components/sa-button/sa-native-button';
 
 @Component({
   selector: '__PREFIX__-breadcrumb',
   standalone: true,
-  imports: [SaIcon, SaPopover],
+  imports: [SaNativeButton, SaIcon, SaPopover],
   templateUrl: './breadcrumb.html',
   styleUrls: ['./breadcrumb.css'],
   changeDetection: ChangeDetectionStrategy.OnPush,

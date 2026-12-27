@@ -50,7 +50,7 @@
 
                 <article data-drag-ghost class="store-section-card group relative flex w-full flex-col rounded-2xl border border-(--app-border-color) bg-(--app-panel-bg) py-3 pr-3 pl-5" [class.is-hidden]="!section.visible">
                   @if (!pinned) {
-                    <button type="button" class="store-section-grip" (mousedown)="drag.armHandle(section.id, $event)" (mouseup)="drag.disarm($event)" (keydown)="onGripKey(section.id, $event)" aria-keyshortcuts="ArrowUp ArrowDown" [attr.aria-label]="'Reordenar sección ' + summary(section) + ' (flechas arriba y abajo)'" [saTooltip]="'Reordenar sección ' + summary(section) + ' (flechas arriba y abajo)'">
+                    <button sa-button type="button" class="store-section-grip" (mousedown)="drag.armHandle(section.id, $event)" (mouseup)="drag.disarm($event)" (keydown)="onGripKey(section.id, $event)" aria-keyshortcuts="ArrowUp ArrowDown" [attr.aria-label]="'Reordenar sección ' + summary(section) + ' (flechas arriba y abajo)'" [saTooltip]="'Reordenar sección ' + summary(section) + ' (flechas arriba y abajo)'">
                       <sa-icon name="GripVertical" size="14" />
                     </button>
                   }
@@ -70,12 +70,12 @@
 
                     <div class="store-section-actions flex items-center gap-1">
                       @if (!pinned) {
-                        <button type="button" class="store-section-action" aria-label="Duplicar sección" [disabled]="design.isFull()" (click)="design.duplicate(section.id)" saTooltip="Duplicar sección">
+                        <button sa-button type="button" class="store-section-action" aria-label="Duplicar sección" [disabled]="design.isFull()" (click)="design.duplicate(section.id)" saTooltip="Duplicar sección">
                           <sa-icon name="Copy" size="14" />
                         </button>
                       }
                       @if (section.type !== 'chat') {
-                        <button type="button" class="store-section-action store-section-action--danger" aria-label="Eliminar sección" (click)="design.remove(section.id)" saTooltip="Eliminar sección">
+                        <button sa-button type="button" class="store-section-action store-section-action--danger" aria-label="Eliminar sección" (click)="design.remove(section.id)" saTooltip="Eliminar sección">
                           <sa-icon name="Trash2" size="14" />
                         </button>
                       }
@@ -139,7 +139,7 @@
             {{ group.label }}
           </h3>
           @for (type of group.types; track type.id) {
-            <button type="button" class="store-section-type flex items-center gap-3 rounded-xl border border-(--app-border-color) bg-(--app-panel-bg) p-3 text-left" [class.is-previewed]="previewType() === type.id" [class.is-selected]="selected() === type.id" [disabled]="isTaken(type.id)" [attr.data-section-type]="type.id" [attr.aria-pressed]="selected() === type.id" (mouseenter)="pointed.set(type.id)" (focus)="pointed.set(type.id)" (click)="selected.set(type.id)">
+            <button sa-button type="button" class="store-section-type flex items-center gap-3 rounded-xl border border-(--app-border-color) bg-(--app-panel-bg) p-3 text-left" [class.is-previewed]="previewType() === type.id" [class.is-selected]="selected() === type.id" [disabled]="isTaken(type.id)" [attr.data-section-type]="type.id" [attr.aria-pressed]="selected() === type.id" (mouseenter)="pointed.set(type.id)" (focus)="pointed.set(type.id)" (click)="selected.set(type.id)">
               <span class="flex size-9 shrink-0 items-center justify-center rounded-xl bg-(--app-panel-muted-bg) text-(--app-text-primary)">
                 <sa-icon [name]="type.icon" size="18" />
               </span>

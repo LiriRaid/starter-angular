@@ -4,6 +4,7 @@ import { readableOn } from '@core/theme/theme-palette';
 import { type ThemeColor } from '@core/theme/theme-palettes';
 import { ThemeService } from '@core/theme/theme.service';
 import { SaIcon, SaTooltip } from '@shared/components';
+import { SaNativeButton } from '@shared/components/sa-button/sa-native-button';
 
 /** Una muestra: un círculo con un contorno tenue; la elegida lleva un anillo del color del panel y otro del color principal, con un check (como los formularios de marcas y roles de la aplicación de referencia). */
 const SWATCH =
@@ -14,12 +15,12 @@ const SWATCH_ACTIVE =
 /** Los colores de una paleta como muestras; la página de preferencias la usa para el color principal y la superficie. */
 @Component({
   selector: '__PREFIX__-color-swatches',
-  imports: [SaIcon, SaTooltip],
+  imports: [SaNativeButton, SaIcon, SaTooltip],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="flex flex-wrap gap-2.5 p-1" role="group" [attr.aria-label]="label()">
       @for (color of colors(); track color.key) {
-        <button
+        <button sa-button
           type="button"
           [class]="current() === color.key ? activeClass : baseClass"
           [style.background]="color.swatch"
@@ -54,7 +55,7 @@ export class ColorSwatches {
 /** El interruptor Claro / Oscuro de `ThemeService`. */
 @Component({
   selector: '__PREFIX__-mode-switch',
-  imports: [SaIcon],
+  imports: [SaNativeButton, SaIcon],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div
@@ -62,7 +63,7 @@ export class ColorSwatches {
       role="group"
       [attr.aria-label]="label()"
     >
-      <button
+      <button sa-button
         type="button"
         class="flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-caption-2-semibold"
         [class.bg-(--sa-primary-color)]="!isDark()"
@@ -73,7 +74,7 @@ export class ColorSwatches {
       >
         <sa-icon name="Sun" size="14" />Claro
       </button>
-      <button
+      <button sa-button
         type="button"
         class="flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-caption-2-semibold"
         [class.bg-(--sa-primary-color)]="isDark()"

@@ -3,7 +3,7 @@
 
   <nav class="rail-nav" (scroll)="closeSubnav()">
     @for (item of items(); track item.id) {
-      <button
+      <button sa-button
         type="button"
         class="rail-item"
         [class.rail-item--active]="isActive(item)"
@@ -33,7 +33,7 @@
       <strong class="rail-subnav-title text-caption-2-regular">{{ folder.title }}</strong>
       @for (entry of subnavEntries(); track entry.id) {
         @if (entry.link) {
-          <button
+          <button sa-button
             type="button"
             class="rail-subnav-item text-caption-2-semibold"
             [style.padding-left.rem]="0.75 + entry.depth * 0.75"

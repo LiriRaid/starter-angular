@@ -75,7 +75,7 @@
                           !(isSidebarVisible() && item.unfolded)
                         "
                       >
-                        <button
+                        <button sa-button
                           type="button"
                           saRipple
                           (click)="unfolItem(item)"
@@ -135,7 +135,7 @@
                                       !(isSidebarVisible() && children.unfolded)
                                     "
                                   >
-                                    <button
+                                    <button sa-button
                                       type="button"
                                       saRipple
                                       (click)="unfolItem(children)"
@@ -190,7 +190,7 @@
                                         @for (children2 of children.children; track $index) {
                                           @if (!isHidden(children2)) {
                                             <li class="grid">
-                                              <button
+                                              <button sa-button
                                                 type="button"
                                                 saRipple
                                                 (click)="navigate(children2.link ?? '')"
@@ -229,7 +229,7 @@
                                   </li>
                                 } @else {
                                   <li>
-                                    <button
+                                    <button sa-button
                                       type="button"
                                       saRipple
                                       (click)="navigate(children.link ?? '')"
