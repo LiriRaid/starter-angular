@@ -78,7 +78,12 @@ describe('storefront profile (ADR-0031, ADR-0032, ADR-0035)', () => {
     expect(build.outputMode).toBe('static');
     await expect(read('src/server.ts')).rejects.toThrow();
     expect(await read('src/app/app.config.ts')).toContain('provideStorefront()');
-    expect(await read('src/index.html')).toContain('html.store-mode-pending shop-root');
+    const html = await read('src/index.html');
+    expect(html).toContain('<html lang="es">');
+    expect(html).toContain('<script src="/assets/store-theme-init.js"></script>');
+    expect(await read('src/styles.css')).toContain(
+      "@import './app/shared/store-sections/store-modes.css';",
+    );
   });
 
   it('plans the same files it writes', async () => {

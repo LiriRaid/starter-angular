@@ -4,8 +4,10 @@ import { BLUEPRINTS_ROOT, copyBlueprint } from '../blueprint.js';
 import { planEdit, writeEdits } from '../edits/planned.js';
 import {
   adaptStorefrontConfig,
-  addStoreModeScript,
+  addStorefrontHead,
+  addStoreStyles,
   toStaticOutput,
+  withoutInlinedCss,
   withoutNodeServer,
 } from '../edits/storefront.js';
 import type { FilePlan } from '../plan.js';
@@ -15,6 +17,7 @@ const BLUEPRINT = join(BLUEPRINTS_ROOT, 'storefront');
 const HOME = 'src/app/features/home';
 const APP_CONFIG = 'src/app/app.config.ts';
 const INDEX_HTML = 'src/index.html';
+const STYLES = 'src/styles.css';
 const SERVER = 'src/server.ts';
 
 /** The files of the architecture, the routing and the SSR starter the storefront replaces with its own. */
@@ -68,8 +71,8 @@ export const storefrontProfile = {
   async apply({ targetDir, name, prefix }: StorefrontProject): Promise<void> {
     const edits = [
       await planEdit(targetDir, APP_CONFIG, adaptStorefrontConfig),
-      await planEdit(targetDir, INDEX_HTML, (text) => addStoreModeScript(text, prefix)),
-      await planEdit(targetDir, 'angular.json', toStaticOutput),
+      await planEdit(targetDir, INDEX_HTML, (text) => addStorefrontHead(text, name)),
+      await planEdit(targetDir, 'angular.json', (text) => withoutInlinedCss(toStaticOutput(text))),
       await planEdit(targetDir, 'package.json', withoutNodeServer),
     ];
     await storeSectionsProfile.apply({ targetDir, prefix });
@@ -80,12 +83,14 @@ export const storefrontProfile = {
       overwrite: REPLACED,
     });
     await writeEdits(edits);
+    // Planned after the components: they add their own stylesheets to `styles.css`.
+    await writeEdits([await planEdit(targetDir, STYLES, addStoreStyles)]);
     await rm(join(targetDir, SERVER), { force: true });
     for (const path of OBSOLETE) await rm(join(targetDir, path), { recursive: true, force: true });
   },
 
   async plan(files: FilePlan): Promise<void> {
-    for (const file of [APP_CONFIG, INDEX_HTML, 'angular.json', 'package.json']) {
+    for (const file of [APP_CONFIG, INDEX_HTML, STYLES, 'angular.json', 'package.json']) {
       await files.edit(file);
     }
     await storeSectionsProfile.plan(files);

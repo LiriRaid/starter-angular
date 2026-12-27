@@ -12,7 +12,7 @@ export const BLUEPRINTS_ROOT = fileURLToPath(new URL('../../blueprints/', import
 
 const TEMPLATE_SUFFIX = '.tpl';
 /** Files a blueprint ships as they are, without reading them as text. */
-const BINARY = /\.(?:woff2?|ttf|otf|png|jpe?g|webp|gif|ico)$/i;
+const BINARY = /\.(?:woff2?|ttf|otf|png|jpe?g|webp|gif|ico|mp3)$/i;
 const PLACEHOLDER = /__([A-Z][A-Z_]*)__/g;
 
 export type BlueprintVariables = Readonly<Record<string, string>>;
