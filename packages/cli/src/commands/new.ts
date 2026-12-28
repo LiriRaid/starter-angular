@@ -265,7 +265,7 @@ async function runDryRun(context: GenerationContext): Promise<void> {
     ...(options.appShell === 'none'
       ? []
       : [
-          `Add the ${labelOf('appShell', options.appShell)} (layout, sidebar, header, breadcrumb and example pages)`,
+          `Add the ${labelOf('appShell', options.appShell)} (layout, sidebar, header, breadcrumb and the screens of a backoffice on sample data)`,
         ]),
     ...(options.presence === 'none'
       ? []

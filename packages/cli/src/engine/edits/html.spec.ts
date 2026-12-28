@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { INTER_FONT_LINK, addInterFont } from './html.js';
+import {
+  INTER_FONT_LINK,
+  addInterFont,
+  addToHead,
+  removeInterFont,
+  setDocumentLanguage,
+} from './html.js';
 
 /** `src/index.html` as `ng new` (Angular CLI 22.3) writes it. */
 const NG_NEW = `<!doctype html>
@@ -50,5 +56,25 @@ describe('addInterFont', () => {
 
   it('fails clearly when there is no head', () => {
     expect(() => addInterFont('<html></html>')).toThrow(/<\/head>/);
+  });
+});
+
+describe('document head', () => {
+  const HTML = '<html lang="en">\n  <head>\n    <title>shop</title>\n  </head>\n</html>\n';
+
+  it('sets the language, with or without one already there', () => {
+    expect(setDocumentLanguage(HTML, 'es')).toContain('<html lang="es">');
+    expect(setDocumentLanguage('<html><head></head></html>', 'es')).toContain('<html lang="es">');
+    expect(() => setDocumentLanguage('<head></head>', 'es')).toThrow(/<html>/);
+  });
+
+  it('adds lines at the end of the head once', () => {
+    const once = addToHead(HTML, '/a.js', ['<script src="/a.js"></script>']);
+    expect(once).toContain('    <script src="/a.js"></script>\n  </head>');
+    expect(addToHead(once, '/a.js', ['<script src="/a.js"></script>'])).toBe(once);
+  });
+
+  it('removes the Google Fonts link it added', () => {
+    expect(removeInterFont(addInterFont(HTML))).toBe(HTML);
   });
 });

@@ -1,13 +1,24 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, computed, inject, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  ElementRef,
+  computed,
+  inject,
+  signal,
+} from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router } from '@angular/router';
 import { filter } from 'rxjs';
 
 import { NAV_APP_NAME_TOKEN } from '@core/navigation/navigation.tokens';
 import { NavigationItem } from '@core/navigation/navigation.types';
+import { BUSINESS } from '@core/common/business';
+import { PendingService } from '@shared/inbox/pending.service';
 import { SaIcon } from '@shared/components';
 import { LayoutService } from '../../../services/layout.service';
 import { isNavigationItemActive, normalizeSidebarUrl } from '../sidebar-navigation.utils';
+import { SaNativeButton } from '@shared/components/sa-button/sa-native-button';
 
 interface SubnavEntry {
   readonly id: string;
@@ -23,7 +34,7 @@ interface SubnavEntry {
  */
 @Component({
   selector: '__PREFIX__-sidebar-rail',
-  imports: [SaIcon],
+  imports: [SaNativeButton, SaIcon],
   templateUrl: './sidebar-rail.html',
   styleUrl: './sidebar-rail.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -34,6 +45,9 @@ interface SubnavEntry {
   },
 })
 export class SidebarRail {
+  protected readonly logo = BUSINESS.logo;
+  protected readonly brand = inject(NAV_APP_NAME_TOKEN);
+  protected readonly pending = inject(PendingService);
   readonly brandInitial = (Array.from(inject(NAV_APP_NAME_TOKEN).trim())[0] ?? '').toUpperCase();
 
   private readonly layoutService = inject(LayoutService);
@@ -43,13 +57,19 @@ export class SidebarRail {
   readonly currentUrl = signal(normalizeSidebarUrl(this.router.url));
 
   /** Las páginas y carpetas del primer nivel, sin los títulos de los grupos: no caben en el rail. */
-  readonly items = computed<readonly NavigationItem[]>(() => this.layoutService.getNavigationGroups().flatMap((group) => group.items.filter((item) => !this.isHidden(item))));
+  readonly items = computed<readonly NavigationItem[]>(() =>
+    this.layoutService
+      .getNavigationGroups()
+      .flatMap((group) => group.items.filter((item) => !this.isHidden(item))),
+  );
 
   protected readonly openItemId = signal<string | null>(null);
   protected readonly subnavTop = signal(0);
   protected readonly subnavLeft = signal(0);
 
-  protected readonly openItem = computed(() => this.items().find((item) => item.id === this.openItemId()) ?? null);
+  protected readonly openItem = computed(
+    () => this.items().find((item) => item.id === this.openItemId()) ?? null,
+  );
 
   protected readonly subnavEntries = computed<readonly SubnavEntry[]>(() => {
     const entries: SubnavEntry[] = [];
@@ -62,7 +82,8 @@ export class SidebarRail {
     };
     const folder = this.openItem();
     // A folder that has a page of its own lists it first: pressing it only opens this panel.
-    if (folder?.link) entries.push({ id: folder.id + ':self', title: folder.title, link: folder.link, depth: 0 });
+    if (folder?.link)
+      entries.push({ id: folder.id + ':self', title: folder.title, link: folder.link, depth: 0 });
     visit(folder?.children ?? [], 0);
     return entries;
   });
@@ -88,12 +109,6 @@ export class SidebarRail {
   }
 
   protected select(item: NavigationItem, event: Event): void {
-    if (item.id === 'settings' && item.children?.length) {
-      const firstRoute = this.firstAvailableRoute(item.children);
-      if (firstRoute) void this.router.navigateByUrl(firstRoute);
-      this.closeSubnav();
-      return;
-    }
     if (this.isFolder(item)) {
       if (this.openItemId() === item.id) {
         this.closeSubnav();
@@ -130,7 +145,8 @@ export class SidebarRail {
   }
 
   protected onDocumentClick(event: MouseEvent): void {
-    if (this.openItemId() !== null && !this.host.nativeElement.contains(event.target as Node)) this.closeSubnav();
+    if (this.openItemId() !== null && !this.host.nativeElement.contains(event.target as Node))
+      this.closeSubnav();
   }
 
   private isHidden(item: NavigationItem): boolean {

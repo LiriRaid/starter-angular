@@ -1,9 +1,13 @@
 import { signal } from '@angular/core';
 import { TestBed, type ComponentFixture } from '@angular/core/testing';
 import { DesignPreferencesService } from '@core/design-preferences/design-preferences.service';
-import { DESIGN_PREFERENCES_STORE, type DesignPreferencesDocument, type DesignPreferencesStore } from '@core/design-preferences/design-preferences.store';
-import { SECTION_GROUPS, SECTION_TYPES, createSection } from '@core/store-design/store-design';
-import { StoreDesignService } from '@core/store-design/store-design.service';
+import {
+  DESIGN_PREFERENCES_STORE,
+  type DesignPreferencesDocument,
+  type DesignPreferencesStore,
+} from '@core/design-preferences/design-preferences.store';
+import { SECTION_GROUPS, SECTION_TYPES, createSection } from '@shared/store-design/store-design';
+import { StoreDesignService } from '@shared/store-design/store-design.service';
 import { MIN_PANE_HEIGHT, StoreAppearanceTab, remainingHeight } from './store-appearance-tab';
 
 class FakeStore implements DesignPreferencesStore {
@@ -15,21 +19,36 @@ class FakeStore implements DesignPreferencesStore {
 
 /** Un `DragEvent` sobre una tarjeta de 300×100 en (0, 0). */
 const dragEvent = (clientY: number): DragEvent =>
-  ({ clientX: 10, clientY, preventDefault: vi.fn(), dataTransfer: null, currentTarget: { getBoundingClientRect: () => ({ left: 0, top: 0, width: 300, height: 100 }) } }) as unknown as DragEvent;
+  ({
+    clientX: 10,
+    clientY,
+    preventDefault: vi.fn(),
+    dataTransfer: null,
+    currentTarget: { getBoundingClientRect: () => ({ left: 0, top: 0, width: 300, height: 100 }) },
+  }) as unknown as DragEvent;
 
 describe('StoreAppearanceTab', () => {
   let fixture: ComponentFixture<StoreAppearanceTab>;
   let design: StoreDesignService;
 
   const element = (): HTMLElement => fixture.nativeElement as HTMLElement;
-  const cards = (): HTMLElement[] => Array.from(element().querySelectorAll<HTMLElement>('[data-section-id]'));
+  const cards = (): HTMLElement[] =>
+    Array.from(element().querySelectorAll<HTMLElement>('[data-section-id]'));
   const button = (label: string, scope: ParentNode = element()): HTMLButtonElement | undefined =>
-    Array.from(scope.querySelectorAll<HTMLButtonElement>('button')).find((candidate) => candidate.getAttribute('aria-label') === label || candidate.textContent?.trim() === label);
+    Array.from(scope.querySelectorAll<HTMLButtonElement>('button')).find(
+      (candidate) =>
+        candidate.getAttribute('aria-label') === label || candidate.textContent?.trim() === label,
+    );
 
-  const render = async (sections = ['a', 'b', 'c'].map((id) => createSection('text', id))): Promise<void> => {
+  const render = async (
+    sections = ['a', 'b', 'c'].map((id) => createSection('text', id)),
+  ): Promise<void> => {
     const store = new FakeStore();
     store.document = { version: 'v0', preferences: { storeDesign: { sections } } };
-    await TestBed.configureTestingModule({ imports: [StoreAppearanceTab], providers: [{ provide: DESIGN_PREFERENCES_STORE, useValue: store }] }).compileComponents();
+    await TestBed.configureTestingModule({
+      imports: [StoreAppearanceTab],
+      providers: [{ provide: DESIGN_PREFERENCES_STORE, useValue: store }],
+    }).compileComponents();
     await TestBed.inject(DesignPreferencesService).initialize();
     design = TestBed.inject(StoreDesignService);
     fixture = TestBed.createComponent(StoreAppearanceTab);
@@ -50,11 +69,23 @@ describe('StoreAppearanceTab', () => {
     expect(['sa-btn-outlined', 'sa-btn-small'].every((name) => classes?.contains(name))).toBe(true);
   });
 
+  it('creates and edits a page with two icon buttons beside the page list', async () => {
+    await render();
+    for (const label of ['Nueva página', 'Editar página']) {
+      const action = button(label);
+      expect(action?.textContent?.trim()).toBe('');
+      expect(action?.classList.contains('sa-btn-medium')).toBe(true);
+      expect(action?.closest('[data-page-toolbar]')?.querySelector('sa-select')).not.toBeNull();
+    }
+  });
+
   it('lists every section in order, each with its drag handle and its chevron', async () => {
     await render();
     expect(cards().map((card) => card.dataset['sectionId'])).toEqual(['a', 'b', 'c']);
     for (const card of cards()) {
       expect(card.querySelector('.store-section-grip')).not.toBeNull();
+      expect(card.querySelector('.store-section-card')?.contains(card.querySelector('.store-section-grip'))).toBe(true);
+      expect(card.classList.contains('pl-7')).toBe(false);
       expect(card.querySelector('[aria-expanded]')).not.toBeNull();
     }
   });
@@ -62,14 +93,20 @@ describe('StoreAppearanceTab', () => {
   const openCatalog = async (): Promise<(id: string) => HTMLButtonElement> => {
     fixture.componentInstance.openCatalog();
     await fixture.whenStable();
-    return (id) => document.querySelector<HTMLButtonElement>(`[data-section-type="${id}"]`) as HTMLButtonElement;
+    return (id) =>
+      document.querySelector<HTMLButtonElement>(`[data-section-type="${id}"]`) as HTMLButtonElement;
   };
-  const catalogPreview = (): HTMLElement => document.querySelector<HTMLElement>('[data-catalog-preview]') as HTMLElement;
+  const catalogPreview = (): HTMLElement =>
+    document.querySelector<HTMLElement>('[data-catalog-preview]') as HTMLElement;
 
   it('chooses a type with a click, which marks it, and adds it with the button of the catalog', async () => {
     await render([]);
     const option = await openCatalog();
-    expect(Array.from(document.querySelectorAll<HTMLElement>('[data-section-type]')).map((element) => element.dataset['sectionType'])).toEqual(SECTION_TYPES.map((type) => type.id));
+    expect(
+      Array.from(document.querySelectorAll<HTMLElement>('[data-section-type]')).map(
+        (element) => element.dataset['sectionType'],
+      ),
+    ).toEqual(SECTION_TYPES.map((type) => type.id));
     expect(button('Agregar', catalogPreview())?.disabled).toBe(true);
 
     option('text').click();
@@ -77,7 +114,11 @@ describe('StoreAppearanceTab', () => {
     await fixture.whenStable();
     expect(design.sections()).toHaveLength(0);
     expect(option('carousel').getAttribute('aria-pressed')).toBe('true');
-    expect(Array.from(document.querySelectorAll('[data-selected-check]')).map((check) => check.closest<HTMLElement>('[data-section-type]')?.dataset['sectionType'])).toEqual(['carousel']);
+    expect(
+      Array.from(document.querySelectorAll('[data-selected-check]')).map(
+        (check) => check.closest<HTMLElement>('[data-section-type]')?.dataset['sectionType'],
+      ),
+    ).toEqual(['carousel']);
 
     button('Agregar', catalogPreview())?.click();
     await fixture.whenStable();
@@ -114,21 +155,44 @@ describe('StoreAppearanceTab', () => {
 
   it('draws the header of the store with what its section says', async () => {
     const header = createSection('header', 'h');
-    await render([{ ...header, settings: { ...header.settings, brand: 'Cuero y Sal', mode: 'fixed', showAccount: false, links: [{ label: 'Bolsos', href: '/bolsos' }, { label: '', href: '/x' }] } }]);
+    await render([
+      {
+        ...header,
+        settings: {
+          ...header.settings,
+          brand: 'Cuero y Sal',
+          mode: 'fixed',
+          showAccount: false,
+          links: [
+            { label: 'Bolsos', href: '/bolsos' },
+            { label: '', href: '/x' },
+          ],
+        },
+      },
+    ]);
     const drawn = element().querySelector('[data-store-section="h"] sa-site-header') as HTMLElement;
     expect(drawn.querySelector('.sa-site-header-brand')?.textContent?.trim()).toBe('Cuero y Sal');
     expect(drawn.querySelector('.sa-site-header-pill')).toBeNull();
-    expect(Array.from(drawn.querySelectorAll('.sa-site-header-nav a')).map((link) => link.textContent?.trim())).toEqual(['Bolsos']);
+    expect(
+      Array.from(drawn.querySelectorAll('.sa-site-header-nav a')).map((link) =>
+        link.textContent?.trim(),
+      ),
+    ).toEqual(['Bolsos']);
     expect(button('Buscar', drawn)).toBeDefined();
     expect(button('Tu cuenta', drawn)).toBeUndefined();
   });
 
   describe('the colours of the store', () => {
     const openPanel = async (name: string): Promise<void> => {
-      (Array.from(element().querySelectorAll('[role="tab"]')).find((tab) => tab.textContent?.trim() === name) as HTMLButtonElement).click();
+      (
+        Array.from(element().querySelectorAll('[role="tab"]')).find(
+          (tab) => tab.textContent?.trim() === name,
+        ) as HTMLButtonElement
+      ).click();
       await fixture.whenStable();
     };
-    const variable = (selector: string, name: string): string => (element().querySelector(selector) as HTMLElement).style.getPropertyValue(name);
+    const variable = (selector: string, name: string): string =>
+      (element().querySelector(selector) as HTMLElement).style.getPropertyValue(name);
 
     // jsdom no tiene `scrollTo` en los elementos, y las pestañas lo usan para dejar la elegida a la vista.
     beforeEach(() => (Element.prototype.scrollTo ??= () => undefined));
@@ -151,19 +215,21 @@ describe('StoreAppearanceTab', () => {
       await fixture.whenStable();
       expect(variable('[data-store-section="a"]', '--store-bg')).toBe('#f1f5f9');
       expect(element().querySelector('[data-store-section="a"]')?.classList).toContain('is-filled');
-      expect(element().querySelector('[data-store-section="b"]')?.classList).not.toContain('is-filled');
+      expect(element().querySelector('[data-store-section="b"]')?.classList).not.toContain(
+        'is-filled',
+      );
     });
 
     it('gives the visitor the button of the mode unless the store turns it off', async () => {
       await render([createSection('header', 'h')]);
       const header = element().querySelector('[data-store-section="h"]') as HTMLElement;
-      button('Ver en oscuro', header)?.click();
+      button('Modo oscuro', header)?.click();
       await fixture.whenStable();
       expect(design.mode()).toBe('dark');
-      expect(button('Ver en claro', header)).toBeDefined();
+      expect(button('Modo claro', header)).toBeDefined();
       design.setTheme({ visitorSwitch: false });
       await fixture.whenStable();
-      expect(button('Ver en claro', header)).toBeUndefined();
+      expect(button('Modo claro', header)).toBeUndefined();
     });
   });
 
@@ -179,16 +245,57 @@ describe('StoreAppearanceTab', () => {
     fixture.componentInstance.catalogOpen.set(true);
     await fixture.whenStable();
     const groups = Array.from(document.querySelectorAll<HTMLElement>('[data-section-group]'));
-    expect(groups.map((group) => group.dataset['sectionGroup'])).toEqual(SECTION_GROUPS.map((group) => group.id));
-    const textGroup = groups.find((group) => group.dataset['sectionGroup'] === 'text') as HTMLElement;
+    expect(groups.map((group) => group.dataset['sectionGroup'])).toEqual(
+      SECTION_GROUPS.map((group) => group.id),
+    );
+    const textGroup = groups.find(
+      (group) => group.dataset['sectionGroup'] === 'text',
+    ) as HTMLElement;
     expect(textGroup.querySelector('h3')?.textContent?.trim()).toBe('Texto');
-    expect(Array.from(textGroup.querySelectorAll<HTMLElement>('[data-section-type]')).map((option) => option.dataset['sectionType'])).toEqual(['text', 'multicolumn', 'timeline']);
+    expect(
+      Array.from(textGroup.querySelectorAll<HTMLElement>('[data-section-type]')).map(
+        (option) => option.dataset['sectionType'],
+      ),
+    ).toEqual(['text', 'multicolumn', 'timeline', 'benefits', 'faq']);
+  });
+
+  it('offers the space above and below only to a full width section', async () => {
+    await render([createSection('text', 'a')]);
+    design.toggleOpen('a');
+    await fixture.whenStable();
+    const labels = (): string => cards()[0]!.textContent ?? '';
+    expect(labels()).not.toContain('Separación arriba');
+    design.update('a', { width: 'full' });
+    await fixture.whenStable();
+    expect(labels()).toContain('Separación arriba');
+    expect(labels()).toContain('Separación abajo');
+  });
+
+  it('names the button of a list shortly, and says which one to a screen reader', async () => {
+    await render([createSection('footer', 'f')]);
+    design.toggleOpen('f');
+    await fixture.whenStable();
+    const buttons = Array.from(cards()[0]!.querySelectorAll('button')).filter((candidate) => candidate.textContent?.trim() === 'Editar enlaces');
+    expect(buttons.map((candidate) => candidate.getAttribute('aria-label'))).toEqual([
+      'Editar enlaces de la 1.ª columna',
+      'Editar enlaces de la 2.ª columna',
+      'Editar enlaces de la 3.ª columna',
+    ]);
+  });
+
+  it('keeps the card of the footer last, with no handle nor copy', async () => {
+    await render([createSection('footer', 'f'), createSection('text', 'a')]);
+    expect(cards().map((card) => card.dataset['sectionId'])).toEqual(['a', 'f', 'chat']);
+    const footer = cards()[1]!;
+    expect(footer.textContent).toContain('Siempre abajo');
+    expect(footer.querySelector('.store-section-grip')).toBeNull();
+    expect(button('Duplicar sección', footer)).toBeUndefined();
   });
 
   it('shows the real preview of the option that is pointed at, and goes back to the chosen one', async () => {
     await render([]);
     const option = await openCatalog();
-    option('newsletter').click();
+    option('footer').click();
     option('timeline').dispatchEvent(new Event('mouseenter'));
     await fixture.whenStable();
     expect(catalogPreview().querySelector('sa-timeline')).not.toBeNull();
@@ -196,7 +303,7 @@ describe('StoreAppearanceTab', () => {
 
     document.querySelector('.store-catalog-list')?.dispatchEvent(new Event('mouseleave'));
     await fixture.whenStable();
-    expect(catalogPreview().textContent).toContain('Únete a la lista');
+    expect(catalogPreview().textContent).toContain('Suscríbete a nuestro boletín');
 
     option('carousel').dispatchEvent(new Event('focus'));
     await fixture.whenStable();
@@ -218,6 +325,8 @@ describe('StoreAppearanceTab', () => {
   it('draws every type of section in the preview of the store', async () => {
     await render(SECTION_TYPES.map((type, index) => createSection(type.id, `s${index}`)));
     for (const [index, type] of SECTION_TYPES.entries()) {
+      // El chat flota: no es un bloque de la página.
+      if (type.id === 'chat') continue;
       const drawn = element().querySelector<HTMLElement>(`[data-store-section="s${index}"]`);
       expect(drawn?.children.length, type.id).toBeGreaterThan(0);
     }
@@ -225,15 +334,24 @@ describe('StoreAppearanceTab', () => {
 
   it('expands and collapses a card with its chevron, one at a time', async () => {
     await render();
-    const grid = (index: number) => cards()[index]?.querySelector('.sa-collapse-grid') as HTMLElement;
+    const grid = (index: number) =>
+      cards()[index]?.querySelector('.sa-collapse-grid') as HTMLElement;
     expect(grid(0).classList.contains('is-collapsed')).toBe(true);
     expect(grid(0).hasAttribute('inert')).toBe(true);
 
-    (cards()[0]?.querySelector('[aria-expanded] button, button[aria-expanded]') as HTMLButtonElement).click();
+    (
+      cards()[0]?.querySelector(
+        '[aria-expanded] button, button[aria-expanded]',
+      ) as HTMLButtonElement
+    ).click();
     await fixture.whenStable();
     expect(grid(0).classList.contains('is-collapsed')).toBe(false);
 
-    (cards()[1]?.querySelector('[aria-expanded] button, button[aria-expanded]') as HTMLButtonElement).click();
+    (
+      cards()[1]?.querySelector(
+        '[aria-expanded] button, button[aria-expanded]',
+      ) as HTMLButtonElement
+    ).click();
     await fixture.whenStable();
     expect(grid(0).classList.contains('is-collapsed')).toBe(true);
     expect(grid(1).classList.contains('is-collapsed')).toBe(false);
@@ -266,7 +384,12 @@ describe('StoreAppearanceTab', () => {
     await render();
     const setDragImage = vi.fn();
     const slot = cards()[1] as HTMLElement;
-    fixture.componentInstance.onDragStart('b', { clientX: 0, clientY: 0, currentTarget: slot, dataTransfer: { setData: vi.fn(), setDragImage } } as unknown as DragEvent);
+    fixture.componentInstance.onDragStart('b', {
+      clientX: 0,
+      clientY: 0,
+      currentTarget: slot,
+      dataTransfer: { setData: vi.fn(), setDragImage },
+    } as unknown as DragEvent);
 
     const ghost = setDragImage.mock.calls[0]?.[0] as HTMLElement;
     expect(ghost.tagName).toBe('ARTICLE');
@@ -277,10 +400,13 @@ describe('StoreAppearanceTab', () => {
 
   it('turns a section on and off with the switch of its card', async () => {
     await render();
-    const toggle = (): HTMLButtonElement => cards()[0]?.querySelector('sa-toggle button') as HTMLButtonElement;
+    const toggle = (): HTMLButtonElement =>
+      cards()[0]?.querySelector('sa-toggle button') as HTMLButtonElement;
     expect(toggle().getAttribute('aria-checked')).toBe('true');
     expect(toggle().getAttribute('aria-label')).toContain('Hecho para durar');
-    expect(cards()[0]?.querySelector('.store-section-actions')?.previousElementSibling?.tagName).toBe('SA-TOGGLE');
+    expect(
+      cards()[0]?.querySelector('.store-section-actions')?.previousElementSibling?.tagName,
+    ).toBe('SA-TOGGLE');
 
     toggle().click();
     await fixture.whenStable();
@@ -306,15 +432,55 @@ describe('StoreAppearanceTab', () => {
   });
 
   it('draws the visible sections in the preview of the store, in order, and follows every change', async () => {
-    await render([createSection('text', 'a'), createSection('gallery', 'b'), createSection('catalog', 'c')]);
-    const previewed = () => Array.from(element().querySelectorAll<HTMLElement>('[data-store-section]')).map((node) => node.dataset['storeSection']);
+    await render([
+      createSection('text', 'a'),
+      createSection('gallery', 'b'),
+      createSection('catalog', 'c'),
+    ]);
+    const previewed = () =>
+      Array.from(element().querySelectorAll<HTMLElement>('[data-store-section]')).map(
+        (node) => node.dataset['storeSection'],
+      );
     expect(previewed()).toEqual(['a', 'b', 'c']);
 
     design.toggleVisible('b');
     design.update('a', { heading: 'Rebajas de invierno' });
     await fixture.whenStable();
     expect(previewed()).toEqual(['a', 'c']);
-    expect(element().querySelector('[data-store-section="a"]')?.textContent).toContain('Rebajas de invierno');
+    expect(element().querySelector('[data-store-section="a"]')?.textContent).toContain(
+      'Rebajas de invierno',
+    );
+  });
+
+  it('selects the clicked preview page and shows only its blocks without changing the admin URL', async () => {
+    await render([createSection('header', 'header'), createSection('text', 'intro')]);
+    const before = window.location.href;
+    const link = element().querySelector<HTMLAnchorElement>('.store-preview-frame .sa-site-header-nav a[href="/store"]');
+    expect(link).not.toBeNull();
+    link?.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));
+    await fixture.whenStable();
+    expect(design.activePageId()).toBe('store');
+    expect(cards().map((card) => card.dataset['sectionId'])).toEqual(['header', 'chat']);
+    expect(window.location.href).toBe(before);
+    fixture.componentInstance.add('catalog');
+    expect(design.pageSections().some((section) => section.type === 'catalog')).toBe(true);
+    design.selectPage('home');
+    expect(design.pageSections().some((section) => section.type === 'catalog')).toBe(false);
+  });
+
+  it('gives the scrollbar frame the same background and color scheme as the preview in both modes', async () => {
+    await render();
+    const frame = element().querySelector('.store-preview-frame') as HTMLElement;
+    design.showMode('light');
+    await fixture.whenStable();
+    expect(frame.style.backgroundColor).toBe('rgb(251, 250, 248)');
+    expect(frame.style.colorScheme).toBe('light');
+    expect(frame.style.getPropertyValue('--app-scrollbar-thumb')).toBe('#1f1d1a');
+    design.showMode('dark');
+    await fixture.whenStable();
+    expect(frame.style.backgroundColor).toBe('rgb(22, 20, 18)');
+    expect(frame.style.colorScheme).toBe('dark');
+    expect(frame.style.getPropertyValue('--app-scrollbar-thumb')).toBe('#f5f1ea');
   });
 
   it('switches the preview between desktop and mobile', async () => {
@@ -331,7 +497,11 @@ describe('StoreAppearanceTab', () => {
     expect(element().querySelector('sa-divider[aria-orientation="vertical"]')).not.toBeNull();
     fixture.componentInstance.paneHeight.set(540);
     await fixture.whenStable();
-    expect((element().querySelector('.store-appearance') as HTMLElement).style.getPropertyValue('--store-pane-height')).toBe('540px');
+    expect(
+      (element().querySelector('.store-appearance') as HTMLElement).style.getPropertyValue(
+        '--store-pane-height',
+      ),
+    ).toBe('540px');
     expect(element().querySelectorAll('.store-pane-scroll')).toHaveLength(2);
   });
 

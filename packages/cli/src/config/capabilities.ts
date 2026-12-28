@@ -260,7 +260,7 @@ export const CAPABILITIES: Registry = {
       id: 'starter',
       label: 'Starter Angular App Shell',
       description:
-        'A wide sidebar that floats, with the header and the content floating too, reading the navigation tree, with five example pages to try it. Needs the starter routing, Tailwind CSS and client-side rendering (server rendering is not supported yet).',
+        'A wide sidebar that floats, with the header and the content floating too, reading the navigation tree, with the screens of a backoffice (login, metrics, orders, customers, products, conversations, mail, users and roles) on sample data. Needs the starter routing, Tailwind CSS and client-side rendering (server rendering is not supported yet).',
       docs: `${STARTER_DOCS}/0008-app-shell.md`,
       available: true,
       default: true,
@@ -333,8 +333,7 @@ export const CAPABILITIES: Registry = {
     {
       id: 'floating-wide',
       label: 'Floating (wide)',
-      description:
-        'A wide sidebar that floats, with the header and the content floating too: the layout of the reference application.',
+      description: 'A wide sidebar that floats, with the header and the content floating too.',
       docs: STARTER_ROUTED_DOCS,
       available: true,
       recommended: true,
@@ -373,8 +372,7 @@ export const CAPABILITIES: Registry = {
     {
       id: 'none',
       label: 'None',
-      description:
-        'No presence: the user menu has no status. You can add it later with sa add presence.',
+      description: 'No presence: only without the application shell, which brings it.',
       docs: STARTER_PRESENCE_DOCS,
       available: true,
     },
@@ -382,7 +380,7 @@ export const CAPABILITIES: Registry = {
       id: 'starter',
       label: 'Starter Angular Presence',
       description:
-        'The user status of the reference (online, away, busy, invisible, with a duration) in the user menu, automatic away on inactivity, and a transport contract with an in-memory mock and a WebSocket transport, plus a guide to connect Redis and your API. Needs the application shell.',
+        'The user status (online, away, busy, invisible, with a duration) in the user menu, automatic away on inactivity, and a transport contract with an in-memory mock and an HTTP transport. It comes with the application shell.',
       docs: STARTER_PRESENCE_DOCS,
       available: true,
       requires: { appShell: ['starter'] },
@@ -394,7 +392,7 @@ export const CAPABILITIES: Registry = {
       label: 'None',
       description:
         'No optional native components. The Ecommerce editor still gets the components it requires.',
-      docs: `${STARTER_DOCS}/0007-omni-structure-design-and-components.md`,
+      docs: `${STARTER_DOCS}/0007-structure-design-and-components.md`,
       available: true,
     },
     {
@@ -402,7 +400,7 @@ export const CAPABILITIES: Registry = {
       label: 'Essential component collection',
       description:
         'The essential 16 sa- components (icon, button, input, textarea, checkbox, toggle, select, avatar, divider, skeleton, tooltip, modal, drawer, toast, tabs and popover) with the design base: tokens, light and dark theme, typography and animations. Needs Tailwind CSS.',
-      docs: `${STARTER_DOCS}/0007-omni-structure-design-and-components.md`,
+      docs: `${STARTER_DOCS}/0007-structure-design-and-components.md`,
       available: true,
       default: true,
       recommended: true,
@@ -413,7 +411,7 @@ export const CAPABILITIES: Registry = {
       id: 'backoffice',
       label: 'Backoffice components',
       description:
-        'The 28 sa- components a backoffice brings: all of them but timeline and site-header, which are sections of a store. With the design base. Needs Tailwind CSS.',
+        'The 36 sa- components a backoffice brings: all of them but timeline and site-header, which are sections of a store. With the design base. Needs Tailwind CSS.',
       docs: STARTER_ECOMMERCE_DOCS,
       available: true,
       requires: { tailwind: true, icons: ['lucide'] },
@@ -423,8 +421,8 @@ export const CAPABILITIES: Registry = {
       id: 'all',
       label: 'All available components',
       description:
-        'All 30 sa- components: the 16 of the essential collection plus fourteen more (table, search, datepicker, section-nav, selectable-item, reorder-list, preview, image-upload, media-preview, theme-color-picker, weekly-schedule, carousel, timeline and site-header), with the design base. Needs Tailwind CSS.',
-      docs: `${STARTER_DOCS}/0007-omni-structure-design-and-components.md`,
+        'All 38 sa- components: the 16 of the essential collection plus twenty-two more (table, search, datepicker, section-nav, selectable-item, reorder-list, preview, image-upload, media-preview, theme-color-picker, weekly-schedule, carousel, timeline, site-header, paginator, skeleton-region, page-hero, kpi-grid, donut, thread-find, conversation-card and chip), with the design base. Needs Tailwind CSS.',
+      docs: `${STARTER_DOCS}/0007-structure-design-and-components.md`,
       available: true,
       requires: { tailwind: true, icons: ['lucide'] },
       offeredWith: { architecture: ['screaming'] },

@@ -25,8 +25,8 @@ a last round of fixes before moving on to the layouts of the app shell. What he 
 - The tabs of the catalog shared the active tab inside Estilos and Tamaños (ADR-0014); he now wants
   every example to be independent.
 
-Most of this was already improved in OmniInbox, a private repository of the author, or is better solved there first:
-the components of the starter are ports of Omni's, so each fix is made in Omni (with its spec) and then
+Most of this was already improved in the earlier applications, or is better solved there first:
+the components of the starter are ports of theirs, so each fix is made there (with its spec) and then
 brought to the `as-*` blueprints.
 
 ## Decision
@@ -62,7 +62,7 @@ brought to the `as-*` blueprints.
 
 - **A page that only links to the repository documentation.** It keeps the app small but sends the
   developer out of the project; the maintainer chose documentation inside the app.
-- **`draggable` false by default** (as in the PrimeNG version, whose modal has no drag at all). It changes
+- **`draggable` false by default** (as in an application whose modal has no drag at all). It changes
   every existing modal; the default stays as it is.
 - **Fixing the tooltip with `display: inline-flex` on `as-button`.** It changes the layout of every
   button that sits in a line of text; anchoring the tooltip is local.
@@ -72,7 +72,7 @@ brought to the `as-*` blueprints.
 ## Consequences
 
 - Positive: a generated project documents itself with AS Starter's own pages; the catalog and the
-  components agree with Omni in the dark theme; the fixed behaviours have specs in Omni and in the
+  components agree with their origin in the dark theme; the fixed behaviours have specs there and in the
   blueprints.
 - Negative: the welcome page now brings a `docs` feature that the developer deletes if not wanted
   (its README says how); the docs are English prose in data, to be edited by hand.

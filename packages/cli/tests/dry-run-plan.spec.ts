@@ -1,4 +1,4 @@
-import { mkdtemp, readFile, rm, stat } from 'node:fs/promises';
+import { mkdtemp, readFile, rm, stat, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
@@ -38,6 +38,8 @@ interface Case {
   name: string;
   flags: readonly string[];
   add: readonly string[];
+  /** What the developer did to the project before the command. */
+  prepare?: (project: string) => Promise<void>;
 }
 
 const CASES: readonly Case[] = [
@@ -62,9 +64,16 @@ const CASES: readonly Case[] = [
     add: ['app-shell'],
   },
   {
-    name: 'presence',
-    flags: [],
-    add: ['presence'],
+    name: 'app-shell in a project with routes and no home',
+    flags: ['--app-shell', 'none', '--components', 'none', '--icons', 'none'],
+    add: ['app-shell'],
+    prepare: async (project) => {
+      await rm(join(project, 'src/app/features/home'), { recursive: true });
+      await writeFile(
+        join(project, 'src/app/app.routes.ts'),
+        "import { Routes } from '@angular/router';\n\nexport const routes: Routes = [\n  { path: 'billing', loadComponent: () => import('./billing').then((m) => m.Billing) },\n];\n",
+      );
+    },
   },
   {
     name: 'ui-system',
@@ -90,11 +99,12 @@ const CASES: readonly Case[] = [
 ];
 
 describe('the tree of --dry-run matches what the command writes', () => {
-  for (const { name, flags, add } of CASES) {
+  for (const { name, flags, add, prepare } of CASES) {
     it(
-      `sa add ${add.join(' ')}`,
+      `sa add ${add.join(' ')} (${name})`,
       async () => {
         const project = await createStarterProject(cwd, flags);
+        await prepare?.(project);
         const before = await snapshot(project);
 
         const preview = await sa(project, [

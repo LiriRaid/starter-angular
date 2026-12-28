@@ -85,7 +85,7 @@
   opacity: 0.4;
 }
 
-.store-section-slot.is-dragging > .store-section-card {
+.store-section-slot.is-dragging .store-section-card {
   outline: 2px dashed var(--app-text-primary);
   outline-offset: -2px;
 }

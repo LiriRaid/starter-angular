@@ -10,7 +10,7 @@ export interface UiRef {
 }
 
 /** Texto (atributo), número o booleano (enlace) o una referencia; las claves que empiezan por `[` o `(` son enlaces tal cual. */
-export type UiPropValue = string | number | boolean | UiRef;
+type UiPropValue = string | number | boolean | UiRef;
 export type UiProps = Readonly<Record<string, UiPropValue>>;
 
 const MAX_LINE = 80;

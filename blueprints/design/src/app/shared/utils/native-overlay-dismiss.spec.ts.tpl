@@ -1,5 +1,15 @@
 import { describe, expect, it, vi, beforeEach, afterEach } from 'vitest';
-import { NativeOverlayRuntime, NativeOverlayScheduler, addNativeOverlayListeners, addNativeOverlayRepositionListeners, isEventInsideOverlay, removeNativeOverlayRepositionListeners, removeNativeOverlayListeners, resolveOverlayTriggerElement, type NativeOverlayHandlers } from './native-overlay-dismiss';
+import {
+  NativeOverlayRuntime,
+  NativeOverlayScheduler,
+  addNativeOverlayListeners,
+  addNativeOverlayRepositionListeners,
+  isEventInsideOverlay,
+  removeNativeOverlayRepositionListeners,
+  removeNativeOverlayListeners,
+  resolveOverlayTriggerElement,
+  type NativeOverlayHandlers,
+} from './native-overlay-dismiss';
 
 describe('NativeOverlayScheduler', () => {
   beforeEach(() => vi.useFakeTimers());
@@ -42,7 +52,11 @@ describe('addNativeOverlayListeners / removeNativeOverlayListeners', () => {
   it('engancha scroll (capture), resize y pointerdown/keydown (capture) en document', () => {
     const addSpy = vi.spyOn(document, 'addEventListener');
     const windowAddSpy = vi.spyOn(window, 'addEventListener');
-    const handlers = { reposition: vi.fn(), onOutsidePointerDown: vi.fn(), onEscapeKeyDown: vi.fn() };
+    const handlers = {
+      reposition: vi.fn(),
+      onOutsidePointerDown: vi.fn(),
+      onEscapeKeyDown: vi.fn(),
+    };
 
     addNativeOverlayListeners(document, handlers);
 
@@ -58,7 +72,11 @@ describe('addNativeOverlayListeners / removeNativeOverlayListeners', () => {
   it('removeNativeOverlayListeners desengancha exactamente lo que agrego addNativeOverlayListeners', () => {
     const removeSpy = vi.spyOn(document, 'removeEventListener');
     const windowRemoveSpy = vi.spyOn(window, 'removeEventListener');
-    const handlers = { reposition: vi.fn(), onOutsidePointerDown: vi.fn(), onEscapeKeyDown: vi.fn() };
+    const handlers = {
+      reposition: vi.fn(),
+      onOutsidePointerDown: vi.fn(),
+      onEscapeKeyDown: vi.fn(),
+    };
 
     removeNativeOverlayListeners(document, handlers);
 
@@ -290,8 +308,16 @@ describe('addNativeOverlayRepositionListeners / removeNativeOverlayRepositionLis
 
     expect(windowAddSpy).toHaveBeenCalledWith('scroll', reposition, true);
     expect(windowAddSpy).toHaveBeenCalledWith('resize', reposition);
-    expect(documentAddSpy).not.toHaveBeenCalledWith('pointerdown', expect.anything(), expect.anything());
-    expect(documentAddSpy).not.toHaveBeenCalledWith('keydown', expect.anything(), expect.anything());
+    expect(documentAddSpy).not.toHaveBeenCalledWith(
+      'pointerdown',
+      expect.anything(),
+      expect.anything(),
+    );
+    expect(documentAddSpy).not.toHaveBeenCalledWith(
+      'keydown',
+      expect.anything(),
+      expect.anything(),
+    );
 
     removeNativeOverlayRepositionListeners(reposition);
     documentAddSpy.mockRestore();

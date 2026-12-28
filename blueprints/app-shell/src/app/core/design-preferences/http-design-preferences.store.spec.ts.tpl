@@ -2,13 +2,19 @@ import { signal } from '@angular/core';
 import { DEFAULT_DESIGN_PREFERENCES } from './design-preferences.service';
 import { HttpDesignPreferencesStore } from './http-design-preferences.store';
 
-const answer = (status: number, body?: unknown): Response => new Response(body === undefined ? null : JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } });
+const answer = (status: number, body?: unknown): Response =>
+  new Response(body === undefined ? null : JSON.stringify(body), {
+    status,
+    headers: { 'content-type': 'application/json' },
+  });
 
 describe('HttpDesignPreferencesStore', () => {
   const url = '/api/design-preferences';
   let fetchSpy: ReturnType<typeof vi.fn<typeof fetch>>;
 
-  const create = (options: Partial<ConstructorParameters<typeof HttpDesignPreferencesStore>[0]> = {}) => new HttpDesignPreferencesStore({ url, fetch: fetchSpy, ...options });
+  const create = (
+    options: Partial<ConstructorParameters<typeof HttpDesignPreferencesStore>[0]> = {},
+  ) => new HttpDesignPreferencesStore({ url, fetch: fetchSpy, ...options });
 
   beforeEach(() => {
     fetchSpy = vi.fn<typeof fetch>();
@@ -32,7 +38,9 @@ describe('HttpDesignPreferencesStore', () => {
     });
 
     it('rejects when the server fails or answers with something else than a document', async () => {
-      fetchSpy.mockResolvedValueOnce(answer(500)).mockResolvedValueOnce(answer(200, { preferences: {} }));
+      fetchSpy
+        .mockResolvedValueOnce(answer(500))
+        .mockResolvedValueOnce(answer(200, { preferences: {} }));
       await expect(create().load()).rejects.toThrow();
       await expect(create().load()).rejects.toThrow();
     });
@@ -40,7 +48,9 @@ describe('HttpDesignPreferencesStore', () => {
 
   describe('save', () => {
     it('puts the preferences and answers with the new version', async () => {
-      fetchSpy.mockResolvedValue(answer(200, { version: 'v4', preferences: DEFAULT_DESIGN_PREFERENCES }));
+      fetchSpy.mockResolvedValue(
+        answer(200, { version: 'v4', preferences: DEFAULT_DESIGN_PREFERENCES }),
+      );
       const document = await create().save(DEFAULT_DESIGN_PREFERENCES);
       expect(document.version).toBe('v4');
       const [address, init] = fetchSpy.mock.calls[0];
@@ -51,12 +61,24 @@ describe('HttpDesignPreferencesStore', () => {
     });
 
     it('puts the defaults of the components in the same body, and brings them back from the same document', async () => {
-      const componentDefaults = { button: { size: 'small', severity: 'danger' }, popover: { position: 'bottom' } };
-      fetchSpy.mockResolvedValue(answer(200, { version: 'v5', preferences: { ...DEFAULT_DESIGN_PREFERENCES, componentDefaults } }));
+      const componentDefaults = {
+        button: { size: 'small', severity: 'danger' },
+        popover: { position: 'bottom' },
+      };
+      fetchSpy.mockResolvedValue(
+        answer(200, {
+          version: 'v5',
+          preferences: { ...DEFAULT_DESIGN_PREFERENCES, componentDefaults },
+        }),
+      );
       const document = await create().save({ ...DEFAULT_DESIGN_PREFERENCES, componentDefaults });
-      expect(JSON.parse(String(fetchSpy.mock.calls[0][1]?.body))).toEqual({ preferences: { ...DEFAULT_DESIGN_PREFERENCES, componentDefaults } });
+      expect(JSON.parse(String(fetchSpy.mock.calls[0][1]?.body))).toEqual({
+        preferences: { ...DEFAULT_DESIGN_PREFERENCES, componentDefaults },
+      });
       expect(document.preferences).toMatchObject({ componentDefaults });
-      fetchSpy.mockResolvedValue(answer(200, { version: 'v5', preferences: { componentDefaults } }));
+      fetchSpy.mockResolvedValue(
+        answer(200, { version: 'v5', preferences: { componentDefaults } }),
+      );
       expect((await create().load())?.preferences).toEqual({ componentDefaults });
     });
 

@@ -3,7 +3,11 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { ANGULAR_CLI_VERSION } from '../src/compat.js';
-import { ALL_COMPONENT_IDS, ESSENTIAL_COMPONENT_IDS } from '../src/config/components.js';
+import {
+  ALL_COMPONENT_IDS,
+  BACKOFFICE_COMPONENT_IDS,
+  ESSENTIAL_COMPONENT_IDS,
+} from '../src/config/components.js';
 import { run } from '../src/main.js';
 import { createFakeIo } from './helpers/fake-io.js';
 import { createFakePrompter } from './helpers/fake-prompter.js';
@@ -160,7 +164,8 @@ describe('sa add', () => {
       expect(await exists(join(project, 'src/app/shared/components/sa-search/sa-search.ts'))).toBe(
         true,
       );
-      expect(await exists(join(project, 'src/app/shared/components/sa-table'))).toBe(false);
+      expect(await exists(join(project, 'src/app/shared/components/sa-table'))).toBe(true);
+      expect(await exists(join(project, 'src/app/shared/components/sa-site-header'))).toBe(false);
       const options = await readConfig(project);
       expect(options).toMatchObject({ appShell: 'starter', components: 'none', icons: 'lucide' });
       expect(await readFile(join(project, 'src/app/app.ts'), 'utf8')).toContain('provideLayout(');
@@ -252,31 +257,13 @@ describe('sa add', () => {
   });
 
   describe('presence', () => {
-    const MENU = 'src/app/features/app-shell/layout/sidebar/user-menu/user-menu.html';
-
-    it('adds the realtime presence on top of the shell and records it', async () => {
+    it('comes with the application shell (ADR-0035), so a project with the shell already has it', async () => {
       const project = await createStarterProject(cwd);
-      const result = await add(project, ['presence']);
-      expect(result.code, result.err).toBe(0);
-      expect(result.out).toContain('✓ Adding presence');
       expect(await exists(join(project, 'src/app/core/presence/presence.service.ts'))).toBe(true);
-      expect(await exists(join(project, 'docs/presence.md'))).toBe(true);
       expect((await readConfig(project)).presence).toBe('starter');
-      expect(await readFile(join(project, 'src/app/app.config.ts'), 'utf8')).toContain(
-        'providePresence()',
-      );
-      expect(await readFile(join(project, MENU), 'utf8')).toContain('um-status-trigger');
-      expect(result.calls.some((call) => call.args.includes('install'))).toBe(false);
-    });
-
-    it('works on a project whose configuration was written before presence existed', async () => {
-      const project = await createStarterProject(cwd);
-      const file = join(project, 'starter-angular.config.json');
-      const config = JSON.parse(await readFile(file, 'utf8'));
-      delete config.options.presence;
-      await writeFile(file, JSON.stringify(config));
       const result = await add(project, ['presence']);
-      expect(result.code, result.err).toBe(0);
+      expect(result.code).toBe(2);
+      expect(result.err).toContain('already');
     });
 
     it('needs the application shell', async () => {
@@ -284,36 +271,6 @@ describe('sa add', () => {
       const result = await add(project, ['presence']);
       expect(result.code).toBe(2);
       expect(result.err).toContain('sa add app-shell starter');
-    });
-
-    it('refuses to add it twice', async () => {
-      const project = await createStarterProject(cwd, ['--presence', 'starter']);
-      const result = await add(project, ['presence']);
-      expect(result.code).toBe(2);
-      expect(result.err).toContain('already');
-    });
-
-    it('leaves the project as it was when the user menu does not have the expected shape', async () => {
-      const project = await createStarterProject(cwd);
-      await writeFile(join(project, MENU), '<p>my own menu</p>\n');
-      const result = await add(project, ['presence']);
-      expect(result.code).not.toBe(0);
-      expect(result.err).toContain('user-menu.html');
-      expect(await exists(join(project, 'src/app/core/presence'))).toBe(false);
-      expect((await readConfig(project)).presence).toBe('none');
-      expect(await readFile(join(project, MENU), 'utf8')).toBe('<p>my own menu</p>\n');
-    });
-
-    it('shows the steps with --dry-run and changes nothing', async () => {
-      const project = await createStarterProject(cwd);
-      // --verbose draws every file; without it core/presence would be one line with its count.
-      const result = await add(project, ['presence', '--dry-run', '--verbose']);
-      expect(result.code).toBe(0);
-      expect(result.out).toContain('Adding presence');
-      expect(result.out).toContain('+ presence.service.ts');
-      expect(result.out).toContain('~ app.config.ts');
-      expect(result.out).toContain('~ starter-angular.config.json');
-      expect(await exists(join(project, 'src/app/core/presence'))).toBe(false);
     });
   });
 
@@ -1039,35 +996,35 @@ describe('sa add with no value, in a terminal', () => {
   it('lists every component, blocking the ones the project has and marking the recommended ones', async () => {
     const project = await createStarterProject(cwd, ['--components', 'recommended']);
     // A custom selection can have the UI System: it is offered, and declined here.
-    const result = await ask(project, ['components'], [['table'], false]);
+    const result = await ask(project, ['components'], [['timeline'], false]);
     expect(result.code, result.err).toBe(0);
     const [question] = result.asked;
     expect(question?.choices).toEqual([...ALL_COMPONENT_IDS]);
-    // The shell brings search and the theme colour picker, which the recorded collection does not list.
-    const installed = [...ESSENTIAL_COMPONENT_IDS, 'search', 'theme-color-picker'];
+    // The shell brings every component of a backoffice (ADR-0035), more than the recorded collection lists.
+    const installed = [...BACKOFFICE_COMPONENT_IDS];
     expect(Object.keys(question?.disabled ?? {}).sort()).toEqual([...installed].sort());
     expect(new Set(Object.values(question?.disabled ?? {}))).toEqual(
       new Set(['(already in the project)']),
     );
     expect(question?.names).toContain('sa-button (recommended)');
-    expect(question?.names).toContain('sa-table');
+    expect(question?.names).toContain('sa-timeline');
     expect(question?.names).not.toContain('sa-search (recommended)');
     // What the project has shows ticked and blocked; nothing else starts ticked.
-    expect(question?.checked).toEqual(installed);
-    expect(await exists(join(project, 'src/app/shared/components/sa-table/sa-table.ts'))).toBe(
-      true,
-    );
+    expect([...(question?.checked ?? [])].sort()).toEqual([...installed].sort());
+    expect(
+      await exists(join(project, 'src/app/shared/components/sa-timeline/sa-timeline.ts')),
+    ).toBe(true);
   });
 
   it('adds only what is not blocked, even when the answer holds a component the project has', async () => {
     const project = await createStarterProject(cwd, ['--components', 'recommended']);
-    const result = await ask(project, ['components'], [['button', 'table'], false]);
+    const result = await ask(project, ['components'], [['button', 'timeline'], false]);
     expect(result.code, result.err).toBe(0);
-    expect(await exists(join(project, 'src/app/shared/components/sa-table/sa-table.ts'))).toBe(
-      true,
-    );
+    expect(
+      await exists(join(project, 'src/app/shared/components/sa-timeline/sa-timeline.ts')),
+    ).toBe(true);
     const { componentList } = await readConfig(project);
-    expect(componentList).toContain('table');
+    expect(componentList).toContain('timeline');
     expect(new Set(componentList).size).toBe(componentList.length);
   });
 
@@ -1299,31 +1256,31 @@ describe('sa add: what a capability needs and what it offers next', () => {
 
     it('only suggests it outside a terminal, naming the components and the command', async () => {
       const project = await createStarterProject(cwd, FEW);
-      expect(await catalogOf(project)).not.toContain("id: 'table'");
-      const result = await add(project, ['components', 'table']);
+      expect(await catalogOf(project)).not.toContain("id: 'timeline'");
+      const result = await add(project, ['components', 'timeline']);
       expect(result.code, result.err).toBe(0);
       expect(result.out).toContain('Next: "sa add ui-system"');
-      expect(result.out).toContain('sa-table');
-      expect(await catalogOf(project)).not.toContain("id: 'table'");
+      expect(result.out).toContain('sa-timeline');
+      expect(await catalogOf(project)).not.toContain("id: 'timeline'");
     });
 
     it('asks in a terminal, with yes as the answer by default, and completes the catalog', async () => {
       const project = await createStarterProject(cwd, FEW);
-      const result = await ask(project, ['components', 'table'], [true]);
+      const result = await ask(project, ['components', 'timeline'], [true]);
       expect(result.code, result.err).toBe(0);
       const [question] = result.asked;
       expect(question?.kind).toBe('confirm');
       expect(question?.default).toBe(true);
-      expect(question?.message).toContain('sa-table');
-      expect(await catalogOf(project)).toContain("id: 'table'");
+      expect(question?.message).toContain('sa-timeline');
+      expect(await catalogOf(project)).toContain("id: 'timeline'");
       expect(result.out).toContain('The UI System catalog now shows');
     });
 
     it('leaves the catalog as it is when the developer says no', async () => {
       const project = await createStarterProject(cwd, FEW);
-      const result = await ask(project, ['components', 'table'], [false]);
+      const result = await ask(project, ['components', 'timeline'], [false]);
       expect(result.code, result.err).toBe(0);
-      expect(await catalogOf(project)).not.toContain("id: 'table'");
+      expect(await catalogOf(project)).not.toContain("id: 'timeline'");
     });
 
     it('does not ask when the catalog already shows what the project has', async () => {
@@ -1340,11 +1297,11 @@ describe('sa add: what a capability needs and what it offers next', () => {
 
     it('is what "sa add ui-system" does in a project that has it', async () => {
       const project = await createStarterProject(cwd, FEW);
-      await add(project, ['components', 'table']);
+      await add(project, ['components', 'timeline']);
       const result = await add(project, ['ui-system']);
       expect(result.code, result.err).toBe(0);
       expect(result.out).toContain('The UI System catalog now shows');
-      expect(await catalogOf(project)).toContain("id: 'table'");
+      expect(await catalogOf(project)).toContain("id: 'timeline'");
       const again = await add(project, ['ui-system']);
       expect(again.code).toBe(2);
       expect(again.err).toContain('already');
@@ -1352,16 +1309,16 @@ describe('sa add: what a capability needs and what it offers next', () => {
 
     it('shows the step with --dry-run and changes nothing', async () => {
       const project = await createStarterProject(cwd, FEW);
-      await add(project, ['components', 'table']);
+      await add(project, ['components', 'timeline']);
       const result = await add(project, ['ui-system', '--dry-run']);
       expect(result.code, result.err).toBe(0);
       expect(result.out).toContain('Completing the UI System catalog');
-      expect(await catalogOf(project)).not.toContain("id: 'table'");
+      expect(await catalogOf(project)).not.toContain("id: 'timeline'");
     });
 
     it('draws in a dry run the files of the catalog it would rewrite, the same ones it then rewrites', async () => {
       const project = await createStarterProject(cwd, FEW);
-      await add(project, ['components', 'table']);
+      await add(project, ['components', 'timeline']);
       const before = await snapshot(project);
       const preview = await add(project, ['ui-system', '--dry-run', '--verbose']);
       expect(preview.code, preview.err).toBe(0);
@@ -1379,7 +1336,7 @@ describe('sa add: what a capability needs and what it offers next', () => {
 
     it('warns and changes nothing when the developer edited the catalog', async () => {
       const project = await createStarterProject(cwd, FEW);
-      await add(project, ['components', 'table']);
+      await add(project, ['components', 'timeline']);
       const edited = `${await catalogOf(project)}
 // mine
 `;
@@ -1387,7 +1344,7 @@ describe('sa add: what a capability needs and what it offers next', () => {
       const result = await add(project, ['ui-system']);
       expect(result.code, result.err).toBe(0);
       expect(result.out).toContain('ui-system.catalog.ts');
-      expect(result.out).toContain('sa-table');
+      expect(result.out).toContain('sa-timeline');
       expect(await catalogOf(project)).toBe(edited);
     });
   });

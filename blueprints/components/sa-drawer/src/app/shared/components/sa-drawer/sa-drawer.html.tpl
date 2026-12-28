@@ -1,7 +1,23 @@
-<ng-template #drawerTemplate>
-  <div class="sa-drawer-backdrop" [class.sa-drawer-backdrop--visible]="visible()" (click)="onBackdropClick()"></div>
+@if (contained() && mounted()) {
+  <ng-container *ngTemplateOutlet="drawerTemplate" />
+}
 
-  <dialog #dialogRef [class]="panelClass()" [attr.aria-label]="ariaLabel()" [style.--sa-drawer-width]="width()" (close)="onDialogClose()">
+<ng-template #drawerTemplate>
+  <div
+    class="sa-drawer-backdrop"
+    [class.is-contained]="contained()"
+    [class.sa-drawer-backdrop--visible]="visible()"
+    (click)="onBackdropClick()"
+  ></div>
+
+  <dialog
+    #dialogRef
+    [class]="panelClass()"
+    [attr.aria-label]="ariaLabel()"
+    [attr.aria-modal]="ariaModal() ? 'true' : null"
+    [style.--sa-drawer-width]="width()"
+    (close)="onDialogClose()"
+  >
     <div class="sa-drawer-header">
       <div class="sa-drawer-header-content">
         <ng-container *ngTemplateOutlet="headerTemplate()"></ng-container>
@@ -9,7 +25,12 @@
       </div>
 
       @if (closable()) {
-        <button type="button" class="sa-drawer-close-button" [attr.aria-label]="closeLabel()" (click)="close()">
+        <button
+          type="button"
+          class="sa-drawer-close-button"
+          [attr.aria-label]="closeLabel()"
+          (click)="close()"
+        >
           @if (closeIconTemplate()) {
             <ng-container *ngTemplateOutlet="closeIconTemplate()"></ng-container>
           } @else {

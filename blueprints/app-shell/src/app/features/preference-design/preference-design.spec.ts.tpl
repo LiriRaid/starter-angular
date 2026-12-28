@@ -1,9 +1,11 @@
 import { signal } from '@angular/core';
+import { provideRouter } from '@angular/router';
 import { TestBed } from '@angular/core/testing';
 import { DesignPreferencesService, type DesignPreferences } from '@core/design-preferences/design-preferences.service';
 import { DESIGN_PREFERENCES_STORE, type DesignPreferencesDocument, type DesignPreferencesStore } from '@core/design-preferences/design-preferences.store';
 import { ENABLED_LAYOUT_MODES, LAYOUT_MODES } from '@core/design-preferences/layout-modes';
 import { ThemePaletteService } from '@core/design-preferences/theme-palette.service';
+import { AlertService } from '@shared/services/alert.service';
 import { PreferenceDesign } from './preference-design';
 
 class FakeStore implements DesignPreferencesStore {
@@ -35,10 +37,22 @@ describe('PreferenceDesign', () => {
     store = new FakeStore();
     await TestBed.configureTestingModule({
       imports: [PreferenceDesign],
-      providers: [{ provide: DESIGN_PREFERENCES_STORE, useValue: store }],
+      providers: [provideRouter([]), { provide: DESIGN_PREFERENCES_STORE, useValue: store }],
     }).compileComponents();
     service = TestBed.inject(DesignPreferencesService);
     await service.initialize();
+  });
+
+  it('says whether the changes were saved, in the words of the platform', async () => {
+    const fixture = await render();
+    const alerts = TestBed.inject(AlertService);
+    const success = vi.spyOn(alerts, 'showSuccess');
+    const failure = vi.spyOn(alerts, 'showError');
+    await fixture.componentInstance.save();
+    expect(success).toHaveBeenCalledWith('Cambios guardados', 'El diseño de la plataforma se actualizó.');
+    store.save.mockRejectedValueOnce(new Error('offline'));
+    await fixture.componentInstance.save();
+    expect(failure).toHaveBeenCalledWith('No se guardaron los cambios', 'No se pudo guardar el diseño. Inténtalo de nuevo.');
   });
 
   it('shows the title and the four tabs of the design preferences', async () => {

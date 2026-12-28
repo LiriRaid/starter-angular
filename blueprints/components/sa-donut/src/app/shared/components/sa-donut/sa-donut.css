@@ -1,0 +1,68 @@
+:host {
+  --donut-size: 9rem;
+  --donut-thickness: 1.25rem;
+  position: relative;
+  display: block;
+  flex: none;
+  width: var(--donut-size);
+  height: var(--donut-size);
+  isolation: isolate;
+}
+
+.donut-track,
+.donut-arc {
+  position: absolute;
+  inset: 0;
+}
+
+.donut-track {
+  border: var(--donut-thickness) solid var(--app-border-color);
+  border-radius: 50%;
+}
+
+/* Cada mitad recorta su lado; adentro gira medio anillo. El recorte pasa medio píxel del centro para no dejar una línea. */
+.donut-half {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: calc(50% + 0.5px);
+  overflow: hidden;
+}
+
+.donut-half.is-right {
+  right: 0;
+}
+
+.donut-half.is-left {
+  left: 0;
+}
+
+.donut-turn {
+  position: absolute;
+  top: 0;
+  width: var(--donut-size);
+  height: var(--donut-size);
+  border: var(--donut-thickness) solid var(--donut-color);
+  border-radius: 50%;
+  opacity: 0;
+}
+
+.is-right .donut-turn {
+  right: 0;
+  clip-path: inset(0 0 0 50%);
+}
+
+.is-left .donut-turn {
+  left: 0;
+  clip-path: inset(0 50% 0 0);
+}
+
+.donut-center {
+  position: absolute;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}

@@ -98,14 +98,22 @@ export function createSelectInteractions(deps: SelectInteractionsDeps) {
   };
 
   const toggleAllVisibleOptions = (event?: Event): void => {
-    if (!deps.isAnyMultiSelect() || deps.isDisabled() || deps.readonly() || deps.interactionDisabled()) return;
+    if (
+      !deps.isAnyMultiSelect() ||
+      deps.isDisabled() ||
+      deps.readonly() ||
+      deps.interactionDisabled()
+    )
+      return;
     if (event) stopEvent(event);
 
     const selectedValues = deps.currentValues();
     const visibleValues = deps.visibleOptionValues();
     if (visibleValues.length === 0) return;
 
-    const nextValues = deps.allVisibleSelected() ? selectedValues.filter((value) => !visibleValues.includes(value)) : [...new Set([...selectedValues, ...visibleValues])];
+    const nextValues = deps.allVisibleSelected()
+      ? selectedValues.filter((value) => !visibleValues.includes(value))
+      : [...new Set([...selectedValues, ...visibleValues])];
     commitMultiSelectValue(nextValues);
     keepMultiSelectPanelOpen();
   };
@@ -115,7 +123,12 @@ export function createSelectInteractions(deps: SelectInteractionsDeps) {
     if (count === 0) return;
 
     const current = deps.activeIndex();
-    const next = current === null ? (delta > 0 ? 0 : count - 1) : Math.min(Math.max(current + delta, 0), count - 1);
+    const next =
+      current === null
+        ? delta > 0
+          ? 0
+          : count - 1
+        : Math.min(Math.max(current + delta, 0), count - 1);
     deps.activeIndex.set(next);
   };
 
@@ -128,7 +141,9 @@ export function createSelectInteractions(deps: SelectInteractionsDeps) {
 
       const value = deps.optionValueOf(option);
       const values = deps.currentValues();
-      const nextValues = values.includes(value) ? values.filter((item) => item !== value) : [...values, value];
+      const nextValues = values.includes(value)
+        ? values.filter((item) => item !== value)
+        : [...values, value];
       commitMultiSelectValue(nextValues);
       keepMultiSelectPanelOpen();
       return;
@@ -190,12 +205,24 @@ export function createSelectInteractions(deps: SelectInteractionsDeps) {
       });
     },
     onEditableTriggerPointer(event: Event): void {
-      if (deps.isMultiSelect() || deps.isDisabled() || deps.readonly() || deps.interactionDisabled()) return;
+      if (
+        deps.isMultiSelect() ||
+        deps.isDisabled() ||
+        deps.readonly() ||
+        deps.interactionDisabled()
+      )
+        return;
       stopEvent(event);
       openPanel();
     },
     onMultiSelectSearchPointer(event: Event): void {
-      if (!deps.isMultiSelect() || deps.isDisabled() || deps.readonly() || deps.interactionDisabled()) return;
+      if (
+        !deps.isMultiSelect() ||
+        deps.isDisabled() ||
+        deps.readonly() ||
+        deps.interactionDisabled()
+      )
+        return;
       stopEvent(event);
       openPanel();
       focusMultiSelectSearchInput();
@@ -210,9 +237,17 @@ export function createSelectInteractions(deps: SelectInteractionsDeps) {
     onSelectedChipPointer: stopEvent,
     onChipRemovePointer: stopEvent,
     removeSelectedOption(option: unknown, event?: Event): void {
-      if (!deps.isMultiSelect() || deps.isDisabled() || deps.readonly() || deps.interactionDisabled()) return;
+      if (
+        !deps.isMultiSelect() ||
+        deps.isDisabled() ||
+        deps.readonly() ||
+        deps.interactionDisabled()
+      )
+        return;
       if (event) stopEvent(event);
-      commitMultiSelectValue(deps.currentValues().filter((value) => value !== deps.optionValueOf(option)));
+      commitMultiSelectValue(
+        deps.currentValues().filter((value) => value !== deps.optionValueOf(option)),
+      );
       keepMultiSelectPanelOpen();
     },
     toggleAllVisibleOptions,

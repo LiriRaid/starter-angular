@@ -1,7 +1,30 @@
 import { NgClass, NgStyle } from '@angular/common';
-import { afterNextRender, ChangeDetectionStrategy, Component, ElementRef, computed, DestroyRef, effect, forwardRef, inject, Injector, input, output, signal, viewChild } from '@angular/core';
+import {
+  afterNextRender,
+  ChangeDetectionStrategy,
+  Component,
+  ElementRef,
+  computed,
+  DestroyRef,
+  effect,
+  forwardRef,
+  inject,
+  Injector,
+  input,
+  output,
+  signal,
+  untracked,
+  viewChild,
+} from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { AbstractControl, ControlValueAccessor, FormsModule, NG_VALUE_ACCESSOR, NgControl, ReactiveFormsModule } from '@angular/forms';
+import {
+  AbstractControl,
+  ControlValueAccessor,
+  FormsModule,
+  NG_VALUE_ACCESSOR,
+  NgControl,
+  ReactiveFormsModule,
+} from '@angular/forms';
 
 import { SaIcon } from '../sa-icon/sa-icon';
 import { injectComponentDefaults } from '@core/component-defaults/component-defaults';
@@ -15,7 +38,9 @@ import type { SaIconPosition, SaVariant } from '../sa-input/sa-input.entity';
   imports: [NgClass, NgStyle, FormsModule, ReactiveFormsModule, SaIcon],
   templateUrl: './sa-textarea.html',
   styleUrl: './sa-textarea.css',
-  providers: [{ provide: NG_VALUE_ACCESSOR, useExisting: forwardRef(() => SaTextarea), multi: true }],
+  providers: [
+    { provide: NG_VALUE_ACCESSOR, useExisting: forwardRef(() => SaTextarea), multi: true },
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class SaTextarea implements ControlValueAccessor {
@@ -26,6 +51,7 @@ export class SaTextarea implements ControlValueAccessor {
   readonly label = input<string | undefined>(undefined);
   readonly value = input<string>('');
   readonly autocomplete = input<string>('');
+  readonly maxlength = input<number | undefined>(undefined);
 
   /** Filas visibles iniciales. Con `autoResize` en true, arranca del alto de un input y crece hacia abajo desde ahí. */
   readonly rows = input<number>(1);
@@ -39,10 +65,12 @@ export class SaTextarea implements ControlValueAccessor {
   readonly readonlyInput = input<boolean>(false);
   /** Default `'on'` preserva el comportamiento de siempre para todo consumidor que no lo pase
    *  explícito (label sobre el borde, legend cutout) — solo `add-contact-modal` pasa `'over'`. */
-  /** Sin valor, el del default de la aplicación (ADR-0030) y, sin default, `on`: lo que se aplica es `resolvedVariant`. */
+  /** Sin valor, el del default de la aplicación y, sin default, `on`: lo que se aplica es `resolvedVariant`. */
   readonly variant = input<SaVariant | undefined>(undefined);
   private readonly defaults = injectComponentDefaults<{ variant: SaVariant }>('textarea');
-  readonly resolvedVariant = computed<SaVariant>(() => this.variant() ?? this.defaults().variant ?? 'on');
+  readonly resolvedVariant = computed<SaVariant>(
+    () => this.variant() ?? this.defaults().variant ?? 'on',
+  );
   readonly required = input(false);
 
   readonly valueChange = output<string>();
@@ -68,6 +96,8 @@ export class SaTextarea implements ControlValueAccessor {
   private readonly generatedInputId = `sa-textarea-${SaTextarea.nextInputId++}`;
 
   private readonly valueSig = signal<string>('');
+  /** Atado a un formulario manda `writeValue`: el `[value]` suelto ya no se sigue. */
+  private readonly formBound = signal(false);
 
   onChange: (value: string) => void = () => {};
   onTouched: () => void = () => {};
@@ -84,13 +114,21 @@ export class SaTextarea implements ControlValueAccessor {
       const initial = this.value() ?? '';
       if (initial) this.valueSig.set(initial);
 
-      this.control?.events.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => this.refreshValidation());
+      this.control?.events
+        .pipe(takeUntilDestroyed(this.destroyRef))
+        .subscribe(() => this.refreshValidation());
 
       setTimeout(() => this.transitionReady.set(true), 0);
 
       const resizeObserver = new ResizeObserver(() => this.resizeTick.update((tick) => tick + 1));
       resizeObserver.observe(this.elementRef.nativeElement);
       this.destroyRef.onDestroy(() => resizeObserver.disconnect());
+    });
+
+    // Lo que llega por `[value]` después de creado (un dato guardado que tarda) también se pinta.
+    effect(() => {
+      const value = this.value() ?? '';
+      if (!untracked(this.formBound)) this.valueSig.set(value);
     });
 
     effect(() => {
@@ -159,20 +197,36 @@ export class SaTextarea implements ControlValueAccessor {
   readonly labelClass = this.presentation.labelClass;
 
   /** Relleno del texto: bajo el label en `in` y fuera del icono, a su lado. */
-  readonly fieldStyles = computed(() => resolveTextareaFieldStyles(this.resolvedVariant(), !!this.label(), this.hasLeftIcon(), this.hasIcon() && this.iconPosition() === 'right'));
+  readonly fieldStyles = computed(() =>
+    resolveTextareaFieldStyles(
+      this.resolvedVariant(),
+      !!this.label(),
+      this.hasLeftIcon(),
+      this.hasIcon() && this.iconPosition() === 'right',
+    ),
+  );
 
   /** El icono se alinea con la primera línea del texto: en `in` esa línea queda bajo el label. */
-  readonly iconTop = computed(() => (this.resolvedVariant() === 'in' && !!this.label() ? '1.625rem' : '0.75rem'));
+  readonly iconTop = computed(() =>
+    this.resolvedVariant() === 'in' && !!this.label() ? '1.625rem' : '0.75rem',
+  );
 
   /** Con varias filas el label en reposo no se centra en el alto del campo (quedaría flotando a mitad de un cuadro de 4 líneas): se ancla junto a la primera línea. Flotando o en `over` no cambia nada. */
   readonly resolvedLabelClass = computed(() => {
     const labelClass = this.labelClass();
     if (this.rows() <= 1 || !labelClass['top-1/2']) return labelClass;
 
-    return { ...labelClass, 'top-1/2': false, '-translate-y-1/2': false, 'top-3': true, 'translate-y-0': true };
+    return {
+      ...labelClass,
+      'top-1/2': false,
+      '-translate-y-1/2': false,
+      'top-3': true,
+      'translate-y-0': true,
+    };
   });
 
   writeValue(value: unknown): void {
+    this.formBound.set(true);
     this.valueSig.set(value !== null && value !== undefined ? String(value) : '');
     this.refreshValidation();
   }

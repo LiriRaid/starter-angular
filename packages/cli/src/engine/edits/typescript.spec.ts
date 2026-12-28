@@ -9,6 +9,7 @@ import {
   addRoutes,
   inlineComponentTemplate,
   removeClassProperty,
+  addToastHost,
 } from './typescript.js';
 
 /** The files exactly as `ng new` (Angular CLI 22.3) writes them. */
@@ -354,5 +355,30 @@ describe('inlineComponentTemplate', () => {
 
   it('fails clearly when the class is not a component', () => {
     expect(() => inlineComponentTemplate(APP_ROUTES, 'App', '<a />')).toThrow(/App/);
+  });
+});
+
+describe('addToastHost', () => {
+  const APP = `import { Component } from '@angular/core';
+import { RouterOutlet } from '@angular/router';
+
+@Component({
+  imports: [RouterOutlet],
+  selector: 'app-root',
+  template: '<router-outlet />',
+})
+export class App {}
+`;
+
+  it('draws the toasts of the service in the root component, once', () => {
+    const once = addToastHost(APP, 'App');
+    expect(once).toContain(
+      '<router-outlet />@defer (when alerts.toastActive(); prefetch on idle) { <sa-toast /> }',
+    );
+    expect(once).toContain('protected readonly alerts = inject(AlertService);');
+    expect(once).toContain("import { SaToast } from '@shared/components/sa-toast/sa-toast';");
+    expect(once).toContain("import { AlertService } from '@shared/services/alert.service';");
+    expect(once).toMatch(/imports: \[RouterOutlet, SaToast\]/);
+    expect(addToastHost(once, 'App')).toBe(once);
   });
 });

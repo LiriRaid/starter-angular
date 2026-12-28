@@ -25,7 +25,10 @@ describe('MemoryDesignPreferencesStore', () => {
     const componentDefaults = { button: { size: 'small' }, input: { variant: 'in' } };
     const saved = await store.save({ ...DEFAULT_DESIGN_PREFERENCES, componentDefaults });
     expect(saved.version).toBe((await store.load())?.version);
-    expect((await store.load())?.preferences).toMatchObject({ radius: 'default', componentDefaults });
+    expect((await store.load())?.preferences).toMatchObject({
+      radius: 'default',
+      componentDefaults,
+    });
   });
 
   it('lets everybody save', () => {

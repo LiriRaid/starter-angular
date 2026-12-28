@@ -1,13 +1,23 @@
 import { NgClass, NgTemplateOutlet } from '@angular/common';
-import { ChangeDetectionStrategy, Component, booleanAttribute, computed, input, output } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  booleanAttribute,
+  computed,
+  inject,
+  input,
+  output,
+} from '@angular/core';
 import { injectComponentDefaults } from '@core/component-defaults/component-defaults';
 
 import { SaIcon } from '../sa-icon/sa-icon';
+import { SaTooltip } from '../sa-tooltip/sa-tooltip.directive';
 import { SaRipple } from './sa-ripple';
 
 /** Mismo vocabulario de severidades que exponía PrimeNG — se conserva para no tocar
  *  a ningún consumidor del wrapper (solo primary/secondary/success/danger se usan hoy). */
-export type ButtonSeverity = 'primary' | 'secondary' | 'success' | 'info' | 'warn' | 'help' | 'danger' | 'contrast';
+export type ButtonSeverity =
+  'primary' | 'secondary' | 'success' | 'info' | 'warn' | 'help' | 'danger' | 'contrast';
 
 type ButtonVariant = 'outlined' | 'text' | 'dashed' | undefined;
 type ButtonType = 'button' | 'submit' | 'reset';
@@ -23,7 +33,7 @@ type ButtonClassParts = {
 @Component({
   selector: 'sa-button',
   standalone: true,
-  imports: [NgClass, NgTemplateOutlet, SaIcon, SaRipple],
+  imports: [NgClass, NgTemplateOutlet, SaIcon, SaRipple, SaTooltip],
   templateUrl: './sa-button.html',
   styleUrl: './sa-button.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -48,7 +58,7 @@ export class SaButton {
   readonly trailingIconSize = input<string | number>('18');
   readonly trailingIconExtraClass = input<string>('');
 
-  /** Sin valor, el del default de la aplicación (ADR-0030) y, sin default, `medium`: lo que se aplica es `resolvedSize`. */
+  /** Sin valor, el del default de la aplicación y, sin default, `medium`: lo que se aplica es `resolvedSize`. */
   readonly size = input<ButtonSize | undefined>(undefined);
   /** Radio del borde: `default` (el de siempre), `lg` (1rem) o `full` (píldora). */
   readonly rounded = input<ButtonRounded>('default');
@@ -71,6 +81,7 @@ export class SaButton {
   /** Sin valor (y sin `outlined` ni `text`), el del default de la aplicación; lo que se aplica es `resolvedVariant`. */
   readonly variant = input<ButtonVariant>(undefined);
   readonly type = input<ButtonType>('button');
+  readonly form = input<string | null>(null);
 
   readonly href = input<string | null>(null);
   readonly target = input<string | null | undefined>(null);
@@ -91,13 +102,21 @@ export class SaButton {
 
   readonly onClick = output<MouseEvent>();
 
-  private readonly defaults = injectComponentDefaults<{ size: ButtonSize; severity: ButtonSeverity; variant: Exclude<ButtonVariant, undefined> }>('button');
+  private readonly defaults = injectComponentDefaults<{
+    size: ButtonSize;
+    severity: ButtonSeverity;
+    variant: Exclude<ButtonVariant, undefined>;
+  }>('button');
 
   /** Lo que dice el botón gana al default de la aplicación; sin ninguno de los dos, lo de siempre. */
-  readonly resolvedSize = computed<ButtonSize>(() => this.size() ?? this.defaults().size ?? 'medium');
+  readonly resolvedSize = computed<ButtonSize>(
+    () => this.size() ?? this.defaults().size ?? 'medium',
+  );
   readonly resolvedSeverity = computed(() => this.severity() ?? this.defaults().severity);
   /** El modo del default solo cuenta si el botón no fijó el suyo, ni con `variant` ni con `outlined` o `text`. */
-  readonly resolvedVariant = computed<ButtonVariant>(() => this.variant() ?? (this.outlined() || this.text() ? undefined : this.defaults().variant));
+  readonly resolvedVariant = computed<ButtonVariant>(
+    () => this.variant() ?? (this.outlined() || this.text() ? undefined : this.defaults().variant),
+  );
 
   private readonly classParts = computed<ButtonClassParts>(() => {
     const tokens = this.toClassList(this.styleClass());
@@ -120,26 +139,61 @@ export class SaButton {
 
   /** Clases base del botón (sa-btn, sa-btn-outlined, sa-btn-{severity}, etc.), separadas
    *  del resto para poder combinarlas con las de tamaño/forma en buttonClass. */
-  private readonly baseClasses = computed(() => this.joinClasses('sa-btn', this.resolvedSeverity() ? `sa-btn-${this.resolvedSeverity()}` : '', this.isOutlined() ? 'sa-btn-outlined' : '', this.isTextVariant() ? 'sa-btn-text' : '', this.isDashed() ? 'sa-btn-dashed' : '', this.raised() ? 'sa-btn-raised' : '', this.selected() ? 'sa-btn-selected' : ''));
+  private readonly baseClasses = computed(() =>
+    this.joinClasses(
+      'sa-btn',
+      this.resolvedSeverity() ? `sa-btn-${this.resolvedSeverity()}` : '',
+      this.isOutlined() ? 'sa-btn-outlined' : '',
+      this.isTextVariant() ? 'sa-btn-text' : '',
+      this.isDashed() ? 'sa-btn-dashed' : '',
+      this.raised() ? 'sa-btn-raised' : '',
+      this.selected() ? 'sa-btn-selected' : '',
+    ),
+  );
 
   /** sa-btn-{size} fija un height pensado para una sola línea (icono+label en fila) — no
    *  aplica cuando el ícono va apilado arriba/abajo, porque ahí el alto lo debe dar el
    *  contenido (2 líneas), no un valor fijo pensado para la variante horizontal. */
-  readonly buttonClass = computed(() => this.joinClasses(this.baseClasses(), this.classParts().button, this.isStackedIcon() ? '' : `sa-btn-${this.resolvedSize()}`, this.isIconOnly() ? 'sa-btn-icon' : '', this.isStackedIcon() ? 'sa-btn-icon-stacked' : '', this.rounded() !== 'default' ? `sa-btn-r-${this.rounded()}` : ''));
+  readonly buttonClass = computed(() =>
+    this.joinClasses(
+      this.baseClasses(),
+      this.classParts().button,
+      this.isStackedIcon() ? '' : `sa-btn-${this.resolvedSize()}`,
+      this.isIconOnly() ? 'sa-btn-icon' : '',
+      this.isStackedIcon() ? 'sa-btn-icon-stacked' : '',
+      this.rounded() !== 'default' ? `sa-btn-r-${this.rounded()}` : '',
+    ),
+  );
 
   readonly hostClass = computed(() => {
-    const widthTokens = this.toClassList(this.styleClass()).filter((token) => this.isWidthClass(token));
+    const widthTokens = this.toClassList(this.styleClass()).filter((token) =>
+      this.isWidthClass(token),
+    );
 
     return this.joinClasses(widthTokens.length ? 'block' : '', ...widthTokens);
   });
 
+  /** El tooltip que ya puso quien usa el botón, si lo puso. */
+  private readonly ownTooltip = inject(SaTooltip, { self: true, optional: true });
+  /** Un botón de solo icono dice su nombre al pasar, salvo que ya tenga su propio tooltip; con `saTooltip=""` no dice nada. */
+  protected hint(): string | undefined {
+    const own = this.ownTooltip?.content();
+    return this.isIconOnly() && !own && own !== '' ? (this.ariaLabel() ?? undefined) || undefined : undefined;
+  }
+
   readonly iconClass = computed(() => `sa-btn__icon sa-btn__icon--${this.iconPos()}`);
 
-  readonly computedIconClass = computed(() => this.joinClasses(this.iconClass(), this.iconExtraClass()));
+  readonly computedIconClass = computed(() =>
+    this.joinClasses(this.iconClass(), this.iconExtraClass()),
+  );
 
-  readonly computedLabelClass = computed(() => this.joinClasses('sa-btn__label', this.classParts().label, this.labelClass()));
+  readonly computedLabelClass = computed(() =>
+    this.joinClasses('sa-btn__label', this.classParts().label, this.labelClass()),
+  );
 
-  readonly computedBadgeClass = computed(() => this.joinClasses('sa-button__badge', this.badgeClass()));
+  readonly computedBadgeClass = computed(() =>
+    this.joinClasses('sa-button__badge', this.badgeClass()),
+  );
 
   readonly hasIcon = computed(() => Boolean(this.icon()));
   readonly isOutlined = computed(() => this.outlined() || this.resolvedVariant() === 'outlined');
@@ -157,9 +211,13 @@ export class SaButton {
     return value !== null && value !== undefined && value !== '';
   });
 
-  readonly showIconBefore = computed(() => this.showIconSlot() && this.isIconBefore(this.iconPos()));
+  readonly showIconBefore = computed(
+    () => this.showIconSlot() && this.isIconBefore(this.iconPos()),
+  );
 
-  readonly showIconAfter = computed(() => this.showIconSlot() && !this.isIconBefore(this.iconPos()));
+  readonly showIconAfter = computed(
+    () => this.showIconSlot() && !this.isIconBefore(this.iconPos()),
+  );
 
   handleClick(event: MouseEvent): void {
     if (this.isDisabled()) {

@@ -4,7 +4,8 @@ import { SaImageUpload } from './sa-image-upload';
 describe('SaImageUpload', () => {
   let fixture: ComponentFixture<SaImageUpload>;
   const button = (): HTMLButtonElement => fixture.nativeElement.querySelector('button');
-  const fileInput = (): HTMLInputElement => fixture.nativeElement.querySelector('input[type="file"]');
+  const fileInput = (): HTMLInputElement =>
+    fixture.nativeElement.querySelector('input[type="file"]');
 
   beforeEach(async () => {
     fixture = TestBed.createComponent(SaImageUpload);
@@ -36,7 +37,9 @@ describe('SaImageUpload', () => {
     const file = new File(['x'], 'foto.png', { type: 'image/png' });
     const target = { files: [file], value: 'foto.png' };
     fixture.componentInstance.onFileInputChange({ target } as unknown as Event);
-    fixture.componentInstance.onFileInputChange({ target: { files: [], value: '' } } as unknown as Event);
+    fixture.componentInstance.onFileInputChange({
+      target: { files: [], value: '' },
+    } as unknown as Event);
     expect(chosen).toEqual([file]);
     expect(target.value).toBe('');
   });

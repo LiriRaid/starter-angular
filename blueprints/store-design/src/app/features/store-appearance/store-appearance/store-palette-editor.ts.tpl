@@ -1,8 +1,8 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import type { PaletteGroup } from '@core/theme/theme-palette';
-import { StorePaletteService } from '@core/store-design/store-palette.service';
+import { StorePaletteService } from '@shared/store-design/store-palette.service';
 import { SaButton, SaDivider } from '@shared/components';
-import { PaletteEditor } from '@features/preference-design/tabs/palette-editor';
+import { PaletteEditor } from '@shared/components/palette-editor/palette-editor';
 
 @Component({
   selector: '__PREFIX__-store-palette-editor',

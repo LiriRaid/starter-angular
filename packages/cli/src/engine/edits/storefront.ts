@@ -1,7 +1,8 @@
 import { applyEdits, modify, parse } from 'jsonc-parser';
 import type { ParseError } from 'jsonc-parser';
 import { SyntaxKind } from 'ts-morph';
-import { addProvider, parseSource } from './typescript.js';
+import { addToHead, removeInterFont, setDocumentLanguage } from './html.js';
+import { addCallArgument, addProvider, parseSource } from './typescript.js';
 
 const FORMATTING = { insertSpaces: true, tabSize: 2 } as const;
 
@@ -39,6 +40,31 @@ export function toStaticOutput(text: string): string {
   return result;
 }
 
+/**
+ * Keeps the whole stylesheet in its own file: an inlined critical part is written with the
+ * light values and flashes before the rest arrives when the visitor is in dark mode.
+ */
+export function withoutInlinedCss(text: string): string {
+  const config = parseJson<{
+    projects?: Record<
+      string,
+      { architect?: { build?: { configurations?: { production?: object } } } }
+    >;
+  }>(text, 'angular.json');
+  const [project, definition] = Object.entries(config.projects ?? {})[0] ?? [];
+  if (project === undefined || !definition?.architect?.build?.configurations?.production)
+    return text;
+  return applyEdits(
+    text,
+    modify(
+      text,
+      ['projects', project, 'architect', 'build', 'configurations', 'production', 'optimization'],
+      { styles: { minify: true, inlineCritical: false } },
+      { formattingOptions: FORMATTING },
+    ),
+  );
+}
+
 const SERVER_PACKAGES = { dependencies: ['express'], devDependencies: ['@types/express'] } as const;
 
 /**
@@ -66,8 +92,9 @@ export function withoutNodeServer(text: string): string {
 const THEME_INITIALIZER = 'provideThemeInitializer';
 
 /**
- * The providers of the storefront: it waits for the design of the store (`provideStorefront()`), and the store, not the
- * light and dark of the application, decides the mode, so `provideThemeInitializer()` goes, with its import.
+ * The providers of the storefront: it waits for the design of the store (`provideStorefront()`), its data comes from the
+ * sample ports until the developer connects an API (`provideSampleData()`), and the store, not the light and dark of the
+ * application, decides the mode, so `provideThemeInitializer()` goes, with its import.
  */
 export function adaptStorefrontConfig(source: string): string {
   const file = parseSource(source);
@@ -89,56 +116,78 @@ export function adaptStorefrontConfig(source: string): string {
     if (declaration.getNamedImports().length === 1) declaration.remove();
     else named.remove();
   }
-  return addProvider(file.getFullText(), 'provideStorefront()', [
-    { module: '@core/storefront/storefront.providers', names: ['provideStorefront'] },
+  const withStore = addProvider(file.getFullText(), 'provideStorefront()', [
+    { module: '@shared/storefront/storefront.providers', names: ['provideStorefront'] },
+  ]);
+  const withScroll = addCallArgument(
+    withStore,
+    'provideRouter',
+    "withInMemoryScrolling({ scrollPositionRestoration: 'top' })",
+    [{ module: '@angular/router', names: ['withInMemoryScrolling'] }],
+  );
+  return addProvider(withScroll, 'provideSampleData()', [
+    { module: './data.providers', names: ['provideSampleData'] },
   ]);
 }
 
-export const STORE_MODE_MARKER = '<!-- as:store-mode -->';
+export const STORE_MODE_SCRIPT = '/assets/store-theme-init.js';
 
 /**
- * As the portfolio does with its theme, a script in `<head>` runs before anything is painted. The server marked `<html>`
- * with the mode it painted, the background of each mode and whether the store follows the system (`data-store-system`,
- * painted light on the server, which does not know the browser). The mode wanted is the one the visitor chose (when the
- * header offers the switch) or, following the system, the browser's; when it is the other one the page gets its
- * background and is hidden until the application paints it in that mode, so it is never seen in one mode and then in the
- * other. Meanwhile `theme-switching` (`base-elements-styles.css`) keeps colour transitions at 0 s: the header's background
- * would otherwise still be fading from the other mode when the page shows. If the application never paints, the page
- * shows itself after 3 s. The key `store-mode` is `STORE_MODE_KEY` of `storefront.service.ts`.
+ * The head of the storefront: Spanish, the site name for search engines, both colour schemes, the
+ * fonts of the store (served by the store itself, preloaded so no other shows meanwhile) and the script that marks the
+ * light or dark mode on `<html>` before anything is painted.
  */
-export function addStoreModeScript(html: string, prefix: string): string {
-  if (html.includes(STORE_MODE_MARKER)) return html;
-  if (!html.includes('</head>')) throw new Error('Could not find the closing </head> tag.');
-  const block = `    ${STORE_MODE_MARKER}
-    <style>
-      html.store-mode-pending ${prefix}-root {
-        opacity: 0;
-        animation: store-mode-shown 0s 3s forwards;
-      }
+export function addStorefrontHead(html: string, name: string): string {
+  const site = JSON.stringify({
+    '@context': 'https://schema.org',
+    '@type': 'WebSite',
+    name,
+    url: 'https://ejemplo.com/',
+  }).replaceAll('<', '\\u003c');
+  return addToHead(removeInterFont(setDocumentLanguage(html, 'es')), STORE_MODE_SCRIPT, [
+    '<!-- El nombre del sitio en los resultados de Google. Cambia la dirección por la tuya. -->',
+    `<script type="application/ld+json">${site}</script>`,
+    '<meta name="color-scheme" content="light dark" />',
+    '<!-- La letra de la tienda y la de su nombre llegan antes del primer pintado. -->',
+    '<link rel="preload" href="/assets/fonts/inter-latin-v21.woff2" as="font" type="font/woff2" crossorigin />',
+    '<link rel="preload" href="/assets/fonts/cinzel-latin-v1.woff2" as="font" type="font/woff2" crossorigin />',
+    '<!-- Corre antes de cualquier estilo: marca el modo en <html> para que el primer pintado ya salga en él. -->',
+    `<script src="${STORE_MODE_SCRIPT}"></script>`,
+  ]);
+}
 
-      @keyframes store-mode-shown {
-        to {
-          opacity: 1;
-        }
-      }
-    </style>
-    <script>
-      (function () {
-        var root = document.documentElement;
-        var shown = root.getAttribute('data-store-mode');
-        var wanted = null;
-        try {
-          var stored = localStorage.getItem('store-mode');
-          if (root.hasAttribute('data-visitor-switch') && (stored === 'light' || stored === 'dark')) wanted = stored;
-        } catch (error) {}
-        if (!wanted && root.hasAttribute('data-store-system') && window.matchMedia) wanted = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-        if (!wanted || wanted === shown) return;
-        root.classList.add('store-mode-pending', 'theme-switching');
-        root.classList.toggle('dark', wanted === 'dark');
-        root.style.colorScheme = wanted;
-        root.style.backgroundColor = root.getAttribute('data-store-bg-' + wanted) || '';
-      })();
-    </script>
-`;
-  return html.replace('</head>', `${block}  </head>`);
+const STORE_MODES_IMPORT = "@import './app/shared/store-sections/store-modes.css';";
+
+const INTER_FACES = [
+  [
+    'inter-latin-ext-v21',
+    'U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF',
+  ],
+  [
+    'inter-latin-v21',
+    'U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD',
+  ],
+] as const;
+
+/** The colours of the two modes where no section brings them, and Inter served by the store itself (SIL OFL). */
+export function addStoreStyles(css: string): string {
+  if (css.includes(STORE_MODES_IMPORT)) return css;
+  const eol = css.includes('\r\n') ? '\r\n' : '\n';
+  const faces = INTER_FACES.map(
+    ([file, range]) => `
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: block;
+  src: url('/assets/fonts/${file}.woff2') format('woff2');
+  unicode-range: ${range};
+}
+`,
+  ).join('');
+  const added = `/* Qué colores de la tienda valen en cada modo: también donde no hay secciones que traigan estas reglas. */
+${STORE_MODES_IMPORT}
+
+/* Inter desde nuestro dominio: solo los dos juegos latinos, y el extendido se pide si algún texto lo usa. */${faces}`;
+  return `${css.trimEnd()}${eol}${added.replaceAll('\n', eol)}`;
 }

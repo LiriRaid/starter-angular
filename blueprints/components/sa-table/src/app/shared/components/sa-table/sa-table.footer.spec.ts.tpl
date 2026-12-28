@@ -8,8 +8,16 @@ import { SaTable } from './sa-table';
   selector: 'sa-table-footer-spec-host',
   imports: [SaTable],
   template: `
-    <sa-table [value]="rows" [columns]="columns" [paginator]="false" [selectable]="selectable()" [footerTemplate]="withFooter() ? footer : null" />
-    <ng-template #footer let-colspan="colspan"><button class="add-row" [attr.data-colspan]="colspan">Agregar</button></ng-template>
+    <sa-table
+      [value]="rows"
+      [columns]="columns"
+      [paginator]="false"
+      [selectable]="selectable()"
+      [footerTemplate]="withFooter() ? footer : null"
+    />
+    <ng-template #footer let-colspan="colspan"
+      ><button class="add-row" [attr.data-colspan]="colspan">Agregar</button></ng-template
+    >
   `,
 })
 class TableHost {
@@ -24,7 +32,8 @@ class TableHost {
 
 describe('SaTable · footerTemplate', () => {
   let fixture: ComponentFixture<TableHost>;
-  const footerCell = (): HTMLTableCellElement | null => fixture.nativeElement.querySelector('tfoot td');
+  const footerCell = (): HTMLTableCellElement | null =>
+    fixture.nativeElement.querySelector('tfoot td');
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({ imports: [TableHost] }).compileComponents();

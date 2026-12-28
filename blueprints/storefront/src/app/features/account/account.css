@@ -1,0 +1,46 @@
+.account-clear {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
+  margin-top: 1.5rem;
+  text-align: center;
+}
+
+/* El botón de limpiar ocupa todo el ancho, como en el panel. */
+.account-clear sa-button {
+  align-self: stretch;
+}
+
+.account-sample {
+  padding: 0.75rem 1rem;
+  border: 1px dashed var(--store-border);
+  border-radius: 0.75rem;
+  color: var(--store-muted);
+}
+
+.account-muted {
+  color: var(--store-muted);
+}
+
+.account-error {
+  color: var(--store-text);
+  font-weight: 600;
+}
+
+.account-error:empty {
+  display: none;
+}
+
+.account-page {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  width: min(40rem, 100%);
+  margin-inline: auto;
+}
+
+/* Entrar ocupa todo el ancho que le da su página. */
+.account-page.is-entry {
+  width: 100%;
+}

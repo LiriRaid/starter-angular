@@ -1,5 +1,9 @@
 import { TestBed } from '@angular/core/testing';
-import { DESIGN_CHANGE_NOTIFIER, type DesignChange, type DesignChangeNotifier } from '@core/design-preferences/design-change-notifier';
+import {
+  DESIGN_CHANGE_NOTIFIER,
+  type DesignChange,
+  type DesignChangeNotifier,
+} from '@core/design-preferences/design-change-notifier';
 import { DesignPreferencesService } from '@core/design-preferences/design-preferences.service';
 import { DesignUpdateNotice } from './design-update-notice';
 
@@ -58,7 +62,9 @@ describe('DesignUpdateNotice', () => {
     await announceChange();
     await fixture.whenStable();
     expect(reload).not.toHaveBeenCalled();
-    const button = Array.from((fixture.nativeElement as HTMLElement).querySelectorAll('button')).find((element) => element.textContent?.includes('Recargar'));
+    const button = Array.from(
+      (fixture.nativeElement as HTMLElement).querySelectorAll('button'),
+    ).find((element) => element.textContent?.includes('Recargar'));
     button?.click();
     expect(reload).toHaveBeenCalledTimes(1);
   });
@@ -67,7 +73,9 @@ describe('DesignUpdateNotice', () => {
     const fixture = await render();
     await announceChange();
     await fixture.whenStable();
-    (fixture.nativeElement as HTMLElement).querySelector<HTMLButtonElement>('button[aria-label="Cerrar aviso"]')?.click();
+    (fixture.nativeElement as HTMLElement)
+      .querySelector<HTMLButtonElement>('button[aria-label="Cerrar aviso"]')
+      ?.click();
     await fixture.whenStable();
     expect((fixture.nativeElement as HTMLElement).querySelector('[role="status"]')).toBeNull();
     notifier.listener?.({ version: 'a-third-version' });

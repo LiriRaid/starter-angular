@@ -1,0 +1,162 @@
+/* Lo que sale fuera del composer: la lista de menciones, los emojis y los modales. */
+.composer-anchor {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 1px;
+  pointer-events: none;
+  opacity: 0;
+}
+
+/* El disparador propio de este popover no se usa: se abre junto al cursor. */
+.composer-anchor-trigger.sa-btn {
+  display: none;
+}
+
+.composer-person-text {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  line-height: 1.2;
+}
+
+.composer-person-text small {
+  color: var(--app-text-subtle);
+  font-size: var(--font-size-caption-2);
+  font-weight: 400;
+}
+
+.composer-people {
+  min-width: 16rem;
+  max-height: 18rem;
+  overflow-y: auto;
+  padding: 0.25rem;
+}
+
+.composer-people > p,
+.composer-people-empty {
+  padding: 0.35rem 0.5rem;
+  color: var(--app-text-subtle);
+  font-size: var(--font-size-caption-2);
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+
+.composer-person {
+  display: flex;
+  width: 100%;
+  cursor: pointer;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.4rem;
+  border-radius: 0.5rem;
+  color: var(--app-text-color);
+  text-align: left;
+}
+
+.composer-person:hover,
+.composer-person.is-active {
+  background: var(--app-accent-soft-bg);
+}
+
+.composer-emojis {
+  display: grid;
+  grid-template-columns: repeat(6, 2rem);
+  gap: 0.25rem;
+  padding: 0.5rem;
+}
+
+.composer-emoji {
+  height: 2rem;
+  cursor: pointer;
+  border-radius: 0.5rem;
+  font-size: 1.15rem;
+}
+
+.composer-emoji:hover {
+  background: var(--app-accent-soft-bg);
+}
+
+.composer-form,
+.composer-replies {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.composer-modal-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.5rem;
+}
+
+.composer-replies-bar {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.75rem;
+}
+
+.composer-replies-search {
+  flex: 1;
+}
+
+.composer-replies {
+  max-height: 20rem;
+  overflow-y: auto;
+}
+
+.composer-reply-row {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  border: 1px solid var(--app-border-color);
+  border-radius: 0.75rem;
+  padding: 0.25rem;
+}
+
+.composer-reply {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  cursor: pointer;
+  flex-direction: column;
+  padding: 0.35rem 0.5rem;
+  border-radius: 0.5rem;
+  text-align: left;
+}
+
+.composer-reply:hover {
+  background: var(--app-accent-soft-bg);
+}
+
+.composer-reply-title {
+  color: var(--app-text-color);
+}
+
+.composer-reply-body {
+  overflow: hidden;
+  color: var(--app-text-subtle);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.composer-replies-empty,
+.composer-replies-hint {
+  color: var(--app-text-subtle);
+}
+
+.composer-replies-hint {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+  margin-top: 0.5rem;
+}
+
+.composer-blocked {
+  padding: 0.4rem 0.75rem;
+  color: var(--app-text-muted);
+}

@@ -1,6 +1,14 @@
 import { describe, expect, it } from 'vitest';
 
-import { addPrecise, resolveInputFieldStyles, resolveInputLabelClass, resolveInputType, resolveTextareaFieldStyles, sanitizeDecimalInput, stepNumberValue } from './sa-input.config';
+import {
+  addPrecise,
+  resolveInputFieldStyles,
+  resolveInputLabelClass,
+  resolveInputType,
+  resolveTextareaFieldStyles,
+  sanitizeDecimalInput,
+  stepNumberValue,
+} from './sa-input.config';
 
 describe('resolveInputType', () => {
   it('number se dibuja como texto: el <input type="number"> nativo borra estados intermedios como "1." y salta el cursor', () => {
@@ -77,8 +85,12 @@ describe('stepNumberValue', () => {
 
 describe('resolveInputFieldStyles', () => {
   it('deja sitio a los botones de incremento a la derecha solo cuando hay stepper', () => {
-    expect(resolveInputFieldStyles('number', false, false, false, 'on')['padding-right']).toBe('1rem');
-    expect(resolveInputFieldStyles('number', false, false, false, 'on', true)['padding-right']).toBe('2.25rem');
+    expect(resolveInputFieldStyles('number', false, false, false, 'on')['padding-right']).toBe(
+      '1rem',
+    );
+    expect(
+      resolveInputFieldStyles('number', false, false, false, 'on', true)['padding-right'],
+    ).toBe('2.25rem');
   });
 });
 
@@ -91,8 +103,14 @@ describe('resolveTextareaFieldStyles', () => {
   });
 
   it('un icono a la izquierda o a la derecha reserva su lado; sin icono el relleno es el de siempre', () => {
-    expect(resolveTextareaFieldStyles('on', false, true, false)).toMatchObject({ 'padding-left': '2.5rem', 'padding-right': '1rem' });
-    expect(resolveTextareaFieldStyles('on', false, false, true)).toMatchObject({ 'padding-left': '1rem', 'padding-right': '2.5rem' });
+    expect(resolveTextareaFieldStyles('on', false, true, false)).toMatchObject({
+      'padding-left': '2.5rem',
+      'padding-right': '1rem',
+    });
+    expect(resolveTextareaFieldStyles('on', false, false, true)).toMatchObject({
+      'padding-left': '1rem',
+      'padding-right': '2.5rem',
+    });
   });
 });
 

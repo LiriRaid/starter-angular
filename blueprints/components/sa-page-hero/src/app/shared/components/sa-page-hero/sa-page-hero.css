@@ -1,0 +1,105 @@
+/* La cabecera de las pantallas de administración y la barra de filtros que la acompaña. */
+.admin-hero {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid var(--app-border-color);
+  border-radius: 1.25rem;
+  background:
+    radial-gradient(
+      circle at top right,
+      color-mix(in srgb, var(--sa-primary-color) 18%, transparent) 0,
+      transparent 42%
+    ),
+    linear-gradient(
+      135deg,
+      var(--app-panel-bg) 0%,
+      color-mix(in srgb, var(--app-panel-muted-bg) 92%, var(--sa-primary-color) 8%) 100%
+    );
+}
+
+.admin-hero::before,
+.admin-hero::after {
+  content: '';
+  position: absolute;
+  border-radius: 999px;
+  pointer-events: none;
+}
+
+.admin-hero::before {
+  right: -4rem;
+  bottom: -5rem;
+  width: 13rem;
+  height: 13rem;
+  background: color-mix(in srgb, var(--sa-primary-color) 10%, transparent);
+}
+
+.admin-hero::after {
+  top: -4rem;
+  left: -4rem;
+  width: 10rem;
+  height: 10rem;
+  background: color-mix(in srgb, var(--sa-primary-color) 8%, transparent);
+}
+
+.admin-hero__content {
+  position: relative;
+  z-index: 1;
+}
+
+.admin-eyebrow {
+  align-self: flex-start;
+  padding: 0.35rem 0.75rem;
+  border: 1px solid color-mix(in srgb, var(--sa-primary-color) 28%, transparent);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--sa-primary-color) 12%, transparent);
+  color: var(--sa-primary-color);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.admin-toolbar {
+  position: relative;
+  padding: 1rem 1rem 1rem 1.25rem;
+  border: 1px solid var(--app-border-color);
+  border-radius: 1.25rem;
+  background: var(--app-panel-muted-bg);
+}
+
+.admin-toolbar::before {
+  content: '';
+  position: absolute;
+  top: 1rem;
+  bottom: 1rem;
+  left: 0;
+  width: 0.3rem;
+  border-radius: 0 999px 999px 0;
+  background: linear-gradient(
+    180deg,
+    var(--sa-primary-color),
+    color-mix(in srgb, var(--sa-primary-color) 45%, transparent)
+  );
+}
+
+/* En el teléfono la cabecera ocupa lo justo: la ruta de arriba ya dice en qué sección se está. */
+@media (max-width: 40rem) {
+  .admin-hero {
+    gap: 0.625rem;
+    padding: 0.75rem;
+  }
+
+  .admin-hero .admin-eyebrow {
+    display: none;
+  }
+
+  .admin-hero p {
+    font-size: var(--font-size-caption-2);
+  }
+
+  .admin-toolbar {
+    padding: 0.625rem 0.625rem 0.625rem 0.875rem;
+  }
+
+  .admin-toolbar sa-select {
+    flex: 1 1 calc(50% - 0.375rem);
+  }
+}

@@ -10,6 +10,7 @@ are the ones of its time (the CLI was `as` and the package `angular-starter` bef
 - [Getting started](getting-started.md): requirements, installation and your first project.
 - [CLI reference](cli-reference.md): commands, configuration and safe previews.
 - [Ecommerce](ecommerce.md): the backoffice, storefront and integration boundaries.
+- [Connect a backend](connect-a-backend.md): from the sample data to your API or your provider.
 - [Development and releases](development.md): repository checks and package preparation.
 
 ## The CLI today
@@ -54,7 +55,8 @@ How `sa add` works, which is what a person trying a project piece by piece meets
   preferences, the store the developer connects (`DESIGN_PREFERENCES_STORE`) keeps it and the users online are told
   to reload ([ADR-0029](adr/0029-layout-modes-as-runtime-variants-and-shared-design-preferences.md),
   [plan 0026](plans/0026-layout-modes-and-shared-design-preferences.md)).
-- With the shell or the components the budget of the initial bundle goes to 1 MB (warning) and 2 MB (error),
+- With the shell or the storefront the budget of the initial bundle goes to 1.3 MB (warning), with the components
+  alone to 1 MB, and to 2 MB (error),
   unless you changed the one Angular writes.
 
 ## Decisions
@@ -67,7 +69,7 @@ How `sa add` works, which is what a person trying a project piece by piece meets
 | [0004](adr/0004-explicit-wizard-and-recommended-defaults.md)                                                                                                   | An explicit wizard and the recommended defaults                                        |
 | [0005](adr/0005-design-base-and-native-components.md)                                                                                                          | The design base and the native components                                              |
 | [0006](adr/0006-project-commands.md)                                                                                                                           | `add`, `generate`, `config` and a categorized help                                     |
-| [0007](adr/0007-omni-structure-design-and-components.md)                                                                                                       | The structure of the reference application, without its business                       |
+| [0007](adr/0007-structure-design-and-components.md)                                                                                                            | The structure of the reference application, without its business                       |
 | [0008](adr/0008-app-shell.md)                                                                                                                                  | The application shell, in its first layout mode (more layouts in ADR-0029)             |
 | [0009](adr/0009-presence-documentation-and-welcome-home.md)                                                                                                    | Presence, the documentation inside the application and the welcome home                |
 | [0010](adr/0010-routed-wizard-layout-modes-and-design-preferences.md)                                                                                          | The chained wizard, the layout modes and the design preferences page                   |
@@ -89,6 +91,10 @@ How `sa add` works, which is what a person trying a project piece by piece meets
 | [0030](adr/0030-backoffice-for-ecommerce-and-component-defaults.md)                                                                                            | Backoffice for Ecommerce, and a default per component                                  |
 | [0031](adr/0031-storefront-with-incremental-hydration.md)                                                                                                      | The storefront, rendered on the server from the published design                       |
 | [0032](adr/0032-the-storefront-follows-the-portfolio.md)                                                                                                       | The storefront follows the portfolio, and is connected in the generated project        |
+| [0033](adr/0033-independent-store-palette.md)                                                                                                                  | A palette of the store, apart from the one of the backoffice                           |
+| [0034](adr/0034-ecommerce-appearance-feature.md)                                                                                                               | The appearance of the store as a feature of its own                                    |
+| [0035](adr/0035-complete-backoffice-and-storefront.md)                                                                                                         | The generated backoffice and storefront are complete applications, ready to connect    |
+| [0036](adr/0036-inbox-pieces-buttons-and-project-bulletin.md)                                                                                                  | The inbox pieces, `sa-button` on native buttons and the project bulletin               |
 
 Each plan in `plans/` has the number of its decision's step list and ends with its gates; the one of
 [ADR-0024](adr/0024-ui-system-by-installed-components-budgets-and-project-readme.md) is

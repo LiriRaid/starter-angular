@@ -14,7 +14,7 @@ function makeGroups(): readonly NavigationGroup[] {
           id: 'parent',
           title: 'Parent',
           unfolded: false,
-          children: [{ id: 'child', title: 'Child', link: '/settings/general' }],
+          children: [{ id: 'child', title: 'Child', link: '/reports/summary' }],
         },
         { id: 'leaf', title: 'Leaf', link: '/dashboard' },
       ],
@@ -23,10 +23,18 @@ function makeGroups(): readonly NavigationGroup[] {
 }
 
 function setup(initialState = SidebarStatus.EXPANDED, innerWidth = 1280) {
-  Object.defineProperty(window, 'innerWidth', { value: innerWidth, configurable: true, writable: true });
+  Object.defineProperty(window, 'innerWidth', {
+    value: innerWidth,
+    configurable: true,
+    writable: true,
+  });
 
   TestBed.configureTestingModule({
-    providers: [LayoutService, { provide: NAVIGATION_GROUPS_TOKEN, useValue: makeGroups() }, { provide: SIDEBAR_INITIAL_STATE, useValue: initialState }],
+    providers: [
+      LayoutService,
+      { provide: NAVIGATION_GROUPS_TOKEN, useValue: makeGroups() },
+      { provide: SIDEBAR_INITIAL_STATE, useValue: initialState },
+    ],
   });
 
   return TestBed.inject(LayoutService);
@@ -109,8 +117,8 @@ describe('LayoutService', () => {
 
     it('updates lastUrl when currentUrl is provided', () => {
       const service = setup();
-      service.setOpen(true, '/settings/general');
-      expect(service['_lastUrl']).toBe('/settings/general');
+      service.setOpen(true, '/reports/summary');
+      expect(service['_lastUrl']).toBe('/reports/summary');
     });
   });
 
@@ -314,18 +322,18 @@ describe('LayoutService', () => {
     it('stores the url internally', () => {
       const service = setup();
 
-      service.updateCurrentUrl('/settings/notifications');
+      service.updateCurrentUrl('/reports/alerts');
 
-      expect(service['_lastUrl']).toBe('/settings/notifications');
+      expect(service['_lastUrl']).toBe('/reports/alerts');
     });
 
     it('ignores empty strings', () => {
       const service = setup();
-      service.updateCurrentUrl('/settings/notifications');
+      service.updateCurrentUrl('/reports/alerts');
 
       service.updateCurrentUrl('');
 
-      expect(service['_lastUrl']).toBe('/settings/notifications');
+      expect(service['_lastUrl']).toBe('/reports/alerts');
     });
   });
 
@@ -376,7 +384,7 @@ describe('LayoutService', () => {
       const service = setup();
       expect(service.getNavigationGroups()[0].items[0].unfolded).toBe(false);
 
-      service.expandParentsOfActiveItem('/settings/general');
+      service.expandParentsOfActiveItem('/reports/summary');
 
       expect(service.getNavigationGroups()[0].items[0].unfolded).toBe(true);
     });
@@ -390,7 +398,7 @@ describe('LayoutService', () => {
     it('expands parents when there is no manual expansion', () => {
       const service = setup();
 
-      service.expandParentsIfNoManualExpansion('/settings/general');
+      service.expandParentsIfNoManualExpansion('/reports/summary');
 
       expect(service.getNavigationGroups()[0].items[0].unfolded).toBe(true);
     });
@@ -414,9 +422,9 @@ describe('LayoutService', () => {
     it('updates the last url', () => {
       const service = setup();
 
-      service.handleNavigationChange('/settings/notifications');
+      service.handleNavigationChange('/reports/alerts');
 
-      expect(service['_lastUrl']).toBe('/settings/notifications');
+      expect(service['_lastUrl']).toBe('/reports/alerts');
     });
 
     it('collapses and re-expands items on mobile when sidebar is open', () => {
@@ -427,7 +435,7 @@ describe('LayoutService', () => {
       service.setOpen(true);
       vi.runAllTimers();
 
-      service.handleNavigationChange('/settings/general');
+      service.handleNavigationChange('/reports/summary');
 
       expect(service.getNavigationGroups()[0].items[0].unfolded).toBe(true);
     });

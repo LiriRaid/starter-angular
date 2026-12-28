@@ -2,9 +2,23 @@ import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { ComponentDefaultsService } from '@core/component-defaults/component-defaults';
 import { ThemeService } from '@core/theme/theme.service';
-import { DESIGN_CHANGE_NOTIFIER, type DesignChange, type DesignChangeNotifier } from './design-change-notifier';
-import { DEFAULT_DESIGN_PREFERENCES, DESIGN_SCOPES, DesignPreferencesService, LOAD_TIMEOUT_MS, type DesignPreferences } from './design-preferences.service';
-import { DESIGN_PREFERENCES_STORE, type DesignPreferencesDocument, type DesignPreferencesStore } from './design-preferences.store';
+import {
+  DESIGN_CHANGE_NOTIFIER,
+  type DesignChange,
+  type DesignChangeNotifier,
+} from './design-change-notifier';
+import {
+  DEFAULT_DESIGN_PREFERENCES,
+  DESIGN_SCOPES,
+  DesignPreferencesService,
+  LOAD_TIMEOUT_MS,
+  type DesignPreferences,
+} from './design-preferences.service';
+import {
+  DESIGN_PREFERENCES_STORE,
+  type DesignPreferencesDocument,
+  type DesignPreferencesStore,
+} from './design-preferences.store';
 import { DEFAULT_LAYOUT_MODE, ENABLED_LAYOUT_MODES, layoutTraits } from './layout-modes';
 
 class ThemeServiceMock {
@@ -18,6 +32,7 @@ class FakeStore implements DesignPreferencesStore {
   readonly canSave = signal(true);
   document: DesignPreferencesDocument | null = null;
   failLoad = false;
+  failSave = false;
   held: (() => void) | null = null;
   holdSaves = false;
   readonly saves: DesignPreferences[] = [];
@@ -29,6 +44,7 @@ class FakeStore implements DesignPreferencesStore {
   });
 
   save = vi.fn(async (preferences: DesignPreferences): Promise<DesignPreferencesDocument> => {
+    if (this.failSave) throw new Error('offline');
     this.saves.push(preferences);
     const document = { version: `v${++this.version}`, preferences };
     if (this.holdSaves) await new Promise<void>((resolve) => (this.held = resolve));
@@ -118,6 +134,13 @@ describe('DesignPreferencesService', () => {
     expect(service.hasChanges()).toBe(false);
   });
 
+  it('tells whether a save reached the store, so the page can say it', async () => {
+    await start();
+    expect(await service.save()).toBe(true);
+    store.failSave = true;
+    expect(await service.save()).toBe(false);
+  });
+
   it('never touches the storage of the browser', async () => {
     const setItem = vi.spyOn(Storage.prototype, 'setItem');
     const getItem = vi.spyOn(Storage.prototype, 'getItem');
@@ -125,13 +148,18 @@ describe('DesignPreferencesService', () => {
     service.set('radius', 'rounded');
     await service.save();
     for (const spy of [setItem, getItem]) {
-      expect(spy.mock.calls.filter(([key]) => String(key).includes('design-preferences'))).toEqual([]);
+      expect(spy.mock.calls.filter(([key]) => String(key).includes('design-preferences'))).toEqual(
+        [],
+      );
       spy.mockRestore();
     }
   });
 
   it('brings back what the store has when the application starts', async () => {
-    await start({ version: 'v7', preferences: { ...DEFAULT_DESIGN_PREFERENCES, density: 'wide', showBreadcrumb: false } });
+    await start({
+      version: 'v7',
+      preferences: { ...DEFAULT_DESIGN_PREFERENCES, density: 'wide', showBreadcrumb: false },
+    });
     expect(service.preferences().density).toBe('wide');
     expect(service.preferences().showBreadcrumb).toBe(false);
     expect(service.hasChanges()).toBe(false);
@@ -139,14 +167,20 @@ describe('DesignPreferencesService', () => {
   });
 
   it('ignores a document that is not valid', async () => {
-    await start({ version: 'v1', preferences: { radius: 'huge', animations: 'yes', layout: 'not-a-layout' } });
+    await start({
+      version: 'v1',
+      preferences: { radius: 'huge', animations: 'yes', layout: 'not-a-layout' },
+    });
     expect(service.preferences()).toEqual(DEFAULT_DESIGN_PREFERENCES);
     await start({ version: 'v1', preferences: 'not an object' });
     expect(service.preferences()).toEqual(DEFAULT_DESIGN_PREFERENCES);
   });
 
   it('ignores the keys of Object.prototype as values', async () => {
-    await start({ version: 'v1', preferences: { radius: 'constructor', density: 'toString', layout: 'hasOwnProperty' } });
+    await start({
+      version: 'v1',
+      preferences: { radius: 'constructor', density: 'toString', layout: 'hasOwnProperty' },
+    });
     expect(service.preferences()).toEqual(DEFAULT_DESIGN_PREFERENCES);
   });
 
@@ -161,7 +195,9 @@ describe('DesignPreferencesService', () => {
     vi.useFakeTimers();
     try {
       create();
-      store.load.mockImplementation(() => new Promise<DesignPreferencesDocument | null>(() => undefined));
+      store.load.mockImplementation(
+        () => new Promise<DesignPreferencesDocument | null>(() => undefined),
+      );
       const starting = service.initialize();
       await vi.advanceTimersByTimeAsync(LOAD_TIMEOUT_MS);
       await starting;
@@ -222,8 +258,13 @@ describe('DesignPreferencesService', () => {
 
     it('keep only the valid ones when they are set from the page', async () => {
       await start();
-      service.set('componentDefaults', { button: { size: 'gigantic', severity: 'danger' }, ghost: { size: 'small' } });
-      expect(TestBed.inject(ComponentDefaultsService).defaults()).toEqual({ button: { severity: 'danger' } });
+      service.set('componentDefaults', {
+        button: { size: 'gigantic', severity: 'danger' },
+        ghost: { size: 'small' },
+      });
+      expect(TestBed.inject(ComponentDefaultsService).defaults()).toEqual({
+        button: { severity: 'danger' },
+      });
       expect(service.preferences().componentDefaults).toEqual({ button: { severity: 'danger' } });
     });
 
@@ -236,15 +277,24 @@ describe('DesignPreferencesService', () => {
     });
 
     it('count as a change only when their value differs from the saved one, not their reference', async () => {
-      await start({ version: 'v1', preferences: { ...DEFAULT_DESIGN_PREFERENCES, componentDefaults: defaults } });
-      service.set('componentDefaults', { input: { variant: 'in' }, button: { severity: 'danger', size: 'small' } });
+      await start({
+        version: 'v1',
+        preferences: { ...DEFAULT_DESIGN_PREFERENCES, componentDefaults: defaults },
+      });
+      service.set('componentDefaults', {
+        input: { variant: 'in' },
+        button: { severity: 'danger', size: 'small' },
+      });
       expect(service.hasChanges()).toBe(false);
       service.set('componentDefaults', { ...defaults, button: { size: 'large' } });
       expect(service.hasChanges()).toBe(true);
     });
 
     it('are brought back from the store when the application starts', async () => {
-      await start({ version: 'v7', preferences: { ...DEFAULT_DESIGN_PREFERENCES, componentDefaults: defaults } });
+      await start({
+        version: 'v7',
+        preferences: { ...DEFAULT_DESIGN_PREFERENCES, componentDefaults: defaults },
+      });
       expect(service.preferences().componentDefaults).toEqual(defaults);
       expect(service.hasChanges()).toBe(false);
       expect(TestBed.inject(ComponentDefaultsService).defaults()).toEqual(defaults);
@@ -256,7 +306,16 @@ describe('DesignPreferencesService', () => {
     });
 
     it('drop what a document that is not valid says about them', async () => {
-      await start({ version: 'v1', preferences: { componentDefaults: { button: { size: 'gigantic', severity: 'danger' }, constructor: { size: 'small' }, input: 'in' } } });
+      await start({
+        version: 'v1',
+        preferences: {
+          componentDefaults: {
+            button: { size: 'gigantic', severity: 'danger' },
+            constructor: { size: 'small' },
+            input: 'in',
+          },
+        },
+      });
       expect(service.preferences().componentDefaults).toEqual({ button: { severity: 'danger' } });
       await start({ version: 'v1', preferences: { componentDefaults: 'button' } });
       expect(service.preferences().componentDefaults).toEqual({});
@@ -295,7 +354,10 @@ describe('DesignPreferencesService', () => {
     };
 
     it('keeps the keys of the document it does not know when it saves', async () => {
-      await start({ version: 'v0', preferences: { radius: 'soft', storeDesign: { sections: ['a'] } } });
+      await start({
+        version: 'v0',
+        preferences: { radius: 'soft', storeDesign: { sections: ['a'] } },
+      });
       service.set('radius', 'sharp');
       await service.save();
       expect(store.saves[0]).toMatchObject({ radius: 'sharp', storeDesign: { sections: ['a'] } });
@@ -397,8 +459,18 @@ describe('DesignPreferencesService', () => {
       service.set('showBreadcrumb', false);
 
       await service.reset('other');
-      expect(service.preferences()).toMatchObject({ animations: true, showBreadcrumb: true, radius: 'sharp', density: 'compact' });
-      expect(store.saves.at(-1)).toMatchObject({ animations: true, showBreadcrumb: true, radius: 'sharp', density: 'normal' });
+      expect(service.preferences()).toMatchObject({
+        animations: true,
+        showBreadcrumb: true,
+        radius: 'sharp',
+        density: 'compact',
+      });
+      expect(store.saves.at(-1)).toMatchObject({
+        animations: true,
+        showBreadcrumb: true,
+        radius: 'sharp',
+        density: 'normal',
+      });
       expect(service.hasChanges()).toBe(true);
       expect(theme.setMode).not.toHaveBeenCalled();
       expect(theme.applyColor).not.toHaveBeenCalled();
@@ -425,7 +497,9 @@ describe('DesignPreferencesService', () => {
     });
 
     it('covers every preference with one scope and only one', () => {
-      expect(Object.values(DESIGN_SCOPES).flat().sort()).toEqual(Object.keys(DEFAULT_DESIGN_PREFERENCES).sort());
+      expect(Object.values(DESIGN_SCOPES).flat().sort()).toEqual(
+        Object.keys(DEFAULT_DESIGN_PREFERENCES).sort(),
+      );
     });
 
     it('resets only what is on screen when the store does not allow saving', async () => {

@@ -111,6 +111,17 @@
   outline-offset: 0;
 }
 
+/* Dentro de su contenedor y no sobre la ventana. */
+.sa-drawer-backdrop.is-contained,
+.sa-drawer.sa-drawer--contained {
+  position: absolute;
+}
+
+/* Dentro de un contenedor el tope es el suyo, no el de la ventana: un marco de móvil es más angosto que ella. */
+.sa-drawer.sa-drawer--contained {
+  max-width: 100%;
+}
+
 /* ── Posiciones ─────────────────────────────────────────────────────────── */
 
 .sa-drawer-left {

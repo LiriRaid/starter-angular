@@ -1,26 +1,39 @@
-import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
+import { ChangeDetectionStrategy, Component } from '@angular/core';
 
-import { itemFramingKey, type ImageFocus, type StoreSection } from '@core/store-design/store-design';
-import { SaButton } from '@shared/components';
+import { SaButton, SaIcon } from '@shared/components';
 import { settingItems, settingNumber, settingParagraphs, settingText } from './section-content';
 import { StoreImageFraming } from './store-image-framing';
+import { StoreLazy } from './store-image';
+import { StoreFramedSection } from './store-framed-section';
 
-/** Columnas con imagen, título, texto y enlace, sueltas o en tarjetas; una debajo de otra en un ancho de móvil. */
+/** Columnas centradas con icono o imagen, título, texto y enlace, sueltas o en tarjetas; una debajo de otra en un ancho de móvil. */
 @Component({
   selector: '__PREFIX__-store-multicolumn-section',
-  imports: [SaButton, StoreImageFraming],
+  imports: [SaButton, SaIcon, StoreImageFraming, StoreLazy],
   template: `
     @if (text('heading')) {
-      <h2 class="store-title">{{ text('heading') }}</h2>
+      <h2 class="store-title is-centered">{{ text('heading') }}</h2>
     }
     @for (paragraph of paragraphs(); track $index) {
-      <p class="store-body">{{ paragraph }}</p>
+      <p class="store-body store-columns-intro">{{ paragraph }}</p>
     }
     <div class="store-grid" [style.--columns]="columns()" style="--columns-mobile: 1">
       @for (block of blocks(); track $index) {
         <div class="store-column" [class.is-card]="text('style') === 'card'">
-          @if (block['imageUrl']) {
-            <img storeImageFraming [section]="section()" [image]="block['imageUrl'] || ''" [frameKey]="frameKey('blocks', block, 'imageUrl')" [preview]="preview()" [device]="device()" (framingChange)="framingChange.emit($event)" [src]="block['imageUrl']" alt="" />
+          @if (block['icon']) {
+            <span class="store-column-icon" aria-hidden="true"><sa-icon [name]="block['icon'] || ''" size="28" /></span>
+          } @else if (block['imageUrl']) {
+            <img appStoreLazy
+              saImageFraming
+              [section]="section()"
+              [image]="block['imageUrl'] || ''"
+              [frameKey]="frameKey('blocks', block, 'imageUrl')"
+              [preview]="preview()"
+              [device]="device()"
+              (framingChange)="framingChange.emit($event)"
+              [src]="sized(block['imageUrl']!, 640)"
+              alt=""
+            />
           }
           @if (block['title']) {
             <h3 class="store-column-title">{{ block['title'] }}</h3>
@@ -29,17 +42,41 @@ import { StoreImageFraming } from './store-image-framing';
             <p class="store-body">{{ block['body'] }}</p>
           }
           @if (block['href']) {
-            <sa-button styleClass="store-link" variant="text" [href]="block['href']" label="Ver más" trailingIcon="ArrowRight" trailingIconSize="14" />
+            <sa-button
+              styleClass="store-link"
+              variant="text"
+              [href]="block['href']"
+              label="Ver más"
+              trailingIcon="ArrowRight"
+              trailingIconSize="14"
+            />
           }
         </div>
       }
     </div>
   `,
   styles: `
+    .store-columns-intro {
+      text-align: center;
+    }
+
     .store-column {
       display: flex;
       flex-direction: column;
+      align-items: center;
       gap: 0.5rem;
+      text-align: center;
+    }
+
+    .store-column-icon {
+      display: flex;
+      width: 3.5rem;
+      height: 3.5rem;
+      align-items: center;
+      justify-content: center;
+      border-radius: 999px;
+      color: var(--store-primary);
+      background: var(--store-soft);
     }
 
     .store-column.is-card {
@@ -62,13 +99,7 @@ import { StoreImageFraming } from './store-image-framing';
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class StoreMulticolumnSection {
-  readonly section = input.required<StoreSection>();
-  readonly preview = input(false);
-  readonly device = input<'desktop' | 'mobile'>('desktop');
-  readonly framingChange = output<{ readonly image: string; readonly focus: ImageFocus }>();
-  protected readonly frameKey = itemFramingKey;
-
+export class StoreMulticolumnSection extends StoreFramedSection {
   protected text(key: string): string {
     return settingText(this.section(), key);
   }

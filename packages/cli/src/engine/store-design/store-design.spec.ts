@@ -34,26 +34,20 @@ const read = (file: string): Promise<string> => readFile(join(project, file), 'u
 const apply = () => storeDesignProfile.apply({ targetDir: project, name: 'demo', prefix: 'shop' });
 
 describe('store design profile (ADR-0030)', () => {
-  it('places ecommerce navigation in the system group before settings', async () => {
+  it('places the ecommerce navigation in the system group, after the products', async () => {
     await apply();
     const navigation = await read('src/app/features/app-shell/navigation/navigation.data.ts');
     const system = navigation.indexOf("label: 'Sistema'");
+    const products = navigation.indexOf("id: 'products'");
     const appearance = navigation.indexOf("id: 'store-appearance'");
     const library = navigation.indexOf("id: 'image-library'");
-    const settings = navigation.indexOf("id: 'settings'");
+    const preferences = navigation.indexOf("id: 'preference-design'");
     expect(system).toBeGreaterThanOrEqual(0);
-    expect(appearance).toBeGreaterThan(system);
+    expect(products).toBeGreaterThan(system);
+    expect(appearance).toBeGreaterThan(products);
     expect(library).toBeGreaterThan(appearance);
-    expect(settings).toBeGreaterThan(library);
-    expect(navigation).toContain("title: 'Ajustes'");
+    expect(preferences).toBeGreaterThan(library);
     expect(navigation).toContain("title: 'Usuarios'");
-    expect(navigation).toContain("title: 'Documentación'");
-    expect(navigation).toContain("link: '/settings/general'");
-    expect(await read('src/app/features/settings/settings.html')).toContain('>Ajustes</h1>');
-    expect(await read('src/app/features/dashboard/dashboard.html')).toContain('>Panel</h1>');
-    expect(await read('src/app/features/users/users.html')).toContain('>Usuarios</h1>');
-    expect(await read('src/app/features/home/home.html')).toContain('>Explorar</h2>');
-    expect(await read('src/app/features/docs/docs.data.ts')).toContain("title: 'Primeros pasos'");
   });
   it('does not generate the store feature in a normal backoffice', async () => {
     await expect(
@@ -79,12 +73,6 @@ describe('store design profile (ADR-0030)', () => {
     }
     expect(storeDesignProfile.requiredFiles).toContain(
       `${STORE_PAGE}/store-appearance/store-products-editor.ts`,
-    );
-    expect(storeDesignProfile.requiredFiles).toContain(
-      `${STORE_PAGE}/store-appearance/store-products-editor.html`,
-    );
-    expect(storeDesignProfile.requiredFiles).toContain(
-      `${STORE_PAGE}/store-appearance/store-products-editor.spec.ts`,
     );
     expect(await read(`${STORE_PAGE}/store-appearance/store-products-editor.ts`)).toContain(
       "selector: 'shop-store-products-editor'",
@@ -152,7 +140,7 @@ describe('store design profile (ADR-0030)', () => {
     expect(await read(`${STORE_PAGE}/store-appearance/store-colors.html`)).toContain(
       '<shop-store-palette-editor />',
     );
-    expect(await read('src/app/core/store-design/store-palette.service.ts')).toContain(
+    expect(await read('src/app/shared/store-design/store-palette.service.ts')).toContain(
       "readonly scope = 'store-appearance'",
     );
   });

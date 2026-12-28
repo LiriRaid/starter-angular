@@ -1,6 +1,8 @@
 import { FormControl } from '@angular/forms';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
 import { of } from 'rxjs';
+import { SaTooltip } from '../sa-tooltip/sa-tooltip.directive';
 import { SaSearch, type SaSearchResult, type SaSearchSource } from './sa-search';
 
 describe('SaSearch', () => {
@@ -27,7 +29,9 @@ describe('SaSearch', () => {
     fixture.detectChanges();
 
     const emitSpy = vi.spyOn(component.collapsedSearchClick, 'emit');
-    const button = fixture.nativeElement.querySelector('button[aria-label="Buscar"]') as HTMLButtonElement;
+    const button = fixture.nativeElement.querySelector(
+      'button[aria-label="Buscar"]',
+    ) as HTMLButtonElement;
 
     button.click();
 
@@ -36,9 +40,26 @@ describe('SaSearch', () => {
     vi.useRealTimers();
   });
 
+  it('names the collapsed search button in a tooltip on hover', () => {
+    vi.useFakeTimers();
+    try {
+      fixture.componentRef.setInput('mode', 'collapsed');
+      fixture.detectChanges();
+      vi.advanceTimersByTime(400);
+      fixture.detectChanges();
+      const tips = fixture.debugElement.queryAll(By.directive(SaTooltip)).map((node) => node.injector.get(SaTooltip).content())
+        // El botón de solo icono trae la suya vacía cuando quien lo usa ya puso una.
+        .filter(Boolean);
+      expect(tips).toEqual(['Buscar']);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   describe('opening from the collapsed button', () => {
+    // Los frames se avanzan a mano: esperar el requestAnimationFrame real de jsdom caducaba en CI.
     const nextFrames = async (): Promise<void> => {
-      for (let i = 0; i < 3; i++) await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
+      await vi.advanceTimersByTimeAsync(100);
       fixture.detectChanges();
     };
     const collapsedFixture = (): HTMLButtonElement => {
@@ -49,11 +70,21 @@ describe('SaSearch', () => {
       fixture.componentRef.setInput('control', new FormControl<string | null>(''));
       fixture.componentRef.setInput('mode', 'collapsed');
       fixture.detectChanges();
-      return fixture.nativeElement.querySelector('button[aria-label="Buscar"]') as HTMLButtonElement;
+      return fixture.nativeElement.querySelector(
+        'button[aria-label="Buscar"]',
+      ) as HTMLButtonElement;
     };
-    const field = (): HTMLInputElement => fixture.nativeElement.querySelector('input') as HTMLInputElement;
+    const field = (): HTMLInputElement =>
+      fixture.nativeElement.querySelector('input') as HTMLInputElement;
 
-    afterEach(() => fixture.nativeElement.remove());
+    beforeEach(() => {
+      vi.useFakeTimers({ toFake: ['requestAnimationFrame', 'cancelAnimationFrame', 'setTimeout', 'clearTimeout'] });
+    });
+
+    afterEach(() => {
+      fixture.nativeElement.remove();
+      vi.useRealTimers();
+    });
 
     it('puts the cursor in the field once the parent expands it after the click', async () => {
       collapsedFixture().click();
@@ -86,10 +117,8 @@ describe('SaSearch', () => {
     });
 
     it('forgets the request when the parent does not expand it in time, so a later change does not steal the focus', async () => {
-      vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
       collapsedFixture().click();
       vi.advanceTimersByTime(2000);
-      vi.useRealTimers();
       fixture.componentRef.setInput('mode', 'input');
       fixture.detectChanges();
       await nextFrames();
@@ -123,7 +152,9 @@ describe('SaSearch', () => {
     fixture.detectChanges();
 
     const emitSpy = vi.spyOn(component.backClick, 'emit');
-    const button = fixture.nativeElement.querySelector('button[aria-label="Cerrar búsqueda"]') as HTMLButtonElement;
+    const button = fixture.nativeElement.querySelector(
+      'button[aria-label="Cerrar búsqueda"]',
+    ) as HTMLButtonElement;
 
     button.click();
 
@@ -140,7 +171,9 @@ describe('SaSearch', () => {
     fixture.detectChanges();
 
     expect(component.renderCollapsed()).toBe(false);
-    expect((fixture.nativeElement as HTMLElement).classList.contains('sa-search--input')).toBe(true);
+    expect((fixture.nativeElement as HTMLElement).classList.contains('sa-search--input')).toBe(
+      true,
+    );
 
     vi.advanceTimersByTime(400);
     fixture.detectChanges();
@@ -153,22 +186,28 @@ describe('SaSearch', () => {
   it('allows the expanded width to be configured in rem', () => {
     fixture.componentRef.setInput('widthRem', 22);
     fixture.detectChanges();
-    expect((fixture.nativeElement as HTMLElement).style.getPropertyValue('--sa-search-width')).toBe('22rem');
+    expect((fixture.nativeElement as HTMLElement).style.getPropertyValue('--sa-search-width')).toBe(
+      '22rem',
+    );
   });
 
   describe('the results popover', () => {
     const RESULTS: readonly SaSearchResult[] = [
       { id: 'users', title: 'Usuarios', subtitle: 'Gestión', icon: 'Users', link: '/users' },
       { id: 'reports', title: 'Reportes', link: '/reports' },
-      { id: 'settings', title: 'Configuración', link: '/settings' },
+      { id: 'reports', title: 'Configuración', link: '/reports' },
     ];
-    const byTitle: SaSearchSource = (term) => RESULTS.filter((result) => result.title.toLowerCase().includes(term.toLowerCase()));
+    const byTitle: SaSearchSource = (term) =>
+      RESULTS.filter((result) => result.title.toLowerCase().includes(term.toLowerCase()));
 
     const host = (): HTMLElement => fixture.nativeElement as HTMLElement;
     const field = (): HTMLInputElement => host().querySelector('input') as HTMLInputElement;
-    const options = (): HTMLElement[] => Array.from(host().querySelectorAll<HTMLElement>('[role="option"]'));
+    const options = (): HTMLElement[] =>
+      Array.from(host().querySelectorAll<HTMLElement>('[role="option"]'));
     const key = (name: string): void => {
-      field().dispatchEvent(new KeyboardEvent('keydown', { key: name, bubbles: true, cancelable: true }));
+      field().dispatchEvent(
+        new KeyboardEvent('keydown', { key: name, bubbles: true, cancelable: true }),
+      );
       fixture.detectChanges();
     };
     const settle = async (): Promise<void> => {
@@ -214,7 +253,10 @@ describe('SaSearch', () => {
 
     it('says it is searching while the source answers, and "Sin resultados" when nothing matches', async () => {
       let answer: (results: readonly SaSearchResult[]) => void = () => undefined;
-      fixture.componentRef.setInput('source', () => new Promise<readonly SaSearchResult[]>((resolve) => (answer = resolve)));
+      fixture.componentRef.setInput(
+        'source',
+        () => new Promise<readonly SaSearchResult[]>((resolve) => (answer = resolve)),
+      );
       await type('zzz');
       expect(host().textContent).toContain('Buscando…');
 
@@ -239,7 +281,9 @@ describe('SaSearch', () => {
       await type('r');
       expect(field().getAttribute('role')).toBe('combobox');
       expect(field().getAttribute('aria-expanded')).toBe('true');
-      expect(field().getAttribute('aria-controls')).toBe(host().querySelector('[role="listbox"]')?.id);
+      expect(field().getAttribute('aria-controls')).toBe(
+        host().querySelector('[role="listbox"]')?.id,
+      );
       expect(field().getAttribute('aria-activedescendant')).toBe(options()[0].id);
 
       key('ArrowDown');
@@ -303,7 +347,9 @@ describe('SaSearch', () => {
 
     it('closes when the focus leaves the search', async () => {
       await type('usu');
-      field().dispatchEvent(new FocusEvent('focusout', { bubbles: true, relatedTarget: document.body }));
+      field().dispatchEvent(
+        new FocusEvent('focusout', { bubbles: true, relatedTarget: document.body }),
+      );
       await settle();
       expect(host().querySelector('.sa-search-panel')).toBeNull();
     });

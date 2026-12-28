@@ -11,6 +11,8 @@ import { pathExists } from './fs.js';
 export const BLUEPRINTS_ROOT = fileURLToPath(new URL('../../blueprints/', import.meta.url));
 
 const TEMPLATE_SUFFIX = '.tpl';
+/** Files a blueprint ships as they are, without reading them as text. */
+const BINARY = /\.(?:woff2?|ttf|otf|png|jpe?g|webp|gif|ico|mp3)$/i;
 const PLACEHOLDER = /__([A-Z][A-Z_]*)__/g;
 
 export type BlueprintVariables = Readonly<Record<string, string>>;
@@ -25,6 +27,8 @@ export interface CopyBlueprintOptions {
   overwrite?: readonly string[];
   /** Rewrites the text of each template before its placeholders are filled, for a blueprint that is generated for a subset of its parts. */
   transform?: (text: string, file: string) => string;
+  /** Project files (forward slashes) of the blueprint that are not written: what the project already has its own version of. */
+  exclude?: readonly string[];
 }
 
 /**
@@ -66,11 +70,10 @@ export async function blueprintTargets(directory: string): Promise<string[]> {
  * when any destination already exists and is not in `overwrite`.
  */
 export async function copyBlueprint(options: CopyBlueprintOptions): Promise<string[]> {
-  const { source, target, variables, overwrite = [], transform } = options;
-  const files = (await listBlueprintFiles(source)).map((file) => ({
-    from: file,
-    to: targetOf(file),
-  }));
+  const { source, target, variables, overwrite = [], transform, exclude = [] } = options;
+  const files = (await listBlueprintFiles(source))
+    .map((file) => ({ from: file, to: targetOf(file) }))
+    .filter(({ to }) => !exclude.includes(to));
 
   const collisions: string[] = [];
   for (const { to } of files) {
@@ -83,10 +86,17 @@ export async function copyBlueprint(options: CopyBlueprintOptions): Promise<stri
   }
 
   for (const { from, to } of files) {
-    const text = await readFile(join(source, from), 'utf8');
-    const content = renderTemplate(transform ? transform(text, to) : text, variables);
     await mkdir(dirname(join(target, to)), { recursive: true });
-    await writeFile(join(target, to), content);
+    // Fonts and pictures are copied byte for byte: only text goes through the placeholders.
+    if (BINARY.test(from)) {
+      await writeFile(join(target, to), await readFile(join(source, from)));
+      continue;
+    }
+    const text = await readFile(join(source, from), 'utf8');
+    await writeFile(
+      join(target, to),
+      renderTemplate(transform ? transform(text, to) : text, variables),
+    );
   }
   return files.map(({ to }) => to).sort();
 }

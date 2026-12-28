@@ -94,6 +94,14 @@
   line-height: var(--line-height-caption-2);
 }
 
+.text-caption-3-bold,
+.text-caption-3-semibold,
+.text-caption-3-medium,
+.text-caption-3-regular {
+  font-size: var(--font-size-caption-3);
+  line-height: var(--line-height-caption-3);
+}
+
 /* ===== Weights ===== */
 
 .text-tittle-1-bold,
@@ -106,7 +114,8 @@
 .text-body-1-bold,
 .text-body-2-bold,
 .text-caption-1-bold,
-.text-caption-2-bold {
+.text-caption-2-bold,
+.text-caption-3-bold {
   font-weight: 700;
 }
 
@@ -120,7 +129,8 @@
 .text-body-1-semibold,
 .text-body-2-semibold,
 .text-caption-1-semibold,
-.text-caption-2-semibold {
+.text-caption-2-semibold,
+.text-caption-3-semibold {
   font-weight: 600;
 }
 
@@ -134,7 +144,8 @@
 .text-body-1-medium,
 .text-body-2-medium,
 .text-caption-1-medium,
-.text-caption-2-medium {
+.text-caption-2-medium,
+.text-caption-3-medium {
   font-weight: 500;
 }
 

@@ -115,8 +115,10 @@ sa-modal {
    sin borde (ni en light ni en dark — solo la sombra marca el borde, igual que el portfolio),
    con el botón de cerrar flotando encima en vez de en una barra de header aparte. */
 .sa-modal--preview {
-  max-width: calc(100vw - 4rem);
-  max-height: calc(100dvh - 4rem);
+  /* Del tamaño de lo que muestra: fuera de la imagen está el fondo, y tocarlo cierra. */
+  width: fit-content;
+  max-width: calc(100vw - 2rem);
+  max-height: calc(100dvh - 2rem);
   background: var(--app-panel-muted-bg);
   border: 0;
   box-shadow: 0 30px 90px rgba(0, 0, 0, 0.55);
@@ -156,8 +158,12 @@ sa-modal {
   transition: background-color 0.2s ease;
 }
 
-.sa-btn.sa-icon-overlay-btn:hover {
-  background: rgba(0, 0, 0, 0.7);
+/* Con el mismo peso que el hover de cada variante de botón, que si no la aclara: al pasar se oscurece. */
+.sa-btn.sa-icon-overlay-btn:not(:disabled):hover,
+.sa-btn.sa-icon-overlay-btn:not(:disabled):active {
+  background: rgba(0, 0, 0, 0.75);
+  border-color: transparent;
+  color: #ffffff;
 }
 
 .sa-modal-title-dot {

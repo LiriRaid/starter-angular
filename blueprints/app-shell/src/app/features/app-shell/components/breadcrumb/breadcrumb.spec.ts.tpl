@@ -27,7 +27,11 @@ describe('BreadcrumbComponent', () => {
 
     await TestBed.configureTestingModule({
       imports: [BreadcrumbComponent],
-      providers: [provideRouter([]), DropdownCoordinatorService, { provide: LayoutService, useClass: LayoutServiceMock }],
+      providers: [
+        provideRouter([]),
+        DropdownCoordinatorService,
+        { provide: LayoutService, useClass: LayoutServiceMock },
+      ],
     }).compileComponents();
 
     fixture = TestBed.createComponent(BreadcrumbComponent);
@@ -38,8 +42,12 @@ describe('BreadcrumbComponent', () => {
   });
 
   it('only allows navigation for non-current breadcrumbs with links', () => {
-    expect(component.isCrumbClickable({ label: 'Dashboard', link: '/dashboard', isLast: false })).toBe(true);
-    expect(component.isCrumbClickable({ label: 'Actual', link: '/actual', isLast: true })).toBe(false);
+    expect(
+      component.isCrumbClickable({ label: 'Dashboard', link: '/dashboard', isLast: false }),
+    ).toBe(true);
+    expect(component.isCrumbClickable({ label: 'Actual', link: '/actual', isLast: true })).toBe(
+      false,
+    );
     expect(component.isCrumbClickable({ label: 'Grupo', isLast: false })).toBe(false);
   });
 

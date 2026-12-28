@@ -6,7 +6,10 @@ import { SaMediaPreview } from './sa-media-preview';
 
 function srcFor(fixture: ComponentFixture<SaMediaPreview>, url: string): string | null {
   fixture.componentRef.setInput('url', url);
-  return TestBed.inject(DomSanitizer).sanitize(SecurityContext.RESOURCE_URL, fixture.componentInstance.safeUrl());
+  return TestBed.inject(DomSanitizer).sanitize(
+    SecurityContext.RESOURCE_URL,
+    fixture.componentInstance.safeUrl(),
+  );
 }
 
 describe('SaMediaPreview', () => {
@@ -20,12 +23,42 @@ describe('SaMediaPreview', () => {
     fixture.detectChanges();
   });
 
-  it('una URL https o http llega tal cual al visor', () => {
-    expect(srcFor(fixture, 'https://bucket.example.com/archivo.pdf')).toBe('https://bucket.example.com/archivo.pdf');
-    expect(srcFor(fixture, 'http://localhost:9000/archivo.pdf')).toBe('http://localhost:9000/archivo.pdf');
+  it('takes the shape of the picture once it arrives, so no bars are left around it', async () => {
+    fixture.componentRef.setInput('url', 'https://bucket.example.com/banner.webp');
+    component.visible.set(true);
+    await fixture.whenStable();
+    const image = document.querySelector<HTMLImageElement>('.sa-media-preview-image')!;
+    Object.defineProperty(image, 'naturalWidth', { value: 3000 });
+    Object.defineProperty(image, 'naturalHeight', { value: 600 });
+    image.dispatchEvent(new Event('load'));
+    await fixture.whenStable();
+    expect(image.style.getPropertyValue('--media-ratio')).toBe('5');
+    // Al cerrar, quien la usa ya no dice cuál: mientras se desvanece sigue la misma imagen con su forma.
+    component.visible.set(false);
+    fixture.componentRef.setInput('url', '');
+    await fixture.whenStable();
+    expect([image.getAttribute('src'), image.style.getPropertyValue('--media-ratio')]).toEqual(['https://bucket.example.com/banner.webp', '5']);
+    // Otra imagen no hereda la forma de la anterior.
+    fixture.componentRef.setInput('url', 'https://bucket.example.com/otra.webp');
+    await fixture.whenStable();
+    expect(image.style.getPropertyValue('--media-ratio')).toBe('');
   });
 
-  it.each(['javascript:alert(1)', 'data:text/html,<script>alert(1)</script>', 'ftp://host/archivo.pdf', ''])('«%s» no llega al iframe: queda en blanco', (url) => {
+  it('una URL https o http llega tal cual al visor', () => {
+    expect(srcFor(fixture, 'https://bucket.example.com/archivo.pdf')).toBe(
+      'https://bucket.example.com/archivo.pdf',
+    );
+    expect(srcFor(fixture, 'http://localhost:9000/archivo.pdf')).toBe(
+      'http://localhost:9000/archivo.pdf',
+    );
+  });
+
+  it.each([
+    'javascript:alert(1)',
+    'data:text/html,<script>alert(1)</script>',
+    'ftp://host/archivo.pdf',
+    '',
+  ])('«%s» no llega al iframe: queda en blanco', (url) => {
     expect(srcFor(fixture, url)).toBe('about:blank');
   });
 
@@ -37,12 +70,23 @@ describe('SaMediaPreview', () => {
 
   it('download() trae el archivo como blob (para forzar la descarga real en otro origen) y limpia el object URL', async () => {
     const blob = new Blob(['fake'], { type: 'image/png' });
-    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ blob: () => Promise.resolve(blob) } as Response));
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockResolvedValue({ blob: () => Promise.resolve(blob) } as Response),
+    );
     vi.useFakeTimers();
     const createObjectUrlSpy = vi.fn((_: Blob) => 'blob:preview');
     const revokeObjectUrlSpy = vi.fn();
-    Object.defineProperty(URL, 'createObjectURL', { configurable: true, writable: true, value: createObjectUrlSpy });
-    Object.defineProperty(URL, 'revokeObjectURL', { configurable: true, writable: true, value: revokeObjectUrlSpy });
+    Object.defineProperty(URL, 'createObjectURL', {
+      configurable: true,
+      writable: true,
+      value: createObjectUrlSpy,
+    });
+    Object.defineProperty(URL, 'revokeObjectURL', {
+      configurable: true,
+      writable: true,
+      value: revokeObjectUrlSpy,
+    });
     const clickSpy = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
 
     fixture.componentRef.setInput('url', 'https://cdn.example/img.png');
@@ -58,16 +102,19 @@ describe('SaMediaPreview', () => {
     vi.useRealTimers();
   });
 
-  it.each(['javascript:alert(1)', 'data:text/html,<script>alert(1)</script>', ''])('download() no abre «%s» en una ventana aunque el fetch falle', async (url) => {
-    vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new Error('unsupported scheme')));
-    const openSpy = vi.fn();
-    vi.stubGlobal('open', openSpy);
-    fixture.componentRef.setInput('url', url);
+  it.each(['javascript:alert(1)', 'data:text/html,<script>alert(1)</script>', ''])(
+    'download() no abre «%s» en una ventana aunque el fetch falle',
+    async (url) => {
+      vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new Error('unsupported scheme')));
+      const openSpy = vi.fn();
+      vi.stubGlobal('open', openSpy);
+      fixture.componentRef.setInput('url', url);
 
-    await component.download();
+      await component.download();
 
-    expect(openSpy).not.toHaveBeenCalled();
-  });
+      expect(openSpy).not.toHaveBeenCalled();
+    },
+  );
 
   it('download() cae a window.open si el fetch falla', async () => {
     vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new Error('network')));

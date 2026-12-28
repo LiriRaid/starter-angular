@@ -2,7 +2,11 @@ import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { ThemeService } from '@core/theme/theme.service';
 import { DesignPreferencesService, type DesignPreferences } from './design-preferences.service';
-import { DESIGN_PREFERENCES_STORE, type DesignPreferencesDocument, type DesignPreferencesStore } from './design-preferences.store';
+import {
+  DESIGN_PREFERENCES_STORE,
+  type DesignPreferencesDocument,
+  type DesignPreferencesStore,
+} from './design-preferences.store';
 import { ThemePaletteService } from './theme-palette.service';
 
 class FakeStore implements DesignPreferencesStore {
@@ -27,7 +31,9 @@ describe('ThemePaletteService', () => {
     localStorage.clear();
     store = new FakeStore();
     if (stored) store.document = { version: 'v0', preferences: { palette: stored } };
-    TestBed.configureTestingModule({ providers: [{ provide: DESIGN_PREFERENCES_STORE, useValue: store }] });
+    TestBed.configureTestingModule({
+      providers: [{ provide: DESIGN_PREFERENCES_STORE, useValue: store }],
+    });
     theme = TestBed.inject(ThemeService);
     palette = TestBed.inject(ThemePaletteService);
     preferences = TestBed.inject(DesignPreferencesService);
@@ -35,7 +41,12 @@ describe('ThemePaletteService', () => {
   };
 
   it('offers the palette of the platform from the start', async () => {
-    await start({ primary: { disabled: ['angular'], custom: [{ key: 'dorado', label: 'Dorado', hex: '#d4b072' }] } });
+    await start({
+      primary: {
+        disabled: ['angular'],
+        custom: [{ key: 'dorado', label: 'Dorado', hex: '#d4b072' }],
+      },
+    });
     expect(offered()).toContain('Dorado');
     expect(offered()).not.toContain('Angular');
     expect(preferences.hasChanges()).toBe(false);
@@ -50,7 +61,11 @@ describe('ThemePaletteService', () => {
     expect(palette.findCustom('primary', '#d4b072')).toBe('Dorado');
     expect(preferences.hasChanges()).toBe(true);
     await preferences.save();
-    expect(store.saves[0]).toMatchObject({ palette: { primary: { disabled: ['angular'], custom: [{ label: 'Dorado', hex: '#d4b072' }] } } });
+    expect(store.saves[0]).toMatchObject({
+      palette: {
+        primary: { disabled: ['angular'], custom: [{ label: 'Dorado', hex: '#d4b072' }] },
+      },
+    });
     expect(preferences.hasChanges()).toBe(false);
 
     palette.toggle('primary', 'angular');

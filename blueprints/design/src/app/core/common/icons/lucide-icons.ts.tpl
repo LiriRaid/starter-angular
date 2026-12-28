@@ -1,6 +1,13 @@
 import type { LucideIcon, LucideIconData } from '@lucide/angular';
 
 import {
+  LucideRocket,
+  LucideBookOpen,
+  LucideDatabase,
+  LucideCoins,
+  LucideRadio,
+  LucideKeyRound,
+  LucideCompass,
   LucideAlertCircle,
   LucideAlertTriangle,
   LucideAngry,
@@ -82,6 +89,7 @@ import {
   LucideList,
   LucideListOrdered,
   LucideLoaderCircle,
+  LucideLandmark,
   LucideLock,
   LucideLockOpen,
   LucideLogOut,
@@ -118,6 +126,7 @@ import {
   LucideSparkles,
   LucideSearch,
   LucideSendHorizontal,
+  LucideSend,
   LucideSettings,
   LucideSlidersHorizontal,
   LucideShieldCheck,
@@ -149,6 +158,11 @@ import {
   LucideWrench,
   LucideX,
   LucideZoomIn,
+  LucideMaximize2,
+  LucideMinimize2,
+  LucideMoveHorizontal,
+  LucidePrinter,
+  LucideZoomOut,
   // Alignment, color, table and block icons.
   LucideAlignCenter,
   LucideAlignJustify,
@@ -163,13 +177,28 @@ import {
   LucideSquarePlay,
   LucideTable,
   LucideUpload,
+  LucideTruck,
+  LucideCreditCard,
+  LucideGift,
+  LucideHeart,
+  LucideShirt,
+  LucideRuler,
+  LucideShoppingBag,
 } from '@lucide/angular';
 
 type SaLucideIcon = LucideIcon | LucideIconData;
 
-const toLucideIconData = (icon: SaLucideIcon): LucideIconData => ('icon' in icon ? icon.icon : icon);
+const toLucideIconData = (icon: SaLucideIcon): LucideIconData =>
+  'icon' in icon ? icon.icon : icon;
 
 const SaLucideIcons = {
+  Compass: LucideCompass,
+  KeyRound: LucideKeyRound,
+  Radio: LucideRadio,
+  Coins: LucideCoins,
+  Database: LucideDatabase,
+  BookOpen: LucideBookOpen,
+  Rocket: LucideRocket,
   Add: LucideCirclePlus,
   Angry: LucideAngry,
   Antenna: LucideAntenna,
@@ -258,6 +287,7 @@ const SaLucideIcons = {
   LayoutGrid: LucideLayoutGrid,
   LayoutPanelTop: LucideLayoutPanelTop,
   Location: LucideMapPin,
+  Landmark: LucideLandmark,
   Lock: LucideLock,
   LockOpen: LucideLockOpen,
   LogOut: LucideLogOut,
@@ -295,6 +325,7 @@ const SaLucideIcons = {
   Refresh: LucideRefreshCw,
   Search: LucideSearch,
   Server: LucideServer,
+  Send: LucideSend,
   Settings: LucideSettings,
   ShieldCheck: LucideShieldCheck,
   SlidersHorizontal: LucideSlidersHorizontal,
@@ -324,6 +355,18 @@ const SaLucideIcons = {
   Wrench: LucideWrench,
   X: LucideX,
   ZoomIn: LucideZoomIn,
+  Maximize2: LucideMaximize2,
+  Minimize2: LucideMinimize2,
+  MoveHorizontal: LucideMoveHorizontal,
+  Printer: LucidePrinter,
+  ZoomOut: LucideZoomOut,
+  Truck: LucideTruck,
+  CreditCard: LucideCreditCard,
+  Gift: LucideGift,
+  Heart: LucideHeart,
+  Shirt: LucideShirt,
+  Ruler: LucideRuler,
+  ShoppingBag: LucideShoppingBag,
   AlignCenter: LucideAlignCenter,
   AlignJustify: LucideAlignJustify,
   AlignLeft: LucideAlignLeft,
@@ -339,6 +382,8 @@ const SaLucideIcons = {
   Upload: LucideUpload,
 } as const satisfies Record<string, SaLucideIcon>;
 
-export const LucideIcons = Object.fromEntries(Object.entries(SaLucideIcons).map(([name, icon]) => [name, toLucideIconData(icon)])) as { [Name in keyof typeof SaLucideIcons]: LucideIconData };
+export const LucideIcons = Object.fromEntries(
+  Object.entries(SaLucideIcons).map(([name, icon]) => [name, toLucideIconData(icon)]),
+) as { [Name in keyof typeof SaLucideIcons]: LucideIconData };
 
 export type LucideIconName = keyof typeof LucideIcons;

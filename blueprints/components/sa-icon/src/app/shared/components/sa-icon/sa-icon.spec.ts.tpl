@@ -41,7 +41,8 @@ describe('SaIcon', () => {
     const render = (inputs: Record<string, unknown>): SVGElement => {
       fixture = TestBed.createComponent(SaIcon);
       fixture.componentRef.setInput('name', 'Star');
-      for (const [name, value] of Object.entries(inputs)) fixture.componentRef.setInput(name, value);
+      for (const [name, value] of Object.entries(inputs))
+        fixture.componentRef.setInput(name, value);
       fixture.detectChanges();
       return fixture.nativeElement.querySelector('svg');
     };

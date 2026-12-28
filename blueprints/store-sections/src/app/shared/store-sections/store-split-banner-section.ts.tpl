@@ -1,17 +1,27 @@
-import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
+import { ChangeDetectionStrategy, Component } from '@angular/core';
 
-import type { ImageFocus, StoreSection } from '@core/store-design/store-design';
 import { settingText } from './section-content';
 import { StoreImageFraming } from './store-image-framing';
+import { StoreLazy } from './store-image';
+import { StoreFramedSection } from './store-framed-section';
 
 /** Media franja de imagen y media de una frase grande; una debajo de otra en un ancho de móvil. */
 @Component({
   selector: '__PREFIX__-store-split-banner-section',
-  imports: [StoreImageFraming],
+  imports: [StoreImageFraming, StoreLazy],
   template: `
     <div class="store-split-banner">
       @if (text('imageUrl')) {
-        <img storeImageFraming [section]="section()" [image]="text('imageUrl')" [preview]="preview()" [device]="device()" (framingChange)="framingChange.emit($event)" [src]="text('imageUrl')" alt="" />
+        <img appStoreLazy
+          saImageFraming
+          [section]="section()"
+          [image]="text('imageUrl')"
+          [preview]="preview()"
+          [device]="device()"
+          (framingChange)="framingChange.emit($event)"
+          [src]="sized(text('imageUrl'), 1200)"
+          alt=""
+        />
       }
       <p class="store-split-banner-text">{{ text('text') }}</p>
     </div>
@@ -47,18 +57,13 @@ import { StoreImageFraming } from './store-image-framing';
 
       .store-split-banner-text {
         padding: 1.25rem;
-        font-size: min(var(--store-heading-size, var(--font-size-subtitle-2)), var(--font-size-subtitle-2));
+        font-size: var(--store-heading-size-mobile, min(var(--store-heading-size, var(--font-size-subtitle-2)), var(--font-size-subtitle-2)));
       }
     }
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class StoreSplitBannerSection {
-  readonly section = input.required<StoreSection>();
-  readonly preview = input(false);
-  readonly device = input<'desktop' | 'mobile'>('desktop');
-  readonly framingChange = output<{ readonly image: string; readonly focus: ImageFocus }>();
-
+export class StoreSplitBannerSection extends StoreFramedSection {
   protected text(key: string): string {
     return settingText(this.section(), key);
   }

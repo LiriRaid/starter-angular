@@ -1,0 +1,183 @@
+/* El diseño real se queda como es y no se mueve nada. Cada pieza marcada `data-sk-dynamic` se dibuja con su caja de siempre
+   (con un dato de relleno) y encima lleva una barra del tamaño de su contenido; el dato queda oculto mientras tanto. */
+.sa-skr {
+  --sk-ease: cubic-bezier(0.25, 0.46, 0.45, 0.94);
+}
+
+.sa-skr [data-sk-dynamic] {
+  position: relative;
+}
+
+.sa-skr.sa-skr-loading [data-sk-dynamic],
+.sa-skr.sa-skr-loading [data-sk-dynamic] * {
+  visibility: hidden;
+}
+
+.sa-skr.sa-skr-loading [data-sk-dynamic] {
+  min-width: min(var(--sk-bar, calc(var(--sk-w, 0) * 1em)), 30em);
+  min-height: 1lh;
+  user-select: none;
+}
+
+.sa-skr [data-sk-dynamic]::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 0;
+  z-index: 1;
+  width: min(100%, var(--sk-bar, min(calc(var(--sk-w, 1000) * 1em), 30em)));
+  height: 1em;
+  margin-top: -0.5em;
+  visibility: visible;
+  border-radius: 6px;
+  background:
+    linear-gradient(
+        90deg,
+        transparent 0,
+        color-mix(in srgb, var(--app-text-subtle) 22%, transparent) 50%,
+        transparent 100%
+      )
+      0 0 / 200% 100% no-repeat,
+    color-mix(in srgb, var(--app-text-subtle) 13%, transparent);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.sa-skr.sa-skr-loading [data-sk-dynamic]::before {
+  opacity: 1;
+  animation: sa-skr-sweep 1.6s ease-in-out infinite;
+}
+
+/* Lo que no es texto (un avatar, un ícono) es un recuadro de toda su caja; `data-sk-round` lo hace redondo. */
+.sa-skr [data-sk-dynamic]:is([data-sk-box], [data-sk-round])::before {
+  top: 0;
+  width: 100%;
+  height: 100%;
+  margin-top: 0;
+}
+
+/* Un botón redondo mide lo que su botón, no lo que una línea de texto: sin esto su silueta sale ovalada. */
+.sa-skr sa-button[data-sk-round] {
+  display: inline-flex;
+}
+
+.sa-skr [data-sk-dynamic][data-sk-round]::before {
+  border-radius: 50%;
+}
+
+.sa-skr [data-sk-dynamic][data-sk-box='pill']::before {
+  border-radius: 999px;
+}
+
+/* Un texto de varios renglones: la barra ocupa la caja entera, recortada a un recuadro por renglón (`--sk-mask`). */
+.sa-skr [data-sk-dynamic][data-sk-lines]::before {
+  top: 0;
+  width: 100%;
+  height: 100%;
+  margin-top: 0;
+  border-radius: 0;
+  mask: var(--sk-mask, none) 0 0 no-repeat;
+}
+
+/* La escalera: cada fila (o dato suelto) cambia su barra por el dato con un fundido, con un desfase corto sobre la anterior. */
+.sa-skr.sa-skr-reveal [data-sk-dynamic] {
+  animation: sa-skr-text-in var(--sk-reveal-ms, 350ms) var(--sk-ease) both;
+  animation-delay: calc(var(--sk-i, 0) * var(--sk-reveal-step, 10ms));
+}
+
+.sa-skr.sa-skr-reveal [data-sk-dynamic] > * {
+  animation: sa-skr-fade-in var(--sk-reveal-ms, 350ms) var(--sk-ease) both;
+  animation-delay: calc(var(--sk-i, 0) * var(--sk-reveal-step, 10ms));
+}
+
+.sa-skr.sa-skr-reveal [data-sk-dynamic]::before {
+  opacity: 1;
+  animation: sa-skr-bar-out var(--sk-reveal-ms, 350ms) var(--sk-ease) both;
+  animation-delay: calc(var(--sk-i, 0) * var(--sk-reveal-step, 10ms));
+}
+
+/* Lo que queda fuera de la pantalla se destapa en el acto. */
+.sa-skr.sa-skr-reveal .sa-skr-offscreen,
+.sa-skr.sa-skr-reveal .sa-skr-offscreen *,
+.sa-skr.sa-skr-reveal .sa-skr-offscreen::before,
+.sa-skr.sa-skr-reveal .sa-skr-offscreen *::before {
+  animation: none !important;
+}
+
+.sa-skr.sa-skr-reveal .sa-skr-offscreen[data-sk-dynamic]::before,
+.sa-skr.sa-skr-reveal .sa-skr-offscreen [data-sk-dynamic]::before {
+  opacity: 0;
+}
+
+/* Una foto que todavía llega se queda con la barra de su región: es el mismo skeleton, no otro encima ni después. */
+.sa-skr [data-sk-dynamic]:is(.is-photo-loading, :has(.is-photo-loading))::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  /* Debajo de lo que la tarjeta pone sobre la foto. */
+  z-index: 0;
+  background:
+    linear-gradient(
+        90deg,
+        transparent 0,
+        color-mix(in srgb, var(--app-text-subtle) 22%, transparent) 50%,
+        transparent 100%
+      )
+      0 0 / 200% 100% no-repeat,
+    color-mix(in srgb, var(--app-text-subtle) 13%, transparent);
+  opacity: 1;
+  animation: sa-skr-sweep 1.6s ease-in-out infinite;
+}
+
+.sa-skr [data-sk-dynamic] .is-photo-loading::before {
+  content: none;
+}
+
+@keyframes sa-skr-sweep {
+  from {
+    background-position:
+      200% 0,
+      0 0;
+  }
+
+  to {
+    background-position:
+      -100% 0,
+      0 0;
+  }
+}
+
+@keyframes sa-skr-text-in {
+  from {
+    color: transparent;
+  }
+}
+
+@keyframes sa-skr-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes sa-skr-bar-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sa-skr [data-sk-dynamic]:is(.is-photo-loading, :has(.is-photo-loading))::before,
+  .sa-skr.sa-skr-loading [data-sk-dynamic]::before {
+    animation: none !important;
+  }
+
+  .sa-skr.sa-skr-reveal [data-sk-dynamic],
+  .sa-skr.sa-skr-reveal [data-sk-dynamic] > *,
+  .sa-skr.sa-skr-reveal [data-sk-dynamic]::before {
+    animation-duration: 1ms;
+    animation-delay: 0s;
+  }
+}

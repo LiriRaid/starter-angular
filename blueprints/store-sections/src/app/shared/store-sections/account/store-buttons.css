@@ -1,0 +1,30 @@
+/* Los botones de la cuenta y del pedido: lleno, con borde y de quitar. Uno solo de cada, para que no se separen. */
+
+:host ::ng-deep .store-filled.sa-btn {
+  border: 1px solid var(--store-primary);
+  color: var(--store-button-text, #fff);
+  background: var(--store-button-bg, var(--store-primary));
+}
+
+:host ::ng-deep .store-filled.sa-btn:not(:disabled):hover {
+  filter: brightness(1.08);
+}
+
+:host ::ng-deep .store-outlined.sa-btn {
+  border-color: var(--store-control-border);
+  color: var(--store-text);
+}
+
+/* Quitar, salir o borrar: solo texto en rojo suave; al pasar aparece el fondo y el color se queda. */
+:host ::ng-deep .store-danger.sa-btn {
+  --danger: color-mix(in srgb, var(--color-red-400, #f87171) 78%, var(--store-text));
+  border: 1px solid transparent;
+  color: var(--danger);
+  background: transparent;
+}
+
+:host ::ng-deep .store-danger.sa-btn:not(:disabled):hover,
+:host ::ng-deep .store-danger.sa-btn:not(:disabled):active {
+  color: var(--danger);
+  background: color-mix(in srgb, var(--color-red-500, #ef4444) 12%, transparent);
+}

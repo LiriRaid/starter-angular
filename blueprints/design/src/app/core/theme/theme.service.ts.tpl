@@ -1,9 +1,28 @@
 import { DOCUMENT } from '@angular/common';
 import { Injectable, computed, inject, signal } from '@angular/core';
-import { allColors, colorRamp, enabledColors, readableOn, sanitizePalette, visibleOn, type ThemePalette } from './theme-palette';
+import {
+  allColors,
+  colorRamp,
+  enabledColors,
+  readableOn,
+  sanitizePalette,
+  visibleOn,
+  type ThemePalette,
+} from './theme-palette';
 import { INITIAL_THEME_PALETTE } from './theme-palette.initial';
-import { DEFAULT_PRIMARY_COLOR_KEY, DEFAULT_SURFACE_COLOR_KEY, type ThemeColor } from './theme-palettes';
-import { getStoredPrimaryColorKey, getStoredSurfaceColorKey, getStoredThemeMode, setStoredPrimaryColorKey, setStoredSurfaceColorKey, setStoredThemeMode } from './theme-preferences.storage';
+import {
+  DEFAULT_PRIMARY_COLOR_KEY,
+  DEFAULT_SURFACE_COLOR_KEY,
+  type ThemeColor,
+} from './theme-palettes';
+import {
+  getStoredPrimaryColorKey,
+  getStoredSurfaceColorKey,
+  getStoredThemeMode,
+  setStoredPrimaryColorKey,
+  setStoredSurfaceColorKey,
+  setStoredThemeMode,
+} from './theme-preferences.storage';
 
 export type ThemeMode = 'light' | 'dark';
 
@@ -29,12 +48,25 @@ export class ThemeService {
   readonly primaryColors = computed(() => enabledColors(this.palette(), 'primary'));
   readonly surfaceColors = computed(() => enabledColors(this.palette(), 'surface'));
   /** Todos los de la paleta, también los apagados: lo que ya usa uno lo sigue pintando. */
-  readonly paletteColors = computed(() => ({ primary: allColors(this.palette(), 'primary'), surface: allColors(this.palette(), 'surface') }));
+  readonly paletteColors = computed(() => ({
+    primary: allColors(this.palette(), 'primary'),
+    surface: allColors(this.palette(), 'surface'),
+  }));
 
   initialize(): void {
     this.chosenColor = getStoredPrimaryColorKey();
     this.chosenSurface = getStoredSurfaceColorKey();
     this.initMode();
+    this.paintSurface();
+  }
+
+  /**
+   * Pinta las variables de la aplicación (`--sa-surface-*`, `--sa-primary-*`) para el modo que ya fijó quien manda sobre él (la
+   * tienda). Sin ellas los componentes que las usan (tooltip, popover, búsqueda, paneles) quedan sin fondo ni borde. No cambia la
+   * clase `dark` ni guarda nada; el modo y los colores de la tienda siguen siendo suyos.
+   */
+  paintTokens(mode: ThemeMode): void {
+    this.mode.set(mode);
     this.paintSurface();
   }
 
@@ -77,26 +109,47 @@ export class ThemeService {
 
   private initMode(): void {
     const saved = getStoredThemeMode();
-    const resolved = saved ? saved : globalThis.matchMedia?.('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    const resolved = saved
+      ? saved
+      : globalThis.matchMedia?.('(prefers-color-scheme: dark)').matches
+        ? 'dark'
+        : 'light';
     this.applyMode(resolved, false);
   }
 
   /** A key the palette does not offer gives the default colour and, without it, the first one. */
   private pick(colors: readonly ThemeColor[], key: string, fallback: string): ThemeColor {
-    return (colors.find((color) => color.key === key) ?? colors.find((color) => color.key === fallback) ?? colors[0]) as ThemeColor;
+    return (colors.find((color) => color.key === key) ??
+      colors.find((color) => color.key === fallback) ??
+      colors[0]) as ThemeColor;
   }
 
   /** An added colour that would be lost on the surface of the mode is painted with the closest tone that is seen. */
   private paintColor(): void {
     const color = this.pick(this.primaryColors(), this.chosenColor, DEFAULT_PRIMARY_COLOR_KEY);
     const dark = this.mode() === 'dark';
-    const surface = this.pick(this.surfaceColors(), this.chosenSurface, DEFAULT_SURFACE_COLOR_KEY).palette;
+    const surface = this.pick(
+      this.surfaceColors(),
+      this.chosenSurface,
+      DEFAULT_SURFACE_COLOR_KEY,
+    ).palette;
     const darkText = surface['900'] ?? '#171717';
-    const accent = color.custom ? visibleOn(color.swatch, dark ? darkText : '#ffffff', dark ? DARK_ACCENT_CONTRAST : LIGHT_ACCENT_CONTRAST) : color.swatch;
-    this.applyPrimaryPaletteVars(accent === color.swatch ? color.palette : colorRamp(accent, 'primary'));
+    const accent = color.custom
+      ? visibleOn(
+          color.swatch,
+          dark ? darkText : '#ffffff',
+          dark ? DARK_ACCENT_CONTRAST : LIGHT_ACCENT_CONTRAST,
+        )
+      : color.swatch;
+    this.applyPrimaryPaletteVars(
+      accent === color.swatch ? color.palette : colorRamp(accent, 'primary'),
+    );
     // The one semantic token that changes between light and dark: white in light, the 900 shade of the chosen surface
     // palette in dark. On an added colour, the one of the two that is read best.
-    this.rootElement.style.setProperty('--sa-primary-contrast-color', color.custom ? readableOn(accent, darkText) : dark ? darkText : '#ffffff');
+    this.rootElement.style.setProperty(
+      '--sa-primary-contrast-color',
+      color.custom ? readableOn(accent, darkText) : dark ? darkText : '#ffffff',
+    );
     // Attributes, not `dataset`: the DOM of the server renderer has no `dataset`.
     this.rootElement.setAttribute('data-primary-color', color.key);
     this.primaryColorKey.set(color.key);
@@ -116,7 +169,9 @@ export class ThemeService {
     this.rootElement.classList.toggle('dark', mode === 'dark');
     this.paintColor();
     if (withTransitionGuard) {
-      requestAnimationFrame(() => requestAnimationFrame(() => this.rootElement.classList.remove('theme-switching')));
+      requestAnimationFrame(() =>
+        requestAnimationFrame(() => this.rootElement.classList.remove('theme-switching')),
+      );
     }
   }
 

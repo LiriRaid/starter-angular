@@ -10,8 +10,6 @@ export interface NavigationItem {
   readonly type?: 'basic' | 'collapsable';
   /** Used as the `<meta name="description">` of the page. */
   readonly description?: string;
-  /** Opaque permission name. `filterNavigation` hands it to the `canAccess` function you provide. */
-  readonly permission?: string;
   /** Items hidden from the sidebar still get a page title and breadcrumbs. */
   readonly hidden?: (item: NavigationItem) => boolean;
   readonly children?: readonly NavigationItem[];

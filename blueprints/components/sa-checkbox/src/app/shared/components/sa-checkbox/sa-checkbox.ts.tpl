@@ -1,4 +1,11 @@
-import { ChangeDetectionStrategy, Component, forwardRef, input, signal, ViewEncapsulation } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  forwardRef,
+  input,
+  signal,
+  ViewEncapsulation,
+} from '@angular/core';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 
 import { SaIcon } from '../sa-icon/sa-icon';
@@ -11,7 +18,9 @@ import { SaIcon } from '../sa-icon/sa-icon';
   styleUrl: './sa-checkbox.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
-  providers: [{ provide: NG_VALUE_ACCESSOR, useExisting: forwardRef(() => SaCheckbox), multi: true }],
+  providers: [
+    { provide: NG_VALUE_ACCESSOR, useExisting: forwardRef(() => SaCheckbox), multi: true },
+  ],
   host: {
     '[class.sa-checkbox-checked]': 'value()',
     '[class.sa-checkbox-indeterminate]': 'indeterminate() && !value()',

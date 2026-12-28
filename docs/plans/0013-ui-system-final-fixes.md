@@ -4,8 +4,8 @@ Decision: [ADR-0015](../adr/0015-ui-system-final-fixes-and-starter-docs.md). Eac
 
 | #   | Step                                                                                                                                                   | Gate                                                 |
 | --- | ------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------- |
-| 1   | Omni first: specs shown red, then the textarea padding and icons, the tag input label and height, the label radius, the `over` label with an icon      | `vitest run` of input, textarea and select in Omni   |
-| 2   | Omni: the tooltip anchor (`anchorRectOf`) and `draggable` of the modal, each with its spec shown red, one commit per component (no push)               | `vitest run` of tooltip and modal in Omni            |
+| 1   | Origin first: specs shown red, then the textarea padding and icons, the tag input label and height, the label radius, the `over` label with an icon    | `vitest run` of input, textarea and select there     |
+| 2   | Origin: the tooltip anchor (`anchorRectOf`) and `draggable` of the modal, each with its spec shown red, one commit per component (no push)             | `vitest run` of tooltip and modal there              |
 | 3   | The same changes in the `as-*` blueprints (input, textarea, tooltip, modal) with their specs                                                           | `ng test` of a generated project                     |
 | 4   | Catalog specs shown red: dark chips, independent tabs, readonly select with a value, `draggable` switch; then the catalog                              | `ng test` fails for the new specs, then passes       |
 | 5   | Engine specs shown red: the cards without angular.dev, `features/docs`, its route and navigation item, the guards; then `features/docs` and the wiring | `vitest run` of `app-shell.spec.ts`                  |

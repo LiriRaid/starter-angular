@@ -39,3 +39,36 @@ button:disabled {
   transition-duration: 0s !important;
   transition-delay: 0s !important;
 }
+
+/* Las fotos del panel que todavía llegan: un hueco animado en su lugar (`StorePhoto`, también en la tienda). */
+.store-photo {
+  transition: opacity 0.35s ease-out;
+}
+
+.is-photo-loading {
+  position: relative;
+}
+
+.is-photo-loading::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--app-panel-muted-bg);
+}
+
+.is-photo-loading > .store-photo {
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .is-photo-loading::before {
+    animation: photo-pulse 0.9s ease-in-out infinite alternate;
+  }
+}
+
+@keyframes photo-pulse {
+  to {
+    opacity: 0.45;
+  }
+}

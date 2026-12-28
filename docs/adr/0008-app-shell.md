@@ -33,8 +33,8 @@ the settings drawer that switches them at run time come later, one by one.
    title strategy already exist from ADR-0003 and are not duplicated. The call widget is not ported.
 4. **Styles.** `src/styles/features/{sidebar,breadcrumb,user-menu}-styles.css`, imported from
    `styles.css` after the component styles, as in the reference; the layout, header and preferences
-   keep their component stylesheets. Classes and variables are renamed like ADR-0007 (`omni-btn` to
-   `as-btn`, `--omni-*` to `--as-*`).
+   keep their component stylesheets. Classes and variables are renamed like ADR-0007 (`as-btn`,
+   `--as-*`).
 5. **No business.** Not ported: authentication and permissions, presence and statuses, the profile
    modal and logout, notifications, "new ticket", the AWS ecosystem panel, the help button, the unread
    badges of tickets and conversations, the welcome toast, and the GSAP animation of the profile

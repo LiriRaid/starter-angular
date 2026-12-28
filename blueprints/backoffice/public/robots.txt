@@ -1,0 +1,3 @@
+# Un panel de administración no se indexa.
+User-agent: *
+Disallow: /

@@ -1,9 +1,19 @@
 import { TestBed } from '@angular/core/testing';
-import { COMPONENT_DEFAULTS_SCHEMA, ComponentDefaultsService, SA_COMPONENT_DEFAULTS, injectComponentDefaults, sameComponentDefaults, sanitizeComponentDefaults } from './component-defaults';
+import {
+  COMPONENT_DEFAULTS_SCHEMA,
+  ComponentDefaultsService,
+  SA_COMPONENT_DEFAULTS,
+  injectComponentDefaults,
+  sameComponentDefaults,
+  sanitizeComponentDefaults,
+} from './component-defaults';
 
 describe('sanitizeComponentDefaults', () => {
   it('keeps the values the schema allows', () => {
-    const defaults = { button: { size: 'small', severity: 'danger', variant: 'outlined' }, input: { variant: 'in' } };
+    const defaults = {
+      button: { size: 'small', severity: 'danger', variant: 'outlined' },
+      input: { variant: 'in' },
+    };
     expect(sanitizeComponentDefaults(defaults)).toEqual(defaults);
   });
 
@@ -24,13 +34,21 @@ describe('sanitizeComponentDefaults', () => {
   });
 
   it('drops a component that is left with no valid property', () => {
-    expect(sanitizeComponentDefaults({ button: { size: 'gigantic' }, select: 'compact', popover: null })).toEqual({});
+    expect(
+      sanitizeComponentDefaults({ button: { size: 'gigantic' }, select: 'compact', popover: null }),
+    ).toEqual({});
   });
 
   it('never takes a key of Object.prototype or a property that is inherited', () => {
     const inherited = Object.create({ button: { size: 'small' } }) as object;
     expect(sanitizeComponentDefaults(inherited)).toEqual({});
-    expect(sanitizeComponentDefaults(JSON.parse('{"__proto__":{"size":"small"},"constructor":{"size":"small"},"button":{"__proto__":{"size":"small"},"severity":"success"}}'))).toEqual({ button: { severity: 'success' } });
+    expect(
+      sanitizeComponentDefaults(
+        JSON.parse(
+          '{"__proto__":{"size":"small"},"constructor":{"size":"small"},"button":{"__proto__":{"size":"small"},"severity":"success"}}',
+        ),
+      ),
+    ).toEqual({ button: { severity: 'success' } });
     expect(({} as Record<string, unknown>)['size']).toBeUndefined();
   });
 
@@ -44,8 +62,13 @@ describe('sanitizeComponentDefaults', () => {
   it('accepts, for every component of the schema, exactly the values it lists', () => {
     for (const [component, properties] of Object.entries(COMPONENT_DEFAULTS_SCHEMA)) {
       for (const [property, allowed] of Object.entries(properties)) {
-        for (const value of allowed) expect(sanitizeComponentDefaults({ [component]: { [property]: value } })).toEqual({ [component]: { [property]: value } });
-        expect(sanitizeComponentDefaults({ [component]: { [property]: '__not-a-value__' } })).toEqual({});
+        for (const value of allowed)
+          expect(sanitizeComponentDefaults({ [component]: { [property]: value } })).toEqual({
+            [component]: { [property]: value },
+          });
+        expect(
+          sanitizeComponentDefaults({ [component]: { [property]: '__not-a-value__' } }),
+        ).toEqual({});
       }
     }
   });
@@ -53,19 +76,33 @@ describe('sanitizeComponentDefaults', () => {
 
 describe('sameComponentDefaults', () => {
   it('compares by value, not by reference', () => {
-    expect(sameComponentDefaults({ button: { size: 'small' } }, { button: { size: 'small' } })).toBe(true);
+    expect(
+      sameComponentDefaults({ button: { size: 'small' } }, { button: { size: 'small' } }),
+    ).toBe(true);
     expect(sameComponentDefaults({}, {})).toBe(true);
   });
 
   it('tells a different value, a missing property and a missing component apart', () => {
-    expect(sameComponentDefaults({ button: { size: 'small' } }, { button: { size: 'large' } })).toBe(false);
-    expect(sameComponentDefaults({ button: { size: 'small' } }, { button: { size: 'small', severity: 'danger' } })).toBe(false);
+    expect(
+      sameComponentDefaults({ button: { size: 'small' } }, { button: { size: 'large' } }),
+    ).toBe(false);
+    expect(
+      sameComponentDefaults(
+        { button: { size: 'small' } },
+        { button: { size: 'small', severity: 'danger' } },
+      ),
+    ).toBe(false);
     expect(sameComponentDefaults({ button: { size: 'small' } }, {})).toBe(false);
     expect(sameComponentDefaults({}, { input: { variant: 'in' } })).toBe(false);
   });
 
   it('does not care about the order of the keys', () => {
-    expect(sameComponentDefaults({ button: { size: 'small', severity: 'danger' }, input: { variant: 'in' } }, { input: { variant: 'in' }, button: { severity: 'danger', size: 'small' } })).toBe(true);
+    expect(
+      sameComponentDefaults(
+        { button: { size: 'small', severity: 'danger' }, input: { variant: 'in' } },
+        { input: { variant: 'in' }, button: { severity: 'danger', size: 'small' } },
+      ),
+    ).toBe(true);
   });
 });
 
@@ -111,7 +148,11 @@ describe('ComponentDefaultsService', () => {
     service.set({ button: { size: 'large' } });
     expect(TestBed.inject(SA_COMPONENT_DEFAULTS)()).toEqual({ button: { size: 'large' } });
     TestBed.resetTestingModule();
-    TestBed.configureTestingModule({ providers: [{ provide: SA_COMPONENT_DEFAULTS, useValue: () => ({ input: { variant: 'in' } }) }] });
+    TestBed.configureTestingModule({
+      providers: [
+        { provide: SA_COMPONENT_DEFAULTS, useValue: () => ({ input: { variant: 'in' } }) },
+      ],
+    });
     expect(TestBed.inject(SA_COMPONENT_DEFAULTS)()).toEqual({ input: { variant: 'in' } });
   });
 });

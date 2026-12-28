@@ -1,12 +1,28 @@
 import { NgTemplateOutlet } from '@angular/common';
-import { ChangeDetectionStrategy, Component, ElementRef, TemplateRef, ViewEncapsulation, inject, input, output } from '@angular/core';
-import { CdkDrag, CdkDragDrop, CdkDragHandle, CdkDropList, moveItemInArray } from '@angular/cdk/drag-drop';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  ElementRef,
+  TemplateRef,
+  ViewEncapsulation,
+  inject,
+  input,
+  output,
+} from '@angular/core';
+import {
+  CdkDrag,
+  CdkDragDrop,
+  CdkDragHandle,
+  CdkDropList,
+  moveItemInArray,
+} from '@angular/cdk/drag-drop';
 import { SaIcon } from '../sa-icon/sa-icon';
+import { SaTooltip } from '../sa-tooltip/sa-tooltip.directive';
 
 @Component({
   selector: 'sa-reorder-list',
   standalone: true,
-  imports: [CdkDropList, CdkDrag, CdkDragHandle, NgTemplateOutlet, SaIcon],
+  imports: [CdkDropList, CdkDrag, CdkDragHandle, NgTemplateOutlet, SaIcon, SaTooltip],
   templateUrl: './sa-reorder-list.html',
   styleUrl: './sa-reorder-list.css',
   encapsulation: ViewEncapsulation.None,
@@ -40,7 +56,9 @@ export class SaReorderList<T = unknown> {
     const to = index + delta;
     if (to < 0 || to >= this.items().length) return;
     this.move(index, to);
-    setTimeout(() => this.host.nativeElement.querySelectorAll<HTMLElement>('.sa-reorder-handle')[to]?.focus());
+    setTimeout(() =>
+      this.host.nativeElement.querySelectorAll<HTMLElement>('.sa-reorder-handle')[to]?.focus(),
+    );
   }
 
   private move(from: number, to: number): void {

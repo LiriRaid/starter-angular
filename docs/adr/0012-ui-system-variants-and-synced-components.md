@@ -12,21 +12,21 @@ field, the positions of the tooltip, the popover and the drawer, the states of t
 checkbox, the types of the toast. The drawer of the catalog also opened inside the content area, clipped
 by the container, instead of over the whole page like the modal does.
 
-The components themselves come from OmniInbox, a private repository of the author (native components),
-and were compared with a version of them over PrimeNG. Before the catalog
+The components themselves come from the maintainer's two earlier applications, one with native components
+and one with wrappers over PrimeNG, improved after the first was left aside. Before the catalog
 shows every option, the components have to be the same in both applications and in the blueprints.
 
 ## Decision
 
 1. **Components synced first.** A comparison of the components both applications share found that
-   the PrimeNG version wraps that library on purpose while Omni and the blueprints are native, and that Omni is
-   richer in API in most of them. Only what the PrimeNG version has and Omni lacks was ported, reimplemented
+   the second wraps PrimeNG on purpose while the first and the blueprints are native, and that the first is
+   richer in API in most of them. Only what the second has and the first lacks was ported, reimplemented
    natively and never copying PrimeNG code: the drawer (header, content and footer zones, `density`,
    `flush`, `closeIcon`, `closeLabel`, `styleClass`, and a panel mounted through the CDK overlay so it is
    a child of `<body>` and paints over the whole page), the select (`optionIconSize`, `hideOptionLabel`,
    `accentColor`, `panelStyleClass`), the modal (`titleDotColor`) and the button (`rounded`). The date
-   inputs and the pill tabs of the PrimeNG version stay out: Omni solves dates with a separate datepicker and its
-   tabs are `rounded-xl` by design. the PrimeNG version is left as it is; the differences are reported.
+   inputs and the pill tabs of the second stay out: the first solves dates with a separate datepicker and its
+   tabs are `rounded-xl` by design. The second is left as it is; the differences are reported.
 2. **The same pieces in the blueprints.** The blueprints of `drawer`, `select`, `modal` and `button` get
    the same change, renamed to `as-`, with their specs.
 3. **One list of variants per component, in data.** Each entry of the catalog gets `variants`: an id, a
@@ -52,7 +52,7 @@ shows every option, the components have to be the same in both applications and 
   side and to see all of them at once.
 - **A code block under every variant.** Always visible, but the cards of the button and the field would
   be several screens tall; the chip plus a list of all the code keeps the card short.
-- **Rewriting the PrimeNG version's wrappers as native components.** Another project: PrimeNG is deliberate
+- **Rewriting the PrimeNG wrappers as native components.** Another project: PrimeNG is deliberate
   there. Only a report of the differences is delivered.
 - **Variants written by hand in the template.** The code would drift from the preview with every change;
   a data-driven catalog is checked by one spec.

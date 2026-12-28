@@ -1,0 +1,103 @@
+import { gsap } from 'gsap';
+
+import { LoginScene } from './login-scene';
+
+describe('LoginScene', () => {
+  const contexts = HTMLCanvasElement.prototype.getContext;
+  let context: Record<string, ReturnType<typeof vi.fn> | unknown>;
+  let begin: () => void;
+  let tick: (time: number) => void;
+
+  const reducedMotion = (reduced: boolean): void => {
+    vi.stubGlobal('matchMedia', (query: string) => ({ matches: reduced && query.includes('reduce'), media: query, addEventListener: () => {}, removeEventListener: () => {} }));
+  };
+
+  const mount = () => {
+    const root = document.createElement('div');
+    root.innerHTML = '<div><i data-login-orb></i></div><div class="backdrop"><canvas></canvas></div>';
+    Object.defineProperty(root.querySelector('.backdrop'), 'clientWidth', { value: 800 });
+    Object.defineProperty(root.querySelector('.backdrop'), 'clientHeight', { value: 600 });
+    const scene = new LoginScene();
+    scene.start(root, root.querySelector('canvas')!);
+    return { root, scene };
+  };
+
+  beforeEach(() => {
+    context = { setTransform: vi.fn(), clearRect: vi.fn(), stroke: vi.fn(), drawImage: vi.fn(), fillRect: vi.fn(), beginPath: vi.fn(), arc: vi.fn(), fill: vi.fn(), createRadialGradient: vi.fn(() => ({ addColorStop: vi.fn() })) };
+    HTMLCanvasElement.prototype.getContext = (() => context) as unknown as typeof contexts;
+    vi.stubGlobal(
+      'Path2D',
+      class {
+        moveTo(): void {}
+        lineTo(): void {}
+      },
+    );
+    begin = () => {};
+    tick = () => {};
+    vi.spyOn(gsap, 'delayedCall').mockImplementation(((_delay: number, callback: () => void) => {
+      begin = callback;
+      return { kill: () => {} };
+    }) as unknown as typeof gsap.delayedCall);
+    vi.spyOn(gsap.ticker, 'add').mockImplementation(((callback: (time: number) => void) => {
+      tick = callback;
+      return callback;
+    }) as unknown as typeof gsap.ticker.add);
+  });
+
+  afterEach(() => {
+    HTMLCanvasElement.prototype.getContext = contexts;
+    vi.restoreAllMocks();
+    vi.unstubAllGlobals();
+  });
+
+  it('waits for the entrance before painting anything', () => {
+    reducedMotion(false);
+    const { root, scene } = mount();
+    expect(context['setTransform']).not.toHaveBeenCalled();
+    expect(root.classList.contains('is-scene-ready')).toBe(false);
+    begin();
+    expect(context['setTransform']).toHaveBeenCalled();
+    expect(root.classList.contains('is-scene-ready')).toBe(true);
+    scene.stop();
+  });
+
+  it('paints at most thirty frames a second, whatever the screen refreshes at', () => {
+    reducedMotion(false);
+    const { scene } = mount();
+    begin();
+    for (let frame = 1; frame <= 120; frame++) tick(frame / 120);
+    const painted = (context['clearRect'] as ReturnType<typeof vi.fn>).mock.calls.length;
+    expect(painted).toBeGreaterThanOrEqual(29);
+    expect(painted).toBeLessThanOrEqual(31);
+    scene.stop();
+  });
+
+  it('copies one painted dot for each particle instead of painting a gradient for each', () => {
+    reducedMotion(false);
+    const { scene } = mount();
+    begin();
+    tick(1);
+    expect((context['drawImage'] as ReturnType<typeof vi.fn>).mock.calls.length).toBeGreaterThanOrEqual(28);
+    expect(context['createRadialGradient']).toHaveBeenCalledTimes(1);
+    scene.stop();
+  });
+
+  it('moves the glows only with the frames of the canvas, so the page is not composed at every refresh', () => {
+    reducedMotion(false);
+    const { root, scene } = mount();
+    const orb = root.querySelector<HTMLElement>('[data-login-orb]')!;
+    begin();
+    expect(orb.style.transform).toBe('');
+    tick(1);
+    expect(orb.style.transform).toContain('translate3d(');
+    scene.stop();
+  });
+
+  it('does not start when the person asked for less motion', () => {
+    reducedMotion(true);
+    const { root, scene } = mount();
+    expect(gsap.delayedCall).not.toHaveBeenCalled();
+    expect(root.classList.contains('is-scene-ready')).toBe(false);
+    scene.stop();
+  });
+});

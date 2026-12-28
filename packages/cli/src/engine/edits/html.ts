@@ -19,3 +19,32 @@ export function addInterFont(text: string): string {
   const lineStart = text.lastIndexOf('\n', end) + 1;
   return `${text.slice(0, lineStart)}  ${INTER_FONT_LINK}${eol}${text.slice(lineStart)}`;
 }
+
+/** Sets the language of the document: the generated screens are written in it. */
+export function setDocumentLanguage(text: string, language: string): string {
+  if (!/<html[\s>]/.test(text)) throw new Error('it has no <html> element to set the language of.');
+  return /<html[^>]*\slang="[^"]*"/.test(text)
+    ? text.replace(/(<html[^>]*\slang=")[^"]*"/, `$1${language}"`)
+    : text.replace('<html', `<html lang="${language}"`);
+}
+
+/**
+ * Adds `lines` at the end of the head, indented like the rest of it, unless the head already has `marker`.
+ */
+export function addToHead(text: string, marker: string, lines: readonly string[]): string {
+  if (text.includes(marker)) return text;
+  const end = text.indexOf('</head>');
+  if (end < 0) throw new Error('it has no </head> to add to.');
+  const eol = text.includes('\r\n') ? '\r\n' : '\n';
+  const lineStart = text.lastIndexOf('\n', end) + 1;
+  const added = lines.map((line) => `    ${line}${eol}`).join('');
+  return `${text.slice(0, lineStart)}${added}${text.slice(lineStart)}`;
+}
+
+/** Removes the `<link>` to Google Fonts that `addInterFont` adds, for an app that serves Inter itself. */
+export function removeInterFont(text: string): string {
+  return text.replace(
+    /[ \t]*<link[^>]*fonts\.googleapis\.com\/css2\?[^>]*family=Inter[^>]*>\r?\n?/,
+    '',
+  );
+}

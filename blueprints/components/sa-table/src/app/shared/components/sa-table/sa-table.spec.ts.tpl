@@ -31,6 +31,18 @@ describe('SaTable', () => {
     expect(component).toBeTruthy();
   });
 
+  // El paginador mide lo mismo cargando que cargado: la pantalla no crece al llegar la lista.
+  it('keeps the place of the paginator while the list loads in place, and none for an empty list', () => {
+    ref.setInput('value', []);
+    ref.setInput('loading', true);
+    ref.setInput('skeletonPendingRows', ITEMS);
+    fixture.detectChanges();
+    expect([component.showPaginator(), component.totalRecords()]).toEqual([true, 25]);
+    ref.setInput('skeletonPendingRows', []);
+    fixture.detectChanges();
+    expect(component.showPaginator()).toBe(false);
+  });
+
   it('first page shows first 10 items', () => {
     expect(component.displayValue().length).toBe(10);
     expect((component.displayValue()[0] as TestRow).id).toBe(1);
@@ -93,6 +105,13 @@ describe('SaTable', () => {
     expect(component.isExpanded(row)).toBe(false);
   });
 
+  it('exposes an accessible label for the row expansion control', () => {
+    expect(component.expandButtonLabel()).toBe('Mostrar detalles de la fila');
+    ref.setInput('expandButtonLabel', 'Mostrar permisos del rol');
+    fixture.detectChanges();
+    expect(component.expandButtonLabel()).toBe('Mostrar permisos del rol');
+  });
+
   it('headerClass contains the alignment class for right-aligned column', () => {
     const cls = component.headerClass({ field: 'id', header: 'ID', align: 'right' });
     expect(cls).toContain('text-right');
@@ -116,5 +135,62 @@ describe('SaTable', () => {
     fixture.detectChanges();
     component.onRowClick(ITEMS[0], new MouseEvent('click'));
     expect(spy).not.toHaveBeenCalled();
+  });
+});
+
+describe('SaTable paginator while loading', () => {
+  it('stays as it is, with no skeleton bar over it, and cannot be pressed', async () => {
+    const fixture = TestBed.createComponent(SaTable<{ id: number }>);
+    fixture.componentRef.setInput('loading', true);
+    fixture.componentRef.setInput('skeletonPendingRows', Array.from({ length: 25 }, (_, id) => ({ id })));
+    await fixture.whenStable();
+    const paginator = (fixture.nativeElement as HTMLElement).querySelector('sa-paginator')!;
+    expect(paginator).not.toBeNull();
+    expect(paginator.closest('[data-sk-dynamic]')).toBeNull();
+    expect(paginator.closest('[inert]')).not.toBeNull();
+  });
+});
+
+describe('SaTable chevron and checkbox while loading in place', () => {
+  it('are bars of the same skeleton, not another skeleton on top', async () => {
+    const fixture = TestBed.createComponent(SaTable<{ id: number }>);
+    fixture.componentRef.setInput('loading', true);
+    fixture.componentRef.setInput('expandable', true);
+    fixture.componentRef.setInput('selectable', true);
+    fixture.componentRef.setInput('columns', [{ field: 'id', header: 'Id' }]);
+    fixture.componentRef.setInput('skeletonPendingRows', [{ id: 1 }]);
+    await fixture.whenStable();
+    const element = fixture.nativeElement as HTMLElement;
+    expect(element.querySelector('tbody sa-skeleton')).toBeNull();
+    expect(element.querySelector('tbody .sa-table-chevron[data-sk-dynamic]')).not.toBeNull();
+    expect(element.querySelector('tbody .sa-table-checkbox-td [data-sk-dynamic] sa-checkbox')).not.toBeNull();
+  });
+});
+
+describe('SaTable range while a server-side list loads', () => {
+  it('counts the rows on their way, not the ones it has not got yet', async () => {
+    const fixture = TestBed.createComponent(SaTable<{ id: number }>);
+    fixture.componentRef.setInput('lazy', true);
+    fixture.componentRef.setInput('lazyTotalRecords', 0);
+    fixture.componentRef.setInput('loading', true);
+    fixture.componentRef.setInput('skeletonPendingRows', [{ id: 1 }, { id: 2 }]);
+    await fixture.whenStable();
+    expect((fixture.nativeElement as HTMLElement).querySelector('sa-paginator')!.textContent).toContain('1 - 2 de 2');
+  });
+});
+
+describe('SaTable closed rows', () => {
+  it('keep their detail out of reach of the keyboard until they are opened', async () => {
+    const fixture = TestBed.createComponent(SaTable<{ id: number }>);
+    fixture.componentRef.setInput('expandable', true);
+    fixture.componentRef.setInput('columns', [{ field: 'id', header: 'Id' }]);
+    const row = { id: 1 };
+    fixture.componentRef.setInput('value', [row]);
+    await fixture.whenStable();
+    const clip = () => (fixture.nativeElement as HTMLElement).querySelector('.sa-table-expansion-clip')!;
+    expect(clip().hasAttribute('inert')).toBe(true);
+    fixture.componentInstance.toggleExpand(row);
+    await fixture.whenStable();
+    expect(clip().hasAttribute('inert')).toBe(false);
   });
 });

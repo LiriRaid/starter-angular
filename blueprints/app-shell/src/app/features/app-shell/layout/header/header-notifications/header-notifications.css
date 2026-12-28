@@ -1,0 +1,76 @@
+/* El contador va fuera del botón, sobre su esquina. */
+.bell {
+  position: relative;
+  display: inline-flex;
+}
+
+.bell-count {
+  position: absolute;
+  top: -0.35rem;
+  right: -0.35rem;
+  min-width: 1.15rem;
+  padding: 0 0.3rem;
+  border: 2px solid var(--app-panel-bg);
+  border-radius: 999px;
+  background: var(--app-error-color);
+  color: #fff;
+  line-height: 1.15rem;
+  text-align: center;
+  pointer-events: none;
+}
+
+.bell-panel {
+  width: min(22rem, calc(100vw - 2rem));
+}
+
+.bell-list {
+  max-height: min(24rem, 60vh);
+  overflow-y: auto;
+  border-block: 1px solid var(--app-border-color);
+}
+
+.bell-item {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.7rem 1rem;
+  cursor: pointer;
+}
+
+.bell-item:hover {
+  background: var(--app-panel-muted-bg);
+}
+
+.bell-item:focus-visible {
+  outline: 2px solid var(--sa-primary-color);
+  outline-offset: -2px;
+}
+
+.bell-item-icon {
+  display: inline-flex;
+  width: 2rem;
+  height: 2rem;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  border-radius: 0.6rem;
+  background: color-mix(in srgb, var(--color-cyan-500) 16%, transparent);
+  color: var(--color-cyan-500);
+}
+
+.bell-item-icon--order {
+  background: color-mix(in srgb, var(--color-green-500) 16%, transparent);
+  color: var(--color-green-500);
+}
+
+.bell-all {
+  display: block;
+  padding: 0.75rem;
+  text-align: center;
+  color: var(--app-text-color);
+}
+
+.bell-all:hover {
+  background: var(--app-panel-muted-bg);
+}

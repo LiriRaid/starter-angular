@@ -58,8 +58,10 @@ export class FilePlan {
   }
 
   /** Every file of a blueprint folder, as `copyBlueprint` would write it. */
-  async blueprint(source: string): Promise<void> {
-    for (const path of await blueprintTargets(source)) await this.write(path);
+  async blueprint(source: string, exclude: readonly string[] = []): Promise<void> {
+    for (const path of await blueprintTargets(source)) {
+      if (!exclude.includes(path)) await this.write(path);
+    }
   }
 
   /** What would change, sorted by path. */

@@ -93,9 +93,20 @@ describe('SaPopover', () => {
     let trigger: HTMLElement;
     let panel: HTMLElement;
     const setRect = (el: HTMLElement, top: number, height: number): void => {
-      vi.spyOn(el, 'getBoundingClientRect').mockReturnValue({ top, bottom: top + height, left: 400, right: 600, width: 200, height, x: 400, y: top, toJSON: () => ({}) } as DOMRect);
+      vi.spyOn(el, 'getBoundingClientRect').mockReturnValue({
+        top,
+        bottom: top + height,
+        left: 400,
+        right: 600,
+        width: 200,
+        height,
+        x: 400,
+        y: top,
+        toJSON: () => ({}),
+      } as DOMRect);
     };
-    const reposition = (): void => (component as unknown as { positionPopover: () => void }).positionPopover();
+    const reposition = (): void =>
+      (component as unknown as { positionPopover: () => void }).positionPopover();
 
     beforeEach(() => {
       vi.spyOn(document.documentElement, 'clientWidth', 'get').mockReturnValue(1000);
@@ -108,7 +119,10 @@ describe('SaPopover', () => {
       panel = document.createElement('div');
       document.body.append(scroller, panel);
 
-      const target = component as unknown as { triggerElement: HTMLElement | null; getPanelElement: () => HTMLElement };
+      const target = component as unknown as {
+        triggerElement: HTMLElement | null;
+        getPanelElement: () => HTMLElement;
+      };
       target.triggerElement = trigger;
       vi.spyOn(target, 'getPanelElement').mockReturnValue(panel);
     });
@@ -129,19 +143,22 @@ describe('SaPopover', () => {
       expect(hideSpy).not.toHaveBeenCalled();
     });
 
-    it.each([1200, 1600])('con acciones abajo el panel se centra en el disparador sin correrlo a mano en un viewport de %ipx', (width) => {
-      vi.spyOn(document.documentElement, 'clientWidth', 'get').mockReturnValue(width);
-      Object.defineProperty(panel, 'offsetWidth', { value: 200, configurable: true });
-      Object.defineProperty(panel, 'offsetHeight', { value: 100, configurable: true });
-      fixture.componentRef.setInput('actions', true);
-      fixture.componentRef.setInput('position', 'bottom');
-      setRect(trigger, 300, 40);
+    it.each([1200, 1600])(
+      'con acciones abajo el panel se centra en el disparador sin correrlo a mano en un viewport de %ipx',
+      (width) => {
+        vi.spyOn(document.documentElement, 'clientWidth', 'get').mockReturnValue(width);
+        Object.defineProperty(panel, 'offsetWidth', { value: 200, configurable: true });
+        Object.defineProperty(panel, 'offsetHeight', { value: 100, configurable: true });
+        fixture.componentRef.setInput('actions', true);
+        fixture.componentRef.setInput('position', 'bottom');
+        setRect(trigger, 300, 40);
 
-      reposition();
+        reposition();
 
-      expect(parseFloat(panel.style.left)).toBe(400); // centro del disparador (500) - mitad del panel (100)
-      expect(panel.style.getPropertyValue('--sa-popover-arrow-x')).toBe('100px');
-    });
+        expect(parseFloat(panel.style.left)).toBe(400); // centro del disparador (500) - mitad del panel (100)
+        expect(panel.style.getPropertyValue('--sa-popover-arrow-x')).toBe('100px');
+      },
+    );
 
     it('sigue al disparador cuando el scroll del contenedor lo mueve, no se queda donde se abrió', () => {
       Object.defineProperty(panel, 'offsetWidth', { value: 200, configurable: true });
@@ -158,7 +175,17 @@ describe('SaPopover', () => {
     });
 
     it('un ancla sin tamaño (oculta o desmontada) no cuenta como "fuera de vista": no cierra el popover al abrirse', () => {
-      vi.spyOn(trigger, 'getBoundingClientRect').mockReturnValue({ top: 0, bottom: 0, left: 0, right: 0, width: 0, height: 0, x: 0, y: 0, toJSON: () => ({}) } as DOMRect);
+      vi.spyOn(trigger, 'getBoundingClientRect').mockReturnValue({
+        top: 0,
+        bottom: 0,
+        left: 0,
+        right: 0,
+        width: 0,
+        height: 0,
+        x: 0,
+        y: 0,
+        toJSON: () => ({}),
+      } as DOMRect);
       const hideSpy = vi.spyOn(component, 'hide');
 
       reposition();

@@ -1,11 +1,14 @@
 import { rm } from 'node:fs/promises';
 import { join } from 'node:path';
 import { BLUEPRINTS_ROOT, copyBlueprint } from '../blueprint.js';
+import { setApplicationBudgets } from '../edits/angular-json.js';
 import { planEdit, writeEdits } from '../edits/planned.js';
 import {
   adaptStorefrontConfig,
-  addStoreModeScript,
+  addStorefrontHead,
+  addStoreStyles,
   toStaticOutput,
+  withoutInlinedCss,
   withoutNodeServer,
 } from '../edits/storefront.js';
 import type { FilePlan } from '../plan.js';
@@ -15,63 +18,87 @@ const BLUEPRINT = join(BLUEPRINTS_ROOT, 'storefront');
 const HOME = 'src/app/features/home';
 const APP_CONFIG = 'src/app/app.config.ts';
 const INDEX_HTML = 'src/index.html';
+const STYLES = 'src/styles.css';
 const SERVER = 'src/server.ts';
 
-/** The files of the architecture and the routing the storefront replaces with its own. */
+/** The files of the architecture, the routing and the SSR starter the storefront replaces with its own. */
 const REPLACED = [
   'src/app/app.routes.ts',
+  'src/app/app.routes.server.ts',
+  'src/app/app.ts',
   `${HOME}/home.ts`,
   `${HOME}/home.html`,
   `${HOME}/home.css`,
   `${HOME}/home.spec.ts`,
+  `${HOME}/home.routes.ts`,
 ];
+
+/** What the SSR starter's home brought and the storefront does not use: its details and the spec of the old root. */
+const OBSOLETE = ['src/app/app.spec.ts', `${HOME}/home-details`];
 
 export interface StorefrontProject {
   targetDir: string;
+  name: string;
   prefix: string;
 }
 
 /**
- * The storefront of `--ssr-purpose ecommerce` (ADR-0031, ADR-0032): the Starter SSR with the configuration of the
- * maintainer's portfolio (every route prerendered, `outputMode: "static"`, no Node server) and a home that draws the
- * sections of the published design with the pieces the backoffice for an ecommerce previews. The design comes from a
- * port that starts with a sample document; the connection to the API, the cache and the deployment are done in the
- * generated project. A project whose files do not have the shape the edits expect stops before anything is written.
+ * The storefront of `--ssr-purpose ecommerce` (ADR-0031, ADR-0032, ADR-0035): the Starter SSR with the configuration of
+ * the maintainer's portfolio (public routes prerendered, `outputMode: "static"`, no Node server) and the whole
+ * store: the pages of the published design, product and brand pages, cart, checkout, account and chat. Every domain
+ * sits behind a port with stateful sample data (`data.providers.ts`) and an HTTP adapter that names the endpoints it
+ * expects; the connection to the API, the cache and the deployment are done in the generated project. A project whose
+ * files do not have the shape the edits expect stops before anything is written.
  */
 export const storefrontProfile = {
   requiredFiles: [
     ...storeSectionsProfile.requiredFiles,
-    'src/app/core/storefront/store-document.ts',
-    'src/app/core/storefront/storefront.service.ts',
-    'src/app/core/storefront/storefront.providers.ts',
+    'src/app/data.providers.ts',
+    'src/app/core/http/api-request.ts',
+    'src/app/shared/storefront/store-document.ts',
+    'src/app/shared/storefront/storefront.service.ts',
+    'src/app/shared/storefront/storefront.providers.ts',
+    'src/app/shared/catalog/catalog.service.ts',
+    'src/app/shared/cart/cart.service.ts',
+    'src/app/shared/account/account.service.ts',
+    'src/app/shared/orders/orders.service.ts',
+    'src/app/features/chat/services/chat.service.ts',
+    'src/app/features/product/product.ts',
+    'src/app/features/checkout/checkout.ts',
     `${HOME}/home.ts`,
     `${HOME}/home.html`,
   ],
 
-  async apply({ targetDir, prefix }: StorefrontProject): Promise<void> {
+  async apply({ targetDir, name, prefix }: StorefrontProject): Promise<void> {
     const edits = [
       await planEdit(targetDir, APP_CONFIG, adaptStorefrontConfig),
-      await planEdit(targetDir, INDEX_HTML, (text) => addStoreModeScript(text, prefix)),
-      await planEdit(targetDir, 'angular.json', toStaticOutput),
+      await planEdit(targetDir, INDEX_HTML, (text) => addStorefrontHead(text, name)),
+      await planEdit(targetDir, 'angular.json', (text) =>
+        setApplicationBudgets(withoutInlinedCss(toStaticOutput(text))),
+      ),
       await planEdit(targetDir, 'package.json', withoutNodeServer),
     ];
     await storeSectionsProfile.apply({ targetDir, prefix });
     await copyBlueprint({
       source: BLUEPRINT,
       target: targetDir,
-      variables: { PREFIX: prefix },
+      variables: { PROJECT_NAME: name, PREFIX: prefix },
       overwrite: REPLACED,
     });
     await writeEdits(edits);
+    // Planned after the components: they add their own stylesheets to `styles.css`.
+    await writeEdits([await planEdit(targetDir, STYLES, addStoreStyles)]);
     await rm(join(targetDir, SERVER), { force: true });
+    for (const path of OBSOLETE) await rm(join(targetDir, path), { recursive: true, force: true });
   },
 
   async plan(files: FilePlan): Promise<void> {
-    for (const file of [APP_CONFIG, INDEX_HTML, 'angular.json', 'package.json']) {
+    for (const file of [APP_CONFIG, INDEX_HTML, STYLES, 'angular.json', 'package.json']) {
       await files.edit(file);
     }
     await storeSectionsProfile.plan(files);
     await files.blueprint(BLUEPRINT);
     await files.remove(SERVER);
+    for (const path of OBSOLETE) await files.remove(path);
   },
 };

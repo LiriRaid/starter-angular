@@ -41,3 +41,77 @@
     transition: none;
   }
 }
+
+/* Todos los enlaces del menú móvil ocupan su fila; las acciones quedan dentro del panel. */
+.sa-site-header-menu > sa-button {
+  display: block;
+  width: 100%;
+}
+.sa-site-header-menu .sa-site-header-link.sa-btn {
+  width: 100%;
+  justify-content: center;
+}
+.sa-site-header-mobile-tools {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  margin-top: 0.75rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--sa-site-header-border);
+}
+.sa-site-header-menu-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.5rem;
+}
+.sa-site-header-menu-actions > sa-button {
+  display: block;
+  width: 100%;
+}
+.sa-site-header-menu-action.sa-btn {
+  width: 100%;
+  justify-content: center;
+  color: var(--sa-site-header-muted);
+  font-size: var(--font-size-caption-1);
+}
+.store-mobile-search,
+.store-mobile-search sa-search {
+  display: block;
+  width: 100%;
+}
+.store-mobile-search .store-header-search.sa-search--input {
+  width: 100%;
+  max-width: none;
+}
+.store-mobile-search .store-header-search .sa-search-btn.sa-btn {
+  width: 100%;
+  justify-content: center;
+  border-color: var(--sa-site-header-border);
+  color: var(--sa-site-header-text);
+}
+@container (max-width: 39.99rem) {
+  .actions-in-menu .sa-site-header-actions > .mobile-menu-action,
+  .actions-in-menu .sa-site-header-actions > [site-header-desktop] {
+    display: none;
+  }
+  .actions-in-menu .sa-site-header-brand {
+    max-width: none;
+    flex: 1;
+  }
+}
+
+/* El buscador ocupa el primer grupo; el borde lo separa de los enlaces. */
+.sa-site-header-menu-search {
+  padding-bottom: 0.75rem;
+  margin-bottom: 0.5rem;
+  border-bottom: 1px solid var(--sa-site-header-border);
+}
+.sa-site-header-menu-search:empty {
+  display: none;
+}
+
+.sa-site-header-menu-action.sa-btn:hover {
+  color: var(--sa-site-header-text);
+  background: color-mix(in srgb, var(--sa-site-header-accent) 14%, transparent);
+}

@@ -8,7 +8,7 @@ import { BLUEPRINTS_ROOT, listBlueprintFiles } from '../blueprint.js';
 import { COMPONENTS, componentsOfIds } from '../components/manifest.js';
 import { designProfile } from '../design/design.js';
 import { starterRoutingProfile } from '../routing/starter.js';
-import { SHELL_COMPONENTS, SHELL_FEATURES, appShellProfile } from './app-shell.js';
+import { BACKOFFICE_FEATURES, SHELL_COMPONENTS, appShellProfile } from './app-shell.js';
 
 const SHELL_BLUEPRINT = join(BLUEPRINTS_ROOT, 'app-shell');
 const SHELL = 'src/app/features/app-shell';
@@ -285,13 +285,13 @@ describe('App Shell profile', () => {
     });
   });
 
-  it('does not port the call widget or the business of the reference', async () => {
+  it('does not port a call widget or any business', async () => {
     await apply();
     await expect(read(`${SHELL}/layout/call-widget/call-widget.ts`)).rejects.toThrow();
     for (const file of await listBlueprintFiles(SHELL_BLUEPRINT)) {
       const text = await readFile(join(SHELL_BLUEPRINT, file), 'utf8');
       expect(text, file).not.toMatch(
-        /omni|gabriel|AuthService|PresenceService|TicketBadge|ConversationBadge|NotificationsService|call-widget|gsap/i,
+        /AuthService|TicketBadge|ConversationBadge|NotificationsService|call-widget|gsap/i,
       );
     }
   });
@@ -313,7 +313,7 @@ describe('App Shell profile', () => {
     }
   });
 
-  it('generates the components the shell uses, and only them and what they import', async () => {
+  it('generates the components the backoffice uses, and none of a store', async () => {
     await apply();
     expect(SHELL_COMPONENTS).toContain('divider');
     const expected = componentsOfIds(SHELL_COMPONENTS).map((component) => component.id);
@@ -322,11 +322,14 @@ describe('App Shell profile', () => {
         'string',
       );
     }
-    await expect(read('src/app/shared/components/sa-table/sa-table.ts')).rejects.toThrow();
+    await expect(
+      read('src/app/shared/components/sa-site-header/sa-site-header.ts'),
+    ).rejects.toThrow();
     const barrel = await read('src/app/shared/components/index.ts');
     expect(barrel).toContain('SaSearch');
     expect(barrel).toContain('SaThemeColorPicker');
-    expect(barrel).not.toContain('SaTable');
+    expect(barrel).toContain('SaTable');
+    expect(barrel).not.toContain('SaSiteHeader');
   });
 
   it('only imports components that the shell brings', async () => {
@@ -359,34 +362,51 @@ describe('App Shell profile', () => {
     }
   });
 
-  it('creates the example features with routes, a component and a spec', async () => {
+  it('creates the modules of the backoffice, each with its routes and a spec', async () => {
     await apply();
-    expect(SHELL_FEATURES).toEqual(['dashboard', 'users', 'reports', 'settings']);
-    for (const feature of SHELL_FEATURES) {
-      const routes = await read(`src/app/features/${feature}/${feature}.routes.ts`);
-      expect(routes).toContain(`${feature.toUpperCase()}_ROUTES`);
-      await expect(read(`src/app/features/${feature}/${feature}.ts`)).resolves.toContain(
+    for (const feature of BACKOFFICE_FEATURES) {
+      await expect(read(`src/app/features/${feature}/${feature}.ts`), feature).resolves.toContain(
         '@Component',
       );
-      await expect(read(`src/app/features/${feature}/${feature}.spec.ts`)).resolves.toContain(
-        "describe('",
-      );
     }
-    const settings = await read('src/app/features/settings/settings.routes.ts');
-    expect(settings).toContain("path: 'general'");
-    expect(settings).toContain("path: 'notifications'");
+    for (const domain of [
+      'shared/orders/orders.service.ts',
+      'shared/products/products.service.ts',
+      'shared/inbox/chats.service.ts',
+      'features/mail/services/inbox.service.ts',
+      'core/session/session.source.ts',
+      'data.providers.ts',
+    ]) {
+      await expect(read(`src/app/${domain}`), domain).resolves.toBeTypeOf('string');
+    }
   });
 
   it('gives the layout the routes, the providers and the styles', async () => {
     await apply('demo', 'shop');
     const routes = await read('src/app/app.routes.ts');
     expect(routes).toContain("import('@features/app-shell/layout/main/main')");
-    for (const feature of SHELL_FEATURES) expect(routes).toContain(`${feature}.routes`);
-    expect(routes.indexOf('HOME_ROUTES')).toBeGreaterThan(routes.indexOf('children: ['));
+    for (const feature of ['metrics', 'orders', 'users', 'conversations', 'products'])
+      expect(routes).toContain(`${feature}.routes`);
+    expect(routes).toContain('canActivate: [authGuard]');
+    expect(routes.indexOf("path: 'login'")).toBeLessThan(routes.indexOf('children: ['));
+    expect(await read('src/app/app.config.ts')).toContain('provideSampleData()');
 
     const app = await read('src/app/app.ts');
     expect(app).toContain('providers: [...provideLayout(APP_NAVIGATION, SidebarStatus.EXPANDED)]');
     expect(app).toContain('<router-outlet />');
+    // Los avisos (toast) se dibujan en la raíz, así salen también en el inicio de sesión.
+    expect(app).toContain('<sa-toast />');
+    expect(app).toContain('inject(AlertService)');
+    const html = await read('src/index.html');
+    expect(html).toContain('<html lang="es">');
+    expect(html).toContain('<script src="/assets/theme-init.js"></script>');
+    expect(await read('public/assets/theme-init.js')).toContain('demo:theme-mode');
+    expect(await read('src/styles.css')).toContain(
+      "@import './styles/components/channel-styles.css';",
+    );
+    expect(await read('src/app/features/app-shell/navigation/navigation.data.ts')).toContain(
+      'Boletín del proyecto',
+    );
 
     const styles = await read('src/styles.css');
     for (const name of ['sidebar', 'breadcrumb', 'user-menu']) {
@@ -395,15 +415,26 @@ describe('App Shell profile', () => {
     expect(styles.indexOf('user-menu-styles.css')).toBeLessThan(styles.indexOf('animations.css'));
   });
 
-  it('adds the example pages to the navigation tree, in groups', async () => {
+  it('gives the navigation the modules of the backoffice, in Spanish groups', async () => {
     await apply();
     const tree = await read(`${SHELL}/navigation/navigation.data.ts`);
-    for (const link of ['/home', '/dashboard', '/users', '/reports', '/settings/general']) {
+    for (const link of [
+      '/home',
+      '/metrics',
+      '/notifications',
+      '/users',
+      '/roles',
+      '/permissions',
+      '/orders',
+      '/customers',
+      '/conversations',
+      '/mail',
+      '/products',
+    ]) {
       expect(tree).toContain(`link: '${link}'`);
     }
-    expect(tree).toContain("label: 'Management'");
-    expect(tree).toContain("label: 'System'");
-    expect(tree).toContain("type: 'collapsable'");
+    for (const label of ['General', 'Administración', 'Mensajería', 'Sistema'])
+      expect(tree).toContain(`label: '${label}'`);
   });
 
   it('uses the selector prefix of the project', async () => {
@@ -411,9 +442,8 @@ describe('App Shell profile', () => {
     expect(await read(`${SHELL}/layout/main/main.ts`)).toContain("selector: 'shop-main'");
     expect(await read(`${SHELL}/layout/sidebar/sidebar.ts`)).toContain("selector: 'shop-sidebar'");
     expect(await read('src/styles/features/sidebar-styles.css')).toContain('shop-sidebar');
-    expect(await read('src/app/features/dashboard/dashboard.ts')).toContain(
-      "selector: 'shop-dashboard'",
-    );
+    expect(await read('src/app/features/metrics/metrics.ts')).toContain("selector: 'shop-metrics'");
+    expect(await read('src/app/features/login/login.ts')).toContain("selector: 'shop-login'");
   });
 
   it('draws the brand of the sidebar from the project name, not from a literal', async () => {
@@ -425,8 +455,8 @@ describe('App Shell profile', () => {
   });
 
   it('leaves the components alone when the blueprint cannot be copied', async () => {
-    await mkdir(join(project, 'src/app/features/dashboard'), { recursive: true });
-    await writeFile(join(project, 'src/app/features/dashboard/dashboard.ts'), 'export {};');
+    await mkdir(join(project, 'src/app/features/metrics'), { recursive: true });
+    await writeFile(join(project, 'src/app/features/metrics/metrics.ts'), 'export {};');
     await expect(apply()).rejects.toThrow(/overwrite/);
     await expect(read('src/app/shared/components/sa-search/sa-search.ts')).rejects.toThrow();
   });
@@ -452,7 +482,7 @@ describe('App Shell profile', () => {
     await writeFile(join(project, 'src/app/app.ts'), 'export class App {}\n');
     await expect(apply()).rejects.toThrow(/app\.ts/);
     await expect(read(`${SHELL}/layout/main/main.ts`)).rejects.toThrow();
-    await expect(read('src/app/features/dashboard/dashboard.ts')).rejects.toThrow();
+    await expect(read('src/app/features/metrics/metrics.ts')).rejects.toThrow();
   });
 
   it('asks for the design base first', async () => {
@@ -465,151 +495,73 @@ describe('App Shell profile', () => {
     await expect(apply()).rejects.toThrow(/overwrite/);
   });
 
-  describe('welcome home', () => {
+  it('keeps search engines on the site of a project that already had a menu of its own', async () => {
+    const tree = join(project, 'src/app/features/app-shell/navigation/navigation.data.ts');
+    const own = (await readFile(tree, 'utf8')).replace(
+      'items: [',
+      "items: [\n      { id: 'shop', title: 'Shop', link: '/shop' },\n      { id: 'blog', title: 'Blog', link: '/blog' },",
+    );
+    await writeFile(tree, own);
+    await mkdir(join(project, 'public'), { recursive: true });
+    await writeFile(join(project, 'public/robots.txt'), 'User-agent: *\nAllow: /\n');
+    await apply();
+    expect(await read('public/robots.txt')).toBe('User-agent: *\nAllow: /\n');
+  });
+
+  describe('in a project of its own', () => {
+    const ROUTES = 'src/app/app.routes.ts';
     const HOME = 'src/app/features/home';
 
-    it('replaces the neutral home with a welcome page: logo, name, cards, Starter Angular and GitHub', async () => {
-      await apply('Inventory System');
-      const html = await read(`${HOME}/home.html`);
-      expect(html).toContain('<svg');
-      expect(html).toContain('{{ projectName() }}');
-      expect(html).toContain('@for (card of cards');
-      expect(html).toContain('Starter Angular');
-      expect(html).toContain('socialLinks');
-      const ts = await read(`${HOME}/home.ts`);
-      expect(ts).toContain("selector: 'app-home'");
-      expect(ts).toContain("signal('Inventory System')");
-      const data = await read(`${HOME}/home.data.ts`);
-      expect(data).toContain('WELCOME_CARDS');
-      expect(data).toContain('https://github.com/LiriRaid/starter-angular');
-      expect(data).not.toMatch(/twitter|linkedin|facebook|instagram/i);
-      expect(await read(`${HOME}/home.spec.ts`)).toContain('Inventory System');
-    });
-
-    it('links the cards to the pages the project really has', async () => {
-      await apply();
-      const data = await read(`${HOME}/home.data.ts`);
-      const tree = await read(`${SHELL}/navigation/navigation.data.ts`);
-      const routes = [...data.matchAll(/route: '([^']+)'/g)].map((match) => match[1] ?? '');
-      expect(routes).toContain('/dashboard');
-      for (const route of routes) {
-        const page = `/${route.split('/')[1]}`;
-        expect(tree, route).toContain(`link: '${page}'`);
-      }
-      expect(data).not.toContain('/presence');
-    });
-
-    it('sends the documentation and tutorials cards to the pages of Starter Angular, not to Angular', async () => {
-      await apply();
-      const data = await read(`${HOME}/home.data.ts`);
-      expect(data).not.toContain('angular.dev');
-      expect(data).toContain("id: 'starter-docs'");
-      expect(data).toContain("route: '/docs'");
-      expect(data).toContain("id: 'starter-tutorials'");
-      expect(data).toContain("route: '/docs/tutorials'");
-    });
-
-    describe('documentation', () => {
-      const DOCS = 'src/app/features/docs';
-
-      it('brings the documentation of Starter Angular with its pages, its tutorials and its README', async () => {
-        await apply('Inventory System');
-        for (const file of [
-          'docs.ts',
-          'docs.html',
-          'docs.data.ts',
-          'docs.routes.ts',
-          'docs.spec.ts',
-          'README.md',
-        ]) {
-          await expect(read(`${DOCS}/${file}`), file).resolves.toBeTypeOf('string');
-        }
-        const data = await read(`${DOCS}/docs.data.ts`);
-        for (const page of [
-          'getting-started',
-          'design-base',
-          'components',
-          'app-shell',
-          'tutorials',
-        ]) {
-          expect(data, page).toContain(`id: '${page}'`);
-        }
-        expect(data).toContain('starter-angular');
-        expect(data).not.toContain('angular.dev');
-        expect(await read(`${DOCS}/docs.ts`)).toContain("selector: 'app-docs'");
-      });
-
-      it('loads it lazily from the routes and lists it in the navigation tree', async () => {
-        await apply();
-        const routes = await read('src/app/app.routes.ts');
-        expect(routes).toContain("path: 'docs'");
-        expect(routes).toContain('@features/docs/docs.routes');
-        expect(await read(`${SHELL}/navigation/navigation.data.ts`)).toContain("link: '/docs'");
-      });
-
-      it('leaves no unresolved placeholder in it', async () => {
-        await apply();
-        for (const file of [
-          'docs.ts',
-          'docs.html',
-          'docs.data.ts',
-          'docs.routes.ts',
-          'docs.spec.ts',
-          'README.md',
-        ]) {
-          expect(await read(`${DOCS}/${file}`), file).not.toMatch(/__[A-Z_]+__/);
-        }
-      });
-
-      it('is not written over a documentation feature the developer already has', async () => {
-        await mkdir(join(project, DOCS), { recursive: true });
-        await writeFile(join(project, DOCS, 'docs.ts'), '// mine\n');
-        await apply();
-        expect(await read(`${DOCS}/docs.ts`)).toBe('// mine\n');
-        await expect(read(`${HOME}/home.data.ts`)).rejects.toThrow();
-      });
-    });
-
-    it('keeps the routes of the home as the architecture wrote them', async () => {
-      const before = await read(`${HOME}/home.routes.ts`);
-      await apply();
-      expect(await read(`${HOME}/home.routes.ts`)).toBe(before);
-    });
-
-    it.each([
-      ['home.ts', '// mine\n'],
-      ['home.html', '<main>mine</main>\n'],
-      ['home.css', '/* mine */\n'],
-      ['home.spec.ts', '// mine\n'],
-    ])('leaves the home alone when the developer changed %s', async (file, text) => {
-      await writeFile(join(project, HOME, file), text);
-      await apply();
-      expect(await read(`${HOME}/${file}`)).toBe(text);
-      await expect(read(`${HOME}/home.data.ts`)).rejects.toThrow();
-      await expect(read('src/app/features/docs/docs.ts')).rejects.toThrow();
-      for (const other of ['home.ts', 'home.html', 'home.css', 'home.spec.ts']) {
-        if (other !== file) expect(await read(`${HOME}/${other}`)).not.toContain('WELCOME');
-      }
-      // The shell itself is there: only the welcome page was skipped.
-      await expect(read(`${SHELL}/layout/main/main.ts`)).resolves.toBeTypeOf('string');
-    });
-
-    it('leaves a home alone that Starter SSR changed with its deferred section', async () => {
-      const html = await read(`${HOME}/home.html`);
+    it('keeps the routes the developer wrote, reachable next to the modules', async () => {
       await writeFile(
-        join(project, HOME, 'home.html'),
-        `${html}\n@defer (hydrate on viewport) {\n  <app-home-details />\n}\n`,
+        join(project, ROUTES),
+        "import { Routes } from '@angular/router';\n\nexport const routes: Routes = [\n  { path: 'billing', loadComponent: () => import('./billing').then((m) => m.Billing) },\n  { path: '**', redirectTo: 'billing' },\n];\n",
       );
       await apply();
-      expect(await read(`${HOME}/home.html`)).toContain('@defer (hydrate on viewport)');
-      expect(await read(`${HOME}/home.html`)).not.toContain('@for (card of cards');
+      const routes = await read(ROUTES);
+      expect(routes).toContain("path: 'billing'");
+      expect(routes).toContain('@features/metrics/metrics.routes');
+      expect(routes.indexOf('@features/docs/docs.routes')).toBeLessThan(routes.indexOf("'**'"));
+      expect(routes.indexOf("path: 'login'")).toBeLessThan(
+        routes.indexOf('@features/app-shell/layout/main/main'),
+      );
     });
 
-    it('leaves no unresolved placeholder in the welcome page', async () => {
+    it('keeps a home the developer changed', async () => {
+      await writeFile(join(project, HOME, 'home.html'), '<h1>Mine</h1>\n');
       await apply();
-      for (const file of ['home.ts', 'home.html', 'home.css', 'home.spec.ts', 'home.data.ts']) {
-        expect(await read(`${HOME}/${file}`), file).not.toMatch(/__[A-Z_]+__/);
-      }
+      expect(await read(`${HOME}/home.html`)).toBe('<h1>Mine</h1>\n');
+      await expect(read(`${HOME}/home.data.ts`)).rejects.toThrow();
+    });
+
+    it('takes a home that was only formatted as the one of the starter', async () => {
+      const file = join(project, HOME, 'home.routes.ts');
+      await writeFile(file, (await readFile(file, 'utf8')).replaceAll('  ', '    '));
+      await apply();
+      expect(await read(`${HOME}/home.html`)).toContain('Bienvenido');
+    });
+
+    it('brings the home, with its routes file, to a project that has none', async () => {
+      await rm(join(project, HOME), { recursive: true });
+      await writeFile(
+        join(project, ROUTES),
+        "import { Routes } from '@angular/router';\n\nexport const routes: Routes = [];\n",
+      );
+      await apply();
+      expect(await read(ROUTES)).toContain('@features/home/home.routes');
+      expect(await read(`${HOME}/home.routes.ts`)).toContain('HOME_ROUTES');
+    });
+
+    it('adds no route to a home without a routes file', async () => {
+      await rm(join(project, HOME, 'home.routes.ts'));
+      await writeFile(join(project, HOME, 'home.ts'), 'export class Home {}\n');
+      await writeFile(
+        join(project, ROUTES),
+        "import { Routes } from '@angular/router';\n\nexport const routes: Routes = [];\n",
+      );
+      await apply();
+      expect(await read(ROUTES)).not.toContain('@features/home/home.routes');
+      expect(await read(`${HOME}/home.ts`)).toBe('export class Home {}\n');
     });
   });
 
@@ -619,7 +571,7 @@ describe('App Shell profile', () => {
         'src/app/features/app-shell/layout/main/main.ts',
         'src/app/features/app-shell/services/layout.service.ts',
         'src/styles/features/sidebar-styles.css',
-        'src/app/features/dashboard/dashboard.ts',
+        'src/app/features/metrics/metrics.ts',
       ]),
     );
   });

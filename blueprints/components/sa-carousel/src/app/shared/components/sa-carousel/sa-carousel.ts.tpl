@@ -1,11 +1,36 @@
 import { Overlay, OverlayRef } from '@angular/cdk/overlay';
 import { TemplatePortal } from '@angular/cdk/portal';
 import { isPlatformBrowser } from '@angular/common';
-import { AfterViewInit, ChangeDetectionStrategy, Component, DestroyRef, DoCheck, ElementRef, PLATFORM_ID, QueryList, TemplateRef, ViewChild, ViewChildren, ViewContainerRef, afterNextRender, computed, contentChildren, inject, input, output, signal } from '@angular/core';
+import {
+  AfterViewInit,
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  DoCheck,
+  ElementRef,
+  PLATFORM_ID,
+  QueryList,
+  TemplateRef,
+  ViewChild,
+  ViewChildren,
+  ViewContainerRef,
+  afterNextRender,
+  computed,
+  contentChildren,
+  inject,
+  input,
+  output,
+  signal,
+} from '@angular/core';
 
 import { SaIcon } from '../sa-icon/sa-icon';
 import { SaCarouselItem } from './sa-carousel-item';
-import { CarouselDirection, SaCarouselScene, CarouselSlidePosition } from './sa-carousel-scene.service';
+import {
+  CarouselDirection,
+  SaCarouselScene,
+  CarouselSlidePosition,
+} from './sa-carousel-scene.service';
+import { SaTooltip } from '../sa-tooltip/sa-tooltip.directive';
 
 type CarouselMode = 'card' | 'screenshot';
 
@@ -33,7 +58,7 @@ type ProgressState = {
 @Component({
   selector: 'sa-carousel',
   standalone: true,
-  imports: [SaIcon],
+  imports: [SaIcon, SaTooltip],
   templateUrl: './sa-carousel.html',
   styleUrl: './sa-carousel.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -56,7 +81,14 @@ export class SaCarousel implements AfterViewInit, DoCheck {
   readonly fullscreenCover = input<boolean>(false);
   readonly framingEnabled = input(false);
   readonly imageFocusY = input<readonly number[]>([]);
-  readonly imageFocusChange = output<{ index: number; y: number }>();
+  readonly imageFocusX = input<readonly number[]>([]);
+  /** La imagen de cada diapositiva para un ancho de móvil; '' usa la de siempre. Quien lo usa decide cuál se ve. */
+  readonly narrowImages = input<readonly string[]>([]);
+  /** La forma (ancho entre alto) de la foto ampliada, y si se abrió desde un ancho de móvil. */
+  private readonly ratios = signal<Readonly<Record<number, number>>>({});
+  protected readonly fullscreenRatio = computed(() => this.ratios()[this.fullscreenIndex() ?? 0] ?? 16 / 10);
+  protected readonly narrowView = signal(false);
+  readonly imageFocusChange = output<{ index: number; x: number; y: number }>();
   readonly itemsKey = input<string>('');
   readonly itemsStateKey = input<string>('');
   readonly activeItemKey = input<string>('');
@@ -70,6 +102,8 @@ export class SaCarousel implements AfterViewInit, DoCheck {
   protected readonly isAnimating = signal(false);
   protected readonly isFullscreenAnimating = signal(false);
   protected readonly isScreenshotPreviewVisible = signal(false);
+  /** Las diapositivas ya están en su sitio: hasta entonces (el HTML del servidor, antes de hidratar) solo se ve la primera. */
+  protected readonly slidesPlaced = signal(false);
 
   protected readonly cardItems = contentChildren(SaCarouselItem, { descendants: true });
 
@@ -77,8 +111,12 @@ export class SaCarousel implements AfterViewInit, DoCheck {
 
   @ViewChildren('slideRef') private slideRefs!: QueryList<ElementRef<HTMLElement>>;
   @ViewChildren('navFillRef') private navFillRefs!: QueryList<ElementRef<HTMLElement>>;
-  @ViewChildren('fullscreenSlideRef') private fullscreenSlideRefs!: QueryList<ElementRef<HTMLElement>>;
-  @ViewChildren('fullscreenNavFillRef') private fullscreenNavFillRefs!: QueryList<ElementRef<HTMLElement>>;
+  @ViewChildren('fullscreenSlideRef') private fullscreenSlideRefs!: QueryList<
+    ElementRef<HTMLElement>
+  >;
+  @ViewChildren('fullscreenNavFillRef') private fullscreenNavFillRefs!: QueryList<
+    ElementRef<HTMLElement>
+  >;
 
   protected readonly itemsLength = computed(() => {
     return this.mode() === 'card' ? this.cardItems().length : this.images().length;
@@ -101,7 +139,17 @@ export class SaCarousel implements AfterViewInit, DoCheck {
   private lastDirection: CarouselDirection = 'right';
 
   private isDragging = false;
-  private framingDrag: { pointer: number; index: number; x: number; y: number; start: number; overflow: number; active: boolean } | null = null;
+  private framingDrag: {
+    pointer: number;
+    index: number;
+    x: number;
+    y: number;
+    startX: number;
+    startY: number;
+    overflowX: number;
+    overflowY: number;
+    active: boolean;
+  } | null = null;
   private wasDragging = false;
   private dragStartX = 0;
   private dragStartTime = 0;
@@ -197,24 +245,36 @@ export class SaCarousel implements AfterViewInit, DoCheck {
 
     const slideChangesSubscription = this.slideRefs.changes.subscribe(() => {
       if (this.mode() === 'screenshot' && this.fullscreenIndex() === null) {
-        this.scheduleInlineInit(this.pendingInlineProgress || this.getInlineProgress(this.currentIndex()));
+        this.scheduleInlineInit(
+          this.pendingInlineProgress || this.getInlineProgress(this.currentIndex()),
+        );
       }
     });
 
     const navChangesSubscription = this.navFillRefs.changes.subscribe(() => {
       if (this.mode() === 'screenshot' && this.fullscreenIndex() === null) {
-        this.scheduleInlineInit(this.pendingInlineProgress || this.getInlineProgress(this.currentIndex()));
+        this.scheduleInlineInit(
+          this.pendingInlineProgress || this.getInlineProgress(this.currentIndex()),
+        );
       }
     });
 
     const fullscreenSlideChangesSubscription = this.fullscreenSlideRefs.changes.subscribe(() => {
-      if (this.mode() === 'screenshot' && this.fullscreenIndex() !== null && !this.fullscreenHydrated) {
+      if (
+        this.mode() === 'screenshot' &&
+        this.fullscreenIndex() !== null &&
+        !this.fullscreenHydrated
+      ) {
         this.scheduleFullscreenInit(this.pendingFullscreenProgress);
       }
     });
 
     const fullscreenNavChangesSubscription = this.fullscreenNavFillRefs.changes.subscribe(() => {
-      if (this.mode() === 'screenshot' && this.fullscreenIndex() !== null && !this.fullscreenHydrated) {
+      if (
+        this.mode() === 'screenshot' &&
+        this.fullscreenIndex() !== null &&
+        !this.fullscreenHydrated
+      ) {
         this.scheduleFullscreenInit(this.pendingFullscreenProgress);
       }
     });
@@ -247,7 +307,10 @@ export class SaCarousel implements AfterViewInit, DoCheck {
     this.normalizeCurrentIndexes(snapshot);
 
     if (snapshot.mode === 'card') {
-      const shouldAnimateCards = previousSnapshot?.mode === 'card' && previousSnapshot.cardsLength > 0 && snapshot.cardsLength > 0;
+      const shouldAnimateCards =
+        previousSnapshot?.mode === 'card' &&
+        previousSnapshot.cardsLength > 0 &&
+        snapshot.cardsLength > 0;
 
       this.scheduleCardInit(shouldAnimateCards, previousSnapshot, previousIndex);
       return;
@@ -346,7 +409,9 @@ export class SaCarousel implements AfterViewInit, DoCheck {
       return title;
     }
 
-    const heading = element.querySelector<HTMLElement>('h1, h2, h3, h4, h5, h6')?.textContent?.trim();
+    const heading = element
+      .querySelector<HTMLElement>('h1, h2, h3, h4, h5, h6')
+      ?.textContent?.trim();
 
     if (heading) {
       return heading;
@@ -373,10 +438,16 @@ export class SaCarousel implements AfterViewInit, DoCheck {
       return snapshotKeys;
     }
 
-    return this.cardItems().map((item, index) => this.cardElementKey(item.elementRef.nativeElement, index));
+    return this.cardItems().map((item, index) =>
+      this.cardElementKey(item.elementRef.nativeElement, index),
+    );
   }
 
-  private prepareCardIndexForSnapshot(previousSnapshot: CarouselSnapshot | undefined, snapshot: CarouselSnapshot, previousIndex: number): void {
+  private prepareCardIndexForSnapshot(
+    previousSnapshot: CarouselSnapshot | undefined,
+    snapshot: CarouselSnapshot,
+    previousIndex: number,
+  ): void {
     if (!previousSnapshot || previousSnapshot.mode !== 'card') return;
 
     const previousKeys = this.snapshotKeyParts(previousSnapshot);
@@ -413,7 +484,10 @@ export class SaCarousel implements AfterViewInit, DoCheck {
       }
 
       const previousTotal = Math.max(previousSnapshot.cardsLength, 1);
-      const visibleIndexes = [(previousIndex + 1) % previousTotal, (previousIndex - 1 + previousTotal) % previousTotal];
+      const visibleIndexes = [
+        (previousIndex + 1) % previousTotal,
+        (previousIndex - 1 + previousTotal) % previousTotal,
+      ];
 
       for (const visibleIndex of visibleIndexes) {
         const visibleKey = previousKeys[visibleIndex];
@@ -449,7 +523,17 @@ export class SaCarousel implements AfterViewInit, DoCheck {
   private hasSnapshotChanged(snapshot: CarouselSnapshot): boolean {
     if (!this.lastSnapshot) return true;
 
-    return this.lastSnapshot.mode !== snapshot.mode || this.lastSnapshot.imagesKey !== snapshot.imagesKey || this.lastSnapshot.itemsKey !== snapshot.itemsKey || this.lastSnapshot.itemsStateKey !== snapshot.itemsStateKey || this.lastSnapshot.activeItemKey !== snapshot.activeItemKey || this.lastSnapshot.imagesLength !== snapshot.imagesLength || this.lastSnapshot.cardsLength !== snapshot.cardsLength || this.lastSnapshot.autoPlay !== snapshot.autoPlay || this.lastSnapshot.autoPlayDuration !== snapshot.autoPlayDuration;
+    return (
+      this.lastSnapshot.mode !== snapshot.mode ||
+      this.lastSnapshot.imagesKey !== snapshot.imagesKey ||
+      this.lastSnapshot.itemsKey !== snapshot.itemsKey ||
+      this.lastSnapshot.itemsStateKey !== snapshot.itemsStateKey ||
+      this.lastSnapshot.activeItemKey !== snapshot.activeItemKey ||
+      this.lastSnapshot.imagesLength !== snapshot.imagesLength ||
+      this.lastSnapshot.cardsLength !== snapshot.cardsLength ||
+      this.lastSnapshot.autoPlay !== snapshot.autoPlay ||
+      this.lastSnapshot.autoPlayDuration !== snapshot.autoPlayDuration
+    );
   }
 
   private normalizeCurrentIndexes(snapshot: CarouselSnapshot): void {
@@ -477,7 +561,11 @@ export class SaCarousel implements AfterViewInit, DoCheck {
     }
   }
 
-  private scheduleCardInit(animate = false, previousSnapshot?: CarouselSnapshot, previousIndex = this.currentIndex()): void {
+  private scheduleCardInit(
+    animate = false,
+    previousSnapshot?: CarouselSnapshot,
+    previousIndex = this.currentIndex(),
+  ): void {
     if (!this.isBrowser || this.mode() !== 'card') return;
 
     if (this.cardInitFrame) {
@@ -572,7 +660,11 @@ export class SaCarousel implements AfterViewInit, DoCheck {
     this.pendingInlineProgress = 0;
   }
 
-  private initCardPositions(animate = false, previousSnapshot?: CarouselSnapshot, previousIndex = this.currentIndex()): void {
+  private initCardPositions(
+    animate = false,
+    previousSnapshot?: CarouselSnapshot,
+    previousIndex = this.currentIndex(),
+  ): void {
     const items = this.cardItems();
     const elements = this.cardElements();
     const total = items.length;
@@ -591,7 +683,8 @@ export class SaCarousel implements AfterViewInit, DoCheck {
     }
 
     const root = this.cardRootElement();
-    this.lastMeasuredCardRootWidth = root?.clientWidth || this.hostRef.nativeElement.clientWidth || this.lastMeasuredCardRootWidth;
+    this.lastMeasuredCardRootWidth =
+      root?.clientWidth || this.hostRef.nativeElement.clientWidth || this.lastMeasuredCardRootWidth;
 
     if (animate && previousSnapshot?.mode === 'card') {
       this.animateCardLayout(this.currentIndex(), previousSnapshot, previousIndex);
@@ -625,7 +718,11 @@ export class SaCarousel implements AfterViewInit, DoCheck {
     this.activeItemChange.emit(activeKey);
   }
 
-  private animateCardLayout(newIndex: number, previousSnapshot: CarouselSnapshot, previousIndex: number): void {
+  private animateCardLayout(
+    newIndex: number,
+    previousSnapshot: CarouselSnapshot,
+    previousIndex: number,
+  ): void {
     const elements = this.cardElements();
     const total = elements.length;
 
@@ -667,6 +764,7 @@ export class SaCarousel implements AfterViewInit, DoCheck {
     this.stopProgress();
 
     this.carouselScene.setSlidesPositions(slides, fills, activeIndex, normalizedProgress);
+    this.slidesPlaced.set(true);
 
     if (this.canRunInlineAutoplay()) {
       this.startProgress(activeIndex, normalizedProgress);
@@ -698,7 +796,11 @@ export class SaCarousel implements AfterViewInit, DoCheck {
     this.isFullscreenAnimating.set(false);
   }
 
-  private readonly resolvePosition = (index: number, current: number, total: number): CarouselSlidePosition => {
+  private readonly resolvePosition = (
+    index: number,
+    current: number,
+    total: number,
+  ): CarouselSlidePosition => {
     if (index === current) return 'center';
     if (total <= 1) return 'hidden';
     if (index === (current - 1 + total) % total) return 'left';
@@ -716,7 +818,9 @@ export class SaCarousel implements AfterViewInit, DoCheck {
       return fallback;
     }
 
-    const rawValue = getComputedStyle(this.hostRef.nativeElement).getPropertyValue(variableName).trim();
+    const rawValue = getComputedStyle(this.hostRef.nativeElement)
+      .getPropertyValue(variableName)
+      .trim();
     const value = Number.parseFloat(rawValue);
 
     return Number.isFinite(value) ? value : fallback;
@@ -888,7 +992,13 @@ export class SaCarousel implements AfterViewInit, DoCheck {
 
     event.stopPropagation();
 
-    if (event.type === 'click' || event.type === 'mousedown' || event.type === 'mousemove' || event.type === 'touchstart' || event.type === 'touchmove') {
+    if (
+      event.type === 'click' ||
+      event.type === 'mousedown' ||
+      event.type === 'mousemove' ||
+      event.type === 'touchstart' ||
+      event.type === 'touchmove'
+    ) {
       this.showScreenshotPreview();
     }
   }
@@ -923,7 +1033,12 @@ export class SaCarousel implements AfterViewInit, DoCheck {
     this.goTo(index);
   }
 
-  private animateSlides(fromIndex: number, toIndex: number, direction: CarouselDirection, animationId: number): void {
+  private animateSlides(
+    fromIndex: number,
+    toIndex: number,
+    direction: CarouselDirection,
+    animationId: number,
+  ): void {
     this.carouselScene.animateSlides({
       slides: this.slideElements(),
       fromIndex,
@@ -944,7 +1059,12 @@ export class SaCarousel implements AfterViewInit, DoCheck {
     });
   }
 
-  private animateFullscreenSlides(fromIndex: number, toIndex: number, direction: CarouselDirection, animationId: number): void {
+  private animateFullscreenSlides(
+    fromIndex: number,
+    toIndex: number,
+    direction: CarouselDirection,
+    animationId: number,
+  ): void {
     this.carouselScene.animateSlides({
       slides: this.fullscreenSlideElements(),
       fromIndex,
@@ -1030,11 +1150,25 @@ export class SaCarousel implements AfterViewInit, DoCheck {
   }
 
   private canRunInlineAutoplay(): boolean {
-    return this.mode() === 'screenshot' && this.autoPlay() && this.images().length > 1 && this.fullscreenIndex() === null && !this.isAnimating() && !document.hidden;
+    return (
+      this.mode() === 'screenshot' &&
+      this.autoPlay() &&
+      this.images().length > 1 &&
+      this.fullscreenIndex() === null &&
+      !this.isAnimating() &&
+      !document.hidden
+    );
   }
 
   private canRunFullscreenAutoplay(): boolean {
-    return this.mode() === 'screenshot' && this.autoPlay() && this.images().length > 1 && this.fullscreenIndex() !== null && !this.isFullscreenAnimating() && !document.hidden;
+    return (
+      this.mode() === 'screenshot' &&
+      this.autoPlay() &&
+      this.images().length > 1 &&
+      this.fullscreenIndex() !== null &&
+      !this.isFullscreenAnimating() &&
+      !document.hidden
+    );
   }
 
   private getInlineProgress(index: number): number {
@@ -1152,7 +1286,8 @@ export class SaCarousel implements AfterViewInit, DoCheck {
     const now = Date.now();
     const total = this.itemsLength();
 
-    if (!this.isBrowser || total <= 1 || now - this.lastNavigationTime < this.NAVIGATION_THROTTLE) return;
+    if (!this.isBrowser || total <= 1 || now - this.lastNavigationTime < this.NAVIGATION_THROTTLE)
+      return;
 
     const current = this.currentIndex();
 
@@ -1187,7 +1322,12 @@ export class SaCarousel implements AfterViewInit, DoCheck {
     const total = this.images().length;
     const current = this.fullscreenActiveIndex();
 
-    if (!this.isBrowser || total <= 1 || now - this.lastFullscreenNavigationTime < this.NAVIGATION_THROTTLE) return;
+    if (
+      !this.isBrowser ||
+      total <= 1 ||
+      now - this.lastFullscreenNavigationTime < this.NAVIGATION_THROTTLE
+    )
+      return;
     if (newIndex === current) return;
 
     this.lastFullscreenNavigationTime = now;
@@ -1294,27 +1434,58 @@ export class SaCarousel implements AfterViewInit, DoCheck {
   protected startImageFraming(event: PointerEvent, index: number): void {
     if (!this.framingEnabled() || event.button !== 0 || event.pointerType !== 'mouse') return;
     const slide = event.currentTarget as HTMLElement;
-    const image = slide.querySelector('img');
+    const image = Array.from(slide.querySelectorAll('img')).find((candidate) => candidate.offsetWidth > 0) ?? slide.querySelector('img');
     if (!image || !image.naturalWidth || !image.naturalHeight) return;
+    const overflow = this.framingOverflow(image);
+    if (!overflow) return;
+    this.framingDrag = {
+      pointer: event.pointerId,
+      index,
+      x: event.clientX,
+      y: event.clientY,
+      startX: this.imageFocusX()[index] ?? 50,
+      startY: this.imageFocusY()[index] ?? 50,
+      overflowX: overflow.x,
+      overflowY: overflow.y,
+      active: false,
+    };
+  }
+
+  /** Cuánto de la foto queda fuera del marco en cada eje, contando lo acercada; nada si cabe entera. */
+  private framingOverflow(image: HTMLImageElement): { x: number; y: number } | null {
     const rect = image.getBoundingClientRect();
-    if (!rect.width || !rect.height) return;
-    const scale = Math.max(rect.width / image.naturalWidth, rect.height / image.naturalHeight);
-    const overflow = image.naturalHeight * scale - rect.height;
-    if (overflow <= 0.5) return;
-    this.framingDrag = { pointer: event.pointerId, index, x: event.clientX, y: event.clientY, start: this.imageFocusY()[index] ?? 50, overflow, active: false };
+    if (!rect.width || !rect.height) return null;
+    const zoom = Number(getComputedStyle(image).scale) || 1;
+    const width = rect.width / zoom;
+    const height = rect.height / zoom;
+    const scale = Math.max(width / image.naturalWidth, height / image.naturalHeight) * zoom;
+    // Unos pocos píxeles a los lados no cuentan: ahí arrastrar de lado sigue pasando de diapositiva.
+    const sideways = image.naturalWidth * scale - width;
+    const x = sideways > width * 0.05 ? sideways : 0;
+    const y = Math.max(0, image.naturalHeight * scale - height);
+    return x > 0.5 || y > 0.5 ? { x, y } : null;
   }
 
   protected moveImageFraming(event: PointerEvent): void {
     const drag = this.framingDrag;
     if (!drag || drag.pointer !== event.pointerId) return;
+    const dx = event.clientX - drag.x;
     const dy = event.clientY - drag.y;
-    if (!drag.active && (Math.abs(dy) < 5 || Math.abs(dy) <= Math.abs(event.clientX - drag.x))) return;
+    // Sin margen a los lados, un arrastre horizontal sigue pasando de diapositiva.
+    const sideways = Math.abs(dx) >= Math.abs(dy);
+    if (!drag.active && (Math.max(Math.abs(dx), Math.abs(dy)) < 5 || (sideways ? drag.overflowX : drag.overflowY) <= 0.5))
+      return;
     if (!drag.active) (event.currentTarget as HTMLElement).setPointerCapture(event.pointerId);
     drag.active = true;
     this.isDragging = false;
     this.wasDragging = true;
     event.preventDefault();
-    this.imageFocusChange.emit({ index: drag.index, y: Math.max(0, Math.min(100, drag.start - dy / drag.overflow * 100)) });
+    const moved = (start: number, delta: number, overflow: number): number => (overflow > 0.5 ? Math.max(0, Math.min(100, start - (delta / overflow) * 100)) : start);
+    this.imageFocusChange.emit({
+      index: drag.index,
+      x: moved(drag.startX, dx, drag.overflowX),
+      y: moved(drag.startY, dy, drag.overflowY),
+    });
   }
 
   protected endImageFraming(event: PointerEvent): void {
@@ -1322,16 +1493,17 @@ export class SaCarousel implements AfterViewInit, DoCheck {
   }
 
   protected onImageFramingKey(event: KeyboardEvent, index: number): void {
-    if (!this.framingEnabled() || (event.key !== 'ArrowUp' && event.key !== 'ArrowDown')) return;
-    const image = (event.currentTarget as HTMLElement).querySelector('img');
+    const steps: Record<string, readonly [number, number]> = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
+    const step = steps[event.key];
+    if (!this.framingEnabled() || !step) return;
+    const slide = event.currentTarget as HTMLElement;
+    const image = Array.from(slide.querySelectorAll('img')).find((candidate) => candidate.offsetWidth > 0) ?? slide.querySelector('img');
     if (!image || !image.naturalWidth || !image.naturalHeight) return;
-    const rect = image.getBoundingClientRect();
-    if (!rect.width || !rect.height) return;
-    const scale = Math.max(rect.width / image.naturalWidth, rect.height / image.naturalHeight);
-    if (image.naturalHeight * scale - rect.height <= 0.5) return;
+    const overflow = this.framingOverflow(image);
+    if (!overflow || (step[0] ? overflow.x : overflow.y) <= 0.5) return;
     event.preventDefault();
-    const y = (this.imageFocusY()[index] ?? 50) + (event.key === 'ArrowUp' ? -1 : 1);
-    this.imageFocusChange.emit({ index, y: Math.max(0, Math.min(100, y)) });
+    const clamp = (value: number): number => Math.max(0, Math.min(100, value));
+    this.imageFocusChange.emit({ index, x: clamp((this.imageFocusX()[index] ?? 50) + step[0]), y: clamp((this.imageFocusY()[index] ?? 50) + step[1]) });
   }
 
   protected onTouchStart(event: TouchEvent): void {
@@ -1375,10 +1547,19 @@ export class SaCarousel implements AfterViewInit, DoCheck {
     else this.next();
   }
 
+  /** La forma de la foto que se está viendo ampliada. */
+  protected readRatio(event: Event, index: number): void {
+    const image = event.target as HTMLImageElement;
+    if (image.naturalWidth && image.naturalHeight) this.ratios.update((ratios) => ({ ...ratios, [index]: image.naturalWidth / image.naturalHeight }));
+  }
+
   protected openFullscreen(index: number): void {
     if (this.mode() !== 'screenshot') return;
 
     const progress = this.getInlineProgress(index);
+    const width = this.hostRef.nativeElement.clientWidth;
+    this.narrowView.set(width > 0 && width < 576);
+    this.ratios.set({});
 
     this.hideScreenshotPreview();
     this.fullscreenHydrated = false;
@@ -1414,7 +1595,9 @@ export class SaCarousel implements AfterViewInit, DoCheck {
       });
     }
 
-    this.fullscreenOverlayRef.attach(new TemplatePortal(this.fullscreenTemplate, this.viewContainerRef));
+    this.fullscreenOverlayRef.attach(
+      new TemplatePortal(this.fullscreenTemplate, this.viewContainerRef),
+    );
     this.scheduleFullscreenInit(this.pendingFullscreenProgress);
   }
 

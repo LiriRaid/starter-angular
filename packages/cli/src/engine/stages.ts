@@ -19,7 +19,6 @@ import { componentSetForProject } from '../config/components.js';
 import { componentsProfile } from './components/components.js';
 import { designProfile } from './design/design.js';
 import { appShellProfile } from './app-shell/app-shell.js';
-import { presenceProfile } from './presence/presence.js';
 import { toolingProfile } from './tooling/tooling.js';
 import { storeDesignProfile } from './store-design/store-design.js';
 import { storefrontProfile } from './storefront/storefront.js';
@@ -264,20 +263,8 @@ export const applyAppShell: Stage = {
       layout: options.layout === 'compact-joined' ? 'compact-joined' : 'floating-wide',
     });
   },
-  async plan({ options }, files) {
-    await appShellProfile.plan(files, options.prefix);
-  },
-};
-
-export const applyPresence: Stage = {
-  id: 'apply-presence',
-  title: 'Adding presence',
-  enabled: ({ options }) => options.presence === 'starter',
-  async run({ name, options, targetDir }) {
-    await presenceProfile.apply({ targetDir, name, prefix: options.prefix });
-  },
   async plan(_context, files) {
-    await presenceProfile.plan(files);
+    await appShellProfile.plan(files);
   },
 };
 
@@ -311,8 +298,8 @@ export const applyStorefront: Stage = {
   id: 'apply-storefront',
   title: 'Adding the storefront',
   enabled: ({ options }) => options.ssrPurpose === 'ecommerce',
-  async run({ options, targetDir }) {
-    await storefrontProfile.apply({ targetDir, prefix: options.prefix });
+  async run({ name, options, targetDir }) {
+    await storefrontProfile.apply({ targetDir, name, prefix: options.prefix });
   },
   async plan(_context, files) {
     await storefrontProfile.plan(files);
@@ -403,11 +390,14 @@ export const formatProject: Stage = {
   enabled: ({ options }) => options.install,
   async run({ options, targetDir, deps, verbose, warnings }) {
     try {
-      await deps.run(options.packageManager, ['run', 'format'], {
-        cwd: targetDir,
-        inherit: verbose,
-        timeoutMs: FORMAT_TIMEOUT_MS,
-      });
+      // Prettier settles some long lines only on its second pass: with one, `format:check` would not start green.
+      for (let pass = 0; pass < 2; pass++) {
+        await deps.run(options.packageManager, ['run', 'format'], {
+          cwd: targetDir,
+          inherit: verbose,
+          timeoutMs: FORMAT_TIMEOUT_MS,
+        });
+      }
     } catch (error) {
       warnings.push(
         `The generated code could not be formatted (${describe(error)}). Run "${options.packageManager} run format" inside the project.`,
@@ -523,7 +513,6 @@ export const verifyProject: Stage = {
         ? []
         : designProfile.requiredFiles),
       ...(options.appShell === 'starter' ? appShellProfile.requiredFiles : []),
-      ...(options.presence === 'starter' ? presenceProfile.requiredFiles : []),
       ...(options.uiSystem === 'starter' ? uiSystemProfile.requiredFiles : []),
       ...(options.backofficeKind === 'ecommerce' ? storeDesignProfile.requiredFiles : []),
       ...(options.ssrPurpose === 'ecommerce' ? storefrontProfile.requiredFiles : []),
@@ -556,7 +545,6 @@ export const NEW_PROJECT_STAGES: readonly Stage[] = [
   applyDesign,
   applyComponents,
   applyAppShell,
-  applyPresence,
   applyUiSystem,
   applyStoreDesign,
   applyStorefront,

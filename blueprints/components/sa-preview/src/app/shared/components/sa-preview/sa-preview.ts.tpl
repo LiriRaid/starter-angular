@@ -1,4 +1,14 @@
-import { ChangeDetectionStrategy, Component, ElementRef, ViewEncapsulation, booleanAttribute, input, output, signal, viewChild } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  ElementRef,
+  ViewEncapsulation,
+  booleanAttribute,
+  input,
+  output,
+  signal,
+  viewChild,
+} from '@angular/core';
 
 import type { LucideIconName } from '@core/common/icons/lucide-icons';
 import { SaButton } from '../sa-button/sa-button';

@@ -1,5 +1,15 @@
 import { DOCUMENT } from '@angular/common';
-import { ComponentRef, DestroyRef, Directive, ElementRef, TemplateRef, ViewContainerRef, computed, inject, input } from '@angular/core';
+import {
+  ComponentRef,
+  DestroyRef,
+  Directive,
+  ElementRef,
+  TemplateRef,
+  ViewContainerRef,
+  computed,
+  inject,
+  input,
+} from '@angular/core';
 import { injectComponentDefaults } from '@core/component-defaults/component-defaults';
 
 import { Tooltip } from './sa-tooltip';
@@ -48,11 +58,17 @@ export function anchorRectOf(host: HTMLElement): DOMRect {
   },
 })
 export class SaTooltip {
-  readonly content = input<string | TemplateRef<unknown> | undefined | null>(undefined, { alias: 'saTooltip' });
-  /** Sin valor, el del default de la aplicación (ADR-0030) y, sin default, `right`: lo que se aplica es `resolvedPosition`. */
+  readonly content = input<string | TemplateRef<unknown> | undefined | null>(undefined, {
+    alias: 'saTooltip',
+  });
+  /** Sin valor, el del default de la aplicación y, sin default, `bottom`: lo que se aplica es `resolvedPosition`. */
   readonly tooltipPosition = input<SaTooltipPosition | undefined>(undefined);
-  private readonly defaults = injectComponentDefaults<{ tooltipPosition: SaTooltipPosition }>('tooltip');
-  readonly resolvedPosition = computed<SaTooltipPosition>(() => this.tooltipPosition() ?? this.defaults().tooltipPosition ?? 'right');
+  private readonly defaults = injectComponentDefaults<{ tooltipPosition: SaTooltipPosition }>(
+    'tooltip',
+  );
+  readonly resolvedPosition = computed<SaTooltipPosition>(
+    () => this.tooltipPosition() ?? this.defaults().tooltipPosition ?? 'bottom',
+  );
   readonly tooltipStyleClass = input<string>('');
   readonly showDelay = input<number>(0);
 
@@ -66,14 +82,25 @@ export class SaTooltip {
   private readonly viewportMargin = 8;
 
   constructor() {
-    inject(DestroyRef).onDestroy(() => this.destroyPanel());
+    // También el que está por abrirse: el host puede irse antes.
+    inject(DestroyRef).onDestroy(() => this.cancelAndHide());
   }
 
-  onMouseEnter(): void { this.scheduleShow(); }
-  onMouseLeave(): void { this.cancelAndHide(); }
-  onFocus(): void { this.scheduleShow(); }
-  onBlur(): void { this.cancelAndHide(); }
-  onClick(): void { this.cancelAndHide(); }
+  onMouseEnter(): void {
+    this.scheduleShow();
+  }
+  onMouseLeave(): void {
+    this.cancelAndHide();
+  }
+  onFocus(): void {
+    this.scheduleShow();
+  }
+  onBlur(): void {
+    this.cancelAndHide();
+  }
+  onClick(): void {
+    this.cancelAndHide();
+  }
 
   private scheduleShow(): void {
     if (!this.content()) return;
@@ -131,7 +158,9 @@ export class SaTooltip {
     const panel = this.panel?.location.nativeElement as HTMLElement | undefined;
     if (!panel) return;
 
-    panel.className = ['sa-tooltip', `sa-tooltip--${position}`, this.tooltipStyleClass()].filter(Boolean).join(' ');
+    panel.className = ['sa-tooltip', `sa-tooltip--${position}`, this.tooltipStyleClass()]
+      .filter(Boolean)
+      .join(' ');
     const hostRect = anchorRectOf(this.host.nativeElement);
     const panelRect = panel.getBoundingClientRect();
     let top = 0;
@@ -167,7 +196,12 @@ export class SaTooltip {
     const rect = panel.getBoundingClientRect();
     const viewportWidth = this.document.documentElement.clientWidth;
     const viewportHeight = this.document.documentElement.clientHeight;
-    return rect.left < this.viewportMargin || rect.top < this.viewportMargin || rect.right > viewportWidth - this.viewportMargin || rect.bottom > viewportHeight - this.viewportMargin;
+    return (
+      rect.left < this.viewportMargin ||
+      rect.top < this.viewportMargin ||
+      rect.right > viewportWidth - this.viewportMargin ||
+      rect.bottom > viewportHeight - this.viewportMargin
+    );
   }
 
   private destroyPanel(): void {

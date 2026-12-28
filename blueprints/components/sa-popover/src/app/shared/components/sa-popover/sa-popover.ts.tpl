@@ -1,15 +1,48 @@
 import { DOCUMENT } from '@angular/common';
-import { booleanAttribute, ChangeDetectionStrategy, Component, computed, DestroyRef, ElementRef, TemplateRef, ViewEncapsulation, inject, input, output, signal, viewChild } from '@angular/core';
+import {
+  booleanAttribute,
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  DestroyRef,
+  ElementRef,
+  TemplateRef,
+  ViewEncapsulation,
+  inject,
+  input,
+  output,
+  signal,
+  viewChild,
+} from '@angular/core';
 
 import { injectComponentDefaults } from '@core/component-defaults/component-defaults';
-import { NativeOverlayRuntime, resolveOverlayTriggerElement } from '../../utils/native-overlay-dismiss';
+import {
+  NativeOverlayRuntime,
+  resolveOverlayTriggerElement,
+} from '../../utils/native-overlay-dismiss';
 import { isAnchorOutOfView, visibleBounds } from '@shared/utils/panel-placement';
 import { SaButton } from '../sa-button/sa-button';
 import { SaTooltip } from '../sa-tooltip/sa-tooltip.directive';
-import { getPopoverPanelLayout, getPopoverSubPanelAnchor, resolvePopoverPlacement } from './sa-popover.config';
-import type { SaPopoverActionItem, SaPopoverButtonVariant, SaPopoverPosition, SaPopoverTriggerSize, PopoverPanelLayout, SubPanelAnchor } from './sa-popover.entity';
+import {
+  getPopoverPanelLayout,
+  getPopoverSubPanelAnchor,
+  resolvePopoverPlacement,
+} from './sa-popover.config';
+import type {
+  SaPopoverActionItem,
+  SaPopoverButtonVariant,
+  SaPopoverPosition,
+  SaPopoverTriggerSize,
+  PopoverPanelLayout,
+  SubPanelAnchor,
+} from './sa-popover.entity';
 
-export type { SaPopoverActionItem, SaPopoverButtonVariant, SaPopoverPosition, SubPanelAnchor } from './sa-popover.entity';
+export type {
+  SaPopoverActionItem,
+  SaPopoverButtonVariant,
+  SaPopoverPosition,
+  SubPanelAnchor,
+} from './sa-popover.entity';
 
 @Component({
   selector: 'sa-popover',
@@ -32,7 +65,7 @@ export class SaPopover {
 
   readonly actions = input(false, { transform: booleanAttribute });
   readonly items = input<readonly SaPopoverActionItem[]>([]);
-  /** Sin valor, el del default de la aplicación (ADR-0030) y, sin default, `top`: lo que se aplica es `resolvedPosition`. */
+  /** Sin valor, el del default de la aplicación y, sin default, `top`: lo que se aplica es `resolvedPosition`. */
   readonly position = input<SaPopoverPosition | undefined>(undefined);
 
   readonly triggerIcon = input<string | null>('EllipsisVertical');
@@ -40,11 +73,21 @@ export class SaPopover {
   readonly triggerSize = input<SaPopoverTriggerSize | undefined>(undefined);
   readonly triggerVariant = input<SaPopoverButtonVariant>(undefined);
 
-  private readonly defaults = injectComponentDefaults<{ position: SaPopoverPosition; triggerSize: SaPopoverTriggerSize; triggerVariant: 'outlined' | 'text' }>('popover');
+  private readonly defaults = injectComponentDefaults<{
+    position: SaPopoverPosition;
+    triggerSize: SaPopoverTriggerSize;
+    triggerVariant: 'outlined' | 'text';
+  }>('popover');
   /** Lo que dice el popover gana al default de la aplicación; sin ninguno de los dos, lo de siempre. */
-  readonly resolvedPosition = computed<SaPopoverPosition>(() => this.position() ?? this.defaults().position ?? 'top');
-  readonly resolvedTriggerSize = computed<SaPopoverTriggerSize>(() => this.triggerSize() ?? this.defaults().triggerSize ?? 'high');
-  readonly resolvedTriggerVariant = computed<SaPopoverButtonVariant>(() => this.triggerVariant() ?? this.defaults().triggerVariant ?? 'outlined');
+  readonly resolvedPosition = computed<SaPopoverPosition>(
+    () => this.position() ?? this.defaults().position ?? 'top',
+  );
+  readonly resolvedTriggerSize = computed<SaPopoverTriggerSize>(
+    () => this.triggerSize() ?? this.defaults().triggerSize ?? 'high',
+  );
+  readonly resolvedTriggerVariant = computed<SaPopoverButtonVariant>(
+    () => this.triggerVariant() ?? this.defaults().triggerVariant ?? 'outlined',
+  );
   readonly triggerStyleClass = input('');
   readonly triggerActiveClass = input('');
   readonly triggerAriaLabel = input('Abrir popover');
@@ -125,7 +168,14 @@ export class SaPopover {
     const viewportWidth = this.document.documentElement.clientWidth;
     const viewportHeight = this.document.documentElement.clientHeight;
 
-    return getPopoverSubPanelAnchor(this.resolvedPosition(), panelRect, anchorRect, viewportWidth, viewportHeight, gap);
+    return getPopoverSubPanelAnchor(
+      this.resolvedPosition(),
+      panelRect,
+      anchorRect,
+      viewportWidth,
+      viewportHeight,
+      gap,
+    );
   }
 
   /** El evento `toggle` nativo de [popover] reemplaza a (onShow)/(onHide) de p-popover. */
@@ -167,15 +217,26 @@ export class SaPopover {
   }
 
   protected triggerClass(): string {
-    return [this.triggerStyleClass(), this.isOpen() ? this.triggerActiveClass() : ''].filter(Boolean).join(' ');
+    return [this.triggerStyleClass(), this.isOpen() ? this.triggerActiveClass() : '']
+      .filter(Boolean)
+      .join(' ');
   }
 
   protected panelClass(): string {
-    return ['sa-popover', 'sa-popover--repositioned', this.actions() ? 'sa-popover--actions' : '', this.popoverStyleClass()].filter(Boolean).join(' ');
+    return [
+      'sa-popover',
+      'sa-popover--repositioned',
+      this.actions() ? 'sa-popover--actions' : '',
+      this.popoverStyleClass(),
+    ]
+      .filter(Boolean)
+      .join(' ');
   }
 
   protected actionClass(action: SaPopoverActionItem): string {
-    return ['sa-popover-option', this.optionStyleClass(), action.styleClass].filter(Boolean).join(' ');
+    return ['sa-popover-option', this.optionStyleClass(), action.styleClass]
+      .filter(Boolean)
+      .join(' ');
   }
 
   protected trackAction(_: number, action: SaPopoverActionItem): string {
@@ -211,19 +272,39 @@ export class SaPopover {
     const panelHeight = panel.offsetHeight;
     const viewportWidth = this.document.documentElement.clientWidth;
     const viewportHeight = this.document.documentElement.clientHeight;
-    const placement = resolvePopoverPlacement(this.resolvedPosition(), triggerRect, panelWidth, panelHeight, viewportWidth, viewportHeight, this.positionConfig(), bounds);
+    const placement = resolvePopoverPlacement(
+      this.resolvedPosition(),
+      triggerRect,
+      panelWidth,
+      panelHeight,
+      viewportWidth,
+      viewportHeight,
+      this.positionConfig(),
+      bounds,
+    );
 
-    const styles = getPopoverPanelLayout({ placement, triggerRect, panelWidth, panelHeight, viewportWidth, viewportHeight }, this.positionConfig());
+    const styles = getPopoverPanelLayout(
+      { placement, triggerRect, panelWidth, panelHeight, viewportWidth, viewportHeight },
+      this.positionConfig(),
+    );
 
     this.applyPopoverPosition(panel, styles);
   }
 
   private applyPopoverPosition(panel: HTMLElement, styles: PopoverPanelLayout): void {
     panel.style.setProperty('position', 'fixed', 'important');
-    panel.style.setProperty('top', styles.bottom === null ? `${styles.top}px` : 'auto', 'important');
+    panel.style.setProperty(
+      'top',
+      styles.bottom === null ? `${styles.top}px` : 'auto',
+      'important',
+    );
     panel.style.setProperty('left', `${styles.left}px`, 'important');
     panel.style.setProperty('right', 'auto', 'important');
-    panel.style.setProperty('bottom', styles.bottom === null ? 'auto' : `${styles.bottom}px`, 'important');
+    panel.style.setProperty(
+      'bottom',
+      styles.bottom === null ? 'auto' : `${styles.bottom}px`,
+      'important',
+    );
     panel.style.setProperty('transform', 'none', 'important');
     panel.style.setProperty('margin-top', '0', 'important');
 
@@ -248,7 +329,18 @@ export class SaPopover {
 
     if (!panel) return;
 
-    for (const property of ['position', 'top', 'left', 'right', 'bottom', 'width', 'transform', 'margin-top', '--sa-popover-arrow-x', '--sa-popover-arrow-y']) {
+    for (const property of [
+      'position',
+      'top',
+      'left',
+      'right',
+      'bottom',
+      'width',
+      'transform',
+      'margin-top',
+      '--sa-popover-arrow-x',
+      '--sa-popover-arrow-y',
+    ]) {
       panel.style.removeProperty(property);
     }
 

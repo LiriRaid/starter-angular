@@ -2,12 +2,16 @@ import { ChangeDetectionStrategy, Component, ViewEncapsulation, computed, inject
 import { Router } from '@angular/router';
 
 import { SaAvatar, SaButton, SaIcon, SaPopover } from '@shared/components';
-import { NAV_APP_NAME_TOKEN } from '@core/navigation/navigation.tokens';
+import { SessionService } from '@core/session/session.service';
+import { SessionsDialogService } from '@shared/sessions/sessions-dialog.service';
+import { UserStatusMenu } from './user-status';
+import { AlertService } from '@shared/services/alert.service';
+import { SaNativeButton } from '@shared/components/sa-button/sa-native-button';
 
 @Component({
   selector: '__PREFIX__-user-menu',
   standalone: true,
-  imports: [SaAvatar, SaButton, SaIcon, SaPopover],
+  imports: [SaNativeButton, SaAvatar, SaButton, SaIcon, SaPopover],
   templateUrl: './user-menu.html',
   styleUrl: './user-menu.css',
   encapsulation: ViewEncapsulation.None,
@@ -18,18 +22,28 @@ export class UserMenu {
   /** Where the menu opens: the sidebar is at the bottom of the screen, the header (compact layouts) at the top. */
   readonly position = input<'top' | 'bottom'>('top');
 
+  private readonly sessionsDialog = inject(SessionsDialogService);
+  private readonly alerts = inject(AlertService);
   private readonly router = inject(Router);
 
   private readonly popoverRef = viewChild(SaPopover);
 
-  readonly appName = inject(NAV_APP_NAME_TOKEN);
+  readonly session = inject(SessionService);
+  readonly version = '1.0';
+  readonly logoutError = signal('');
 
   readonly popoverOpen = computed(() => this.popoverRef()?.isOpen() ?? false);
 
-  // Identidad de ejemplo: reemplázala por el usuario de la sesión cuando el proyecto tenga autenticación.
-  readonly userName = signal('Usuario');
-  readonly userRole = signal('Administrador');
-  readonly userUsername = signal('usuario');
+  readonly userName = computed(() => this.session.user()?.name ?? 'Cuenta');
+  readonly userRole = computed(
+    () =>
+      this.session
+        .roles()
+        .map((role) => role.name)
+        .join(', ') || 'Sin rol',
+  );
+  readonly userEmail = computed(() => this.session.user()?.email ?? '');
+  readonly userAvatar = computed(() => this.session.user()?.avatarUrl ?? null);
   readonly userInitials = computed(() => {
     const parts = this.userName().trim().split(/\s+/).filter(Boolean);
     if (parts.length === 0) return '?';
@@ -37,9 +51,31 @@ export class UserMenu {
     return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
   });
 
-  /** Las preferencias de diseño son una página (ADR-0010), no un drawer. */
+  openSessions(): void {
+    this.popoverRef()?.hide();
+    this.sessionsDialog.open();
+  }
+
+  /** Las preferencias de diseño son una página, no un drawer. */
   openPreferences(): void {
     this.popoverRef()?.hide();
     void this.router.navigateByUrl('/preference-design');
   }
+
+  async signOut(): Promise<void> {
+    this.logoutError.set('');
+    if (await this.session.signOut()) {
+      this.popoverRef()?.hide();
+      this.alerts.showSuccess('Sesión cerrada', 'Saliste de la administración.');
+      await this.router.navigateByUrl('/login', { replaceUrl: true });
+    } else {
+      this.logoutError.set('No se pudo cerrar sesión. Inténtalo de nuevo.');
+      this.alerts.showError('No se cerró la sesión', 'Inténtalo de nuevo.');
+    }
+  }
+
+  readonly statusMenu = new UserStatusMenu(
+    () => this.popoverRef(),
+    () => this.popoverOpen(),
+  );
 }

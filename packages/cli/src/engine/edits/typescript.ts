@@ -1,4 +1,4 @@
-import { IndentationText, Node, Project, QuoteKind, SyntaxKind, Writers } from 'ts-morph';
+import { IndentationText, Node, Project, QuoteKind, Scope, SyntaxKind, Writers } from 'ts-morph';
 import type { ArrayLiteralExpression, ObjectLiteralExpression, SourceFile } from 'ts-morph';
 
 /**
@@ -103,6 +103,41 @@ export function addComponentImport(
   }
   addNamedImports(file, { module, names: [name] });
   return file.getFullText();
+}
+
+/** What the root component draws after its outlet: the toasts, loaded with the first one. */
+export const TOAST_HOST = '@defer (when alerts.toastActive(); prefetch on idle) { <sa-toast /> }';
+
+/**
+ * Puts the toasts of `AlertService` in the root component, so every screen (the login too) can show them. A component
+ * with an external template keeps it: the caller adds `TOAST_HOST` to that file.
+ */
+export function addToastHost(source: string, className: string): string {
+  if (source.includes('SaToast')) return source;
+  const file = parseSource(source);
+  const template = componentMetadata(file, className)
+    .getProperty('template')
+    ?.asKind(SyntaxKind.PropertyAssignment)
+    ?.getInitializer();
+  if (template && Node.isStringLiteral(template)) {
+    template.setLiteralValue(`${template.getLiteralValue().trimEnd()}${TOAST_HOST}`);
+  } else if (template && Node.isNoSubstitutionTemplateLiteral(template)) {
+    template.setLiteralValue(`${template.getLiteralText().trimEnd()}\n${TOAST_HOST}\n`);
+  }
+  file.getClassOrThrow(className).insertProperty(0, {
+    name: 'alerts',
+    scope: Scope.Protected,
+    isReadonly: true,
+    initializer: 'inject(AlertService)',
+  });
+  addNamedImports(file, { module: '@angular/core', names: ['inject'] });
+  addNamedImports(file, { module: '@shared/services/alert.service', names: ['AlertService'] });
+  return addComponentImport(
+    file.getFullText(),
+    className,
+    'SaToast',
+    '@shared/components/sa-toast/sa-toast',
+  );
 }
 
 /**
@@ -249,9 +284,39 @@ export function addRoutes(source: string, routes: readonly RouteSpec[]): string 
       .getElements()
       .filter(Node.isObjectLiteralExpression)
       .some((element) => isSameRoute(element, route));
-    if (!declared) array.addElement(Writers.object(routeProperties(route)), { useNewLines: true });
+    if (declared) continue;
+    // Before a catch-all, which would take every address declared after it.
+    const catchAll = array
+      .getElements()
+      .findIndex((element) => /\bpath:\s*['"`]\*\*['"`]/.test(element.getText()));
+    const entry = Writers.object(routeProperties(route));
+    if (catchAll < 0) array.addElement(entry, { useNewLines: true });
+    else array.insertElement(catchAll, entry, { useNewLines: true });
   }
   return file.getFullText();
+}
+
+/** Puts the login first and outside the layout, unless the project has a `login` of its own. */
+export function addLoginRoute(source: string): string {
+  const file = parseSource(source);
+  if (/\bpath:\s*['"`]login['"`]/.test(file.getText())) return source;
+  routesArray(file).insertElement(
+    0,
+    "{ path: 'login', title: 'Iniciar sesión', loadComponent: () => import('@features/login/login').then((m) => m.Login) }",
+    { useNewLines: true },
+  );
+  return file.getFullText();
+}
+
+/** True when `routes` has something the starter did not write: more than its home and the redirects to it. */
+export function hasOwnRoutes(source: string): boolean {
+  return routesArray(parseSource(source))
+    .getElements()
+    .some((element) => {
+      const text = element.getText();
+      const redirect = /\bredirectTo:/.test(text) && /\bpath:\s*['"`](\*\*)?['"`]/.test(text);
+      return !redirect && !text.includes('@features/home/home.routes');
+    });
 }
 
 /** Removes a property from a class, along with the imports that only that property used. */

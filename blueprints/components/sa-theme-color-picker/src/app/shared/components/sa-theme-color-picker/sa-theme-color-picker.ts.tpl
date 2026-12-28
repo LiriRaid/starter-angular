@@ -1,11 +1,29 @@
 import { DOCUMENT } from '@angular/common';
-import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, TemplateRef, ViewEncapsulation, computed, inject, input, signal, viewChild } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  ElementRef,
+  TemplateRef,
+  ViewEncapsulation,
+  computed,
+  inject,
+  input,
+  signal,
+  viewChild,
+} from '@angular/core';
 
 import { readableOn } from '@core/theme/theme-palette';
 import { ThemeService } from '@core/theme/theme.service';
 import { isAnchorOutOfView, visibleBounds } from '@shared/utils/panel-placement';
-import { addNativeOverlayListeners, isEventInsideOverlay, NativeOverlayScheduler, removeNativeOverlayListeners, resolveOverlayTriggerElement } from '../../utils/native-overlay-dismiss';
-import { SaButton } from '..';
+import {
+  addNativeOverlayListeners,
+  isEventInsideOverlay,
+  NativeOverlayScheduler,
+  removeNativeOverlayListeners,
+  resolveOverlayTriggerElement,
+} from '../../utils/native-overlay-dismiss';
+import { SaButton } from '../sa-button/sa-button';
 import { getPopoverPanelLayout, resolvePopoverPlacement } from '../sa-popover/sa-popover.config';
 import { SaTooltip } from '../sa-tooltip/sa-tooltip.directive';
 
@@ -50,7 +68,12 @@ export class SaThemeColorPicker {
   protected readonly isPanelOpen = signal(false);
 
   protected readonly pickerButtonClass = computed(() => {
-    return this.joinClasses('theme-picker-trigger', 'icon-btn', this.triggerClass(), this.isPanelOpen() ? 'theme-picker-trigger--active' : '');
+    return this.joinClasses(
+      'theme-picker-trigger',
+      'icon-btn',
+      this.triggerClass(),
+      this.isPanelOpen() ? 'theme-picker-trigger--active' : '',
+    );
   });
 
   private triggerElement: HTMLElement | null = null;
@@ -171,18 +194,43 @@ export class SaThemeColorPicker {
     const panelHeight = panel.offsetHeight;
     const viewportWidth = this.document.documentElement.clientWidth;
     const viewportHeight = this.document.documentElement.clientHeight;
-    const config = { viewportMargin: this.viewportMargin, panelGap: this.panelGap, arrowMinOffset: this.arrowMinOffset, arrowOffsetX: 0, offsetX: 0, offsetY: 0 };
+    const config = {
+      viewportMargin: this.viewportMargin,
+      panelGap: this.panelGap,
+      arrowMinOffset: this.arrowMinOffset,
+      arrowOffsetX: 0,
+      offsetX: 0,
+      offsetY: 0,
+    };
 
     // Centrado en el disparador y solo se corre lo justo para verse: la flecha siempre apunta a su centro, sin correcciones a mano por layout.
-    const placement = resolvePopoverPlacement(this.panelPosition(), triggerRect, panelWidth, panelHeight, viewportWidth, viewportHeight, config, bounds);
-    const layout = getPopoverPanelLayout({ placement, triggerRect, panelWidth, panelHeight, viewportWidth, viewportHeight }, config);
+    const placement = resolvePopoverPlacement(
+      this.panelPosition(),
+      triggerRect,
+      panelWidth,
+      panelHeight,
+      viewportWidth,
+      viewportHeight,
+      config,
+      bounds,
+    );
+    const layout = getPopoverPanelLayout(
+      { placement, triggerRect, panelWidth, panelHeight, viewportWidth, viewportHeight },
+      config,
+    );
 
     panel.dataset['placement'] = placement;
     this.applyPanelPosition(panel, layout.left, layout.top, layout.arrowX, layout.arrowY);
   }
 
   /** La flecha va en el eje por el que el panel mira al disparador: `arrowX` si abre arriba o abajo, `arrowY` si abre a un lado. */
-  private applyPanelPosition(panel: HTMLElement, left: number, top: number, arrowX: number | null, arrowY: number | null): void {
+  private applyPanelPosition(
+    panel: HTMLElement,
+    left: number,
+    top: number,
+    arrowX: number | null,
+    arrowY: number | null,
+  ): void {
     panel.style.setProperty('position', 'fixed', 'important');
     panel.style.setProperty('top', `${top}px`, 'important');
     panel.style.setProperty('left', `${left}px`, 'important');
@@ -207,7 +255,17 @@ export class SaThemeColorPicker {
       return;
     }
 
-    for (const property of ['position', 'top', 'left', 'right', 'bottom', 'transform', 'margin-top', '--color-picker-arrow-x', '--color-picker-arrow-y']) {
+    for (const property of [
+      'position',
+      'top',
+      'left',
+      'right',
+      'bottom',
+      'transform',
+      'margin-top',
+      '--color-picker-arrow-x',
+      '--color-picker-arrow-y',
+    ]) {
       panel.style.removeProperty(property);
     }
 
@@ -224,11 +282,19 @@ export class SaThemeColorPicker {
   }
 
   private addRuntimeListeners(): void {
-    addNativeOverlayListeners(this.document, { reposition: this.repositionPanel, onOutsidePointerDown: this.onOutsidePointerDown, onEscapeKeyDown: this.onEscapeKeyDown });
+    addNativeOverlayListeners(this.document, {
+      reposition: this.repositionPanel,
+      onOutsidePointerDown: this.onOutsidePointerDown,
+      onEscapeKeyDown: this.onEscapeKeyDown,
+    });
   }
 
   private removeRuntimeListeners(): void {
-    removeNativeOverlayListeners(this.document, { reposition: this.repositionPanel, onOutsidePointerDown: this.onOutsidePointerDown, onEscapeKeyDown: this.onEscapeKeyDown });
+    removeNativeOverlayListeners(this.document, {
+      reposition: this.repositionPanel,
+      onOutsidePointerDown: this.onOutsidePointerDown,
+      onEscapeKeyDown: this.onEscapeKeyDown,
+    });
   }
 
   private cleanupPanelRuntime(): void {

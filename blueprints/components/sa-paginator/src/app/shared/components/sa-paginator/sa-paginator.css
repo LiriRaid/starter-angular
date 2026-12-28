@@ -1,0 +1,76 @@
+/* El paginador de las tablas y de las listas largas. Sin encapsulado: todas las clases empiezan por `sa-paginator`. */
+sa-paginator {
+  display: block;
+}
+
+.sa-paginator {
+  padding: 0.5rem 0.25rem;
+}
+
+.sa-paginator-current {
+  color: var(--app-text-subtle);
+  font-size: var(--font-size-caption-1);
+  line-height: var(--line-height-caption-1);
+  font-weight: 300;
+}
+
+.sa-paginator-nav,
+.sa-paginator-page {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.75rem;
+  height: 1.75rem;
+  padding: 0 0.25rem;
+  border-radius: 0.5rem;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--app-text-muted);
+  line-height: var(--line-height-caption-1);
+  cursor: pointer;
+  transition:
+    background 0.15s ease,
+    color 0.15s ease,
+    border-color 0.15s ease;
+}
+
+.sa-paginator-nav:hover:not(:disabled),
+.sa-paginator-page:hover:not(.is-active) {
+  background: color-mix(in srgb, var(--app-border-color) 60%, transparent);
+  color: var(--app-text-color);
+}
+
+.sa-paginator-nav:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.sa-paginator-page.is-active {
+  background: var(--sa-primary-color);
+  color: white;
+  border-color: var(--sa-primary-color);
+  font-weight: 600;
+}
+
+.sa-paginator-ellipsis {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.5rem;
+  height: 1.75rem;
+  color: var(--app-text-subtle);
+}
+
+.sa-paginator-rpp-dropdown {
+  line-height: var(--line-height-caption-1);
+}
+
+@container (max-width: 640px) {
+  .sa-paginator-current,
+  .sa-paginator-nav,
+  .sa-paginator-page,
+  .sa-paginator-rpp-dropdown {
+    font-size: var(--font-size-caption-2);
+    line-height: var(--line-height-caption-2);
+  }
+}

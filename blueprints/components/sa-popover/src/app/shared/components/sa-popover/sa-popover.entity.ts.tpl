@@ -12,7 +12,7 @@ export type SaPopoverActionItem = {
   readonly styleClass?: string;
 };
 
-export type PopoverArrowPlacement = 'top' | 'right' | 'left' | 'bottom';
+type PopoverArrowPlacement = 'top' | 'right' | 'left' | 'bottom';
 
 export type PopoverPanelLayout = {
   top: number;

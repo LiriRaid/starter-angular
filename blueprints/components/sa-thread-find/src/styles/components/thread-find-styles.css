@@ -1,0 +1,7 @@
+/* Lo buscado dentro de una conversación: subrayado y con un fondo suave. */
+::highlight(thread-find) {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-decoration-color: var(--sa-primary-color);
+  background-color: color-mix(in srgb, var(--sa-primary-color) 28%, transparent);
+}

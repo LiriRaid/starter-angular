@@ -135,4 +135,13 @@ describe('AlertService', () => {
 
     expect(service.toastActive()).toBe(true);
   });
+  it('no apila el mismo aviso repetido, pero sí uno distinto', () => {
+    service.markToastReady();
+    service.showSuccess('Agregado', 'Al carrito');
+    service.showSuccess('Agregado', 'Al carrito');
+    service.showSuccess('Agregado', 'Otra cosa');
+
+    expect(service.messages().map((item) => item.message)).toEqual(['Otra cosa', 'Al carrito']);
+  });
+
 });
