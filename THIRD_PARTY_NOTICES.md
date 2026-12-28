@@ -2,7 +2,8 @@
 
 The CLI installs its runtime dependencies from npm and ships the vendored asset listed below.
 
-No code, assets or configuration from private or employer projects is included in this repository.
+The generic components, the design base and the application shell come from earlier applications of the author. No code,
+assets or configuration of an employer or a client is included in this repository.
 
 ## Runtime dependencies of the CLI
 
