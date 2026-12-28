@@ -37,6 +37,17 @@ describe('Página de una marca', () => {
     expect(gone).toEqual(['/store']);
   });
 
+  it('mientras llega la marca dibuja las prendas que ya conoce, con su cuenta', async () => {
+    const waiting = { cached: () => undefined, fetch: () => new Promise<never>(() => {}) };
+    TestBed.configureTestingModule({ providers: [provideRouter([]), catalog, { provide: STORE_PRODUCT_SEARCH, useValue: waiting }] });
+    const fixture = TestBed.createComponent(StoreBrandView);
+    fixture.componentRef.setInput('brand', 'Panda');
+    fixture.detectChanges();
+    const element: HTMLElement = fixture.nativeElement;
+    expect(element.querySelectorAll('__PREFIX__-store-product-card')).toHaveLength(2);
+    expect(element.querySelector('.brand-count')?.textContent?.trim()).toBe('2 productos');
+  });
+
   it('pide al servidor esa marca, doce cada vez', async () => {
     const items = Array.from({ length: 12 }, (_, index) => garment(`p${index}`, `Jeans ${index}`, 'Panda'));
     const fetch = vi.fn(async () => ({ items, total: 30, options: { category: [], type: [], brand: [], size: [] } }));
