@@ -29,6 +29,19 @@ Each domain (orders, products, customers, chat, mail, account...) has three file
 
 The calls go to the same domain as the application (`/api/...`). In the storefront, the address of an API elsewhere goes in `src/app/core/http/api-request.ts`; the pages that are prerendered need it complete.
 
+## Skeleton hints
+
+While a backoffice screen loads, its skeleton is the real view with invisible filler in place of each text. To measure like what is coming, your session response can carry `skeletonHints`: one object per screen (`orders`, `products`, `customers`, `users`, `roles`, `permissions`, `conversations`, `mail`, `metrics`, `notifications`). It is optional and it never holds data:
+
+| Key                              | Value                                                                                                                                                                 |
+| -------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `rows` (the name of a list)      | how many rows it has                                                                                                                                                  |
+| `rows:0:name` (list, row, field) | the shape of a text: the length of each word in hundredths of an em, separated by spaces (dots stay dots): `"310 420"`. A single number, its total length, also works |
+| `rows:0:total`                   | the number itself, for figures                                                                                                                                        |
+| `rows:0:published`               | `1` or `0`                                                                                                                                                            |
+
+Send the first 30 rows of each list. The exact lists and fields are in `src/app/sample-skeleton-hints.ts` of the generated project, which builds this answer from the sample data. A screen without hints draws its sample rows. What a screen has already loaded is remembered in memory, as shapes, until sign-out.
+
 ## With a hosted service and its SDK
 
 Write a class that fulfils the contract and call the SDK inside. Nothing else changes, because the screens only know the contract. For example, the newsletter of the storefront:
