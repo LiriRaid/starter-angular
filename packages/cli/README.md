@@ -5,7 +5,7 @@ navigation tree, an app shell, design preferences and native `sa-` components) a
 a project that already exists. It runs the official `ng new` and never replaces the Angular CLI. The code it generates
 is yours: Starter Angular is not a runtime dependency of the applications it creates.
 
-> **Version 0.2.4 is the last published version.** The CLI is finished: it stays on npm and here, under the MIT license, for the community to use and fork. No later releases are planned.
+> **Version 0.2.5 is the last published version.** The CLI is finished: it stays on npm and here, under the MIT license, for the community to use and fork. No later releases are planned.
 
 ## Install
 
@@ -29,6 +29,7 @@ The package installs two binaries with the same behavior: the short `sa` and the
 sa new my-app             # the wizard asks for each option
 sa new my-app --defaults  # the recommended set, no prompts
 sa new my-app --dry-run   # draws the files it would create as a tree and writes nothing
+sa new my-app --language en  # the whole project in English (es by default)
 ```
 
 | Command                            | What it does                                                                                             |
