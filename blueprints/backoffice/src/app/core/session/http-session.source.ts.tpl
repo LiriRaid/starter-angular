@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { apiFetch, apiRequest } from '@core/http/api-request';
+import { apiRequest } from '@core/http/api-request';
 import { SESSIONS_CHANGED, SessionSource, type Credentials, type OpenSession, type SessionAnswer, type SessionState } from './session.source';
 
 const MESSAGES: Readonly<Record<string, string>> = {
@@ -18,7 +18,8 @@ const MESSAGES: Readonly<Record<string, string>> = {
 @Injectable()
 export class HttpSessionSource extends SessionSource {
   override async current(hints: boolean): Promise<SessionAnswer> {
-    const response = await apiFetch(hints ? '/api/auth/session?hints=1' : '/api/auth/session', { credentials: 'same-origin', cache: 'no-store', signal: AbortSignal.timeout(10000) });
+    // `fetch` y no `apiFetch`: aquí un 401 es la respuesta, y avisar de una sesión perdida volvería a preguntar sin fin.
+    const response = await fetch(hints ? '/api/auth/session?hints=1' : '/api/auth/session', { credentials: 'same-origin', cache: 'no-store', signal: AbortSignal.timeout(10000) });
     if (response.ok) return { state: (await response.json()) as SessionState, problem: null };
     // Un fallo de red o un 5xx no es un «no»: la sesión conserva el acceso que ya tenía.
     if (response.status >= 500) throw new Error('El servidor no contestó.');

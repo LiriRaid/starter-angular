@@ -1,4 +1,4 @@
-import { Injectable, inject, signal } from '@angular/core';
+import { DestroyRef, Injectable, inject, signal } from '@angular/core';
 
 import { SESSION_LOST } from '@core/http/api-request';
 import { SkeletonHintsStore } from '@core/skeleton/skeleton-hints.store';
@@ -31,7 +31,10 @@ export class SessionService {
   private readonly reviews = new WeakMap<object, Promise<boolean>>();
 
   constructor() {
-    if (typeof window !== 'undefined') window.addEventListener(SESSION_LOST, () => void this.check());
+    if (typeof window === 'undefined') return;
+    const lost = (): void => void this.check();
+    window.addEventListener(SESSION_LOST, lost);
+    inject(DestroyRef).onDestroy(() => window.removeEventListener(SESSION_LOST, lost));
   }
 
   hasPermission(permission: string): boolean {
