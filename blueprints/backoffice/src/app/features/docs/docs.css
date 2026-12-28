@@ -25,3 +25,27 @@
 code {
   font-family: ui-monospace, monospace;
 }
+
+/*
+ * Con las dos columnas, el índice y el título se quedan y solo baja el contenido. El que hace scroll es el
+ * `content-wrapper` del app-shell, con 1rem de margen interior: el título sube hasta su borde y lo tapa con fondo,
+ * para que el texto no asome por encima.
+ */
+@media (min-width: 1024px) {
+  .docs-nav {
+    position: sticky;
+    top: 0;
+    align-self: flex-start;
+    max-height: calc(100dvh - 8rem);
+    overflow-y: auto;
+  }
+
+  .docs-title {
+    position: sticky;
+    top: -1rem;
+    z-index: 1;
+    margin-top: -1rem;
+    padding-block: 1rem 0.5rem;
+    background: var(--app-panel-bg);
+  }
+}

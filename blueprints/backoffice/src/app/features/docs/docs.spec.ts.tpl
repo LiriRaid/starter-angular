@@ -47,6 +47,13 @@ describe('Docs', () => {
     expect(Array.from(page.querySelectorAll('nav h2')).map((heading) => heading.textContent?.trim())).toEqual(DOC_SECTIONS.map((section) => section.label));
   });
 
+  it('deja fijos el índice y el título para que solo baje el contenido', async () => {
+    const { open } = await setup();
+    const page = await open('/docs/bulletin');
+    expect(page.querySelector('nav')?.classList).toContain('docs-nav');
+    expect(page.querySelector('header')?.classList).toContain('docs-title');
+  });
+
   it('muestra los tutoriales como pasos numerados con su código', async () => {
     const { open } = await setup();
     const page = await open('/docs/tutorials');
