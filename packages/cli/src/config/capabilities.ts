@@ -411,7 +411,7 @@ export const CAPABILITIES: Registry = {
       id: 'backoffice',
       label: 'Backoffice components',
       description:
-        'The 28 sa- components a backoffice brings: all of them but timeline and site-header, which are sections of a store. With the design base. Needs Tailwind CSS.',
+        'The 36 sa- components a backoffice brings: all of them but timeline and site-header, which are sections of a store. With the design base. Needs Tailwind CSS.',
       docs: STARTER_ECOMMERCE_DOCS,
       available: true,
       requires: { tailwind: true, icons: ['lucide'] },

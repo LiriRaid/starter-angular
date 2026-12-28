@@ -9,6 +9,7 @@ import {
   recommendedOption,
   unmetRequirements,
 } from './capabilities.js';
+import { ALL_COMPONENT_IDS, BACKOFFICE_COMPONENT_IDS } from './components.js';
 
 const everyOption = CATEGORIES.flatMap((category) =>
   CAPABILITIES[category].map((option) => ({ category, option })),
@@ -169,8 +170,8 @@ describe('capability registry', () => {
     const [none, essential, backoffice, all] = CAPABILITIES.components;
     expect(none?.id).toBe('none');
     expect(essential?.description).toMatch(/\b16\b/);
-    expect(backoffice?.description).toMatch(/\b28\b/);
-    expect(all?.description).toMatch(/\b30\b/);
+    expect(backoffice?.description).toContain(`The ${BACKOFFICE_COMPONENT_IDS.length} sa-`);
+    expect(all?.description).toContain(`All ${ALL_COMPONENT_IDS.length} sa-`);
     expect(all?.description).toMatch(/16/);
   });
 

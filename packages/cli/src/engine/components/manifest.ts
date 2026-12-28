@@ -109,7 +109,7 @@ export const COMPONENTS: readonly ComponentDefinition[] = [
   component('preview', ['button', 'icon', 'modal'], ['SaPreview']),
   component('image-upload', ['icon'], ['SaImageUpload', 'type SaImageUploadSize']),
   component('media-preview', ['button', 'modal'], ['SaMediaPreview', 'type MediaPreviewKind']),
-  component('theme-color-picker', ['popover', 'tooltip'], ['SaThemeColorPicker']),
+  component('theme-color-picker', ['button', 'popover', 'tooltip'], ['SaThemeColorPicker']),
   component(
     'weekly-schedule',
     ['button', 'toggle'],
