@@ -37,6 +37,13 @@ describe('StoreSections', () => {
       (node) => node.dataset['storeSection'],
     );
 
+  it('leaves unpainted only what starts further down the published page, never the header or the footer', async () => {
+    const sections = (['header', 'announcement', 'carousel', 'catalog', 'benefits', 'footer'] as const).map((type) => createSection(type, type));
+    const skipped = (element: HTMLElement) => Array.from(element.querySelectorAll<HTMLElement>('.store-section.is-below-fold')).map((node) => node.dataset['storeSection']);
+    expect(skipped(await render(sections))).toEqual(['catalog', 'benefits']);
+    expect(skipped(await render(sections, true))).toEqual([]);
+  });
+
   it('emits independent framing keys for two appearances of the same gallery image', async () => {
     const section = createSection('gallery', 'gallery');
     const original = section.settings['images'] as readonly Record<string, string>[];

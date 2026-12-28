@@ -8,6 +8,7 @@
       [preview]="preview()"
       [class.is-header]="entry.section.type === 'header'"
       [class.is-footer]="entry.section.type === 'footer'"
+      [class.is-below-fold]="!preview() && $index > 2 && entry.section.type !== 'footer'"
       [class.store-enter]="entry.animation !== 'none'"
       [attr.data-enter]="entry.animation"
       [class.is-filled]="entry.filled"

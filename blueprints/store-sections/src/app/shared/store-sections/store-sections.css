@@ -60,6 +60,13 @@
   font-size: var(--store-text-size, inherit);
 }
 
+/* Lo que empieza más abajo en la página publicada no se calcula ni se pinta hasta acercarse: al cargar se bloquea menos.
+   Nada de una sección puede salirse de su caja; lo que cubre la pantalla (el visor del carrusel) va en un overlay aparte. */
+.store-section.is-below-fold {
+  content-visibility: auto;
+  contain-intrinsic-height: auto 500px;
+}
+
 /* El contenido de cada sección (su título, su fila y su rejilla) se separa con gap, nunca con márgenes sueltos. */
 .store-section:not(.is-header) > * {
   display: flex;
