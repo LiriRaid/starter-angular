@@ -14,6 +14,7 @@ The last published version.
 - The backoffice for ecommerce adds the appearance editor and an image library.
 - The storefront adds product, brand, cart, checkout, account, orders, chat, newsletter and SEO to its home.
 - Eight components: `paginator`, `skeleton-region`, `page-hero`, `kpi-grid`, `donut`, `thread-find`, `conversation-card` and `chip` (38 in total), and the `sa-button` attribute for a native button ([ADR-0036](docs/adr/0036-inbox-pieces-buttons-and-project-bulletin.md)).
+- A guide to connect your own API or any provider, domain by domain ([Connect a backend](docs/connect-a-backend.md)).
 - One constant chooses the currency of the prices and of the structured data, from a list in `shared/utils/format-price.ts`.
 
 ### Changed

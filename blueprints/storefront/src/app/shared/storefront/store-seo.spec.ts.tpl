@@ -48,7 +48,7 @@ describe('StoreSeo', () => {
   });
 
   it('tells Google the price of a garment and whether it is in stock, and takes it away on other pages', () => {
-    const photo = 'https://abc.supabase.co/storage/v1/object/public/media/top.png';
+    const photo = 'https://cdn.test/media/top.png';
     const garment = { name: 'Top </script>', description: 'Rayas', brand: 'Lovito', price: 250, images: [photo], sizes: [{ stock: 0 }, { stock: 1 }] };
     const data = () => document.head.querySelector('script#store-product');
     seo.apply({ id: 'p1', name: 'Top', slug: 'product/top' }, photo, garment);

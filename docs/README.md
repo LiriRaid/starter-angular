@@ -10,6 +10,7 @@ are the ones of its time (the CLI was `as` and the package `angular-starter` bef
 - [Getting started](getting-started.md): requirements, installation and your first project.
 - [CLI reference](cli-reference.md): commands, configuration and safe previews.
 - [Ecommerce](ecommerce.md): the backoffice, storefront and integration boundaries.
+- [Connect a backend](connect-a-backend.md): from the sample data to your API or your provider.
 - [Development and releases](development.md): repository checks and package preparation.
 
 ## The CLI today

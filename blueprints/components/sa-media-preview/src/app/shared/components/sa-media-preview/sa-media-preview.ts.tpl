@@ -45,7 +45,7 @@ export class SaMediaPreview {
     ),
   );
 
-  /** El archivo vive en Supabase (otro origen), así que `download` en un `<a>` normal es
+  /** El archivo puede vivir en otro origen (tu almacenamiento), y ahí `download` en un `<a>` normal es
    *  ignorado por el navegador y termina navegando al archivo en vez de bajarlo — se trae
    *  como blob primero para forzar la descarga real. */
   async download(): Promise<void> {

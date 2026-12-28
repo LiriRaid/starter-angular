@@ -55,7 +55,7 @@ Each command creates an independent Angular application that opens with sample d
 
 The texts of the generated applications are in Spanish.
 
-**What it does not bring:** a backend, a database, real authentication, payments, delivery, file storage or deployment. The login enters with a sample session, and what you change lives in memory until you reload. Each domain (orders, products, users, chat, mail...) is a port with two versions: the in-memory sample and an HTTP adapter whose comments name the endpoints it expects. Connect them one by one in `src/app/data.providers.ts`. The applications are separate projects and do not share data until you connect both to your API; permissions must always be checked on your server.
+**What it does not bring:** a backend, a database, real authentication, payments, delivery, file storage or deployment. The login enters with a sample session, and what you change lives in memory until you reload. Each domain (orders, products, users, chat, mail...) is a port with two versions: the in-memory sample and an HTTP adapter whose comments name the endpoints it expects. Connect them one by one in `src/app/app.config.ts`; the [guide](https://github.com/LiriRaid/starter-angular/blob/main/docs/connect-a-backend.md) shows how, with your own API or with any provider. The applications are separate projects and do not share data until you connect both to your API; permissions must always be checked on your server.
 
 Preview any command with `--dry-run`. See the [ecommerce guide](https://github.com/LiriRaid/starter-angular/blob/main/docs/ecommerce.md) for setup and integration boundaries.
 
