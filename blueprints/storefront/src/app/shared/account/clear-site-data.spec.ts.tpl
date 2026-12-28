@@ -14,7 +14,7 @@ describe('clearSiteData', () => {
     localStorage.clear();
   });
 
-  it('empties everything the store keeps except the cart, the likes and the visitor id they count under', async () => {
+  it('vacía todo lo que guarda la tienda salvo el carrito, los me gusta y el id de visitante con el que cuentan', async () => {
     localStorage.setItem(CART_STORAGE_KEY, '[{"id":"a"}]');
     localStorage.setItem(LIKES_STORAGE_KEY, '["a"]');
     localStorage.setItem(VISITOR_STORAGE_KEY, 'abc');

@@ -27,7 +27,7 @@ function makeGroups(): readonly NavigationGroup[] {
 }
 
 describe('saveExpansionState', () => {
-  it('captures the unfolded state of each item into a Map', () => {
+  it('captura en un Map el estado desplegado de cada elemento', () => {
     const groups = makeGroups();
     const state = saveExpansionState(groups);
 
@@ -36,7 +36,7 @@ describe('saveExpansionState', () => {
     expect(parentEntry).toBeDefined();
   });
 
-  it('records false for items that are not unfolded', () => {
+  it('registra false en los elementos que no están desplegados', () => {
     const groups = makeGroups();
     groups[0].items[0].unfolded = false;
     const state = saveExpansionState(groups);
@@ -47,7 +47,7 @@ describe('saveExpansionState', () => {
 });
 
 describe('restoreExpansionState', () => {
-  it('restores unfolded state from the saved Map', () => {
+  it('restaura el estado desplegado desde el Map guardado', () => {
     const groups = makeGroups();
     const state = saveExpansionState(groups);
 
@@ -59,7 +59,7 @@ describe('restoreExpansionState', () => {
 });
 
 describe('expandParentsOfActiveItem', () => {
-  it('expands parent items whose children contain the active route', () => {
+  it('expande los padres cuyos hijos contienen la ruta activa', () => {
     const groups = makeGroups();
     groups[0].items[0].unfolded = false;
     const initial = saveExpansionState(groups);
@@ -69,7 +69,7 @@ describe('expandParentsOfActiveItem', () => {
     expect(groups[0].items[0].unfolded).toBe(true);
   });
 
-  it('does not expand items unrelated to the current route', () => {
+  it('no expande elementos ajenos a la ruta actual', () => {
     const groups = makeGroups();
     groups[0].items[0].unfolded = false;
     const initial = saveExpansionState(groups);
@@ -81,7 +81,7 @@ describe('expandParentsOfActiveItem', () => {
 });
 
 describe('hasAnyManualExpansion', () => {
-  it('returns false when no items are unfolded beyond what the route requires', () => {
+  it('devuelve false cuando no hay nada desplegado más allá de lo que pide la ruta', () => {
     const groups = makeGroups();
     groups[0].items[0].unfolded = false;
     const initial = saveExpansionState(groups);
@@ -89,7 +89,7 @@ describe('hasAnyManualExpansion', () => {
     expect(hasAnyManualExpansion(groups, '/reports/summary', initial)).toBe(false);
   });
 
-  it('returns true when an item is unfolded that does not belong to the current route', () => {
+  it('devuelve true cuando hay desplegado un elemento que no es de la ruta actual', () => {
     const groups = makeGroups();
     const initial = new Map<string, boolean>();
 
@@ -98,7 +98,7 @@ describe('hasAnyManualExpansion', () => {
 });
 
 describe('collapseItemsNotContainingRoute', () => {
-  it('collapses items whose subtree does not contain the current route', () => {
+  it('contrae los elementos cuyo subárbol no contiene la ruta actual', () => {
     const groups = makeGroups();
     groups[0].items[0].unfolded = true;
 
@@ -107,7 +107,7 @@ describe('collapseItemsNotContainingRoute', () => {
     expect(groups[0].items[0].unfolded).toBe(false);
   });
 
-  it('leaves items that contain the current route expanded', () => {
+  it('deja expandidos los elementos que contienen la ruta actual', () => {
     const groups = makeGroups();
     groups[0].items[0].unfolded = true;
 
@@ -118,7 +118,7 @@ describe('collapseItemsNotContainingRoute', () => {
 });
 
 describe('collapseAllItems', () => {
-  it('sets every item to unfolded = false', () => {
+  it('pone unfolded = false en todos los elementos', () => {
     const groups = makeGroups();
 
     collapseAllItems(groups);

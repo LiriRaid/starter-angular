@@ -10,7 +10,7 @@ describe('SaConversationCard', () => {
     return fixture;
   }
 
-  it('shows the contact, the preview with its prefix and the unread count', async () => {
+  it('muestra el contacto, la vista previa con su prefijo y el número de no leídos', async () => {
     const fixture = await render({ preview: 'Hola, ¿tienen envío?', prefix: 'Tú', unread: 2, at: new Date().toISOString() });
     const card = fixture.nativeElement as HTMLElement;
     expect(card.querySelector('.conversation-name')?.textContent).toBe('Ana María López');
@@ -19,7 +19,7 @@ describe('SaConversationCard', () => {
     expect(card.querySelector('.conversation-card')?.classList).toContain('is-unread');
   });
 
-  it('marks the open conversation and tells when it is chosen', async () => {
+  it('marca la conversación abierta y avisa cuando se elige', async () => {
     const fixture = await render({ active: true });
     let chosen = 0;
     fixture.componentInstance.choose.subscribe(() => chosen++);
@@ -29,7 +29,7 @@ describe('SaConversationCard', () => {
     expect(chosen).toBe(1);
   });
 
-  it('labels a mail apart from a chat', async () => {
+  it('etiqueta un correo aparte de un chat', async () => {
     const fixture = await render({ channel: 'mail' });
     expect((fixture.nativeElement as HTMLElement).querySelector('.conversation-badge')?.getAttribute('aria-label')).toBe('Correo');
   });

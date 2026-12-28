@@ -37,13 +37,13 @@ describe('StoreDesignService · deshacer la última acción', () => {
   });
   afterEach(() => vi.useRealTimers());
 
-  it('has nothing to undo until something changes', async () => {
+  it('no tiene nada que deshacer hasta que algo cambia', async () => {
     const service = await start();
     expect(service.canUndo()).toBe(false);
     expect(service.undo()).toBeNull();
   });
 
-  it('undoes only the last action, one step per call, and says which one', async () => {
+  it('deshace solo la última acción, un paso por llamada, y dice cuál', async () => {
     const service = await start();
     service.add('text');
     service.add('carousel');
@@ -56,7 +56,7 @@ describe('StoreDesignService · deshacer la última acción', () => {
     expect(service.canUndo()).toBe(false);
   });
 
-  it('brings back a section that was deleted', async () => {
+  it('recupera una sección que se eliminó', async () => {
     const service = await start();
     const section = service.add('text')!;
     service.remove(section.id);
@@ -65,14 +65,14 @@ describe('StoreDesignService · deshacer la última acción', () => {
     expect(types(service)).toEqual(['text']);
   });
 
-  it('only changes what is on screen: nothing is saved', async () => {
+  it('solo cambia lo que está en pantalla: no se guarda nada', async () => {
     const service = await start();
     service.add('text');
     service.undo();
     expect(store.save).not.toHaveBeenCalled();
   });
 
-  it('stops reporting unsaved changes once it is back at what was saved', async () => {
+  it('deja de anunciar cambios sin guardar cuando vuelve a lo que estaba guardado', async () => {
     const service = await start({ version: 'v0', preferences: { storeDesign: { sections: [createSection('text', 'a')] } } as never });
     expect(service.hasChanges()).toBe(false);
     service.add('carousel');
@@ -81,7 +81,7 @@ describe('StoreDesignService · deshacer la última acción', () => {
     expect(service.hasChanges()).toBe(false);
   });
 
-  it('can take back an undo, and a new action drops what was undone', async () => {
+  it('puede recuperar un deshacer, y una acción nueva descarta lo deshecho', async () => {
     const service = await start();
     service.add('text');
     service.undo();
@@ -96,7 +96,7 @@ describe('StoreDesignService · deshacer la última acción', () => {
     expect(service.redo()).toBeNull();
   });
 
-  it('counts what is typed in one field within a second as a single action', async () => {
+  it('cuenta como una sola acción lo escrito en un campo dentro de un segundo', async () => {
     const service = await start();
     const section = service.add('text')!;
     const original = section.settings['heading'];
@@ -111,7 +111,7 @@ describe('StoreDesignService · deshacer la última acción', () => {
     expect(types(service)).toEqual(['text']);
   });
 
-  it('keeps edits separated by more than a second as different actions', async () => {
+  it('mantiene como acciones distintas las ediciones separadas por más de un segundo', async () => {
     const service = await start();
     const section = service.add('text')!;
     vi.advanceTimersByTime(5000);
@@ -122,7 +122,7 @@ describe('StoreDesignService · deshacer la última acción', () => {
     expect(service.sections()[0]?.settings['heading']).toBe('Hola');
   });
 
-  it('does not merge edits of different fields', async () => {
+  it('no junta ediciones de campos distintos', async () => {
     const service = await start();
     const section = service.add('text')!;
     const originalBody = section.settings['body'];
@@ -134,7 +134,7 @@ describe('StoreDesignService · deshacer la última acción', () => {
     expect(service.sections()[0]?.settings['body']).toBe(originalBody);
   });
 
-  it('does not count a change that changes nothing', async () => {
+  it('no cuenta un cambio que no cambia nada', async () => {
     const service = await start();
     const first = service.add('text')!;
     service.add('carousel');
@@ -146,7 +146,7 @@ describe('StoreDesignService · deshacer la última acción', () => {
     expect(first.id).toBe(service.sections()[0]!.id);
   });
 
-  it('remembers the last 50 actions and no more', async () => {
+  it('recuerda las últimas 50 acciones y no más', async () => {
     const service = await start();
     const section = service.add('text')!;
     for (let i = 0; i < 60; i++) {
@@ -158,14 +158,14 @@ describe('StoreDesignService · deshacer la última acción', () => {
     expect(undone).toBe(50);
   });
 
-  it('forgets its history when a design is loaded', async () => {
+  it('olvida su historial cuando se carga un diseño', async () => {
     const service = await start();
     service.add('text');
     service.load({ sections: [] });
     expect(service.canUndo()).toBe(false);
   });
 
-  it('does not leave an open card or an active page that no longer exist', async () => {
+  it('no deja una tarjeta abierta ni una página activa que ya no existen', async () => {
     const service = await start();
     const section = service.add('text')!;
     expect(service.openId()).toBe(section.id);
@@ -182,7 +182,7 @@ describe('StoreDesignService · deshacer la última acción', () => {
 });
 
 describe('StoreDesignService · páginas', () => {
-  it('refuses a page whose address is the name of a fixed image folder', async () => {
+  it('rechaza una página cuya dirección es el nombre de una carpeta fija de imágenes', async () => {
     const store = new FakeStore();
     TestBed.configureTestingModule({ providers: [{ provide: DESIGN_PREFERENCES_STORE, useValue: store }] });
     await TestBed.inject(DesignPreferencesService).initialize();

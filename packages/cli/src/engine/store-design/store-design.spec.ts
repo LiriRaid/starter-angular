@@ -18,7 +18,7 @@ let project: string;
 beforeEach(async () => {
   project = await mkdtemp(join(tmpdir(), 'sa-store-design-'));
   await writeGeneratedWorkspace(project);
-  const base = { targetDir: project, name: 'demo', prefix: 'shop' };
+  const base = { targetDir: project, name: 'demo', prefix: 'shop', language: 'es' as const };
   await screamingProfile.apply(base);
   await starterRoutingProfile.apply(base);
   await designProfile.apply(base);
@@ -31,7 +31,8 @@ afterEach(async () => {
 }, 30_000);
 
 const read = (file: string): Promise<string> => readFile(join(project, file), 'utf8');
-const apply = () => storeDesignProfile.apply({ targetDir: project, name: 'demo', prefix: 'shop' });
+const apply = () =>
+  storeDesignProfile.apply({ targetDir: project, name: 'demo', prefix: 'shop', language: 'es' });
 
 describe('store design profile (ADR-0030)', () => {
   it('places the ecommerce navigation in the system group, after the products', async () => {

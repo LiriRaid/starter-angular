@@ -49,7 +49,7 @@
     min-height: 2.5rem;
   }
 
-  /* Truncates with "…" instead of cutting the word in half. This is a native `<input>`, so the
+  /* Recorta con "…" en lugar de cortar la palabra por la mitad. Es un `<input>` nativo, así que el
      ellipsis has to be declared by hand. Sin esto un valor largo ("Actividad reciente") se veía
      cortado en seco sin "…" cuando no entraba en el ancho del select. */
   sa-select

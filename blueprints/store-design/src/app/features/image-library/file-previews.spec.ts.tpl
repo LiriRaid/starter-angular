@@ -4,7 +4,7 @@ import { FilePreviews } from './file-previews';
 import { UploadProgress } from './upload-progress';
 
 describe('FilePreviews', () => {
-  it('shows each chosen photo and lets go of its address when the choice changes', async () => {
+  it('muestra cada foto elegida y libera su dirección cuando cambia la elección', async () => {
     let made = 0;
     const create = vi.fn(() => `blob:${++made}`);
     const revoke = vi.fn();
@@ -27,8 +27,8 @@ describe('FilePreviews', () => {
   });
 });
 
-describe('FilePreviews with photos that can be taken out', () => {
-  it('puts a button on each one that says which to take out', async () => {
+describe('FilePreviews con fotos que se pueden quitar', () => {
+  it('pone en cada una un botón que dice cuál quitar', async () => {
     const original = { create: URL.createObjectURL, revoke: URL.revokeObjectURL };
     let made = 0;
     URL.createObjectURL = () => `blob:${++made}`;
@@ -58,7 +58,7 @@ describe('FilePreviews with photos that can be taken out', () => {
 });
 
 describe('UploadProgress', () => {
-  it('counts the finished files and the part done of the current one', async () => {
+  it('cuenta los archivos terminados y la parte hecha del actual', async () => {
     const fixture = TestBed.createComponent(UploadProgress);
     fixture.componentRef.setInput('done', 0);
     fixture.componentRef.setInput('total', 1);

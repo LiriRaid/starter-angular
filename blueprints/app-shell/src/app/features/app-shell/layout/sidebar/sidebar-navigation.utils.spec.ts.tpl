@@ -33,18 +33,18 @@ describe('sidebar-navigation.utils', () => {
     },
   ];
 
-  it('normalizes URLs by removing query params and fragments', () => {
+  it('normaliza las URL quitando parámetros y fragmentos', () => {
     expect(normalizeSidebarUrl('/dashboard?tab=open#stats')).toBe('/dashboard');
   });
 
-  it('detects active items and descendants from the current URL', () => {
+  it('detecta los elementos activos y sus descendientes a partir de la URL actual', () => {
     const folder = navigationTree[0].items[0];
 
     expect(isNavigationItemActive(folder, '/reports/alerts')).toBe(true);
     expect(hasActiveDescendant(folder.children, '/reports/alerts')).toBe(true);
   });
 
-  it('builds the common root link for a folder from its leaf links', () => {
+  it('construye el enlace raíz común de una carpeta a partir de los enlaces de sus hojas', () => {
     const folder = navigationTree[0].items[0] as NavigationItem;
 
     expect(getFolderRootLink(folder)).toBe('/reports');
@@ -79,7 +79,7 @@ describe('sidebar-navigation.utils', () => {
       },
     ] as const;
 
-    it('lists every item that has a link, with the titles of the folders that hold it', () => {
+    it('lista cada elemento con enlace, con los títulos de las carpetas que lo contienen', () => {
       const entries = flattenNavigation(tree, () => false);
       expect(entries.map((entry) => entry.link)).toEqual([
         '/metrics',
@@ -94,12 +94,12 @@ describe('sidebar-navigation.utils', () => {
       expect(entries.find((entry) => entry.link === '/metrics')?.trail).toEqual([]);
     });
 
-    it('leaves out the hidden items and what is inside them', () => {
+    it('deja fuera los elementos ocultos y lo que contienen', () => {
       const entries = flattenNavigation(tree, (item) => !!item.hidden?.(item));
       expect(entries.map((entry) => entry.link)).not.toContain('/secret');
     });
 
-    it('takes the icon of the item, or the one of its folder', () => {
+    it('toma el icono del elemento, o el de su carpeta', () => {
       const withIcons = [
         {
           label: 'A',
@@ -129,7 +129,7 @@ describe('sidebar-navigation.utils', () => {
       },
     ];
 
-    it('matches the title, ignoring case and accents', () => {
+    it('compara el título sin distinguir mayúsculas ni acentos', () => {
       expect(searchNavigation(entries, 'METRICAS').map((entry) => entry.id)).toEqual(['metrics']);
       expect(searchNavigation(entries, 'configuracion').map((entry) => entry.id)).toEqual([
         'summary',
@@ -137,11 +137,11 @@ describe('sidebar-navigation.utils', () => {
       ]);
     });
 
-    it('matches the folders that hold the item too', () => {
+    it('compara también las carpetas que contienen el elemento', () => {
       expect(searchNavigation(entries, 'notific').map((entry) => entry.id)).toEqual(['email']);
     });
 
-    it('finds nothing for an empty query', () => {
+    it('no encuentra nada con una búsqueda vacía', () => {
       expect(searchNavigation(entries, '   ')).toEqual([]);
     });
   });

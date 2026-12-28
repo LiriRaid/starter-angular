@@ -5,7 +5,7 @@ import { NavigationTitleStrategy } from './navigation-title.strategy';
 import { NAV_APP_NAME_TOKEN, NAV_TREE_TOKEN } from './navigation.tokens';
 import type { NavigationGroup } from './navigation.types';
 
-/** Registers the navigation tree, the page title strategy and the breadcrumb service. */
+/** Registra el árbol de navegación, la estrategia del título de página y el servicio de migas. */
 export function provideNavigation(
   tree: readonly NavigationGroup[],
   options: { appName: string },

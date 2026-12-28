@@ -1,0 +1,11 @@
+{
+  "* Se renderiza en el servidor y el navegador lo hidrata solo cuando entra en pantalla, porque la": "* Rendered on the server and hydrated by the browser only when it scrolls into view, because the",
+  "* página de inicio lo declara dentro de `@defer (hydrate on viewport)`.": "* home page declares it inside `@defer (hydrate on viewport)`.",
+  "<button type=\"button\" (click)=\"increment()\">Pulsado {{ clicks() }} veces</button>": "<button type=\"button\" (click)=\"increment()\">Clicked {{ clicks() }} times</button>",
+  "<h2>Hidratación incremental</h2>": "<h2>Incremental hydration</h2>",
+  "El servidor renderiza esta sección; el navegador la hace interactiva solo cuando entra en": "The server renders this section; the browser makes it interactive only when it scrolls into",
+  "expect(button.textContent).toContain('Pulsado 0 veces');": "expect(button.textContent).toContain('Clicked 0 times');",
+  "expect(button.textContent).toContain('Pulsado 1 veces');": "expect(button.textContent).toContain('Clicked 1 times');",
+  "it('cuenta los clics', async () => {": "it('counts the clicks', async () => {",
+  "pantalla. Los clics hechos antes se repiten.": "view. Clicks made before that are replayed."
+}

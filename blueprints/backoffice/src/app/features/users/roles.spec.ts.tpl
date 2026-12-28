@@ -6,7 +6,7 @@ import { SkeletonHintsStore } from '@core/skeleton/skeleton-hints.store';
 import { UsersService } from './users.service';
 import { Roles } from './roles';
 
-describe('Roles screen', () => {
+describe('pantalla de roles', () => {
   const api = {
     roles: vi.fn().mockResolvedValue([{ id: 'administrator', name: 'Administrador', isSystem: true, color: 'violet', icon: 'ShieldCheck', permissions: ['backoffice.access', 'users.read'] }]),
     permissions: vi.fn().mockResolvedValue([
@@ -25,7 +25,7 @@ describe('Roles screen', () => {
     ] });
   });
 
-  it('counts the permissions of each role in a chip with the colour of the role', async () => {
+  it('cuenta los permisos de cada rol en una etiqueta con el color del rol', async () => {
     const fixture = TestBed.createComponent(Roles);
     await fixture.whenStable();
     const element = fixture.nativeElement as HTMLElement;
@@ -34,7 +34,7 @@ describe('Roles screen', () => {
     expect(chip.style.getPropertyValue('--sa-chip-color')).toBe(element.querySelector<HTMLElement>('.role-icon-box')!.style.getPropertyValue('--role-color'));
   });
 
-  it('offers table and card layouts and edits protected Administrator in the original modal', async () => {
+  it('ofrece vista de tabla y de tarjetas y edita el Administrador protegido en el modal original', async () => {
     const fixture = TestBed.createComponent(Roles);
     await fixture.whenStable();
     const element = fixture.nativeElement as HTMLElement;
@@ -67,7 +67,7 @@ describe('Roles screen', () => {
     expect(element.querySelector('.role-icon-box sa-icon')).toBeTruthy();
   });
 
-  it('does not load permission labels unless permissions.read is granted', async () => {
+  it('no carga las etiquetas de permisos salvo que tenga permissions.read', async () => {
     TestBed.overrideProvider(SessionService, { useValue: { hasPermission: (code: string) => code === 'roles.read' } });
     const fixture = TestBed.createComponent(Roles);
     await fixture.whenStable();
@@ -77,7 +77,7 @@ describe('Roles screen', () => {
 
   const cards = (element: HTMLElement) => Array.from(element.querySelectorAll('.admin-kpi-card')).map((card) => Array.from(card.querySelectorAll('span.truncate')).map((part) => part.textContent!.trim()).join(' | '));
 
-  it('sums up the roles above the list and finds them by name', async () => {
+  it('resume los roles sobre la lista y los busca por nombre', async () => {
     const fixture = TestBed.createComponent(Roles);
     await fixture.whenStable();
     const element = fixture.nativeElement as HTMLElement;
@@ -87,7 +87,7 @@ describe('Roles screen', () => {
     expect(element.textContent).toContain('Ningún rol coincide');
   });
 
-  it('draws the announced roles while they load', async () => {
+  it('dibuja los roles anunciados mientras cargan', async () => {
     TestBed.inject(SkeletonHintsStore).set({ roles: { rows: 3 } });
     api.roles.mockReturnValueOnce(new Promise(() => undefined));
     const fixture = TestBed.createComponent(Roles);

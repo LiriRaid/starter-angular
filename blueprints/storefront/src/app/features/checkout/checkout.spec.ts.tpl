@@ -69,7 +69,7 @@ describe('Checkout', () => {
     customer.set({ id: 'u1', email: 'ana@example.test' });
   });
 
-  it('asks to sign in first, and remembers to come back', async () => {
+  it('pide iniciar sesión primero, y recuerda volver', async () => {
     customer.set(null);
     const { element, cart, fixture } = await create();
     cart.add('p1:S', 1);
@@ -80,7 +80,7 @@ describe('Checkout', () => {
     expect(TestBed.inject(Router).navigateByUrl).toHaveBeenCalledWith('/sign-in');
   });
 
-  it('shows each garment of the order with its photo', async () => {
+  it('muestra cada prenda del pedido con su foto', async () => {
     orders.products.mockResolvedValueOnce([{ id: 'p1', name: 'Blusa', price: 250, images: ['https://cdn.test/blusa.webp'], sizes: [{ size: 'S', stock: 3 }] }] as never);
     const { cart, element, fixture } = await create();
     cart.add('p1:S', 1);
@@ -92,7 +92,7 @@ describe('Checkout', () => {
 
   const written = { name: 'Ana López', phone: '+1 555 010 0124', region: 'Centro', city: 'Ciudad Norte', address: 'Calle Uno 23' };
 
-  it('saves an address without ordering, with the phone with the code of the country', async () => {
+  it('guarda una dirección sin pedir, con el teléfono con el código del país', async () => {
     orders.addresses.mockResolvedValueOnce([]);
     const { element, cart, fixture, button, fill } = await create();
     cart.add('p1:S', 1);
@@ -106,7 +106,7 @@ describe('Checkout', () => {
     expect(orders.place).not.toHaveBeenCalled();
   });
 
-  it('keeps what was written and orders with it, when the form is still open', async () => {
+  it('conserva lo escrito y pide con ello, cuando el formulario sigue abierto', async () => {
     orders.addresses.mockResolvedValueOnce([]);
     const { cart, fixture, submit, fill } = await create();
     cart.add('p1:S', 1);
@@ -117,7 +117,7 @@ describe('Checkout', () => {
     expect(orders.place).toHaveBeenCalledWith(written, [{ productId: 'p1:S', quantity: 1 }]);
   });
 
-  it('confirms the order to the default address', async () => {
+  it('confirma el pedido a la dirección principal', async () => {
     const { cart, element, submit, navigate, fixture } = await create();
     cart.add('p1:S', 2);
     await fixture.whenStable();
@@ -130,7 +130,7 @@ describe('Checkout', () => {
     expect(navigate).toHaveBeenCalledWith(['/orders'], { queryParams: { order: 1001 } });
   });
 
-  it('sends it to the address picked instead', async () => {
+  it('lo envía a la dirección elegida en su lugar', async () => {
     orders.addresses.mockResolvedValueOnce([{ ...profile, id: 'a1', isDefault: true }, { ...profile, address: 'Oficina, piso 2', id: 'a2', isDefault: false }]);
     const { cart, element, submit, fixture } = await create();
     cart.add('p1:S', 1);
@@ -141,7 +141,7 @@ describe('Checkout', () => {
     expect(orders.place).toHaveBeenCalledWith({ ...profile, address: 'Oficina, piso 2', phone: '+1 555 010 0123' }, [{ productId: 'p1:S', quantity: 1 }]);
   });
 
-  it('sends it to the address picked even with another one open for editing', async () => {
+  it('lo envía a la dirección elegida aun con otra abierta para editar', async () => {
     orders.addresses.mockResolvedValueOnce([{ ...profile, id: 'a1', isDefault: true }, { ...profile, address: 'Oficina, piso 2', id: 'a2', isDefault: false }]);
     const { cart, element, submit, fixture } = await create();
     cart.add('p1:S', 1);
@@ -155,7 +155,7 @@ describe('Checkout', () => {
     expect(orders.place).toHaveBeenCalledWith({ ...profile, address: 'Oficina, piso 2', phone: '+1 555 010 0123' }, [{ productId: 'p1:S', quantity: 1 }]);
   });
 
-  it('lets an account name of one letter be completed', async () => {
+  it('deja completar un nombre de cuenta de una sola letra', async () => {
     customer.set({ id: 'u1', email: 'ana@example.test', name: 'J' });
     orders.addresses.mockResolvedValueOnce([]);
     const { element, cart, fixture } = await create();
@@ -164,7 +164,7 @@ describe('Checkout', () => {
     expect(element.querySelector<HTMLInputElement>('#profile-name')!.readOnly).toBe(false);
   });
 
-  it('does not read the products again when only a quantity changes', async () => {
+  it('no vuelve a leer los productos cuando solo cambia una cantidad', async () => {
     const { cart, fixture } = await create();
     cart.add('p1:S', 1);
     await fixture.whenStable();
@@ -174,7 +174,7 @@ describe('Checkout', () => {
     expect(orders.products).not.toHaveBeenCalled();
   });
 
-  it('does not confirm with a missing detail', async () => {
+  it('no confirma si falta un dato', async () => {
     orders.addresses.mockResolvedValueOnce([]);
     const { cart, element, submit, fixture } = await create();
     cart.add('p1:S', 1);
@@ -184,7 +184,7 @@ describe('Checkout', () => {
     expect(element.querySelector('[role="alert"]')?.textContent).toContain('nombre');
   });
 
-  it('does not confirm when there are not enough units, and says which', async () => {
+  it('no confirma cuando no hay unidades suficientes, y dice cuáles', async () => {
     const { cart, element, submit, fixture } = await create();
     cart.add('p1:S', 5);
     await fixture.whenStable();
@@ -193,7 +193,7 @@ describe('Checkout', () => {
     expect(orders.place).not.toHaveBeenCalled();
   });
 
-  it('shows the reason when the order is refused, and keeps the cart', async () => {
+  it('muestra el motivo cuando se rechaza el pedido, y conserva el carrito', async () => {
     orders.place.mockRejectedValueOnce(new Error('Ya tienes 3 pedidos sin pagar.'));
     const { cart, element, submit, fixture } = await create();
     cart.add('p1:S', 1);

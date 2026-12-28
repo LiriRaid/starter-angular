@@ -3,7 +3,7 @@ import { TestBed } from '@angular/core/testing';
 import { UploadProgress } from './upload-progress';
 
 describe('UploadProgress', () => {
-  it('fills the bar with the primary colour of the panel, as far as the upload has got', async () => {
+  it('llena la barra con el color primario del panel, hasta donde ha llegado la subida', async () => {
     const fixture = TestBed.createComponent(UploadProgress);
     fixture.componentRef.setInput('done', 1);
     fixture.componentRef.setInput('total', 4);

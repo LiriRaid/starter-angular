@@ -36,7 +36,7 @@ describe('SessionsDialog', () => {
   };
   afterEach(() => vi.unstubAllGlobals());
 
-  it('lists the open sessions when opened, and only the others can be closed', async () => {
+  it('lista las sesiones abiertas al abrirse, y solo las demás se pueden cerrar', async () => {
     await open(json({ sessions: SESSIONS }));
     const text = document.body.textContent!;
     for (const shown of ['Mis sesiones', 'Chrome · Windows', 'Este equipo', 'Chrome · Android', 'Abierta hace 1 hora']) expect(text).toContain(shown);
@@ -44,7 +44,7 @@ describe('SessionsDialog', () => {
     expect(button('Cerrar sesión en Chrome · Android')).toBeDefined();
   });
 
-  it('closes another device and reads the list again', async () => {
+  it('cierra otro dispositivo y vuelve a leer la lista', async () => {
     const { fetcher, show } = await open(json({ sessions: SESSIONS }), json({ ok: true }), json({ sessions: SESSIONS.slice(0, 1) }));
     button('Cerrar sesión en Chrome · Android')!.click();
     await show();
@@ -53,13 +53,13 @@ describe('SessionsDialog', () => {
     expect(alerts.showSuccess).toHaveBeenCalled();
   });
 
-  it('does not come back on its own after leaving the panel', async () => {
+  it('no vuelve solo después de salir del panel', async () => {
     const { fixture } = await open(json({ sessions: SESSIONS }));
     fixture.destroy();
     expect(TestBed.inject(SessionsDialogService).visible()).toBe(false);
   });
 
-  it('says it could not read them, and tries again', async () => {
+  it('dice que no pudo leerlas, y lo intenta de nuevo', async () => {
     const { fetcher, show } = await open(json({ error: { code: 'X' } }, 503), json({ sessions: SESSIONS }));
     expect(document.body.textContent).toContain('No se pudieron leer tus sesiones.');
     button('Reintentar')!.click();

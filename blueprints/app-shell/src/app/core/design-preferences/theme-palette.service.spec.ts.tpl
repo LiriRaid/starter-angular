@@ -40,7 +40,7 @@ describe('ThemePaletteService', () => {
     await preferences.initialize();
   };
 
-  it('offers the palette of the platform from the start', async () => {
+  it('ofrece la paleta de la plataforma desde el principio', async () => {
     await start({
       primary: {
         disabled: ['angular'],
@@ -52,7 +52,7 @@ describe('ThemePaletteService', () => {
     expect(preferences.hasChanges()).toBe(false);
   });
 
-  it('adds, turns off and removes colours at once, and saves them with the design', async () => {
+  it('añade, apaga y quita colores al momento, y los guarda con el diseño', async () => {
     await start();
     palette.add('primary', 'Dorado', 'D4B072');
     palette.toggle('primary', 'angular');
@@ -74,7 +74,7 @@ describe('ThemePaletteService', () => {
     expect(offered()).not.toContain('Dorado');
   });
 
-  it('adds nothing that is not a colour, and never leaves a group without one', async () => {
+  it('no añade nada que no sea un color, y nunca deja un grupo sin ninguno', async () => {
     await start();
     palette.add('surface', 'Nada', 'beige');
     expect(palette.palette().surface.custom).toEqual([]);
@@ -84,7 +84,7 @@ describe('ThemePaletteService', () => {
     expect(palette.isLast('surface', last?.key ?? '')).toBe(true);
   });
 
-  it('goes back to the palette of the project with the reset of its tab', async () => {
+  it('vuelve a la paleta del proyecto al restablecer su pestaña', async () => {
     await start({ primary: { disabled: ['angular', 'black'] } });
     await preferences.reset('theme');
     expect(offered()).toContain('Angular');

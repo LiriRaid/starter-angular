@@ -13,25 +13,25 @@ import { StoreSeo } from '@shared/storefront/store-seo';
   imports: [StoreBrandView, StoreShell],
   template: `
     <__PREFIX__-store-shell [wide]="true">
-      <__PREFIX__-store-brand-view [brand]="marca()" (counted)="total.set($event)" (go)="go($event)" />
+      <__PREFIX__-store-brand-view [brand]="brand()" (counted)="total.set($event)" (go)="go($event)" />
     </__PREFIX__-store-shell>
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class Brand {
   /** El nombre de la marca, de la dirección. */
-  readonly marca = input.required<string>();
+  readonly brand = input.required<string>();
 
   private readonly router = inject(Router);
   private readonly seo = inject(StoreSeo);
   private readonly title = inject(Title);
   /** Cuántos productos tiene a la venta; `null` mientras no se sabe. */
-  protected readonly total = linkedSignal<string, number | null>({ source: () => this.marca(), computation: () => null });
+  protected readonly total = linkedSignal<string, number | null>({ source: () => this.brand(), computation: () => null });
 
   constructor() {
-    effect(() => this.title.setTitle(`${this.marca()} | ${SITE_NAME}`));
+    effect(() => this.title.setTitle(`${this.brand()} | ${SITE_NAME}`));
     effect(() => {
-      const name = this.marca();
+      const name = this.brand();
       const total = this.total();
       if (total === null) return;
       // Cualquier texto cabe en la dirección: sin productos a la venta no se indexa.

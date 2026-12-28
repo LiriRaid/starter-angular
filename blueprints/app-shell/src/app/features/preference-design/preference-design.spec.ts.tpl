@@ -18,7 +18,7 @@ class FakeStore implements DesignPreferencesStore {
   });
 }
 
-/** Rendering the tabs is slow on a loaded machine: the default of 5 s is not enough there. */
+/** Dibujar las pestañas es lento en un equipo cargado: los 5 s por defecto no bastan. */
 const SLOW_RENDER_MS = 20_000;
 
 describe('PreferenceDesign', () => {
@@ -43,7 +43,7 @@ describe('PreferenceDesign', () => {
     await service.initialize();
   });
 
-  it('says whether the changes were saved, in the words of the platform', async () => {
+  it('dice si los cambios se guardaron, con las palabras de la plataforma', async () => {
     const fixture = await render();
     const alerts = TestBed.inject(AlertService);
     const success = vi.spyOn(alerts, 'showSuccess');
@@ -55,7 +55,7 @@ describe('PreferenceDesign', () => {
     expect(failure).toHaveBeenCalledWith('No se guardaron los cambios', 'No se pudo guardar el diseño. Inténtalo de nuevo.');
   });
 
-  it('shows the title and the four tabs of the design preferences', async () => {
+  it('muestra el título y las cuatro pestañas de las preferencias de diseño', async () => {
     const fixture = await render();
     const compiled = fixture.nativeElement as HTMLElement;
     expect(compiled.querySelector('h1')?.textContent).toContain('Preferencias de Diseño');
@@ -63,7 +63,7 @@ describe('PreferenceDesign', () => {
     expect(compiled.querySelector('sa-tabs')).not.toBeNull();
   }, SLOW_RENDER_MS);
 
-  it('starts on the appearance tab with every layout listed and the enabled ones available', async () => {
+  it('arranca en la pestaña de apariencia con todas las disposiciones listadas y las habilitadas disponibles', async () => {
     const fixture = await render();
     const cards = layoutCards(fixture);
     expect(cards).toHaveLength(LAYOUT_MODES.filter((mode) => !mode.built || ENABLED_LAYOUT_MODES.includes(mode.id)).length);
@@ -72,14 +72,14 @@ describe('PreferenceDesign', () => {
     expect(cards.find((card) => card.getAttribute('aria-pressed') === 'true')?.textContent).toContain('Flotante (ancho)');
   });
 
-  it('marks the layouts that are not built yet as under construction', async () => {
+  it('marca como en construcción las disposiciones que aún no están hechas', async () => {
     const fixture = await render();
     const pending = LAYOUT_MODES.filter((mode) => !mode.built).length;
     const text = (fixture.nativeElement as HTMLElement).textContent ?? '';
     expect(text.split('En construcción').length - 1).toBe(pending);
   });
 
-  it('applies a layout in real time when its card is pressed', async () => {
+  it('aplica una disposición en tiempo real al pulsar su tarjeta', async () => {
     const fixture = await render();
     for (const id of ENABLED_LAYOUT_MODES) {
       const card = layoutCards(fixture).find((element) => element.dataset['layout'] === id);
@@ -91,7 +91,7 @@ describe('PreferenceDesign', () => {
     }
   });
 
-  it('shows the tokens of the UI tab and applies one in real time', async () => {
+  it('muestra los valores de la pestaña UI y aplica uno en tiempo real', async () => {
     const fixture = await render();
     fixture.componentInstance.activeTab.set('ui');
     await fixture.whenStable();
@@ -103,7 +103,7 @@ describe('PreferenceDesign', () => {
     expect(document.documentElement.style.getPropertyValue('--sa-ui-radius-scale')).toBe('0.25');
   }, SLOW_RENDER_MS);
 
-  it('turns the breadcrumb off from the other tab', async () => {
+  it('apaga las migas desde la pestaña de otros', async () => {
     const fixture = await render();
     fixture.componentInstance.activeTab.set('other');
     await fixture.whenStable();
@@ -112,7 +112,7 @@ describe('PreferenceDesign', () => {
     expect(service.preferences().showBreadcrumb).toBe(false);
   });
 
-  it('disables "Mostrar breadcrumb" in a compact layout, says why and keeps its value', async () => {
+  it('deshabilita "Mostrar breadcrumb" en una disposición compacta, dice por qué y conserva su valor', async () => {
     const fixture = await render();
     fixture.componentInstance.activeTab.set('other');
     await fixture.whenStable();
@@ -132,7 +132,7 @@ describe('PreferenceDesign', () => {
     expect(element.textContent).not.toContain('buscador');
   });
 
-  it('saves what is on screen through the store and offers the changes only when there are some', async () => {
+  it('guarda lo que hay en pantalla con el almacén y ofrece los cambios solo cuando los hay', async () => {
     const fixture = await render();
     const component = fixture.componentInstance;
     expect(service.hasChanges()).toBe(false);
@@ -143,7 +143,7 @@ describe('PreferenceDesign', () => {
     expect(store.saves[0].density).toBe('compact');
   });
 
-  it('says the changes are for the whole platform and that the others will be told to reload', async () => {
+  it('dice que los cambios son para toda la plataforma y que a los demás se les avisará que recarguen', async () => {
     const fixture = await render();
     service.set('density', 'compact');
     await fixture.whenStable();
@@ -152,7 +152,7 @@ describe('PreferenceDesign', () => {
     expect(text).toContain('toda la plataforma');
   });
 
-  it('does not offer to save to whoever the store does not allow', async () => {
+  it('no ofrece guardar a quien el almacén no se lo permite', async () => {
     const fixture = await render();
     store.canSave.set(false);
     service.set('density', 'compact');
@@ -162,7 +162,7 @@ describe('PreferenceDesign', () => {
     expect((fixture.nativeElement as HTMLElement).textContent).toContain('No tienes permiso para guardar');
   });
 
-  it('shows when the save did not go through', async () => {
+  it('muestra cuando el guardado no se completó', async () => {
     const fixture = await render();
     store.save.mockRejectedValueOnce(new Error('500'));
     service.set('density', 'compact');
@@ -171,7 +171,7 @@ describe('PreferenceDesign', () => {
     expect((fixture.nativeElement as HTMLElement).textContent).toContain('No se pudo guardar');
   });
 
-  it('resets and saves only what the open tab covers', async () => {
+  it('restablece y guarda solo lo que cubre la pestaña abierta', async () => {
     const fixture = await render();
     service.set('fontSize', 'large');
     service.set('animations', false);
@@ -182,7 +182,7 @@ describe('PreferenceDesign', () => {
     expect(service.hasChanges()).toBe(true);
   }, SLOW_RENDER_MS);
 
-  it('asks before the reset of the theme deletes the added colours', async () => {
+  it('pregunta antes de que restablecer el tema borre los colores añadidos', async () => {
     const fixture = await render();
     const palette = TestBed.inject(ThemePaletteService);
     fixture.componentInstance.activeTab.set('theme');
@@ -200,7 +200,7 @@ describe('PreferenceDesign', () => {
     expect(store.saves).toHaveLength(2);
   }, SLOW_RENDER_MS);
 
-  it('says which tab the reset button is for, and keeps the buttons out of what scrolls', async () => {
+  it('dice de qué pestaña es el botón de restablecer y deja los botones fuera de lo que se desplaza', async () => {
     const fixture = await render();
     fixture.componentInstance.activeTab.set('theme');
     await fixture.whenStable();

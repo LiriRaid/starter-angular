@@ -219,7 +219,7 @@ export class SaInput implements ControlValueAccessor {
       setTimeout(() => this.transitionReady.set(true), 0);
     });
 
-    // Browser only: there is no window while the server renders.
+    // Solo en el navegador: no hay window mientras el servidor renderiza.
     if (typeof window === 'undefined') return;
     this.destroyRef.onDestroy(() => window.removeEventListener('resize', this.onWindowResize));
     window.addEventListener('resize', this.onWindowResize);

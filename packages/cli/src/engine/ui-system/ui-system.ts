@@ -1,3 +1,5 @@
+import { catalogFor, translate } from '../translate.js';
+import type { Language } from '../../config/schema.js';
 import { readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { ALL_COMPONENT_IDS, UI_SYSTEM_COMPONENT_IDS } from '../../config/components.js';
@@ -30,6 +32,7 @@ export interface UiSystemProject {
   name: string;
   /** Selector prefix of the application components. */
   prefix: string;
+  language: Language;
 }
 
 /** What `update` found and did (ADR-0024). */
@@ -45,11 +48,15 @@ const catalogIdsOf = (catalog: string): string[] =>
 /** Every file of the UI System as a project gets it, for the components in `ids`, by project path. */
 async function renderFiles(
   ids: ReadonlySet<string>,
-  { name, prefix }: Pick<UiSystemProject, 'name' | 'prefix'>,
+  { name, prefix, language }: Omit<UiSystemProject, 'targetDir'>,
 ): Promise<Map<string, string>> {
   const files = new Map<string, string>();
+  const catalog = await catalogFor(BLUEPRINTS_ROOT, BLUEPRINT, language);
   for (const file of await listBlueprintFiles(BLUEPRINT)) {
-    const text = selectRegions(await readFile(join(BLUEPRINT, file), 'utf8'), ids);
+    const text = selectRegions(
+      translate(await readFile(join(BLUEPRINT, file), 'utf8'), catalog),
+      ids,
+    );
     files.set(
       file.replace(/\.tpl$/, ''),
       renderTemplate(text, { PROJECT_NAME: name, PREFIX: prefix }),
@@ -87,7 +94,7 @@ export const uiSystemProfile = {
 
   missingEntries,
 
-  async apply({ targetDir, name, prefix }: UiSystemProject): Promise<void> {
+  async apply({ targetDir, name, prefix, language }: UiSystemProject): Promise<void> {
     // Plan every edit first: a tab that does not have the expected shape stops the stage before
     // anything is written.
     if (!(await pathExists(join(targetDir, `${TAB}.html`)))) {
@@ -109,9 +116,11 @@ export const uiSystemProfile = {
       source: BLUEPRINT,
       target: targetDir,
       variables: { PROJECT_NAME: name, PREFIX: prefix },
+      language,
       transform: (text) => selectRegions(text, ids),
     });
-    if (base.length > 0) await componentsProfile.apply({ targetDir, name, prefix, set: base });
+    if (base.length > 0)
+      await componentsProfile.apply({ targetDir, name, prefix, language, set: base });
     await writeEdits(planned);
   },
 
@@ -132,8 +141,8 @@ export const uiSystemProfile = {
    * when its files are exactly as the CLI left them for the components they describe: a file the developer
    * edited is never rewritten, and the report names it and what is missing.
    */
-  async update({ targetDir, name, prefix }: UiSystemProject): Promise<CatalogUpdate> {
-    const change = await catalogChange({ targetDir, name, prefix });
+  async update({ targetDir, name, prefix, language }: UiSystemProject): Promise<CatalogUpdate> {
+    const change = await catalogChange({ targetDir, name, prefix, language });
     for (const [file, content] of change.files) await writeFile(join(targetDir, file), content);
     return change.report;
   },
@@ -141,15 +150,15 @@ export const uiSystemProfile = {
   /** The files `update` would rewrite, recorded in `files` without writing anything. */
   async planUpdate(
     files: FilePlan,
-    { name, prefix }: Omit<UiSystemProject, 'targetDir'>,
+    { name, prefix, language }: Omit<UiSystemProject, 'targetDir'>,
   ): Promise<void> {
-    const change = await catalogChange({ targetDir: files.targetDir, name, prefix });
+    const change = await catalogChange({ targetDir: files.targetDir, name, prefix, language });
     for (const file of change.files.keys()) await files.edit(file);
   },
 };
 
 /** What bringing the catalog up to the components of the project would do: the report and the new text of each file. */
-async function catalogChange({ targetDir, name, prefix }: UiSystemProject): Promise<{
+async function catalogChange({ targetDir, name, prefix, language }: UiSystemProject): Promise<{
   report: CatalogUpdate;
   files: Map<string, string>;
 }> {
@@ -161,7 +170,7 @@ async function catalogChange({ targetDir, name, prefix }: UiSystemProject): Prom
   const missing = await missingEntries(targetDir);
   if (missing.length === 0) return { report: { status: 'current' }, files: new Map() };
 
-  const before = await renderFiles(new Set(have), { name, prefix });
+  const before = await renderFiles(new Set(have), { name, prefix, language });
   const edited: string[] = [];
   for (const [file, expected] of before) {
     const actual = await readFile(join(targetDir, file), 'utf8').catch(() => undefined);
@@ -171,7 +180,7 @@ async function catalogChange({ targetDir, name, prefix }: UiSystemProject): Prom
     return { report: { status: 'edited', missing, edited }, files: new Map() };
   }
 
-  const after = await renderFiles(new Set([...have, ...missing]), { name, prefix });
+  const after = await renderFiles(new Set([...have, ...missing]), { name, prefix, language });
   const changed = new Map([...after].filter(([file, content]) => content !== before.get(file)));
   return { report: { status: 'updated', added: missing }, files: changed };
 }

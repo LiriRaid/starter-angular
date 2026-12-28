@@ -19,7 +19,7 @@ describe('StorePhoto', () => {
   };
   afterEach(() => vi.restoreAllMocks());
 
-  it('shows an outline in the place of a photo until it arrives', async () => {
+  it('muestra un contorno en el sitio de una foto hasta que llega', async () => {
     const { frame, img } = await render(false);
     expect(img.getAttribute('src')).toBe('https://cdn.test/a.webp');
     expect(img.classList).toContain('store-photo');
@@ -28,7 +28,7 @@ describe('StorePhoto', () => {
     expect(frame.classList).not.toContain('is-photo-loading');
   });
 
-  it('marks the photo once it has arrived, so its place can keep the theme colour until then', async () => {
+  it('marca la foto cuando ya ha llegado, para que su sitio conserve el color del tema hasta entonces', async () => {
     const waiting = await render(false);
     expect(waiting.img.hasAttribute('data-arrived')).toBe(false);
     waiting.img.dispatchEvent(new Event('error'));
@@ -61,7 +61,7 @@ describe('StorePhoto', () => {
     vi.unstubAllGlobals();
   });
 
-  it('keeps the photo on screen until the next one is downloaded, and then fades the old one away', async () => {
+  it('conserva la foto en pantalla hasta que se descarga la siguiente, y después funde la vieja', async () => {
     const { asked, played } = animating();
     const { frame, img, fixture } = await render(true);
     fixture.componentInstance.src.set('https://cdn.test/b.webp');
@@ -76,7 +76,7 @@ describe('StorePhoto', () => {
     expect(frame.querySelectorAll('img')).toHaveLength(1);
   });
 
-  it('slides the new one in when asked, and changes at once with no animation', async () => {
+  it('desliza la nueva cuando se pide, y cambia al momento sin animación', async () => {
     const { asked, played } = animating();
     const { img, fixture } = await render(true);
     fixture.componentInstance.change.set('slide');
@@ -91,7 +91,7 @@ describe('StorePhoto', () => {
     expect(asked).toHaveLength(1);
   });
 
-  it('only shows the last photo asked for when several are chosen quickly', async () => {
+  it('muestra solo la última foto pedida cuando se eligen varias deprisa', async () => {
     const { asked } = animating();
     const { img, fixture } = await render(true);
     for (const name of ['b', 'c']) {
@@ -103,7 +103,7 @@ describe('StorePhoto', () => {
     expect(img.getAttribute('src')).toBe('https://cdn.test/c.webp');
   });
 
-  it('changes at once with the animations of the panel turned off', async () => {
+  it('cambia al momento con las animaciones del panel apagadas', async () => {
     const { asked } = animating();
     document.documentElement.setAttribute('data-animations', 'off');
     const { img, fixture } = await render(true);
@@ -113,7 +113,7 @@ describe('StorePhoto', () => {
     document.documentElement.removeAttribute('data-animations');
   });
 
-  it('does not animate a photo into itself when the visitor goes back before the next one arrives', async () => {
+  it('no anima una foto hacia sí misma cuando el visitante vuelve atrás antes de que llegue la siguiente', async () => {
     const { asked, played } = animating();
     const { fixture } = await render(true);
     for (const name of ['b', 'a']) {
@@ -124,7 +124,7 @@ describe('StorePhoto', () => {
     expect(played).toHaveLength(0);
   });
 
-  it('keeps one leaving copy at a time, over a frame that holds it in place', async () => {
+  it('mantiene una sola copia saliente cada vez, sobre un marco que la sujeta', async () => {
     const { asked } = animating();
     const { frame, fixture } = await render(true);
     for (const name of ['b', 'c']) {
@@ -136,7 +136,7 @@ describe('StorePhoto', () => {
     expect((frame as HTMLElement).style.position).toBe('relative');
   });
 
-  it('leaves a photo that is already there as it is, and outlines the next one', async () => {
+  it('deja como está una foto que ya está, y contornea la siguiente', async () => {
     const { frame, fixture, complete } = await render(true);
     expect(frame.classList).not.toContain('is-photo-loading');
     complete.mockReturnValue(false);

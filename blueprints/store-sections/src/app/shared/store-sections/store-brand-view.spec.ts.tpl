@@ -10,7 +10,7 @@ const garment = (id: string, name: string, brand: string | null): StoreProduct =
   id, name, brand, description: 'Cómodo.', price: 300, category: 'Mujer', type: 'Pantalones', images: [], featured: false, likes: 0, createdAt: '2026-12-23', sizes: [{ size: 'M', stock: 1 }],
 });
 
-describe('Page of a brand', () => {
+describe('Página de una marca', () => {
   const render = async (brand: string, providers: unknown[]) => {
     TestBed.configureTestingModule({ providers: [provideRouter([]), ...(providers as never[])] });
     const fixture = TestBed.createComponent(StoreBrandView);
@@ -20,14 +20,14 @@ describe('Page of a brand', () => {
   };
   const catalog = { provide: STORE_PRODUCTS, useValue: signal([garment('a', 'Jeans azul', 'Panda'), garment('b', 'Blusa rosa', 'Lovito'), garment('c', 'Jeans gris', 'Panda')]) };
 
-  it('shows the name of the brand, how many garments it has and only those', async () => {
+  it('muestra el nombre de la marca, cuántas prendas tiene y solo esas', async () => {
     const { element } = await render('Panda', [catalog]);
     expect(element.querySelector('h1')?.textContent?.trim()).toBe('Panda');
     expect(element.querySelector('.brand-count')?.textContent?.trim()).toBe('2 productos');
     expect(Array.from(element.querySelectorAll('__PREFIX__-store-product-card h3'), (title) => title.textContent?.trim()).sort()).toEqual(['Jeans azul', 'Jeans gris']);
   });
 
-  it('says so when the brand has nothing to sell, and leads to the store', async () => {
+  it('lo dice cuando la marca no tiene nada a la venta, y lleva a la tienda', async () => {
     const { element, fixture } = await render('Elowen', [catalog]);
     const gone: string[] = [];
     fixture.componentInstance.go.subscribe((path) => gone.push(path));
@@ -37,7 +37,7 @@ describe('Page of a brand', () => {
     expect(gone).toEqual(['/store']);
   });
 
-  it('asks the server for that brand, twelve at a time', async () => {
+  it('pide al servidor esa marca, doce cada vez', async () => {
     const items = Array.from({ length: 12 }, (_, index) => garment(`p${index}`, `Jeans ${index}`, 'Panda'));
     const fetch = vi.fn(async () => ({ items, total: 30, options: { category: [], type: [], brand: [], size: [] } }));
     const { element, fixture } = await render('Panda', [{ provide: STORE_PRODUCT_SEARCH, useValue: { cached: () => undefined, fetch } }]);
@@ -50,11 +50,11 @@ describe('Page of a brand', () => {
     expect(element.querySelector('sa-paginator')).not.toBeNull();
   });
 
-  it('keeps parentheses out of the address, which the router reads as its own', () => {
+  it('deja los paréntesis fuera de la dirección, que el router lee como propios', () => {
     expect(brandPath("Levi's (Kids)")).toBe("/brand/Levi's%20%28Kids%29");
   });
 
-  it('goes back to the last page there is when the one asked for is gone, and tells how many there are', async () => {
+  it('vuelve a la última página que hay cuando la pedida ya no existe, y dice cuántas hay', async () => {
     const items = Array.from({ length: 12 }, (_, index) => garment(`p${index}`, `Jeans ${index}`, 'Panda'));
     const options = { category: [], type: [], brand: [], size: [] };
     // Al pedir la segunda página ya se despublicó una: quedan doce y esa página no existe.
@@ -73,7 +73,7 @@ describe('Page of a brand', () => {
     await settled(() => expect(element.querySelectorAll('__PREFIX__-store-product-card')).toHaveLength(12));
   });
 
-  it('lets the change of page bring in the garment, without a second rise of its own on top', async () => {
+  it('deja que el cambio de página traiga la prenda, sin una segunda subida propia encima', async () => {
     TestBed.configureTestingModule({ providers: [provideRouter([])] });
     const fixture = TestBed.createComponent(StoreProductView);
     fixture.componentRef.setInput('product', garment('a', 'Jeans azul', 'Panda'));
@@ -83,7 +83,7 @@ describe('Page of a brand', () => {
     expect(element.querySelector('.product .store-enter')).toBeNull();
   });
 
-  it('keeps the chosen size when the same garment is read again, and not for another one', async () => {
+  it('conserva la talla elegida cuando se vuelve a leer la misma prenda, y no con otra', async () => {
     TestBed.configureTestingModule({ providers: [provideRouter([])] });
     const fixture = TestBed.createComponent(StoreProductView);
     const sized = (id: string, stock = 2) => ({ ...garment(id, 'Jeans azul', 'Panda'), sizes: [{ size: 'M', stock: 1 }, { size: 'L', stock }] });
@@ -104,7 +104,7 @@ describe('Page of a brand', () => {
     expect(size()).toBe('Variante M');
   });
 
-  it('does not make the garments that replace its skeleton come in again', async () => {
+  it('no hace entrar otra vez las prendas que sustituyen a su marcador de carga', async () => {
     const items = [garment('a', 'Jeans azul', 'Panda')];
     const options = { category: [], type: [], brand: [], size: [] };
     const { element, fixture } = await render('Panda', [{ provide: STORE_PRODUCT_SEARCH, useValue: { cached: () => undefined, fetch: async () => ({ items, total: 1, options }) } }]);
@@ -115,13 +115,13 @@ describe('Page of a brand', () => {
     expect(element.querySelector('__PREFIX__-store-product-card.store-enter')).toBeNull();
   });
 
-  it('shows the garments of the brand in the region that drew their skeleton', async () => {
+  it('muestra las prendas de la marca en la región que dibujó su marcador', async () => {
     const { element } = await render('Panda', [catalog]);
     expect(element.querySelector('.sa-skr .store-card-photo')).not.toBeNull();
     expect(element.querySelector('.sa-skr .sa-skr')).toBeNull();
   });
 
-  it('shows the suggestions of a garment in the region that drew their skeleton', async () => {
+  it('muestra las sugerencias de una prenda en la región que dibujó su marcador', async () => {
     TestBed.configureTestingModule({ providers: [provideRouter([])] });
     const fixture = TestBed.createComponent(StoreProductView);
     fixture.componentRef.setInput('product', garment('a', 'Jeans azul', 'Panda'));
@@ -132,7 +132,7 @@ describe('Page of a brand', () => {
     expect(element.querySelector('.sa-skr .sa-skr')).toBeNull();
   });
 
-  it('is where the brand on the page of a garment leads', async () => {
+  it('es adonde lleva la marca en la página de una prenda', async () => {
     TestBed.configureTestingModule({ providers: [provideRouter([])] });
     const fixture = TestBed.createComponent(StoreProductView);
     fixture.componentRef.setInput('product', garment('a', 'Jeans azul', 'Ropa & Co'));

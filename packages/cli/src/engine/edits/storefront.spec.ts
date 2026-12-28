@@ -104,7 +104,7 @@ describe('storefront edits', () => {
   it('writes the head of the store: Spanish, the site name, its own fonts and the mode script', () => {
     const html =
       '<html lang="en">\n  <head>\n    <title>shop</title>\n    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap" rel="stylesheet" />\n  </head>\n  <body></body>\n</html>\n';
-    const once = addStorefrontHead(html, 'shop</script>');
+    const once = addStorefrontHead(html, 'shop</script>', 'es');
     expect(once).toContain('<html lang="es">');
     expect(once).not.toContain('fonts.googleapis.com');
     expect(once).toContain('"@type":"WebSite"');
@@ -114,17 +114,17 @@ describe('storefront edits', () => {
     expect(once.indexOf(`<script src="${STORE_MODE_SCRIPT}">`)).toBeLessThan(
       once.indexOf('</head>'),
     );
-    expect(addStorefrontHead(once, 'shop')).toBe(once);
-    expect(() => addStorefrontHead('<html><body></body></html>', 'shop')).toThrow(/<\/head>/);
+    expect(addStorefrontHead(once, 'shop', 'es')).toBe(once);
+    expect(() => addStorefrontHead('<html><body></body></html>', 'shop', 'es')).toThrow(/<\/head>/);
   });
 
   it('brings the colours of the two modes and serves Inter from the store, once', () => {
-    const once = addStoreStyles("@import 'tailwindcss';\n");
+    const once = addStoreStyles("@import 'tailwindcss';\n", 'es');
     expect(once).toContain("@import './app/shared/store-sections/store-modes.css';");
     expect(once.match(/@font-face/g)).toHaveLength(2);
     expect(once).toContain("url('/assets/fonts/inter-latin-ext-v21.woff2')");
-    expect(addStoreStyles(once)).toBe(once);
-    const crlf = addStoreStyles("@import 'tailwindcss';\r\n");
+    expect(addStoreStyles(once, 'es')).toBe(once);
+    const crlf = addStoreStyles("@import 'tailwindcss';\r\n", 'es');
     expect(crlf.replaceAll('\r\n', '')).not.toContain('\n');
   });
 });

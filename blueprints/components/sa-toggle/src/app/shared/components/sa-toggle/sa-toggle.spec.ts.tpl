@@ -23,24 +23,24 @@ describe('SaToggle', () => {
     fixture.detectChanges();
   });
 
-  it('creates the component', () => {
+  it('crea el componente', () => {
     expect(component).toBeTruthy();
   });
 
-  it('localChecked mirrors the checked input', () => {
+  it('localChecked refleja la entrada checked', () => {
     ref.setInput('checked', true);
     fixture.detectChanges();
     expect((component as unknown as ToggleInternals).localChecked()).toBe(true);
   });
 
-  it('onToggle inverts localChecked', () => {
+  it('onToggle invierte localChecked', () => {
     component.onToggle();
     expect((component as unknown as ToggleInternals).localChecked()).toBe(true);
     component.onToggle();
     expect((component as unknown as ToggleInternals).localChecked()).toBe(false);
   });
 
-  it('onToggle emits the changed output with the new value', () => {
+  it('onToggle emite la salida changed con el valor nuevo', () => {
     const spy = vi.spyOn(component.changed, 'emit');
     ref.setInput('checked', true);
     fixture.detectChanges();

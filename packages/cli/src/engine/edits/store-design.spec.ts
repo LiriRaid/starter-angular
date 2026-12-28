@@ -32,13 +32,13 @@ export class PreferenceDesign {
 
 describe('store design edits of the design preferences page (ADR-0030)', () => {
   it('renames the appearance tab for the backoffice and adds the one for the ecommerce after it', () => {
-    const edited = addStoreTabToPageClass(CLASS);
+    const edited = addStoreTabToPageClass(CLASS, 'es');
     expect(edited).toContain(
       "{ id: 'appearance', label: 'Apariencia para Backoffice' },\n    { id: 'store-appearance', label: 'Apariencia para Ecommerce' },\n    { id: 'theme'",
     );
     expect(edited).toContain("import { StoreAppearanceTab } from './tabs/store-appearance-tab';");
     expect(edited).toContain('imports: [StoreAppearanceTab]');
-    expect(addStoreTabToPageClass(edited)).toBe(edited);
+    expect(addStoreTabToPageClass(edited, 'es')).toBe(edited);
   });
 
   it('shows the tab for the ecommerce after the one for the backoffice', () => {
@@ -51,20 +51,20 @@ describe('store design edits of the design preferences page (ADR-0030)', () => {
 
   it('expects the five tabs in the spec of the page', () => {
     const spec = "expect(tabs).toEqual(['Apariencia', 'Tema', 'UI', 'Otros']);";
-    const edited = addStoreTabToPageSpec(spec);
+    const edited = addStoreTabToPageSpec(spec, 'es');
     expect(edited).toBe(
       "expect(tabs).toEqual(['Apariencia para Backoffice', 'Apariencia para Ecommerce', 'Tema', 'UI', 'Otros']);",
     );
-    expect(addStoreTabToPageSpec(edited)).toBe(edited);
-    expect(addStoreTabToPageSpec("[\n  'Apariencia',\n  'Tema',\n  'UI',\n  'Otros',\n]")).toBe(
-      "['Apariencia para Backoffice', 'Apariencia para Ecommerce', 'Tema', 'UI', 'Otros']",
-    );
-    expect(addStoreTabToPageSpec('mine')).toBe('mine');
+    expect(addStoreTabToPageSpec(edited, 'es')).toBe(edited);
+    expect(
+      addStoreTabToPageSpec("[\n  'Apariencia',\n  'Tema',\n  'UI',\n  'Otros',\n]", 'es'),
+    ).toBe("['Apariencia para Backoffice', 'Apariencia para Ecommerce', 'Tema', 'UI', 'Otros']");
+    expect(addStoreTabToPageSpec('mine', 'es')).toBe('mine');
   });
 
   it('stops on a page the developer rewrote', () => {
     expect(() =>
-      addStoreTabToPageClass('export class PreferenceDesign { readonly tabs = []; }'),
+      addStoreTabToPageClass('export class PreferenceDesign { readonly tabs = []; }', 'es'),
     ).toThrow(/appearance/);
     expect(() => addStoreTabToPageTemplate('<p>mine</p>', 'app')).toThrow(/theme/);
   });

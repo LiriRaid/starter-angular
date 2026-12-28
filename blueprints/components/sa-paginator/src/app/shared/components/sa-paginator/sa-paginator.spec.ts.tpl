@@ -22,7 +22,7 @@ describe('SaPaginator', () => {
     return asked;
   };
 
-  it('says which records are shown and asks for another page by its number', async () => {
+  it('dice qué registros se muestran y pide otra página por su número', async () => {
     const asked = await render(1);
     expect(element().textContent).toContain('Mostrando 5 - 8 de 10 productos');
     for (const label of ['Primera pagina', 'Pagina anterior', 'Pagina siguiente', 'Ultima pagina', '3']) button(label).click();
@@ -30,7 +30,7 @@ describe('SaPaginator', () => {
     expect(button('2').getAttribute('aria-current')).toBe('page');
   });
 
-  it('does not go past the first or the last page, and offers rows per page only when there is a choice', async () => {
+  it('no pasa de la primera ni de la última página, y ofrece filas por página solo cuando hay elección', async () => {
     await render(2);
     expect(element().textContent).toContain('Mostrando 9 - 10 de 10 productos');
     expect(button('Pagina siguiente').disabled).toBe(true);

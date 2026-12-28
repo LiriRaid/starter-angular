@@ -13,8 +13,8 @@ import { StoreSections } from './store-sections';
 const PHOTO = 'https://cdn.ejemplo.com/public/product-images/tazas/1.webp';
 const OPTIONS = { storeHost: 'tienda.ejemplo.com', stored: /^https:\/\/cdn\.ejemplo\.com\/public\// };
 
-describe('photos at the size they are shown', () => {
-  it('asks Cloudflare for them only on the store of the domain, and only for the stored photos', () => {
+describe('fotos al tamaño al que se muestran', () => {
+  it('las pide a Cloudflare solo en la tienda del dominio, y solo las fotos guardadas', () => {
     const sized = cloudflareImages('tienda.ejemplo.com', OPTIONS);
     expect(sized(PHOTO, 480)).toBe(`/cdn-cgi/image/width=480,quality=80,format=auto,fit=scale-down/${PHOTO}`);
     expect(sized('/assets/logo.svg', 480)).toBe('/assets/logo.svg');
@@ -36,13 +36,13 @@ describe('photos at the size they are shown', () => {
     return { ...section, settings: { ...section.settings, ...settings } as StoreSection['settings'] };
   };
 
-  it('a card asks for its photo at card size', async () => {
+  it('una tarjeta pide su foto al tamaño de tarjeta', async () => {
     const product = { id: 'a', name: 'Falda', description: '', price: 1, brand: null, category: null, type: null, images: [PHOTO], featured: false, likes: 0, createdAt: '', sizes: [] };
     const element = await render(StoreProductCard, { product });
     expect(source(element, 'img')).toBe(`480:${PHOTO}`);
   });
 
-  it('a banner asks for the wide photo wide and the phone one smaller', async () => {
+  it('un banner pide la foto ancha en ancho y la del teléfono más pequeña', async () => {
     const element = await render(StoreImageBannerSection, { section: with_('image-banner', { imageUrl: PHOTO, mobileImageUrl: PHOTO }) });
     expect(source(element, '.store-image-banner img:not(.is-narrow)')).toBe(`1920:${PHOTO}`);
     expect(source(element, 'img.is-narrow')).toBe(`828:${PHOTO}`);
@@ -51,14 +51,14 @@ describe('photos at the size they are shown', () => {
   it.each([
     ['gallery', StoreGallerySection],
     ['two-images', StoreTwoImagesSection],
-  ] as const)('the photos of a %s wait until they are near', async (type, component) => {
+  ] as const)('las fotos de un %s esperan hasta estar cerca', async (type, component) => {
     const element = await render(component as new () => unknown, { section: createSection(type, type) });
     const images = Array.from(element.querySelectorAll('img'));
     expect(images.length).toBeGreaterThan(0);
     expect(images.map((image) => image.getAttribute('loading'))).toEqual(images.map(() => 'lazy'));
   });
 
-  it('asks at once for the photos of the section that opens the page, and waits for those below', async () => {
+  it('pide de inmediato las fotos de la sección que abre la página, y espera las de abajo', async () => {
     const element = await render(StoreSections, { sections: [createSection('gallery', 'a'), createSection('two-images', 'b')], preview: true });
     const loading = (id: string) => Array.from(element.querySelectorAll(`[data-store-section="${id}"] img`)).map((image) => image.getAttribute('loading'));
     await vi.waitFor(() => expect(loading('b').length).toBeGreaterThan(0));
@@ -70,14 +70,14 @@ describe('photos at the size they are shown', () => {
   it.each([
     ['gallery', StoreGallerySection, 384, 640, '(max-width: 575px) 50vw, 640px'],
     ['two-images', StoreTwoImagesSection, 750, 1200, '(max-width: 575px) 100vw, 1200px'],
-  ] as const)('lets a phone choose a smaller photo of a %s', async (type, component, small, large, sizes) => {
+  ] as const)('deja que un teléfono elija una foto más pequeña de un %s', async (type, component, small, large, sizes) => {
     const element = await render(component as new () => unknown, { section: createSection(type, type) });
     const image = element.querySelector('img:not(.is-narrow)')!;
     const url = image.getAttribute('src')!.replace(`${large}:`, '');
     expect([image.getAttribute('srcset'), image.getAttribute('sizes')]).toEqual([`${small}:${url} ${small}w, ${large}:${url} ${large}w`, sizes]);
   });
 
-  it('offers nothing to choose where the photos are not reduced', async () => {
+  it('no ofrece nada que elegir donde las fotos no se reducen', async () => {
     TestBed.configureTestingModule({ imports: [StoreGallerySection] });
     const fixture = TestBed.createComponent(StoreGallerySection);
     fixture.componentRef.setInput('section', createSection('gallery', 'gallery'));
@@ -86,7 +86,7 @@ describe('photos at the size they are shown', () => {
     expect([image.getAttribute('srcset'), image.getAttribute('sizes')]).toEqual([null, null]);
   });
 
-  it('the carousel downloads one photo per slide, the first one first', async () => {
+  it('el carrusel descarga una foto por diapositiva, la primera primero', async () => {
     const slides = [{ imageUrl: PHOTO, mobileImageUrl: PHOTO }, { imageUrl: PHOTO, mobileImageUrl: '' }];
     const element = await render(StoreCarouselSection, { section: with_('carousel', { slides }) });
     const images = Array.from(element.querySelectorAll<HTMLImageElement>('.carousel-slide img'));

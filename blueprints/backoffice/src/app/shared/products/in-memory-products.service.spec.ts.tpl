@@ -6,7 +6,7 @@ import { STOCK_CHANGED, type AdminProduct, type ProductInput } from './products.
 describe('InMemoryProductsService', () => {
   const input = (product: AdminProduct, sizes: ProductInput['sizes']): ProductInput => ({ ...product, sizes, brandId: null, categoryId: product.categoryId, typeId: null });
 
-  it('does not put back what was sold while the product was being edited', async () => {
+  it('no devuelve lo que se vendió mientras se editaba el producto', async () => {
     TestBed.configureTestingModule({ providers: [InMemoryProductsService] });
     const products = TestBed.inject(InMemoryProductsService);
     await products.load();

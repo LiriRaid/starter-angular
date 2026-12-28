@@ -27,12 +27,12 @@ describe('SaTable', () => {
     fixture.detectChanges();
   });
 
-  it('creates the component', () => {
+  it('crea el componente', () => {
     expect(component).toBeTruthy();
   });
 
   // El paginador mide lo mismo cargando que cargado: la pantalla no crece al llegar la lista.
-  it('keeps the place of the paginator while the list loads in place, and none for an empty list', () => {
+  it('guarda el sitio del paginador mientras la lista carga en el mismo lugar, y ninguno con la lista vacía', () => {
     ref.setInput('value', []);
     ref.setInput('loading', true);
     ref.setInput('skeletonPendingRows', ITEMS);
@@ -43,60 +43,60 @@ describe('SaTable', () => {
     expect(component.showPaginator()).toBe(false);
   });
 
-  it('first page shows first 10 items', () => {
+  it('la primera página muestra los primeros 10 elementos', () => {
     expect(component.displayValue().length).toBe(10);
     expect((component.displayValue()[0] as TestRow).id).toBe(1);
   });
 
-  it('nextPage advances to the second page', () => {
+  it('nextPage avanza a la segunda página', () => {
     component.nextPage();
     fixture.detectChanges();
     expect((component.displayValue()[0] as TestRow).id).toBe(11);
   });
 
-  it('lastPage navigates to the last page', () => {
+  it('lastPage va a la última página', () => {
     component.lastPage();
     fixture.detectChanges();
     expect((component.displayValue()[0] as TestRow).id).toBe(21);
   });
 
-  it('firstPage returns to page 1 from last', () => {
+  it('firstPage vuelve a la página 1 desde la última', () => {
     component.lastPage();
     component.firstPage();
     fixture.detectChanges();
     expect((component.displayValue()[0] as TestRow).id).toBe(1);
   });
 
-  it('totalPages is calculated from totalRecords and rows', () => {
+  it('totalPages se calcula a partir de totalRecords y rows', () => {
     expect(component.totalPages()).toBe(3);
   });
 
-  it('offers the number of rows it starts with, so the selector never shows empty', () => {
+  it('ofrece el número de filas con el que arranca, para que el selector nunca se vea vacío', () => {
     expect(component.pageOptions()).toEqual([10, 25, 50]);
     ref.setInput('rows', 20);
     fixture.detectChanges();
     expect(component.pageOptions()).toEqual([10, 20, 25, 50]);
   });
 
-  it('resolveField returns the correct field value from a row', () => {
+  it('resolveField devuelve el valor correcto del campo de una fila', () => {
     const row = { id: 42, name: 'Test' };
     expect(component.resolveField(row, 'name')).toBe('Test');
   });
 
-  it('skeletonItems returns an array of the skeletonRows length', () => {
+  it('skeletonItems devuelve una lista del largo de skeletonRows', () => {
     ref.setInput('skeletonRows', 6);
     fixture.detectChanges();
     expect(component.skeletonItems().length).toBe(6);
   });
 
-  it('displayValue returns skeleton items when loading', () => {
+  it('displayValue devuelve elementos de relleno cuando carga', () => {
     ref.setInput('loading', true);
     ref.setInput('skeletonRows', 4);
     fixture.detectChanges();
     expect(component.displayValue().length).toBe(4);
   });
 
-  it('toggleExpand expands then collapses a row', () => {
+  it('toggleExpand expande y luego contrae una fila', () => {
     const row = ITEMS[0];
     expect(component.isExpanded(row)).toBe(false);
     component.toggleExpand(row);
@@ -105,30 +105,30 @@ describe('SaTable', () => {
     expect(component.isExpanded(row)).toBe(false);
   });
 
-  it('exposes an accessible label for the row expansion control', () => {
+  it('expone una etiqueta accesible para el control de expandir la fila', () => {
     expect(component.expandButtonLabel()).toBe('Mostrar detalles de la fila');
     ref.setInput('expandButtonLabel', 'Mostrar permisos del rol');
     fixture.detectChanges();
     expect(component.expandButtonLabel()).toBe('Mostrar permisos del rol');
   });
 
-  it('headerClass contains the alignment class for right-aligned column', () => {
+  it('headerClass contiene la clase de alineación en una columna a la derecha', () => {
     const cls = component.headerClass({ field: 'id', header: 'ID', align: 'right' });
     expect(cls).toContain('text-right');
   });
 
-  it('cellClass contains the alignment class for center-aligned column', () => {
+  it('cellClass contiene la clase de alineación en una columna centrada', () => {
     const cls = component.cellClass({ field: 'id', header: 'ID', align: 'center' });
     expect(cls).toContain('text-center');
   });
 
-  it('goToPage navigates to the correct page', () => {
+  it('goToPage va a la página correcta', () => {
     component.goToPage(2);
     fixture.detectChanges();
     expect((component.displayValue()[0] as TestRow).id).toBe(11);
   });
 
-  it('onRowClick does not emit when loading', () => {
+  it('onRowClick no emite mientras carga', () => {
     const spy = vi.spyOn(component.rowClick, 'emit');
     ref.setInput('loading', true);
     ref.setInput('clickableRows', true);
@@ -138,8 +138,8 @@ describe('SaTable', () => {
   });
 });
 
-describe('SaTable paginator while loading', () => {
-  it('stays as it is, with no skeleton bar over it, and cannot be pressed', async () => {
+describe('paginador de SaTable mientras carga', () => {
+  it('se queda como está, sin barra de relleno encima, y no se puede pulsar', async () => {
     const fixture = TestBed.createComponent(SaTable<{ id: number }>);
     fixture.componentRef.setInput('loading', true);
     fixture.componentRef.setInput('skeletonPendingRows', Array.from({ length: 25 }, (_, id) => ({ id })));
@@ -151,8 +151,8 @@ describe('SaTable paginator while loading', () => {
   });
 });
 
-describe('SaTable chevron and checkbox while loading in place', () => {
-  it('are bars of the same skeleton, not another skeleton on top', async () => {
+describe('flecha y casilla de SaTable mientras carga en el mismo lugar', () => {
+  it('son barras del mismo marcador de carga, no otro encima', async () => {
     const fixture = TestBed.createComponent(SaTable<{ id: number }>);
     fixture.componentRef.setInput('loading', true);
     fixture.componentRef.setInput('expandable', true);
@@ -167,8 +167,8 @@ describe('SaTable chevron and checkbox while loading in place', () => {
   });
 });
 
-describe('SaTable range while a server-side list loads', () => {
-  it('counts the rows on their way, not the ones it has not got yet', async () => {
+describe('rango de SaTable mientras carga una lista del servidor', () => {
+  it('cuenta las filas en camino, no las que aún no tiene', async () => {
     const fixture = TestBed.createComponent(SaTable<{ id: number }>);
     fixture.componentRef.setInput('lazy', true);
     fixture.componentRef.setInput('lazyTotalRecords', 0);
@@ -179,8 +179,8 @@ describe('SaTable range while a server-side list loads', () => {
   });
 });
 
-describe('SaTable closed rows', () => {
-  it('keep their detail out of reach of the keyboard until they are opened', async () => {
+describe('filas cerradas de SaTable', () => {
+  it('dejan su detalle fuera del alcance del teclado hasta que se abren', async () => {
     const fixture = TestBed.createComponent(SaTable<{ id: number }>);
     fixture.componentRef.setInput('expandable', true);
     fixture.componentRef.setInput('columns', [{ field: 'id', header: 'Id' }]);

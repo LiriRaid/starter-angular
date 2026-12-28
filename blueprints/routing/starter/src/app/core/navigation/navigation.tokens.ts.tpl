@@ -1,8 +1,8 @@
 import { InjectionToken } from '@angular/core';
 import type { NavigationGroup } from './navigation.types';
 
-/** The navigation tree. Provided by `provideNavigation`, so `core` never imports the tree itself. */
+/** El árbol de navegación. Lo provee `provideNavigation`, así `core` nunca importa el árbol. */
 export const NAV_TREE_TOKEN = new InjectionToken<readonly NavigationGroup[]>('NAV_TREE_TOKEN');
 
-/** Name appended to page titles. */
+/** Nombre que se añade a los títulos de página. */
 export const NAV_APP_NAME_TOKEN = new InjectionToken<string>('NAV_APP_NAME_TOKEN');

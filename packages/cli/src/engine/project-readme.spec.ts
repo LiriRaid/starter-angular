@@ -20,10 +20,20 @@ afterEach(async () => {
 });
 
 const README = (): Promise<string> => readFile(join(project, 'README.md'), 'utf8');
-const refresh = (options: StarterOptions = DEFAULT_OPTIONS) =>
+// The README is read in English here; the Spanish one is checked below.
+const refresh = (options: StarterOptions = { ...DEFAULT_OPTIONS, language: 'en' }) =>
   refreshProjectReadme({ targetDir: project, name: 'My Shop', options });
 
 describe('refreshProjectReadme', () => {
+  it('writes the block in Spanish for a project in Spanish', async () => {
+    await writeFile(join(project, 'README.md'), `${PROJECT_START}\n${PROJECT_END}\n`);
+    await refresh(DEFAULT_OPTIONS);
+    const readme = await readFile(join(project, 'README.md'), 'utf8');
+    expect(readme).toContain('## Qué tiene este proyecto');
+    expect(readme).toContain('- **Arquitectura**:');
+    expect(readme).not.toContain('## Commands');
+  });
+
   it('replaces the README that ng new writes with one that describes the project', async () => {
     await writeFile(join(project, 'README.md'), ANGULAR_README);
     await refresh();
@@ -40,6 +50,7 @@ describe('refreshProjectReadme', () => {
     await refresh(
       resolveOptions({
         flags: {
+          language: 'en',
           architecture: 'screaming',
           routing: 'starter',
           appShell: 'starter',
@@ -71,7 +82,12 @@ describe('refreshProjectReadme', () => {
     await writeFile(join(project, 'README.md'), ANGULAR_README);
     await refresh(
       resolveOptions({
-        flags: { architecture: 'screaming', rendering: 'starter-ssr', ssrPurpose: 'ecommerce' },
+        flags: {
+          architecture: 'screaming',
+          rendering: 'starter-ssr',
+          ssrPurpose: 'ecommerce',
+          language: 'en',
+        },
       }),
     );
     const text = await README();
@@ -85,6 +101,7 @@ describe('refreshProjectReadme', () => {
     await refresh(
       resolveOptions({
         flags: {
+          language: 'en',
           architecture: 'angular-default',
           routing: 'angular',
           components: 'none',
@@ -102,13 +119,13 @@ describe('refreshProjectReadme', () => {
 
   it('gives the commands of the package manager of the project', async () => {
     await writeFile(join(project, 'README.md'), ANGULAR_README);
-    await refresh({ ...DEFAULT_OPTIONS, packageManager: 'pnpm' });
+    await refresh({ ...DEFAULT_OPTIONS, language: 'en', packageManager: 'pnpm' });
     expect(await README()).toContain('pnpm start');
     await writeFile(join(project, 'README.md'), ANGULAR_README);
-    await refresh({ ...DEFAULT_OPTIONS, packageManager: 'npm' });
+    await refresh({ ...DEFAULT_OPTIONS, language: 'en', packageManager: 'npm' });
     expect(await README()).toContain('npm start');
     await writeFile(join(project, 'README.md'), ANGULAR_README);
-    await refresh({ ...DEFAULT_OPTIONS, packageManager: 'yarn' });
+    await refresh({ ...DEFAULT_OPTIONS, language: 'en', packageManager: 'yarn' });
     expect(await README()).toContain('yarn start');
   });
 
@@ -124,7 +141,7 @@ describe('refreshProjectReadme', () => {
     it('lists the ones the project has, in the syntax of its package manager', async () => {
       await writeFile(join(project, 'README.md'), ANGULAR_README);
       await writeFile(join(project, 'package.json'), JSON.stringify({ scripts: SCRIPTS }));
-      await refresh({ ...DEFAULT_OPTIONS, packageManager: 'pnpm' });
+      await refresh({ ...DEFAULT_OPTIONS, language: 'en', packageManager: 'pnpm' });
       const pnpm = await README();
       for (const command of [
         'pnpm test:watch',
@@ -137,7 +154,7 @@ describe('refreshProjectReadme', () => {
       }
 
       await writeFile(join(project, 'README.md'), ANGULAR_README);
-      await refresh({ ...DEFAULT_OPTIONS, packageManager: 'npm' });
+      await refresh({ ...DEFAULT_OPTIONS, language: 'en', packageManager: 'npm' });
       const npm = await README();
       for (const command of [
         'npm run test:watch',
@@ -156,7 +173,7 @@ describe('refreshProjectReadme', () => {
         join(project, 'package.json'),
         JSON.stringify({ scripts: { format: 'prettier --write .' } }),
       );
-      await refresh({ ...DEFAULT_OPTIONS, packageManager: 'pnpm' });
+      await refresh({ ...DEFAULT_OPTIONS, language: 'en', packageManager: 'pnpm' });
       const text = await README();
 
       expect(text).toContain('`pnpm format`');
@@ -178,7 +195,13 @@ describe('refreshProjectReadme', () => {
     const first = await README();
     const written = `# My Shop\n\nOur own intro.\n\n${first.slice(first.indexOf(PROJECT_START))}\n## Deploy\n\nWe deploy on Fridays.\n`;
     await writeFile(join(project, 'README.md'), written);
-    await refresh({ ...DEFAULT_OPTIONS, uiSystem: 'none', components: 'none', appShell: 'none' });
+    await refresh({
+      ...DEFAULT_OPTIONS,
+      language: 'en',
+      uiSystem: 'none',
+      components: 'none',
+      appShell: 'none',
+    });
     const text = await README();
     expect(text).toContain('Our own intro.');
     expect(text).toContain('We deploy on Fridays.');

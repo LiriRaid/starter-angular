@@ -25,6 +25,9 @@ export const ICONS = [
   'tabler',
   'bootstrap-icons',
 ] as const;
+/** The language of the generated project: its interface, data, comments and documentation (ADR-0037). */
+export const LANGUAGES = ['es', 'en'] as const;
+export type Language = (typeof LANGUAGES)[number];
 export const PACKAGE_MANAGERS = ['npm', 'pnpm', 'yarn'] as const;
 export const APP_SHELLS = ['none', 'starter'] as const;
 export const PRESENCES = ['none', 'starter'] as const;
@@ -56,6 +59,7 @@ const prefixSchema = z
   });
 
 export const optionsSchema = z.strictObject({
+  language: z.enum(LANGUAGES),
   architecture: z.enum(ARCHITECTURES),
   routing: z.enum(ROUTING),
   style: z.enum(STYLES),

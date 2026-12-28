@@ -1,3 +1,4 @@
+import type { Language } from '../../config/schema.js';
 import { join } from 'node:path';
 import { BLUEPRINTS_ROOT, copyBlueprint } from '../blueprint.js';
 import { addTestSetupFile, raiseInitialBudget } from '../edits/angular-json.js';
@@ -20,6 +21,7 @@ export interface DesignProject {
   name: string;
   /** Selector prefix of the application components. */
   prefix: string;
+  language: Language;
 }
 
 /**
@@ -42,7 +44,7 @@ export const designProfile = {
     'src/app/shared/utils/slugify.ts',
   ],
 
-  async apply({ targetDir, name, prefix }: DesignProject): Promise<void> {
+  async apply({ targetDir, name, prefix, language }: DesignProject): Promise<void> {
     // Plan every edit first: a file that does not have the expected shape stops the stage before
     // anything is written.
     const planned = [
@@ -70,9 +72,10 @@ export const designProfile = {
       source: join(BLUEPRINTS_ROOT, 'design'),
       target: targetDir,
       variables: { PROJECT_NAME: name, PREFIX: prefix },
+      language,
     });
     await writeEdits(planned);
-    await refreshGeneratedReadmes(targetDir);
+    await refreshGeneratedReadmes(targetDir, language);
   },
 
   /** The files `apply` would create and change, recorded in `files` without writing anything. */

@@ -21,7 +21,7 @@ afterEach(async () => {
 
 const read = (file: string): Promise<string> => readFile(join(project, file), 'utf8');
 const apply = (prefix = 'acme') =>
-  screamingProfile.apply({ targetDir: project, name: 'demo', prefix });
+  screamingProfile.apply({ targetDir: project, name: 'demo', prefix, language: 'es' });
 
 describe('Screaming Architecture profile', () => {
   it('is registered for the screaming architecture', () => {

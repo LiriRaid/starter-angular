@@ -1,10 +1,10 @@
 import { dayLabel, elapsedLabel, slugOf, timeAgo } from './conversation-time';
 
-describe('conversation time', () => {
+describe('tiempo de conversación', () => {
   const now = new Date(2026, 11, 24, 12, 0, 0);
   const back = (ms: number) => new Date(now.getTime() - ms).toISOString();
 
-  it('names the days, the ages and the waiting', () => {
+  it('nombra los días, las antigüedades y la espera', () => {
     expect(dayLabel(back(0), now)).toBe('Hoy');
     expect(dayLabel(back(86_400_000), now)).toBe('Ayer');
     expect(dayLabel(back(2 * 86_400_000), now)).toBe('22 de diciembre');

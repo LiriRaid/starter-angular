@@ -28,11 +28,11 @@ describe('Main', () => {
 
   afterEach(() => sessionStorage.clear());
 
-  it('exposes the sidebar status enum to the template', () => {
+  it('expone a la plantilla el enum del estado de la barra lateral', () => {
     expect(fixture.componentInstance.SidebarStatus.COLLAPSED).toBe(SidebarStatus.COLLAPSED);
   });
 
-  it('checks the session when the tab comes back or a request loses it, and leaves if it is over', async () => {
+  it('comprueba la sesión cuando vuelve la pestaña o una petición la pierde, y sale si terminó', async () => {
     const check = vi.spyOn(TestBed.inject(SessionService), 'check').mockResolvedValue(false);
     const navigate = vi.spyOn(TestBed.inject(Router), 'navigateByUrl').mockResolvedValue(true);
     const settle = () => new Promise((resolve) => setTimeout(resolve));
@@ -44,7 +44,7 @@ describe('Main', () => {
     expect(navigate).toHaveBeenLastCalledWith('/login');
   });
 
-  it('stays while the session is still good', async () => {
+  it('se queda mientras la sesión siga siendo válida', async () => {
     await TestBed.inject(SessionService).signIn({ email: 'admin@ejemplo.com', password: 'x', remember: false });
     const navigate = vi.spyOn(TestBed.inject(Router), 'navigateByUrl').mockResolvedValue(true);
     window.dispatchEvent(new Event('focus'));
@@ -52,7 +52,7 @@ describe('Main', () => {
     expect(navigate).not.toHaveBeenCalled();
   });
 
-  it('announces presence while the shell is open, and stops on leaving', () => {
+  it('anuncia la presencia mientras la estructura está abierta, y para al salir', () => {
     const stop = vi.spyOn(TestBed.inject(PresenceService), 'stop');
     fixture.destroy();
     expect(stop).toHaveBeenCalled();

@@ -2,27 +2,27 @@ import { fetchDesignVersion, parseDesignChange, type DesignChange, type DesignCh
 
 export interface WebSocketDesignChangeOptions {
   /**
-   * The address of the server, for example `wss://api.example.com/design`. A function is called on every connection,
-   * so it can add a fresh token.
+   * La dirección del servidor, por ejemplo `wss://api.example.com/design`. Una función se llama en cada conexión,
+   * para que pueda añadir un token nuevo.
    */
   readonly url: string | (() => string | Promise<string>);
   /**
-   * The endpoint that answers `{ "version": "…" }`. A channel does not replay what a client missed while it was
-   * disconnected (Redis pub/sub does not), so after every reconnection the notifier asks for the version once.
+   * El endpoint que responde `{ "version": "…" }`. Un canal no repite lo que un cliente se perdió mientras estaba
+   * desconectado (pub/sub de Redis no lo hace), así que tras cada reconexión el notificador pide la versión una vez.
    */
   readonly versionUrl?: string;
   readonly headers?: () => Record<string, string>;
-  /** Reconnection with exponential backoff; `false` leaves the socket closed after a failure. */
+  /** Reconexión con espera exponencial; `false` deja el socket cerrado tras un fallo. */
   readonly reconnect?: false | { readonly minDelayMs?: number; readonly maxDelayMs?: number };
-  /** Creates the socket; for tests, or to use a different implementation. */
+  /** Crea el socket; para las pruebas, o para usar otra implementación. */
   readonly socketFactory?: (url: string) => WebSocket;
-  /** Replaces `fetch`; for tests. */
+  /** Reemplaza a `fetch`; para las pruebas. */
   readonly fetch?: typeof fetch;
 }
 
 /**
- * Real-time notices over a native WebSocket: the server sends `{ "type": "design-changed", "version": "…" }` to every
- * connection when the administrator saves (docs/design-preferences.md shows it fed by Redis pub/sub). It reconnects by
+ * Avisos en tiempo real sobre un WebSocket nativo: el servidor envía `{ "type": "design-changed", "version": "…" }` a cada
+ * conexión cuando el administrador guarda (docs/design-preferences.md lo muestra alimentado por pub/sub de Redis). Se reconecta
  * itself.
  */
 export class WebSocketDesignChangeNotifier implements DesignChangeNotifier {

@@ -18,7 +18,7 @@ describe('SaContactPanel', () => {
     return fixture.nativeElement as HTMLElement;
   }
 
-  it('names each order with its state and adds up only the approved ones', async () => {
+  it('nombra cada pedido con su estado y suma solo los aprobados', async () => {
     const panel = await render({ orders: ORDERS });
     const chips = Array.from(panel.querySelectorAll('.contact-order-chip:not(.is-current)'), (chip) => chip.textContent!.trim());
     expect(chips).toHaveLength(2);
@@ -26,7 +26,7 @@ describe('SaContactPanel', () => {
     expect(panel.textContent).toContain('40');
   });
 
-  it('links each order to the orders screen', async () => {
+  it('enlaza cada pedido con la pantalla de pedidos', async () => {
     const panel = await render({ orders: ORDERS });
     expect(panel.querySelector('a.contact-order')?.getAttribute('href')).toContain('/orders');
   });

@@ -72,7 +72,7 @@ describe('Sidebar', () => {
     expect(component.isActive({ id: 'users', title: 'Users', link: '/users' })).toBe(false);
   });
 
-  it('shows the sidebar on desktop only when the layout is expanded', () => {
+  it('muestra la barra lateral en escritorio solo cuando la disposición está expandida', () => {
     expect(component.isSidebarVisible()).toBe(true);
 
     layoutService.state.set(SidebarStatus.COLLAPSED);
@@ -80,7 +80,7 @@ describe('Sidebar', () => {
     expect(component.isSidebarVisible()).toBe(false);
   });
 
-  it('navigates to links and keeps the sidebar open on expanded desktop', () => {
+  it('navega a los enlaces y mantiene la barra abierta en escritorio expandido', () => {
     const navigateSpy = vi.spyOn(router, 'navigate').mockResolvedValue(true);
 
     component.navigate('/dashboard');
@@ -89,7 +89,7 @@ describe('Sidebar', () => {
     expect(layoutService.setOpen).not.toHaveBeenCalledWith(false);
   });
 
-  it('closes the sidebar after navigating on mobile', () => {
+  it('cierra la barra lateral tras navegar en móvil', () => {
     const navigateSpy = vi.spyOn(router, 'navigate').mockResolvedValue(true);
     layoutService.isMobile.set(true);
 
@@ -114,7 +114,7 @@ describe('Sidebar', () => {
     expect(folder.unfolded).toBe(false);
   });
 
-  it('clears the temporary collapsed-search restore state when desktop closes externally', () => {
+  it('limpia el estado temporal de restaurar la búsqueda contraída cuando el escritorio se cierra desde fuera', () => {
     layoutService.state.set(SidebarStatus.COLLAPSED);
 
     component.onCollapsedSearchClick();
@@ -140,13 +140,13 @@ describe('Sidebar', () => {
       },
     ];
 
-    it('leaves the tree whole while searching: the results are in the popover of the search', () => {
+    it('deja el árbol entero al buscar: los resultados están en el popover del buscador', () => {
       layoutService.getNavigationGroups.mockReturnValue(TREE as never);
       component.searchInput.setValue('usu');
       expect(component.navigationGroups()).toBe(TREE);
     });
 
-    it('lists the pages of the navigation by default', async () => {
+    it('lista por defecto las páginas de la navegación', async () => {
       layoutService.getNavigationGroups.mockReturnValue(TREE as never);
       const results = await component.searchSource('rep');
       expect(results).toEqual([
@@ -154,13 +154,13 @@ describe('Sidebar', () => {
       ]);
     });
 
-    it('goes to the chosen result', () => {
+    it('va al resultado elegido', () => {
       const navigate = vi.spyOn(router, 'navigate').mockResolvedValue(true);
       component.onSearchResult({ id: 'users', title: 'Usuarios', link: '/users' });
       expect(navigate).toHaveBeenCalledWith(['/users']);
     });
 
-    it('collapses again after choosing, when it was opened from the collapsed sidebar', () => {
+    it('vuelve a contraerse tras elegir, cuando se abrió desde la barra contraída', () => {
       vi.spyOn(router, 'navigate').mockResolvedValue(true);
       layoutService.state.set(SidebarStatus.COLLAPSED);
       layoutService.isOpen.set(false);
@@ -173,18 +173,18 @@ describe('Sidebar', () => {
   describe('layout', () => {
     const preferences = (): DesignPreferencesService => TestBed.inject(DesignPreferencesService);
 
-    it('is not compact in the default layout', () => {
+    it('no es compacta en la disposición por defecto', () => {
       expect(component.compact()).toBe(false);
     });
 
-    it('is compact in a compact layout and goes back with the next one', () => {
+    it('es compacta en una disposición compacta y vuelve con la siguiente', () => {
       preferences().set('layout', 'compact-joined');
       expect(component.compact()).toBe(true);
       preferences().set('layout', 'floating-wide');
       expect(component.compact()).toBe(false);
     });
 
-    it('is the drawer of every layout on a small screen, compact or not', () => {
+    it('es el cajón de todas las disposiciones en una pantalla pequeña, compacta o no', () => {
       preferences().set('layout', 'compact-joined');
       layoutService.isMobile.set(true);
       expect(component.compact()).toBe(false);

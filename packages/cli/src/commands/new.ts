@@ -22,6 +22,7 @@ import { runWizard } from '../wizard/wizard.js';
 
 /** Options as parsed by commander. String values are validated later, against the schema. */
 export interface NewFlags {
+  language?: string;
   architecture?: string;
   routing?: string;
   style?: string;
@@ -132,6 +133,7 @@ async function resolveName(
 }
 
 const OPTION_FLAGS = [
+  'language',
   'architecture',
   'routing',
   'style',
@@ -201,6 +203,7 @@ function printSummary(io: CliIo, name: string, options: StarterOptions): void {
   println(io.stdout);
   for (const line of formatRows([
     ['Project name', name],
+    ['Language', labelOf('language', options.language)],
     ['Angular CLI', ANGULAR_CLI_VERSION],
     ['Architecture', labelOf('architecture', options.architecture)],
     ['Routing', labelOf('routing', options.routing)],

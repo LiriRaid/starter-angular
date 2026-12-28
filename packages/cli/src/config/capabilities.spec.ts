@@ -52,6 +52,7 @@ describe('capability registry', () => {
       CAPABILITIES[category].filter((option) => option.recommended).map((option) => option.id),
     ]);
     expect(Object.fromEntries(recommended)).toEqual({
+      language: [],
       architecture: [],
       routing: [],
       style: ['tailwind'],
@@ -70,6 +71,7 @@ describe('capability registry', () => {
 
   it('lists the categories in the order of the wizard, each answer opening the next', () => {
     expect(CATEGORIES).toEqual([
+      'language',
       'architecture',
       'routing',
       'style',

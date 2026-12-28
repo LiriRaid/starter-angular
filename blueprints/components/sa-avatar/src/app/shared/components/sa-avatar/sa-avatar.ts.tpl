@@ -3,7 +3,7 @@ import { injectComponentDefaults } from '@core/component-defaults/component-defa
 
 import { SaIcon } from '../sa-icon/sa-icon';
 
-/** Icon drawn in the presence dot for each status; `online` has none. */
+/** Icono dibujado en el punto de presencia de cada estado; `online` no tiene. */
 const PRESENCE_STATUS_ICONS: Readonly<Record<string, string | null>> = {
   online: null,
   away: 'Moon',
@@ -18,9 +18,9 @@ function presenceStatusIcon(status: string | null | undefined): string | null {
 export type SaAvatarMode = 'avatar' | 'presence';
 
 /**
- * The Tailwind size of the initials for each size of avatar, as a share of it: about a third, so the larger
- * the circle the larger the letters. Each class is written out so that Tailwind finds it; below 12px there is
- * no named size, so the smallest avatars take an arbitrary one.
+ * El tamaño de Tailwind de las iniciales para cada tamaño de avatar, como parte de él: cerca de un tercio, así cuanto
+ * mayor el círculo, mayores las letras. Cada clase se escribe entera para que Tailwind la encuentre; por debajo de 12px no
+ * hay tamaño con nombre, así que los avatares más pequeños toman uno arbitrario.
  */
 const INITIALS_SIZES: ReadonlyArray<readonly [maxSize: number, tailwindClass: string]> = [
   [20, 'text-[8px]'],
@@ -36,15 +36,15 @@ const INITIALS_SIZES: ReadonlyArray<readonly [maxSize: number, tailwindClass: st
 ];
 const LARGEST_INITIALS = 'text-5xl';
 
-/** Share of an avatar sized in CSS (`cssSize`) that its initials take: no Tailwind class can know that size. */
+/** Parte de un avatar medido en CSS (`cssSize`) que ocupan sus iniciales: ninguna clase de Tailwind puede saber ese tamaño. */
 const INITIALS_RATIO = 0.38;
 
-/** A class of the consumer that already sets the size of the text (`text-sm`, `text-[9px]`, `text-caption-2-bold`). */
-/** A class of the consumer that already sets the weight (`font-medium`, `text-caption-2-bold`). */
+/** Una clase de quien lo usa que ya fija el tamaño del texto (`text-sm`, `text-[9px]`, `text-caption-2-bold`). */
+/** Una clase de quien lo usa que ya fija el peso (`font-medium`, `text-caption-2-bold`). */
 const OWN_TEXT_WEIGHT =
   /(^|\s)(\w+:)*(font-(thin|extralight|light|normal|medium|semibold|bold|extrabold|black)|text-[\w-]*-(bold|semibold|medium|regular))/;
 
-/** A class of the consumer that already sets the size of the text (`text-sm`, `text-[9px]`, `text-caption-2-bold`). */
+/** Una clase de quien lo usa que ya fija el tamaño del texto (`text-sm`, `text-[9px]`, `text-caption-2-bold`). */
 const OWN_TEXT_SIZE =
   /(^|\s)(\w+:)*text-(xs|sm|base|lg|[2-9]?xl|\[[\d.]+(px|rem|em)\]|caption-|body-|title-|heading-|display-)/;
 
@@ -73,7 +73,7 @@ export class SaAvatar {
   readonly resolvedShape = computed<'circle' | 'rounded'>(
     () => this.shape() ?? this.defaults().shape ?? 'circle',
   );
-  /** Extra classes for the initials (a weight, a spacing). Their size comes from `size` unless a class here sets one. */
+  /** Clases extra para las iniciales (un peso, un espaciado). Su tamaño sale de `size` salvo que aquí una clase fije otro. */
   readonly textClass = input<string>('');
   readonly alt = input<string>('');
 
@@ -94,7 +94,7 @@ export class SaAvatar {
     if (this.resolvedShape() === 'circle') return '9999px';
     return this.cssSize() ? '28%' : `${Math.round(this.size() * 0.28)}px`;
   });
-  /** The Tailwind size of the initials, by the size of the avatar; none when the consumer chose one or the size is in CSS. */
+  /** El tamaño de Tailwind de las iniciales según el del avatar; ninguno cuando quien lo usa eligió uno o el tamaño está en CSS. */
   private readonly initialsSizeClass = computed(() => {
     if (this.cssSize() || OWN_TEXT_SIZE.test(this.textClass())) return '';
     const size = this.size();
@@ -110,7 +110,7 @@ export class SaAvatar {
       .filter(Boolean)
       .join(' '),
   );
-  /** An avatar sized in CSS has no class for its letters, so they take a share of that same size. */
+  /** Un avatar medido en CSS no tiene clase para sus letras, así que toman una parte de ese mismo tamaño. */
   protected readonly initialsFontSize = computed(() =>
     this.cssSize() && !OWN_TEXT_SIZE.test(this.textClass())
       ? `calc(${this.cssSize()} * ${INITIALS_RATIO})`

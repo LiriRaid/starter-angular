@@ -6,7 +6,7 @@ import type { BreadcrumbItem } from './breadcrumb.types';
 import { NAV_TREE_TOKEN } from './navigation.tokens';
 import { buildBreadcrumbs } from './navigation.utils';
 
-/** Breadcrumbs of the current URL, built from the navigation tree. */
+/** Las migas de pan de la URL actual, construidas a partir del árbol de navegación. */
 @Injectable()
 export class BreadcrumbService {
   private readonly router = inject(Router);

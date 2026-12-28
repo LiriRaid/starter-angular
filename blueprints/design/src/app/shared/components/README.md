@@ -1,9 +1,9 @@
 # shared/components
 
-Reusable UI components with no business knowledge. They are the generic part of the reference
-application, renamed with the `sa-` prefix, and they are yours: edit them freely.
+Componentes de interfaz reutilizables sin conocimiento del negocio. Son la parte genérica de la aplicación
+de referencia, renombrada con el prefijo `sa-`, y son tuyos: edítalos con libertad.
 
-Import them from the barrel, never from a component's folder:
+Impórtalos desde el barril, nunca desde la carpeta de un componente:
 
 ```ts
 import { SaButton, SaIcon } from '@shared/components';
@@ -13,61 +13,61 @@ import { SaButton, SaIcon } from '@shared/components';
 <sa-button label="Save" icon="Check" (onClick)="save()" />
 ```
 
-Each folder holds one component with its template, stylesheet and spec. A component can import the
-ones it needs (`sa-button` draws its icon with `sa-icon`), so a folder you delete may be used by another
-one. The stylesheets that do not belong to one component (`src/styles/components`) are imported from
-`styles.css`, which only imports those of the components that exist.
+Cada carpeta guarda un componente con su plantilla, hoja de estilo y prueba. Un componente puede importar los
+que necesite (`sa-button` dibuja su icono con `sa-icon`), así que una carpeta que borres puede usarla otro
+componente. Las hojas de estilo que no son de un solo componente (`src/styles/components`) se importan desde
+`styles.css`, que solo importa las de los componentes que existen.
 
-A component that one feature alone uses stays in that feature (`sa generate component <name> --feature
-<feature>`); `sa generate component <name> --shared` creates one here and exports it from the barrel.
+Un componente que usa una sola feature se queda en esa feature (`sa generate component <name> --feature
+<feature>`); `sa generate component <name> --shared` crea uno aquí y lo exporta desde el barril.
 
-## What this project has
+## Qué tiene este proyecto
 
-The list below is rewritten every time components are added (`sa add components`); write your own notes
-outside of it.
+La lista de abajo se reescribe cada vez que se añaden componentes (`sa add components`); escribe tus notas
+fuera de ella.
 
 <!-- as:generated -->
 
-- `sa-avatar`: Image or initials, with the presence dot (online, away, busy, invisible) when asked.
-- `sa-button`: Button with severities, sizes, an icon, a loading state, links and a ripple.
-- `sa-chip`: A short value enclosed in a pill of its colour, with an optional icon.
-- `sa-carousel`: Carousel of images or cards, with autoplay and its progress, dragging and a full screen view.
-- `sa-checkbox`: Checkbox with an indeterminate state.
-- `sa-datepicker`: Date picker with a range limit and optional time.
-- `sa-divider`: Horizontal or vertical separator, with optional content.
-- `sa-drawer`: Panel that slides in from an edge of the screen.
-- `sa-icon`: Draws a Lucide icon, or an SVG registered in core/common/icons, by name.
-- `sa-image-upload`: Square thumbnail that is the button to upload or change an image.
-- `sa-input`: Text field with a label, icon, validation message and variants such as tags or phone.
-- `sa-media-preview`: Viewer for images, video, audio and documents in a modal.
-- `sa-modal`: Modal dialog with a header, footer and variants.
-- `sa-paginator`: Which records are shown, the page buttons and the page size; used by `sa-table` and by long lists.
-- `sa-popover`: Floating panel or action menu, with a trigger and sub-panel anchors.
-- `sa-preview`: Image upload with a preview and a remove action.
-- `sa-reorder-list`: List whose items are reordered by dragging.
-- `sa-search`: Search field that can collapse to a button.
-- `sa-section-nav`: Vertical list of sections for settings-like pages.
-- `sa-select`: Dropdown with search, multiple selection, avatars and presence in its options.
-- `sa-selectable-item`: Selectable list row with a title, subtitle and accent colour.
-- `sa-site-header`: Header of a public site: brand, links and actions, fixed or turning into a pill on scroll.
-- `sa-skeleton`: Loading placeholders for text, avatars and lists.
-- `sa-table`: Data table with paging, lazy loading, loading skeletons, expandable rows and templates.
-- `sa-tabs`: Tab bar with variants, sizes, avatars and tooltips.
-- `sa-textarea`: Multi-line field with the label, icon and validation of the input and auto-resize.
-- `sa-theme-color-picker`: Picker for the primary and the surface colour of the theme.
-- `sa-timeline`: Milestones in order on a line, stacked or alternating on both sides of it.
-- `sa-toast`: Notification toasts, queued by the AlertService in shared/services.
-- `sa-toggle`: On/off switch.
-- `sa-tooltip`: Tooltip directive for any element.
-- `sa-weekly-schedule`: Editor of the opening hours of each day of the week.
+- `sa-avatar`: Imagen o iniciales, con el punto de presencia (en línea, ausente, ocupado, invisible) cuando se pide.
+- `sa-button`: Botón con severidades, tamaños, icono, estado de carga, enlaces y onda al pulsar.
+- `sa-chip`: Un valor corto en una píldora de su color, con icono opcional.
+- `sa-carousel`: Carrusel de imágenes o tarjetas, con reproducción automática y su avance, arrastre y vista a pantalla completa.
+- `sa-checkbox`: Casilla con estado indeterminado.
+- `sa-datepicker`: Selector de fecha con límite de rango y hora opcional.
+- `sa-divider`: Separador horizontal o vertical, con contenido opcional.
+- `sa-drawer`: Panel que entra deslizándose desde un borde de la pantalla.
+- `sa-icon`: Dibuja por su nombre un icono de Lucide o un SVG registrado en core/common/icons.
+- `sa-image-upload`: Miniatura cuadrada que es el botón para subir o cambiar una imagen.
+- `sa-input`: Campo de texto con etiqueta, icono, mensaje de validación y variantes como etiquetas o teléfono.
+- `sa-media-preview`: Visor de imágenes, video, audio y documentos en un modal.
+- `sa-modal`: Diálogo modal con cabecera, pie y variantes.
+- `sa-paginator`: Qué registros se muestran, los botones de página y el tamaño; lo usan `sa-table` y las listas largas.
+- `sa-popover`: Panel flotante o menú de acciones, con un disparador y anclas para subpaneles.
+- `sa-preview`: Subida de imagen con vista previa y acción para quitarla.
+- `sa-reorder-list`: Lista cuyos elementos se reordenan arrastrando.
+- `sa-search`: Campo de búsqueda que puede plegarse a un botón.
+- `sa-section-nav`: Lista vertical de secciones para páginas del tipo ajustes.
+- `sa-select`: Lista desplegable con búsqueda, selección múltiple, avatares y presencia en sus opciones.
+- `sa-selectable-item`: Fila seleccionable de una lista con título, subtítulo y color de acento.
+- `sa-site-header`: Cabecera de un sitio público: marca, enlaces y acciones, fija o que se vuelve píldora al desplazar.
+- `sa-skeleton`: Marcadores de carga para textos, avatares y listas.
+- `sa-table`: Tabla de datos con paginación, carga perezosa, marcadores de carga, filas expandibles y plantillas.
+- `sa-tabs`: Barra de pestañas con variantes, tamaños, avatares y globos de ayuda.
+- `sa-textarea`: Campo de varias líneas con la etiqueta, el icono y la validación del input y alto automático.
+- `sa-theme-color-picker`: Selector del color primario y del de superficie del tema.
+- `sa-timeline`: Hitos en orden sobre una línea, apilados o alternados a ambos lados.
+- `sa-toast`: Avisos emergentes, encolados por el AlertService de shared/services.
+- `sa-toggle`: Interruptor de encendido y apagado.
+- `sa-tooltip`: Directiva de globo de ayuda para cualquier elemento.
+- `sa-weekly-schedule`: Editor del horario de atención de cada día de la semana.
 
 <!-- /as:generated -->
 
-## Added in this project
+## Añadidos en este proyecto
 
-- `sa-conversation-card` and `sa-thread-find`: pieces of Conversaciones and Buzón. The ones that know the business (the
-  composer and the contact panel) are in `shared/inbox`.
-- `palette-editor`: the colours of a palette, each one on or off, and the form to add another.
-- `sa-page-hero` and `sa-kpi-grid`: the header and the figures of an admin screen.
-- `sa-donut`: ring chart.
-- `sa-skeleton-region`: loading state drawn over the real layout.
+- `sa-conversation-card` y `sa-thread-find`: piezas de Conversaciones y Buzón. Las que conocen el negocio (el
+  redactor y el panel de contacto) están en `shared/inbox`.
+- `palette-editor`: los colores de una paleta, cada uno activo o no, y el formulario para añadir otro.
+- `sa-page-hero` y `sa-kpi-grid`: la cabecera y las cifras de una pantalla de administración.
+- `sa-donut`: gráfica de anillo.
+- `sa-skeleton-region`: estado de carga dibujado sobre la disposición real.

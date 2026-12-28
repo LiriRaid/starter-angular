@@ -14,14 +14,14 @@ import { PRIMARY_COLORS, SURFACE_COLORS } from './theme-palettes';
 
 const gold = { key: 'dorado', label: 'Dorado', hex: '#d4b072' };
 
-describe('the palette of the platform', () => {
-  it('has every built-in colour on when nothing was saved', () => {
+describe('la paleta de la plataforma', () => {
+  it('tiene todos los colores incluidos activos cuando no se ha guardado nada', () => {
     const palette = sanitizePalette(undefined);
     expect(enabledColors(palette, 'primary')).toEqual(PRIMARY_COLORS);
     expect(enabledColors(palette, 'surface')).toEqual(SURFACE_COLORS);
   });
 
-  it('turns colours off, built-in or added, without losing them', () => {
+  it('apaga colores, incluidos o añadidos, sin perderlos', () => {
     const palette = sanitizePalette({
       primary: { disabled: ['angular', 'dorado'], custom: [gold] },
     });
@@ -34,7 +34,7 @@ describe('the palette of the platform', () => {
     ]);
   });
 
-  it('always leaves one colour to choose', () => {
+  it('siempre deja un color para elegir', () => {
     const everything = SURFACE_COLORS.map((color) => color.key);
     expect(
       enabledColors(sanitizePalette({ surface: { disabled: everything } }), 'surface'),
@@ -47,7 +47,7 @@ describe('the palette of the platform', () => {
     ).toEqual(['dorado']);
   });
 
-  it('keeps only what is valid of a saved palette', () => {
+  it('conserva solo lo válido de una paleta guardada', () => {
     const { primary } = sanitizePalette({
       primary: {
         disabled: ['nobody', 3, 'blue', 'blue'],
@@ -70,7 +70,7 @@ describe('the palette of the platform', () => {
     );
   });
 
-  it('reads a colour with or without #, short or long', () => {
+  it('lee un color con o sin #, corto o largo', () => {
     expect(['#D4B072', 'd4b072', ' #fa0 ', '#12345', 'gold', 7].map(normalizeHex)).toEqual([
       '#d4b072',
       '#d4b072',
@@ -81,7 +81,7 @@ describe('the palette of the platform', () => {
     ]);
   });
 
-  it('works out the shades of an added colour, from light to dark', () => {
+  it('calcula los tonos de un color añadido, de claro a oscuro', () => {
     const primary = colorRamp('#d4b072', 'primary');
     expect(Object.keys(primary)).toEqual(Object.keys(PRIMARY_COLORS[0]?.palette ?? {}));
     expect(primary['500']).toBe('#d4b072');
@@ -97,7 +97,7 @@ describe('the palette of the platform', () => {
     expect(colorRamp('#141414', 'surface')['500']).toBe('#737373');
   });
 
-  it('changes a colour only as much as it takes to be seen on a background', () => {
+  it('cambia un color solo lo necesario para que se vea sobre un fondo', () => {
     expect(visibleOn('#d4b072', '#171717', 3)).toBe('#d4b072');
     expect(contrastRatio(visibleOn('#141414', '#171717', 3), '#171717')).toBeGreaterThanOrEqual(3);
     expect(contrastRatio(visibleOn('#faf8f4', '#ffffff', 1.8), '#ffffff')).toBeGreaterThanOrEqual(
@@ -105,7 +105,7 @@ describe('the palette of the platform', () => {
     );
   });
 
-  it('puts the text that is read best on a colour', () => {
+  it('pone el texto que mejor se lee sobre un color', () => {
     expect(readableOn('#d4b072')).toBe('#171717');
     expect(readableOn('#141414')).toBe('#ffffff');
   });

@@ -3,7 +3,7 @@ import { SkeletonHintsStore } from '@core/skeleton/skeleton-hints.store';
 import { SkeletonRowsService } from './skeleton-rows.service';
 
 describe('SkeletonRowsService', () => {
-  it('reads the hints of a region, keeps them in memory and drops them on request', () => {
+  it('lee las pistas de una región, las guarda en memoria y las descarta a petición', () => {
     const service = TestBed.inject(SkeletonRowsService);
     const store = TestBed.inject(SkeletonHintsStore);
     expect(store.known()).toBe(false);
@@ -18,7 +18,7 @@ describe('SkeletonRowsService', () => {
     expect(service.pending('users', 'rows', { name: 'Ana' }, 3)).toHaveLength(3);
   });
 
-  it('keeps what it knew of a list the next answer did not count in time', () => {
+  it('conserva lo que sabía de una lista que la siguiente respuesta no contó a tiempo', () => {
     const service = TestBed.inject(SkeletonRowsService);
     const store = TestBed.inject(SkeletonHintsStore);
     store.set({ products: { rows: 143 }, orders: { rows: 4 } });
@@ -27,7 +27,7 @@ describe('SkeletonRowsService', () => {
     expect(service.count('orders', 'rows')).toBe(5);
   });
 
-  it('ignores anything that is not a number', () => {
+  it('ignora lo que no sea un número', () => {
     const service = TestBed.inject(SkeletonRowsService);
     const store = TestBed.inject(SkeletonHintsStore);
     store.set({ users: { rows: 'muchas', 'rows:0:name': 300 } });

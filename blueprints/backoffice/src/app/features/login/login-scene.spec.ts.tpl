@@ -50,7 +50,7 @@ describe('LoginScene', () => {
     vi.unstubAllGlobals();
   });
 
-  it('waits for the entrance before painting anything', () => {
+  it('espera a la entrada antes de pintar nada', () => {
     reducedMotion(false);
     const { root, scene } = mount();
     expect(context['setTransform']).not.toHaveBeenCalled();
@@ -61,7 +61,7 @@ describe('LoginScene', () => {
     scene.stop();
   });
 
-  it('paints at most thirty frames a second, whatever the screen refreshes at', () => {
+  it('pinta como mucho treinta fotogramas por segundo, sea cual sea la frecuencia de la pantalla', () => {
     reducedMotion(false);
     const { scene } = mount();
     begin();
@@ -72,7 +72,7 @@ describe('LoginScene', () => {
     scene.stop();
   });
 
-  it('copies one painted dot for each particle instead of painting a gradient for each', () => {
+  it('copia un punto ya pintado por cada partícula en lugar de pintar un degradado para cada una', () => {
     reducedMotion(false);
     const { scene } = mount();
     begin();
@@ -82,7 +82,7 @@ describe('LoginScene', () => {
     scene.stop();
   });
 
-  it('moves the glows only with the frames of the canvas, so the page is not composed at every refresh', () => {
+  it('mueve los brillos solo con los fotogramas del lienzo, para no recomponer la página en cada refresco', () => {
     reducedMotion(false);
     const { root, scene } = mount();
     const orb = root.querySelector<HTMLElement>('[data-login-orb]')!;
@@ -93,7 +93,7 @@ describe('LoginScene', () => {
     scene.stop();
   });
 
-  it('does not start when the person asked for less motion', () => {
+  it('no arranca cuando la persona pidió menos movimiento', () => {
     reducedMotion(true);
     const { root, scene } = mount();
     expect(gsap.delayedCall).not.toHaveBeenCalled();

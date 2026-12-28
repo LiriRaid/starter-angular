@@ -39,7 +39,7 @@ describe('SessionTakeover', () => {
   beforeEach(() => TestBed.configureTestingModule({ providers: [{ provide: SessionSource, useClass: HttpSessionSource }] }));
   afterEach(() => vi.unstubAllGlobals());
 
-  it('lists the open sessions and closes nothing until asked', async () => {
+  it('lista las sesiones abiertas y no cierra nada hasta que se le pide', async () => {
     const { fetcher, navigate } = await open(json({ sessions: SESSIONS }));
     const text = document.body.textContent ?? '';
     expect(text).toContain('Ya tienes 2 sesiones abiertas');
@@ -53,7 +53,7 @@ describe('SessionTakeover', () => {
     expect(navigate).not.toHaveBeenCalled();
   });
 
-  it('closes the chosen one and goes home', async () => {
+  it('cierra la elegida y va al inicio', async () => {
     const { fixture, fetcher, navigate } = await open(json({ sessions: SESSIONS }), json({ ok: true }), json({ user: { id: 'u1', name: 'Ana', email: 'ana@ejemplo.com', avatarUrl: null }, roles: [], permissions: [] }));
     await pick(fixture, 'Safari · iPhone');
     button('Cerrar y entrar aquí').click();
@@ -62,7 +62,7 @@ describe('SessionTakeover', () => {
     expect(navigate).toHaveBeenCalledWith('/home');
   });
 
-  it('stays and says so when the takeover fails', async () => {
+  it('se queda y lo dice cuando falla tomar el control', async () => {
     const { fixture, navigate } = await open(json({ sessions: SESSIONS }), json({ error: { code: 'X' } }, 503));
     await pick(fixture, 'Chrome · Windows');
     button('Cerrar y entrar aquí').click();
@@ -72,7 +72,7 @@ describe('SessionTakeover', () => {
     expect(navigate).not.toHaveBeenCalled();
   });
 
-  it('asks again with the new list when the room was taken meanwhile', async () => {
+  it('vuelve a preguntar con la lista nueva cuando el sitio se ocupó mientras tanto', async () => {
     const later = [SESSIONS[0], { id: 'c3', device: 'Edge · Windows', mobile: false, openedAt: new Date().toISOString() }];
     const { fixture, navigate } = await open(json({ sessions: SESSIONS }), json({ error: { code: 'SESSION_LIMIT' } }, 409), json({ sessions: later }));
     await pick(fixture, 'Safari · iPhone');
@@ -86,7 +86,7 @@ describe('SessionTakeover', () => {
     expect(navigate).not.toHaveBeenCalled();
   });
 
-  it('cancelling leaves the other session and signs this one out', async () => {
+  it('cancelar deja la otra sesión y cierra esta', async () => {
     const { fetcher, navigate, closed } = await open(json({ sessions: SESSIONS }), json({ ok: true }));
     button('Cancelar').click();
     await settle();
@@ -95,21 +95,21 @@ describe('SessionTakeover', () => {
     expect(closed).toHaveBeenCalledWith('');
   });
 
-  it('goes home when nothing is waiting, and reports a session that is over', async () => {
+  it('va al inicio cuando no hay nada pendiente, y avisa de una sesión terminada', async () => {
     const done = await open(json({ sessions: null }));
     expect(done.navigate).toHaveBeenCalledWith('/home');
     const over = await open(json({ error: { code: 'SESSION_EXPIRED' } }, 401));
     expect(over.closed).toHaveBeenCalledWith('La sesión venció. Vuelve a entrar.');
   });
 
-  it('takes over at once when the other session is already gone', async () => {
+  it('toma el control de inmediato cuando la otra sesión ya no está', async () => {
     const { fetcher, navigate } = await open(json({ sessions: [] }), json({ ok: true }), json({ user: { id: 'u1', name: 'Ana', email: 'ana@ejemplo.com', avatarUrl: null }, roles: [], permissions: [] }));
     await settle();
     expect(fetcher).toHaveBeenCalledWith('/api/auth/takeover', expect.objectContaining({ method: 'POST' }));
     expect(navigate).toHaveBeenCalledWith('/home');
   });
 
-  it('counts the time since it was opened in words', () => {
+  it('cuenta en palabras el tiempo desde que se abrió', () => {
     const now = Date.parse('2026-12-23T12:00:00Z');
     expect(openedAgo('2026-12-23T11:59:40Z', now)).toBe('hace un momento');
     expect(openedAgo('2026-12-23T11:55:00Z', now)).toBe('hace 5 minutos');
@@ -117,7 +117,7 @@ describe('SessionTakeover', () => {
     expect(openedAgo('', now)).toBe('hace un momento');
   });
 
-  it('keeps asking when cancelling could not close this session', async () => {
+  it('sigue preguntando cuando cancelar no pudo cerrar esta sesión', async () => {
     const { fixture, navigate, closed } = await open(json({ sessions: SESSIONS }), json({ error: { code: 'LOGOUT_FAILED' } }, 502));
     button('Cancelar').click();
     await settle();
@@ -128,7 +128,7 @@ describe('SessionTakeover', () => {
     expect(closed).not.toHaveBeenCalled();
   });
 
-  it('goes back to the login, not to an empty question, when it cannot take over an already closed session', async () => {
+  it('vuelve al inicio de sesión, no a una pregunta vacía, cuando no puede tomar una sesión ya cerrada', async () => {
     const { closed, navigate } = await open(json({ sessions: [] }), json({ error: { code: 'X' } }, 503));
     await settle();
     expect(closed).toHaveBeenCalledWith('No se pudo entrar. Vuelve a entrar.');

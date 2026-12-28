@@ -20,7 +20,7 @@ describe('StoreNewsletterSection', () => {
     return { element, input };
   };
 
-  it('saves the address through the store and says so, leaving the field empty', async () => {
+  it('guarda la dirección en la tienda y lo dice, dejando el campo vacío', async () => {
     const save = vi.fn(async () => undefined);
     const { element, input } = await submit(save);
     expect(save).toHaveBeenCalledWith('reader@example.com');
@@ -28,13 +28,13 @@ describe('StoreNewsletterSection', () => {
     expect(input.value).toBe('');
   });
 
-  it('says when the address could not be saved, keeping what was written', async () => {
+  it('dice cuando la dirección no se pudo guardar, conservando lo escrito', async () => {
     const { element, input } = await submit(() => Promise.reject(new Error('offline')));
     expect(element.querySelector('[role="status"]')?.textContent).toContain('No pudimos');
     expect(input.value).toBe('reader@example.com');
   });
 
-  it('uses an email input and emits only valid addresses from its submit button', async () => {
+  it('usa un campo de correo y emite solo direcciones válidas desde su botón de envío', async () => {
     await TestBed.configureTestingModule({ imports: [StoreNewsletterSection] }).compileComponents();
     const fixture = TestBed.createComponent(StoreNewsletterSection);
     fixture.componentRef.setInput('section', createSection('footer', 'newsletter'));
@@ -58,7 +58,7 @@ describe('StoreNewsletterSection', () => {
 
     const addresses: string[] = [];
     fixture.componentInstance.subscribe.subscribe((address) => addresses.push(address));
-    if (!input || !button) throw new Error('The newsletter controls were not rendered.');
+    if (!input || !button) throw new Error('No se dibujaron los controles del boletín.');
 
     button.click();
     fixture.detectChanges();

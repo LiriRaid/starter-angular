@@ -19,7 +19,7 @@ import { SaNativeButton } from '@shared/components/sa-button/sa-native-button';
 })
 export class UserMenu {
   readonly expanded = input(true);
-  /** Where the menu opens: the sidebar is at the bottom of the screen, the header (compact layouts) at the top. */
+  /** Dónde se abre el menú: la barra lateral está abajo de la pantalla y la cabecera (disposiciones compactas) arriba. */
   readonly position = input<'top' | 'bottom'>('top');
 
   private readonly sessionsDialog = inject(SessionsDialogService);

@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { SaTable } from './sa-table';
 
-describe('SaTable skeleton over the real rows', () => {
+describe('marcador de SaTable sobre las filas reales', () => {
   const columns = [{ field: 'name', header: 'Nombre' }];
   const create = async () => {
     const fixture = TestBed.createComponent(SaTable);
@@ -13,7 +13,7 @@ describe('SaTable skeleton over the real rows', () => {
     return fixture;
   };
 
-  it('draws the announced rows with its own cells while loading, and then the data', async () => {
+  it('dibuja las filas anunciadas con sus propias celdas mientras carga, y después los datos', async () => {
     const fixture = await create();
     const element = fixture.nativeElement as HTMLElement;
     expect(element.querySelector('.sa-table-container')!.classList).toContain('sa-skr-loading');

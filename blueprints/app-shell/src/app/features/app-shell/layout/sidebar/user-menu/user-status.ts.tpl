@@ -5,14 +5,14 @@ import { presenceStatusIcon, type PresenceStatus } from '@core/presence/presence
 import type { SaPopover, SubPanelAnchor } from '@shared/components';
 import { AlertService } from '@shared/services/alert.service';
 
-/** How long the pointer may leave a panel before it closes, so it can cross the gap to the next one. */
+/** Cuánto puede estar el puntero fuera de un panel antes de que se cierre, para cruzar el hueco hasta el siguiente. */
 const PANEL_CLOSE_DELAY_MS = 300;
 
 /**
- * The state of the status row of the user menu and of its two sub-panels (the statuses and, for the
- * ones that can end, how long they last), which open on hover. The user menu holds one and its
- * template reads it. The sub-panels live outside the popover, whose panel is in the top layer, so
- * their position comes from the popover (`getSubPanelAnchor`).
+ * El estado de la fila de presencia del menú de usuario y de sus dos subpaneles (los estados y, para los
+ * que pueden terminar, cuánto duran), que se abren al pasar el puntero. El menú de usuario guarda uno y su
+ * plantilla lo lee. Los subpaneles viven fuera del popover, cuyo panel está en la capa superior, así que
+ * su posición sale del popover (`getSubPanelAnchor`).
  */
 export class UserStatusMenu {
   private readonly alerts = inject(AlertService);
@@ -40,10 +40,10 @@ export class UserStatusMenu {
 
   readonly statusSubPanelPos = signal<SubPanelAnchor | null>(null);
   readonly durationSubPanelPos = signal<SubPanelAnchor | null>(null);
-  /** The status whose durations the second panel shows. */
+  /** El estado cuyas duraciones muestra el segundo panel. */
   readonly hoveredStatus = signal<PresenceStatus | null>(null);
 
-  /** `Ocupado · 1h`: the status, and how long it lasts when it does. */
+  /** `Ocupado · 1h`: el estado, y cuánto dura cuando dura. */
   readonly statusLabel = computed(() => {
     const status = this.status();
     const label = this.statusOptions.find((option) => option.id === status)?.label ?? 'En línea';
@@ -58,8 +58,8 @@ export class UserStatusMenu {
   private durationCloseTimer: ReturnType<typeof setTimeout> | null = null;
 
   /**
-   * @param popover the popover of the user menu, to anchor the sub-panels to its panel
-   * @param popoverOpen whether it is open: the sub-panels close with it
+   * @param popover el popover del menú de usuario, para anclar los subpaneles a su panel
+   * @param popoverOpen si está abierto: los subpaneles se cierran con él
    */
   constructor(
     private readonly popover: () => SaPopover | undefined,
@@ -94,7 +94,7 @@ export class UserStatusMenu {
     this.statusCloseTimer = setTimeout(() => this.closeStatusPanel(), PANEL_CLOSE_DELAY_MS);
   }
 
-  /** The pointer is on an option: the ones that can end open the durations next to it. */
+  /** El puntero está sobre una opción: las que pueden terminar abren las duraciones al lado. */
   onStatusOptionHover(id: PresenceStatus): void {
     this.clearDurationTimer();
     if (this.statusOptions.find((option) => option.id === id)?.hasDuration) {
@@ -117,17 +117,17 @@ export class UserStatusMenu {
   }
 
   onDurationPanelLeave(): void {
-    // The pointer left the whole flow, so both panels close.
+    // El puntero salió de todo el recorrido, así que se cierran los dos paneles.
     this.durationCloseTimer = setTimeout(() => this.closeStatusPanel(), PANEL_CLOSE_DELAY_MS);
   }
 
-  /** A status with no end: online, or the one the user picks directly. */
+  /** Un estado sin fin: en línea, o el que el usuario elige directamente. */
   selectStatusDirect(id: PresenceStatus): void {
     this.presence.setManualStatus(id, null);
     this.announce();
   }
 
-  /** The hovered status for `minutes`, or for ever when `minutes` is null. */
+  /** El estado señalado por `minutes`, o sin fin cuando `minutes` es null. */
   selectWithDuration(minutes: number | null): void {
     const status = this.hoveredStatus();
     if (status === null) return;

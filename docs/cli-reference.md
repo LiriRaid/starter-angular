@@ -13,7 +13,9 @@ Use `sa --help` and `sa <command> --help` for current flags. `sa list` describes
 | `sa info`, `sa config`, `sa doctor` | Inspect the project and environment.                 |
 | `sa list`, `sa version`             | Inspect options and versions.                        |
 
-`--defaults` avoids prompts, explicit flags override defaults, and `--config <file>` reads JSON configuration. Choices are recorded in `starter-angular.config.json`. `--no-install` and `--no-git` skip dependency installation and Git initialization. `--dry-run` is also supported by `init`, `add` and `generate`; inspect plans before changing existing projects. There is no command that migrates a project to a later version.
+`--defaults` avoids prompts, explicit flags override defaults, and `--config <file>` reads JSON configuration. Choices are recorded in `starter-angular.config.json`.
+
+`--language es|en` (on `new` and `init`; `language` in `--config`) chooses the language of the whole project, Spanish by default. `sa add` and `sa generate` write in the recorded language, and a project of an earlier version, which records none, counts as Spanish. `--no-install` and `--no-git` skip dependency installation and Git initialization. `--dry-run` is also supported by `init`, `add` and `generate`; inspect plans before changing existing projects. There is no command that migrates a project to a later version.
 
 ## Component selection
 

@@ -1,7 +1,7 @@
 import type { BreadcrumbItem } from './breadcrumb.types';
 import type { NavigationGroup, NavigationItem } from './navigation.types';
 
-/** The item chain (root first) that matches a URL, and the label of the group it belongs to. */
+/** La cadena de elementos (la raíz primero) que encaja con una URL, y la etiqueta del grupo al que pertenece. */
 export interface NavigationMatch {
   readonly groupLabel: string;
   readonly path: readonly NavigationItem[];
@@ -20,8 +20,8 @@ function humanizeSegment(segment: string): string {
 }
 
 /**
- * Finds the item for a URL. An item matches when the URL equals its link or continues it after a
- * `/`; the longest link wins, then the deepest item, then the first one in the tree.
+ * Encuentra el elemento de una URL. Un elemento encaja cuando la URL es igual a su enlace o lo continúa tras una
+ * `/`; gana el enlace más largo, después el elemento más profundo y después el primero del árbol.
  */
 export function findNavigationMatch(
   tree: readonly NavigationGroup[],
@@ -57,8 +57,8 @@ function isBetter(
 }
 
 /**
- * The breadcrumbs of a URL: the group and the item chain. A URL that matches no item falls back to
- * its route segments.
+ * Las migas de una URL: el grupo y la cadena de elementos. Una URL que no encaja con ningún elemento recurre a
+ * sus segmentos de ruta.
  */
 export function buildBreadcrumbs(
   tree: readonly NavigationGroup[],

@@ -55,17 +55,17 @@ function collectLeafLinks(item: NavigationItem): string[] {
   return links;
 }
 
-/** An item of the navigation that leads somewhere, with the titles of the folders that hold it. */
+/** Un elemento de la navegación que lleva a algún sitio, con los títulos de las carpetas que lo contienen. */
 export interface NavigationEntry {
   readonly id: string;
   readonly title: string;
   readonly link: string;
   readonly icon?: string;
-  /** The titles of the folders it is inside, outermost first. */
+  /** Los títulos de las carpetas en las que está, de la más externa a la más interna. */
   readonly trail: readonly string[];
 }
 
-/** Every item with a link, in the order of the tree; hidden items and what they hold are left out. */
+/** Cada elemento con enlace, en el orden del árbol; se omiten los ocultos y lo que contienen. */
 export function flattenNavigation(
   groups: readonly NavigationGroup[],
   isHidden: (item: NavigationItem) => boolean,
@@ -93,7 +93,7 @@ const plain = (text: string): string =>
     .replace(/[\u0300-\u036f]/g, '')
     .toLowerCase();
 
-/** The entries whose title, or the title of a folder that holds them, contains `query` (case and accents do not matter). */
+/** Las entradas cuyo título, o el de una carpeta que las contiene, incluye `query` (mayúsculas y acentos no importan). */
 export function searchNavigation(
   entries: readonly NavigationEntry[],
   query: string,

@@ -2,20 +2,20 @@ import type { PresenceTransport } from './presence.transport';
 import type { PresenceChange, PresenceEvent, PresenceStatus, PresenceUser } from './presence.types';
 
 export interface InMemoryPresenceOptions {
-  /** The id this client gets in the `welcome`. */
+  /** El id que este cliente recibe en el `welcome`. */
   readonly userId?: string;
-  /** Other users the "server" knows, to see presence in lists before there is a backend. */
+  /** Otros usuarios que el "servidor" conoce, para ver presencia en las listas antes de tener backend. */
   readonly peers?: readonly PresenceUser[];
 }
 
 /**
- * A transport with no network: it answers like a server would. It sends the welcome and the
- * snapshot when it connects, echoes every change of this client as an `update` and remembers the
- * status while the page lives. Events are delivered asynchronously, as a socket does.
+ * Un transporte sin red: responde como lo haría un servidor. Envía la bienvenida y la
+ * foto inicial al conectarse, devuelve cada cambio de este cliente como `update` y recuerda el
+ * estado mientras la página vive. Los eventos se entregan de forma asíncrona, como en un socket.
  */
 export class InMemoryPresenceTransport implements PresenceTransport {
   private listener: ((event: PresenceEvent) => void) | null = null;
-  /** Changes with every connection, so what was on its way to a closed one is dropped. */
+  /** Cambia con cada conexión, así se descarta lo que iba camino de una ya cerrada. */
   private connection = 0;
   private status: PresenceStatus = 'online';
   private readonly userId: string;
@@ -53,7 +53,7 @@ export class InMemoryPresenceTransport implements PresenceTransport {
     this.connection += 1;
   }
 
-  /** Delivers the change of another user, as the server would when someone else changes status. */
+  /** Entrega el cambio de otro usuario, como lo haría el servidor cuando alguien más cambia de estado. */
   simulatePeer(userId: string, status: PresenceStatus): void {
     this.deliver({ type: 'update', userId, status });
   }

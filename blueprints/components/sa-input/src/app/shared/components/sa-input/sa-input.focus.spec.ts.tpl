@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 
 import { SaInput } from './sa-input';
 
-describe('SaInput, a number that says nothing yet', () => {
+describe('SaInput, un número que aún no dice nada', () => {
   const focus = async (value: string, type = 'number'): Promise<HTMLInputElement> => {
     const fixture = TestBed.createComponent(SaInput);
     fixture.componentRef.setInput('inputId', 'price');
@@ -15,7 +15,7 @@ describe('SaInput, a number that says nothing yet', () => {
   };
   const selected = (input: HTMLInputElement) => input.value.slice(input.selectionStart ?? 0, input.selectionEnd ?? 0);
 
-  it('selects a zero on entering, so what is typed takes its place, and the click does not undo it', async () => {
+  it('selecciona un cero al entrar, para que lo escrito ocupe su lugar, y el clic no lo deshace', async () => {
     const input = await focus('0');
     expect(selected(input)).toBe('0');
     const up = new MouseEvent('mouseup', { cancelable: true });
@@ -26,7 +26,7 @@ describe('SaInput, a number that says nothing yet', () => {
     expect(again.defaultPrevented).toBe(false);
   });
 
-  it('leaves any other number, and a text, as they are', async () => {
+  it('deja como están cualquier otro número, y un texto', async () => {
     expect(selected(await focus('250'))).toBe('');
     TestBed.resetTestingModule();
     expect(selected(await focus('0', 'text'))).toBe('');

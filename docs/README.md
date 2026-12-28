@@ -95,6 +95,7 @@ How `sa add` works, which is what a person trying a project piece by piece meets
 | [0034](adr/0034-ecommerce-appearance-feature.md)                                                                                                               | The appearance of the store as a feature of its own                                    |
 | [0035](adr/0035-complete-backoffice-and-storefront.md)                                                                                                         | The generated backoffice and storefront are complete applications, ready to connect    |
 | [0036](adr/0036-inbox-pieces-buttons-and-project-bulletin.md)                                                                                                  | The inbox pieces, `sa-button` on native buttons and the project bulletin               |
+| [0037](adr/0037-project-language.md)                                                                                                                           | The generated project comes whole in Spanish or in English                             |
 
 Each plan in `plans/` has the number of its decision's step list and ends with its gates; the one of
 [ADR-0024](adr/0024-ui-system-by-installed-components-budgets-and-project-readme.md) is

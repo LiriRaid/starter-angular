@@ -23,20 +23,20 @@ const TREE: NavigationGroup[] = [
 ];
 
 describe('findNavigationMatch', () => {
-  it('finds the item chain and the group of a URL', () => {
+  it('encuentra la cadena de elementos y el grupo de una URL', () => {
     const match = findNavigationMatch(TREE, '/admin/users/roles?tab=1');
     expect(match?.path.map((item) => item.id)).toEqual(['users', 'roles']);
     expect(match?.groupLabel).toBe('Admin');
   });
 
-  it('matches routes below an item and nothing else', () => {
+  it('encaja las rutas que cuelgan de un elemento y nada más', () => {
     expect(findNavigationMatch(TREE, '/admin/users/42')?.path.at(-1)?.id).toBe('users');
     expect(findNavigationMatch(TREE, '/homes')).toBeNull();
   });
 });
 
 describe('buildBreadcrumbs', () => {
-  it('lists the group and the items, and only the last crumb has no link', () => {
+  it('lista el grupo y los elementos, y solo la última miga no tiene enlace', () => {
     expect(buildBreadcrumbs(TREE, '/admin/users/roles')).toEqual([
       { label: 'Admin', isLast: false },
       { label: 'Users', link: '/admin/users', isLast: false },
@@ -44,7 +44,7 @@ describe('buildBreadcrumbs', () => {
     ]);
   });
 
-  it('uses the route segments when the tree has no item for the URL', () => {
+  it('usa los segmentos de la ruta cuando el árbol no tiene un elemento para la URL', () => {
     expect(buildBreadcrumbs(TREE, '/my-reports').map((crumb) => crumb.label)).toEqual([
       'My Reports',
     ]);

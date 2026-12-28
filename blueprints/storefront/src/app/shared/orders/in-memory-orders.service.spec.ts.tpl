@@ -28,7 +28,7 @@ describe('InMemoryOrdersService', () => {
     customer.set({ id: 'u1', email: 'ana@example.test' });
   });
 
-  it('places the cart with the prices of the catalogue, takes the stock and keeps the address', async () => {
+  it('hace el pedido del carrito con los precios del catálogo, descuenta existencias y guarda la dirección', async () => {
     const { orders, catalog } = setup();
     const before = await stock(catalog);
     const order = await orders.place(details, [{ productId: `p-01:${before.size}`, quantity: 2 }]);
@@ -39,7 +39,7 @@ describe('InMemoryOrdersService', () => {
     expect(await orders.hint()).toEqual({ orders: 1, profile: true, addresses: 1 });
   });
 
-  it('refuses an order the stock cannot cover, and one without a session', async () => {
+  it('rechaza un pedido que las existencias no cubran, y uno sin sesión', async () => {
     const { orders, catalog } = setup();
     const { size, stock: units } = await stock(catalog);
     await expect(orders.place(details, [{ productId: `p-01:${size}`, quantity: units + 1 }])).rejects.toThrow('No quedan suficientes');
@@ -47,7 +47,7 @@ describe('InMemoryOrdersService', () => {
     await expect(orders.place(details, [{ productId: `p-01:${size}`, quantity: 1 }])).rejects.toThrow('Entra a tu cuenta');
   });
 
-  it('gives the stock back when the customer cancels', async () => {
+  it('devuelve las existencias cuando el cliente cancela', async () => {
     const { orders, catalog } = setup();
     const before = await stock(catalog);
     const order = await orders.place(details, [{ productId: `p-01:${before.size}`, quantity: 1 }]);
@@ -56,7 +56,7 @@ describe('InMemoryOrdersService', () => {
     await expect(orders.cancel(order.id)).rejects.toThrow('Eso ya cambió');
   });
 
-  it('shows the receipt at once and lets the store approve it, telling who listens', async () => {
+  it('muestra el comprobante al momento y deja que la tienda lo apruebe, avisando a quien escucha', async () => {
     vi.spyOn(URL, 'createObjectURL').mockReturnValue('blob:comprobante');
     const { orders, catalog } = setup();
     const order = await orders.place(details, [{ productId: `p-01:${(await stock(catalog)).size}`, quantity: 1 }]);
@@ -74,7 +74,7 @@ describe('InMemoryOrdersService', () => {
     expect((await orders.mine()).orders[0]!.status).toBe('approved');
   });
 
-  it('keeps one default address and moves it when the default is deleted', async () => {
+  it('conserva una dirección principal y la pasa a otra cuando se elimina', async () => {
     const { orders } = setup();
     const [first] = await orders.saveAddress(details, null);
     const both = await orders.saveAddress({ ...details, city: 'Puerto Sur' }, null);
@@ -84,7 +84,7 @@ describe('InMemoryOrdersService', () => {
     expect(rest[0]!.isDefault).toBe(true);
   });
 
-  it('refuses a receipt that is not a photo or a PDF', async () => {
+  it('rechaza un comprobante que no sea una foto o un PDF', async () => {
     await expect(setup().orders.uploadReceipt('x', new File(['x'], 'a.txt', { type: 'text/plain' }))).rejects.toThrow('una foto o un PDF');
   });
 });

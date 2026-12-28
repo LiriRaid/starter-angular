@@ -8,7 +8,7 @@ describe('HttpMediaUploader', () => {
   const photo = new File(['abcd'], 'Mi logo.png', { type: 'image/webp' });
   afterEach(() => vi.restoreAllMocks());
 
-  it('sends the binary with the folder, the bucket and its name, ready for a header', async () => {
+  it('envía el binario con la carpeta, el depósito y su nombre, listo para una cabecera', async () => {
     const fetchSpy = reply(201, { status: 'created', asset });
     const result = await new HttpMediaUploader().upload(photo, { folder: 'home' });
     expect(result).toEqual({ status: 'created', asset });
@@ -20,13 +20,13 @@ describe('HttpMediaUploader', () => {
     expect(init.headers).toEqual({ 'content-type': 'image/webp', 'x-file-name': 'Mi%20logo' });
   });
 
-  it('keeps the spaces and accents of the name', async () => {
+  it('conserva los espacios y acentos del nombre', async () => {
     const fetchSpy = reply(201, { status: 'created', asset });
     await new HttpMediaUploader().upload(new File(['abcd'], 'Suéter túnica.png', { type: 'image/webp' }), { folder: 'home' });
     expect((fetchSpy.mock.calls[0]![1] as RequestInit).headers).toMatchObject({ 'x-file-name': 'Su%C3%A9ter%20t%C3%BAnica' });
   });
 
-  it('asks for the product library by bucket and tells the server to replace when it is told to', async () => {
+  it('pide la biblioteca de productos por depósito y le dice al servidor que reemplace cuando se le indica', async () => {
     const fetchSpy = reply(201, { status: 'replaced', asset });
     await new HttpMediaUploader().upload(photo, { folder: 'library', bucket: 'product-images' }, { replace: true });
     const [url, init] = fetchSpy.mock.calls[0] as [string, RequestInit];
@@ -34,14 +34,14 @@ describe('HttpMediaUploader', () => {
     expect((init.headers as Record<string, string>)['x-replace']).toBe('1');
   });
 
-  it('hands back an image that already exists, and a name that is taken, so the person can decide', async () => {
+  it('devuelve una imagen que ya existe, y un nombre ocupado, para que la persona decida', async () => {
     reply(200, { status: 'exists', asset });
     expect((await new HttpMediaUploader().upload(photo, { folder: 'home' })).status).toBe('exists');
     reply(409, { status: 'name_conflict', asset });
     expect((await new HttpMediaUploader().upload(photo, { folder: 'home' })).status).toBe('name_conflict');
   });
 
-  it('fails with a message when the server refuses or answers something else', async () => {
+  it('falla con un mensaje cuando el servidor rechaza o responde otra cosa', async () => {
     reply(502, { error: { code: 'UPLOAD_FAILED' } });
     await expect(new HttpMediaUploader().upload(photo, { folder: 'home' })).rejects.toThrow('No se pudo subir la imagen.');
     reply(201, { status: 'created', asset: { url: 42 } });

@@ -1,8 +1,8 @@
 import { createSection, sanitizeStoreDesign } from './store-design';
 import { DEFAULT_PAGES, RESERVED_PAGE_SLUGS, pageDescriptionLength, pageSections, sanitizePageDescription, sanitizePages } from './store-pages';
 
-describe('dynamic store pages', () => {
-  it('preserves an old design as Home without losing its blocks', () => {
+describe('páginas dinámicas de la tienda', () => {
+  it('conserva un diseño antiguo como Inicio sin perder sus bloques', () => {
     const block = createSection('text', 'intro');
     const design = sanitizeStoreDesign({ sections: [block] });
     expect(design.pages.map(({ id, slug }) => [id, slug])).toEqual([
@@ -10,14 +10,14 @@ describe('dynamic store pages', () => {
     ]);
     expect(pageSections(design, 'home').map((s) => s.id)).toEqual(['intro']);
   });
-  it('publishes the initial navigation pages with English route slugs', () => {
+  it('publica las páginas iniciales de navegación con rutas en inglés', () => {
     const design = sanitizeStoreDesign({ sections: [createSection('header', 'header')] });
     expect(design.pages.map((page) => page.slug)).toEqual(['home', 'new-arrivals', 'store', 'about']);
     expect((design.sections[0]?.settings['links'] as readonly { href: string }[]).map((link) => link.href)).toEqual([
       '/home', '/new-arrivals', '/store', '/about',
     ]);
   });
-  it('upgrades the old Spanish links to the new route slugs', () => {
+  it('actualiza los enlaces antiguos en español a las rutas nuevas', () => {
     const header = createSection('header', 'header');
     const design = sanitizeStoreDesign({
       sections: [{
@@ -32,7 +32,7 @@ describe('dynamic store pages', () => {
       '/home', '/new-arrivals', '/store', '/about',
     ]);
   });
-  it('sends the old Spanish links of Novedades to the page of Novedades, whatever route it has now', () => {
+  it('envía los enlaces antiguos en español de Novedades a la página de Novedades, tenga la ruta que tenga ahora', () => {
     const header = createSection('header', 'header');
     const design = sanitizeStoreDesign({
       pages: [{ id: 'news', name: 'Novedades', slug: 'ofertas' }],
@@ -40,7 +40,7 @@ describe('dynamic store pages', () => {
     });
     expect((design.sections[0]?.settings['links'] as readonly { href: string }[]).map((link) => link.href)).toEqual(['/ofertas', '/ofertas']);
   });
-  it('moves a design saved with the old route of Novedades (news) to the new one, in the page and in the header links', () => {
+  it('pasa un diseño guardado con la ruta antigua de Novedades (news) a la nueva, en la página y en los enlaces de la cabecera', () => {
     const header = createSection('header', 'header');
     const design = sanitizeStoreDesign({
       pages: [{ id: 'news', name: 'Novedades', slug: 'news' }],
@@ -49,7 +49,7 @@ describe('dynamic store pages', () => {
     expect(design.pages.find((page) => page.id === 'news')?.slug).toBe('new-arrivals');
     expect((design.sections[0]?.settings['links'] as readonly { href: string }[]).map((link) => link.href)).toEqual(['/home', '/new-arrivals']);
   });
-  it('leaves alone a page of the person that is called news on purpose, and its link', () => {
+  it('deja en paz una página de la persona llamada news a propósito, y su enlace', () => {
     const header = createSection('header', 'header');
     const design = sanitizeStoreDesign({
       pages: [{ id: 'noticias', name: 'Noticias', slug: 'news' }],
@@ -59,13 +59,13 @@ describe('dynamic store pages', () => {
     expect(design.pages.find((page) => page.id === 'news')?.slug).toBe('new-arrivals');
     expect((design.sections[0]?.settings['links'] as readonly { href: string }[]).map((link) => link.href)).toEqual(['/news']);
   });
-  it('keeps the addresses of the account and the order away from the pages of the design', () => {
+  it('mantiene las direcciones de la cuenta y del pedido fuera de las páginas del diseño', () => {
     const pages = sanitizePages([{ id: 'mine', name: 'Mía', slug: 'profile' }, { id: 'other', name: 'Otra', slug: 'orders' }]);
     expect(pages.map((page) => page.slug)).not.toContain('profile');
     expect(pages.map((page) => page.slug)).not.toContain('orders');
   });
 
-  it('renders the shared header and only blocks assigned to the requested page', () => {
+  it('dibuja la cabecera compartida y solo los bloques asignados a la página pedida', () => {
     const design = sanitizeStoreDesign({
       pages: [{ id: 'catalog', name: 'Catálogo', slug: 'catalog' }],
       sections: [createSection('header', 'header'), createSection('text', 'intro'), { ...createSection('catalog', 'products'), pageId: 'catalog' }],
@@ -74,7 +74,7 @@ describe('dynamic store pages', () => {
     expect(pageSections(design, 'catalog').map((s) => s.id)).toEqual(['header', 'products', 'chat']);
     expect(pageSections(design, 'missing')).toEqual([]);
   });
-  it('keeps the order in which the pages were saved, the factory ones and the created ones together', () => {
+  it('conserva el orden en que se guardaron las páginas, las de fábrica y las creadas juntas', () => {
     const design = sanitizeStoreDesign({
       pages: [
         { id: 'home', name: 'Inicio', slug: 'home' },
@@ -88,11 +88,11 @@ describe('dynamic store pages', () => {
       ['home', 'Inicio'], ['store', 'Tienda'], ['c', 'Catálogo'], ['news', 'Ofertas'], ['about', 'Nosotros'],
     ]);
   });
-  it('puts the factory pages that were not saved before the saved ones', () => {
+  it('pone las páginas de fábrica que no se habían guardado antes de las guardadas', () => {
     const design = sanitizeStoreDesign({ pages: [{ id: 'about', name: 'Nosotros', slug: 'about' }, { id: 'c', name: 'Catálogo', slug: 'catalog' }] });
     expect(design.pages.map((page) => page.id)).toEqual(['home', 'news', 'store', 'about', 'c']);
   });
-  it('rejects duplicate and unsafe routes and falls back to Home for orphan blocks', () => {
+  it('rechaza rutas duplicadas e inseguras y recurre a Inicio para los bloques huérfanos', () => {
     const design = sanitizeStoreDesign({
       pages: [
         { id: 'c', name: 'Catálogo', slug: 'catalog' },
@@ -106,8 +106,8 @@ describe('dynamic store pages', () => {
   });
 });
 
-describe('the description of a page for search engines', () => {
-  it('keeps it on one line and within 160 characters, and leaves it out when it is empty or not text', () => {
+describe('la descripción de una página para los buscadores', () => {
+  it('la mantiene en una línea y dentro de 160 caracteres, y la omite cuando está vacía o no es texto', () => {
     const long = 'a'.repeat(200);
     const pages = sanitizePages([
       { id: 'home', name: 'Inicio', slug: 'home', description: '  Ropa   y\naccesorios  ' },
@@ -122,7 +122,7 @@ describe('the description of a page for search engines', () => {
     expect(sanitizePageDescription(null)).toBe('');
   });
 
-  it('counts what is saved, and cuts without splitting an emoji or leaving a space at the end', () => {
+  it('cuenta lo que se guarda, y recorta sin partir un emoji ni dejar un espacio al final', () => {
     expect(pageDescriptionLength('  a   b  ')).toBe(3);
     expect(pageDescriptionLength(7)).toBe(0);
     const cut = sanitizePageDescription('😀'.repeat(161));
@@ -132,12 +132,12 @@ describe('the description of a page for search engines', () => {
   });
 });
 
-describe('reserved page slugs', () => {
-  it('lists the fixed image folders, which no page can be called', () => {
+describe('rutas de página reservadas', () => {
+  it('lista las carpetas fijas de imágenes, que ninguna página puede llamarse así', () => {
     expect([...RESERVED_PAGE_SLUGS].sort()).toEqual(['brands', 'collections', 'logo']);
   });
 
-  it('never become a page, even when a stored document asks for them', () => {
+  it('nunca llegan a ser una página, aunque un documento guardado las pida', () => {
     const pages = sanitizePages([
       { id: 'a', name: 'Logo', slug: 'logo' },
       { id: 'b', name: 'Marcas', slug: 'brands' },

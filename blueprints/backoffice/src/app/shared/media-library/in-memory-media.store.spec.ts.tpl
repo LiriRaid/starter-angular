@@ -10,7 +10,7 @@ describe('InMemoryMediaStore', () => {
   });
   afterEach(() => vi.restoreAllMocks());
 
-  it('lists what was uploaded, newest first, by folder and by name', async () => {
+  it('lista lo subido, lo más nuevo primero, por carpeta y por nombre', async () => {
     const store = new InMemoryMediaStore();
     await store.upload(photo('portada'), { folder: 'home' });
     await store.upload(photo('logo'), { folder: 'logo' });
@@ -20,7 +20,7 @@ describe('InMemoryMediaStore', () => {
     expect(await store.summary()).toMatchObject({ site: 2, products: 0, folders: 2 });
   });
 
-  it('asks before replacing an image of the same name, and replaces it when told', async () => {
+  it('pregunta antes de reemplazar una imagen con el mismo nombre, y la reemplaza cuando se le indica', async () => {
     const store = new InMemoryMediaStore();
     await store.upload(photo('portada'), { folder: 'home' });
     expect((await store.upload(photo('portada'), { folder: 'home' })).status).toBe('name_conflict');
@@ -28,7 +28,7 @@ describe('InMemoryMediaStore', () => {
     expect((await store.list({ bucket: 'site-images' })).assets).toHaveLength(1);
   });
 
-  it('removes an image', async () => {
+  it('quita una imagen', async () => {
     const store = new InMemoryMediaStore();
     const { asset } = await store.upload(photo('portada'), { folder: 'home', bucket: 'product-images' });
     await store.remove(asset.id);

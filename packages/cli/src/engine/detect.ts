@@ -46,6 +46,7 @@ export async function detectProject(root: string): Promise<Detection> {
   const componentIds = await componentsIn(root);
 
   const options: StarterOptions = {
+    language: 'es',
     architecture: screaming ? 'screaming' : 'angular-default',
     routing: (await has('src/app/features/app-shell/navigation/navigation.data.ts'))
       ? 'starter'

@@ -163,7 +163,7 @@
   font-weight: 300;
 }
 
-/* Responsive variants (xs ≥ 480px) */
+/* Variantes adaptables (xs ≥ 480px) */
 
 @media (min-width: 480px) {
   .xs\:text-caption-1-bold,
@@ -219,7 +219,7 @@
   }
 }
 
-/* Responsive variants (sm ≥ 640px) */
+/* Variantes adaptables (sm ≥ 640px) */
 
 @media (min-width: 640px) {
   .sm\:text-caption-1-bold,

@@ -18,11 +18,11 @@ describe('SaCheckbox', () => {
     fixture.detectChanges();
   });
 
-  it('creates the component', () => {
+  it('crea el componente', () => {
     expect(component).toBeTruthy();
   });
 
-  it('writeValue reflects the incoming boolean into value()', () => {
+  it('writeValue refleja en value() el booleano que llega', () => {
     component.writeValue(true);
     expect(component.value()).toBe(true);
 
@@ -30,7 +30,7 @@ describe('SaCheckbox', () => {
     expect(component.value()).toBe(false);
   });
 
-  it('handleChange toggles value() and notifies onChange', () => {
+  it('handleChange alterna value() y avisa a onChange', () => {
     const onChange = vi.fn();
     component.registerOnChange(onChange);
 
@@ -43,12 +43,12 @@ describe('SaCheckbox', () => {
     expect(onChange).toHaveBeenCalledWith(false);
   });
 
-  it('setDisabledState updates isDisabled()', () => {
+  it('setDisabledState actualiza isDisabled()', () => {
     component.setDisabledState(true);
     expect(component.isDisabled()).toBe(true);
   });
 
-  it('onInputBlur notifies onTouched', () => {
+  it('onInputBlur avisa a onTouched', () => {
     const onTouched = vi.fn();
     component.registerOnTouched(onTouched);
 

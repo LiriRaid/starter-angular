@@ -10,7 +10,7 @@ import { SaNativeButton } from './sa-native-button';
 class Host {}
 
 describe('SaNativeButton', () => {
-  it('keeps the button and its classes, and only types the ones without a type', async () => {
+  it('conserva el botón y sus clases, y solo pone tipo a los que no lo tienen', async () => {
     const fixture = TestBed.createComponent(Host);
     await fixture.whenStable();
     const [chip, send] = Array.from((fixture.nativeElement as HTMLElement).querySelectorAll('button'));

@@ -28,6 +28,7 @@ import { BackRequested, type Prompter } from './prompter.js';
 type SelectKey = Extract<keyof StarterOptions, CapabilityCategory>;
 
 const MESSAGES: Record<SelectKey, string> = {
+  language: 'Which language should the project use?',
   architecture: 'Which architecture would you like to use?',
   routing: 'Which routing system would you like to use?',
   style: 'Select a stylesheet format:',
@@ -45,6 +46,7 @@ const MESSAGES: Record<SelectKey, string> = {
 
 /** What each question is called in the list of answers to change. */
 const TITLES: Record<SelectKey | 'componentList' | 'git' | 'install', string> = {
+  language: 'Language',
   architecture: 'Architecture',
   routing: 'Routing',
   style: 'Stylesheet',
@@ -327,6 +329,7 @@ async function runFlow(
     else delete answers.componentList;
   }
 
+  await ask('language');
   await ask('architecture');
   await ask('routing');
   // Tailwind CSS is part of the stylesheet list, and implies the CSS format.

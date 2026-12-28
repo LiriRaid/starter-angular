@@ -47,7 +47,7 @@ describe('Products', () => {
   };
   afterEach(() => vi.unstubAllGlobals());
 
-  it('marks the state of each garment with chips: shown, featured, hidden or sold out', async () => {
+  it('marca el estado de cada prenda con etiquetas: visible, destacada, oculta o agotada', async () => {
     serve([product({ featured: true }), product({ id: 'p2', name: 'Short', published: false }), product({ id: 'p3', name: 'Falda', sizes: [{ size: 'M', stock: 0 }] })]);
     const fixture = TestBed.createComponent(Products);
     await fixture.whenStable();
@@ -56,7 +56,7 @@ describe('Products', () => {
     expect(cells.find((chips) => chips.length === 2)).toEqual(['Visible var(--app-status-online)', 'Destacado var(--sa-primary-color)']);
   });
 
-  it('lists the products with their price, stock and whether the store shows them', async () => {
+  it('lista los productos con su precio, existencias y si la tienda los muestra', async () => {
     serve([product(), product({ id: 'p2', name: 'Short', brand: null, published: false, sizes: [] })]);
     const fixture = TestBed.createComponent(Products);
     await fixture.whenStable();
@@ -70,7 +70,7 @@ describe('Products', () => {
     expect((fixture.nativeElement as HTMLElement).textContent).not.toContain('Short');
   });
 
-  it('lists each kind of garment together, by the name of the kind, the newest first within it', async () => {
+  it('lista junto cada tipo de prenda, por el nombre del tipo, los más nuevos primero dentro de él', async () => {
     serve([
       product({ id: '1', name: 'Vestido nuevo', type: 'Vestidos' }),
       product({ id: '2', name: 'Falda nueva', type: 'Faldas' }),
@@ -86,7 +86,7 @@ describe('Products', () => {
     expect(names.every((name) => text.includes(name))).toBe(true);
   });
 
-  it('records a garment sold in person, with the store price ready to change', async () => {
+  it('registra una prenda vendida en persona, con el precio de la tienda listo para cambiar', async () => {
     serve([product({ sizes: [{ size: 'S', stock: 0 }, { size: 'M', stock: 2 }] }), product({ id: 'p2', name: 'Short', sizes: [{ size: 'M', stock: 0 }] })]);
     const fixture = TestBed.createComponent(Products);
     await fixture.whenStable();
@@ -110,7 +110,7 @@ describe('Products', () => {
     await fixture.whenStable();
   };
 
-  it('starts every sale with one unit, not with what was written for the garment before', async () => {
+  it('empieza cada venta con una unidad, no con lo que se escribió en la prenda anterior', async () => {
     serve([product({ sizes: [{ size: 'M', stock: 5 }] }), product({ id: 'p2', name: 'Short', sizes: [{ size: 'M', stock: 5 }] })]);
     const fixture = TestBed.createComponent(Products);
     await fixture.whenStable();
@@ -123,7 +123,7 @@ describe('Products', () => {
     expect(quantity().value).toBe('1');
   });
 
-  it('reads the stock again when the sale is refused, and keeps the dialog open saying why', async () => {
+  it('vuelve a leer las existencias cuando se rechaza la venta, y deja el diálogo abierto diciendo por qué', async () => {
     serve([product({ sizes: [{ size: 'M', stock: 1 }] })]);
     const fixture = TestBed.createComponent(Products);
     await fixture.whenStable();
@@ -138,7 +138,7 @@ describe('Products', () => {
     expect(document.body.textContent).toContain('Ya no quedan esas unidades');
   });
 
-  it('centres the actions, heading and buttons', async () => {
+  it('centra las acciones, el encabezado y los botones', async () => {
     serve([product()]);
     const fixture = TestBed.createComponent(Products);
     await fixture.whenStable();
@@ -149,7 +149,7 @@ describe('Products', () => {
     expect(element.querySelector('tbody tr td:last-child > div')!.classList).toContain('justify-center');
   });
 
-  it('draws a whole page of rows while the API has not said how many there are', async () => {
+  it('dibuja una página entera de filas mientras la API no ha dicho cuántas hay', async () => {
     serve([]);
     vi.stubGlobal('fetch', () => new Promise(() => {}));
     const fixture = TestBed.createComponent(Products);
@@ -157,7 +157,7 @@ describe('Products', () => {
     expect((fixture.nativeElement as HTMLElement).querySelectorAll('tbody tr')).toHaveLength(10);
   });
 
-  it('draws the announced price and marks of each loading row', async () => {
+  it('dibuja el precio y las marcas anunciadas de cada fila en carga', async () => {
     serve([]);
     vi.stubGlobal('fetch', () => new Promise(() => {}));
     TestBed.inject(SkeletonHintsStore).set({ products: { rows: 1, 'rows:0:name': 500, 'rows:0:price': 350, 'rows:0:size': 80, 'rows:0:stock': 2, 'rows:0:published': 1, 'rows:0:featured': 1 } });
@@ -167,14 +167,14 @@ describe('Products', () => {
     for (const shown of [`${CURRENCY_SYMBOL} 350.00`, 'Visible', 'Destacado']) expect(text).toContain(shown);
   });
 
-  it('keeps the published ones for the store preview, and none as samples', async () => {
+  it('guarda los publicados para la vista previa de la tienda, y ninguno como ejemplo', async () => {
     serve([product({ published: false })]);
     const catalog = TestBed.inject(ProductsService);
     await catalog.load();
     expect(catalog.preview()).toBeNull();
   });
 
-  it('says a garment with no units left is sold out, not visible', async () => {
+  it('dice que una prenda sin unidades está agotada, no visible', async () => {
     serve([product({ sizes: [{ size: 'M', stock: 0 }] })]);
     const fixture = TestBed.createComponent(Products);
     await fixture.whenStable();
@@ -182,7 +182,7 @@ describe('Products', () => {
     expect([state.getAttribute('data-state'), state.textContent!.trim()]).toEqual(['soldOut', 'Agotado']);
   });
 
-  it('keeps the sold out ones in the store preview, as the store does', async () => {
+  it('conserva los agotados en la vista previa de la tienda, como hace la tienda', async () => {
     serve([product(), product({ id: 'p2', sizes: [{ size: 'M', stock: 0 }] })]);
     const catalog = TestBed.inject(ProductsService);
     await catalog.load();
@@ -203,7 +203,7 @@ describe('Products', () => {
     return fixture;
   };
 
-  it('heads the editor with its icon and shows the photo of the garment, large when asked', async () => {
+  it('encabeza el editor con su icono y muestra la foto de la prenda, grande cuando se pide', async () => {
     serve([]);
     const fixture = await editor(product());
     expect(document.querySelector('.sa-modal-header sa-icon')).not.toBeNull();
@@ -216,14 +216,14 @@ describe('Products', () => {
     expect(preview.visible()).toBe(true);
   });
 
-  it('says which size each photo belongs to when a garment has several', async () => {
+  it('dice a qué talla pertenece cada foto cuando una prenda tiene varias', async () => {
     serve([]);
     await editor({ ...product(), images: ['https://cdn.test/a.png', 'https://cdn.test/b.png'], sizes: [{ size: 'S', stock: 1 }, { size: 'M', stock: 1 }] });
     expect(document.body.textContent).toContain('Foto 1 · variante S');
     expect(document.body.textContent).toContain('Foto 2 · variante M');
   });
 
-  it('does not save with a gap between the photos of the sizes, which would move them to another size', async () => {
+  it('no guarda con un hueco entre las fotos de las tallas, que las pasaría a otra talla', async () => {
     serve([]);
     const fixture = await editor({ ...product(), images: ['https://cdn.test/a.png', '', 'https://cdn.test/c.png'], sizes: [{ size: 'S', stock: 1 }, { size: 'M', stock: 1 }, { size: 'L', stock: 1 }] });
     Array.from(document.querySelectorAll<HTMLButtonElement>('.sa-modal-footer button')).at(-1)!.click();
@@ -232,7 +232,7 @@ describe('Products', () => {
     fixture.destroy();
   });
 
-  it('keeps the actions of the editor in the footer of its modal, each with its icon, and the footer saves', async () => {
+  it('deja las acciones del editor en el pie de su modal, cada una con su icono, y el pie guarda', async () => {
     serve([]);
     const fixture = await editor(null);
     const footer = Array.from(document.querySelectorAll<HTMLButtonElement>('.sa-modal-footer button'));
@@ -244,7 +244,7 @@ describe('Products', () => {
     fixture.destroy();
   });
 
-  it('saves a product with its sizes and photos', async () => {
+  it('guarda un producto con sus tallas y fotos', async () => {
     serve([]);
     const fixture = await editor(null);
     const form = fixture.componentInstance;
@@ -262,7 +262,7 @@ describe('Products', () => {
   });
 
   // Mientras se edita, otra persona puede comprar: lo vendido no vuelve a la tienda al guardar.
-  it('sends what it saw of each size, and shows the new number instead of saving over a sale', async () => {
+  it('envía lo que vio de cada talla, y muestra el número nuevo en lugar de guardar encima de una venta', async () => {
     let listed = [product({ sizes: [{ size: 'S', stock: 1 }, { size: 'M', stock: 5 }] })];
     serve([]);
     const sent: unknown[] = [];
@@ -300,7 +300,7 @@ describe('Products', () => {
     return { form: fixture.componentInstance, sent };
   };
 
-  it('takes the sizes as they are now when one of them was renamed meanwhile', async () => {
+  it('toma las tallas como están ahora cuando una se renombró mientras tanto', async () => {
     const { form, sent } = await refused(product({ sizes: [{ size: 'M', stock: 5 }] }), () => answer({ products: [product({ sizes: [{ size: 'Mediana', stock: 1 }] })], options: [] }));
     await form.save();
     expect(form.error()).toBe('Las unidades cambiaron mientras editabas. La talla M ya no estaba: las tallas quedaron como están ahora. Revisa y guarda otra vez.');
@@ -308,7 +308,7 @@ describe('Products', () => {
     expect(sent[1]).toEqual([{ size: 'Mediana', stock: 1, from: 'Mediana', was: 1 }]);
   });
 
-  it('still says what it saw of a size that was removed and written again', async () => {
+  it('sigue diciendo lo que vio de una talla que se quitó y se volvió a escribir', async () => {
     const { form, sent } = await refused(product({ sizes: [{ size: 'S', stock: 1 }] }), () => answer({ products: [], options: [] }));
     form.removeSize(0);
     form.addSize();
@@ -317,14 +317,14 @@ describe('Products', () => {
     expect(sent[0]).toEqual([{ size: 'S', stock: 1, from: 'S', was: 1 }]);
   });
 
-  it('says it could not read the units of now, instead of showing old ones as new', async () => {
+  it('dice que no pudo leer las unidades actuales, en lugar de mostrar las viejas como nuevas', async () => {
     let reads = 0;
     const { form } = await refused(product(), () => (reads++ ? answer({ error: {} }, 500) : answer({ products: [], options: [] })));
     await form.save();
     expect(form.error()).toBe('Las unidades cambiaron mientras editabas. No se pudieron leer las de ahora: guarda otra vez en un momento.');
   });
 
-  it('counts a saved product as saved even when the list cannot be read again', async () => {
+  it('cuenta como guardado un producto guardado aunque la lista no se pueda volver a leer', async () => {
     serve([]);
     const fixture = await editor(null);
     vi.stubGlobal('fetch', async (_url: string, init: RequestInit) => {
@@ -339,7 +339,7 @@ describe('Products', () => {
     expect(form.visible()).toBe(false);
   });
 
-  it('does not throw away units written without a size name', async () => {
+  it('no descarta unidades escritas sin nombre de talla', async () => {
     serve([]);
     const fixture = await editor(null);
     const form = fixture.componentInstance;
@@ -354,7 +354,7 @@ describe('Products', () => {
     expect(requests.some(([method]) => method === 'PUT')).toBe(false);
   });
 
-  it('asks for what is missing instead of sending it', async () => {
+  it('pide lo que falta en lugar de enviarlo', async () => {
     serve([]);
     const fixture = await editor(product());
     const form = fixture.componentInstance;
@@ -369,7 +369,7 @@ describe('Products', () => {
     expect(requests.some(([method]) => method === 'PUT')).toBe(false);
   });
 
-  it('filters by category and by type', async () => {
+  it('filtra por categoría y por tipo', async () => {
     serve([product(), product({ id: 'p2', name: 'Short', categoryId: 'h', typeId: 's' })]);
     const fixture = TestBed.createComponent(Products);
     await fixture.whenStable();
@@ -382,7 +382,7 @@ describe('Products', () => {
     expect(page.rows().map((row) => row.id)).toEqual(['p1']);
   });
 
-  it('shows the sizes of each garment and opens its photo large from the actions', async () => {
+  it('muestra las tallas de cada prenda y abre grande su foto desde las acciones', async () => {
     serve([product({ sizes: [{ size: 'S', stock: 1 }, { size: 'M', stock: 2 }] }), product({ id: 'p2', name: 'Short', sizes: [], images: [] })]);
     const fixture = TestBed.createComponent(Products);
     await fixture.whenStable();
@@ -398,7 +398,7 @@ describe('Products', () => {
     expect([preview.visible(), preview.url()]).toEqual([true, 'https://cdn.test/a.png']);
   });
 
-  it('says that no garment matches when only the brand filter leaves none', async () => {
+  it('dice que ninguna prenda coincide cuando solo el filtro de marca no deja ninguna', async () => {
     serve([product({ brandId: 'z' })]);
     const fixture = TestBed.createComponent(Products);
     await fixture.whenStable();
@@ -408,7 +408,7 @@ describe('Products', () => {
     expect((fixture.nativeElement as HTMLElement).textContent).toContain('Ningún producto coincide con los filtros.');
   });
 
-  it('deletes a category, type or brand nothing uses, and says how many use one that is taken', async () => {
+  it('elimina una categoría, tipo o marca que nada usa, y dice cuántos usan una ocupada', async () => {
     serve([product({ categoryId: 'c' })]);
     const catalog = TestBed.inject(ProductsService);
     await catalog.load();
@@ -427,7 +427,7 @@ describe('Products', () => {
   });
 
   // Un diálogo cerrado no cuenta como bloque de la página: no suma separación y las diez filas caben.
-  it('takes no room in the page for its closed dialogs', async () => {
+  it('no ocupa espacio en la página con sus diálogos cerrados', async () => {
     serve([product()]);
     const fixture = TestBed.createComponent(Products);
     await fixture.whenStable();
@@ -435,7 +435,7 @@ describe('Products', () => {
     for (const host of ['__PREFIX__-product-editor', '__PREFIX__-media-decision-dialog', '__PREFIX__-product-editor sa-modal']) expect(element.querySelector(host)!.classList, host).toContain('contents');
   });
 
-  it('asks for each photo only when its row comes into view', async () => {
+  it('pide cada foto solo cuando su fila entra en pantalla', async () => {
     serve([product()]);
     const fixture = TestBed.createComponent(Products);
     await fixture.whenStable();
@@ -445,7 +445,7 @@ describe('Products', () => {
     expect(element.querySelector('tbody img')!.getAttribute('loading')).toBe('lazy');
   });
 
-  it('filters by brand, with one choice per brand', async () => {
+  it('filtra por marca, con una opción por marca', async () => {
     serve([product({ brandId: 'z' }), product({ id: 'p2', name: 'Jeans', brand: 'Panda', brandId: 'p' })]);
     const fixture = TestBed.createComponent(Products);
     await fixture.whenStable();
@@ -457,7 +457,7 @@ describe('Products', () => {
     expect(page.rows().map((row) => row.id)).toEqual(['p2']);
   });
 
-  it('sums up the catalogue and filters it by what happens to each product', async () => {
+  it('resume el catálogo y lo filtra por lo que le pasa a cada producto', async () => {
     serve([product({ sizes: [{ size: 'M', stock: 2 }, { size: 'L', stock: 9 }] }), product({ id: 'p2', name: 'Short', published: false, sizes: [] })]);
     const fixture = TestBed.createComponent(Products);
     await fixture.whenStable();

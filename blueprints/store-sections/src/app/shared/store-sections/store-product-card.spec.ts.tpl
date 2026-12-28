@@ -8,7 +8,7 @@ import { STORE_LIKES } from './store-products';
 describe('StoreProductCard', () => {
   const product = { id: 'p1', name: 'Blusa', description: '', price: 250, brand: null, category: null, type: null, images: [], featured: false, likes: 0, createdAt: '2026-12-24T00:00:00Z', sizes: [{ size: 'M', stock: 0 }] };
 
-  it('shows the photo of the chosen size: the first photo goes with the first size', async () => {
+  it('muestra la foto de la talla elegida: la primera foto va con la primera talla', async () => {
     TestBed.configureTestingModule({ imports: [StoreProductCard], providers: [provideRouter([])] });
     const fixture = TestBed.createComponent(StoreProductCard);
     fixture.componentRef.setInput('product', { ...product, images: ['https://cdn.test/s.webp', 'https://cdn.test/m.webp'], sizes: [{ size: 'S', stock: 1 }, { size: 'M', stock: 1 }] });
@@ -22,7 +22,7 @@ describe('StoreProductCard', () => {
   });
 
   // Las primeras de la rejilla son lo que se ve al abrir: su foto no espera a que se calcule la página.
-  it('asks for the photo at once when it is among the first', async () => {
+  it('pide la foto de inmediato cuando está entre las primeras', async () => {
     TestBed.configureTestingModule({ imports: [StoreProductCard], providers: [provideRouter([])] });
     const fixture = TestBed.createComponent(StoreProductCard);
     fixture.componentRef.setInput('product', { ...product, images: ['https://cdn.test/s.webp'] });
@@ -34,7 +34,7 @@ describe('StoreProductCard', () => {
     expect([photo().getAttribute('loading'), photo().getAttribute('fetchpriority')]).toEqual(['eager', 'high']);
   });
 
-  it('keeps a sold out garment in view, marked and without a way to add it', async () => {
+  it('mantiene a la vista una prenda agotada, marcada y sin forma de añadirla', async () => {
     TestBed.configureTestingModule({ imports: [StoreProductCard], providers: [provideRouter([])] });
     const fixture = TestBed.createComponent(StoreProductCard);
     fixture.componentRef.setInput('product', product);
@@ -50,7 +50,7 @@ describe('StoreProductCard', () => {
     expect(element.querySelector('.store-card-buy')!.hasAttribute('data-sold-out')).toBe(true);
   });
 
-  it('says beside the heart how many like it, with this visitor’s own heart at once, and nothing when nobody', async () => {
+  it('dice junto al corazón a cuántos les gusta, con el propio del visitante al momento, y nada cuando a nadie', async () => {
     const liked = signal<ReadonlySet<string>>(new Set());
     const shift = signal<Readonly<Record<string, number>>>({});
     const toggle = (id: string) => {

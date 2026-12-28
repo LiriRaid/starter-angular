@@ -38,11 +38,11 @@ describe('groupNationalDigits', () => {
 });
 
 describe('dialedPhone', () => {
-  it('writes a number with its country as it is dialed, with the flag of that country', () => {
+  it('escribe un número con su país como se marca, con la bandera de ese país', () => {
     expect(dialedPhone('+50499990000')).toEqual({ iso2: 'hn', text: '+504 9999 0000' });
   });
 
-  it('takes a number saved without code as one of the country of the business', () => {
+  it('toma un número guardado sin código como uno del país del negocio', () => {
     expect(dialedPhone('5550100123')).toEqual({ iso2: DEFAULT_PHONE_COUNTRY.iso2, text: `+${DEFAULT_PHONE_COUNTRY.dialCode} 555 010 0123` });
   });
 });

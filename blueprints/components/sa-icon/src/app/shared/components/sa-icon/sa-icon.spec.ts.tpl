@@ -11,7 +11,7 @@ describe('SaIcon', () => {
     }).compileComponents();
   });
 
-  it('renders a Lucide svg when the icon name maps to the registry', () => {
+  it('dibuja un svg de Lucide cuando el nombre del icono está en el registro', () => {
     fixture = TestBed.createComponent(SaIcon);
     fixture.componentRef.setInput('name', 'Home');
     fixture.detectChanges();
@@ -22,7 +22,7 @@ describe('SaIcon', () => {
     expect(iconElement.getAttribute('width')).toBe('20');
   });
 
-  it('renders a single SVG image reference when the icon name maps to a colored local asset', () => {
+  it('dibuja una sola referencia a imagen SVG cuando el nombre corresponde a un recurso local de color', () => {
     SaIconsSVG.push({ name: 'Demo', url: 'assets/svg/demo.svg', colored: true });
     fixture = TestBed.createComponent(SaIcon);
     fixture.componentRef.setInput('name', 'Demo');
@@ -47,21 +47,21 @@ describe('SaIcon', () => {
       return fixture.nativeElement.querySelector('svg');
     };
 
-    it('leaves the inside of the icon empty by default, so it is only a stroke', () => {
+    it('deja vacío el interior del icono por defecto, así es solo un trazo', () => {
       expect(render({}).style.fill).toBe('');
     });
 
-    it('fills the icon with the colour of its stroke when it is filled', () => {
+    it('rellena el icono con el color de su trazo cuando está relleno', () => {
       expect(render({ filled: true }).style.fill.toLowerCase()).toBe('currentcolor');
     });
 
-    it('fills it with a colour of its own, apart from the stroke, when it has fillColor', () => {
+    it('lo rellena con un color propio, aparte del trazo, cuando tiene fillColor', () => {
       const svg = render({ color: 'red', fillColor: 'gold' });
       expect(svg.style.fill).toBe('gold');
       expect(fixture.nativeElement.style.color).toBe('red');
     });
 
-    it('lets fillColor win over filled', () => {
+    it('deja que fillColor gane a filled', () => {
       expect(render({ filled: true, fillColor: 'gold' }).style.fill).toBe('gold');
     });
   });

@@ -14,7 +14,7 @@ import { SaPageHero } from './sa-page-hero';
 class Host {}
 
 describe('SaPageHero', () => {
-  it('shows the section, the title and the description, with the action and the content in their places', async () => {
+  it('muestra la sección, el título y la descripción, con la acción y el contenido en su sitio', async () => {
     const fixture = TestBed.createComponent(Host);
     await fixture.whenStable();
     const hero = fixture.nativeElement as HTMLElement;

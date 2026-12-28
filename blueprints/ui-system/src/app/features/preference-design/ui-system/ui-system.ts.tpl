@@ -85,7 +85,7 @@ const REORDER_ITEMS: string[] = ['Recibido', 'En preparación', 'Enviado', 'Entr
 
 const entryOf = (id: string): UiComponentEntry => {
   const entry = UI_COMPONENTS.find((candidate) => candidate.id === id);
-  if (!entry) throw new Error(`The UI System catalog has no "${id}".`);
+  if (!entry) throw new Error(`El catálogo del UI System no tiene "${id}".`);
   return entry;
 };
 

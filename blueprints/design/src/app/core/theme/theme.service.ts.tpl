@@ -26,7 +26,7 @@ import {
 
 export type ThemeMode = 'light' | 'dark';
 
-/** How much an added primary has to stand out from the surface. In light it takes less, so a gold or a yellow stays as it is. */
+/** Cuánto tiene que destacar un primario añadido sobre la superficie. En claro hace falta menos, así un dorado o un amarillo se quedan como son. */
 const DARK_ACCENT_CONTRAST = 3;
 const LIGHT_ACCENT_CONTRAST = 1.8;
 
@@ -39,7 +39,7 @@ export class ThemeService {
   readonly primaryColorKey = signal<string>(DEFAULT_PRIMARY_COLOR_KEY);
   readonly surfaceColorKey = signal<string>(DEFAULT_SURFACE_COLOR_KEY);
 
-  /** What the user chose, which the palette may not offer right now. */
+  /** Lo que eligió el usuario, que la paleta puede no ofrecer ahora mismo. */
   private chosenColor = DEFAULT_PRIMARY_COLOR_KEY;
   private chosenSurface = DEFAULT_SURFACE_COLOR_KEY;
 
@@ -83,13 +83,13 @@ export class ThemeService {
 
   // ── Palette ───────────────────────────────────────────
 
-  /** Changes the colours on offer. The choice of the user is kept, so a colour that is turned off and on comes back. */
+  /** Cambia los colores disponibles. La elección del usuario se conserva, así un color que se apaga y se activa vuelve. */
   setPalette(palette: ThemePalette): void {
     this.palette.set(palette);
     this.paintSurface();
   }
 
-  // ── Primary color ─────────────────────────────────────
+  // ── Color primario ─────────────────────────────────────
 
   applyColor(key: string): void {
     this.chosenColor = key;
@@ -97,7 +97,7 @@ export class ThemeService {
     this.paintColor();
   }
 
-  // ── Surface color ─────────────────────────────────────
+  // ── Color de superficie ────────────────────────────────
 
   applySurface(key: string): void {
     this.chosenSurface = key;
@@ -117,14 +117,14 @@ export class ThemeService {
     this.applyMode(resolved, false);
   }
 
-  /** A key the palette does not offer gives the default colour and, without it, the first one. */
+  /** Una clave que la paleta no ofrece da el color por defecto y, sin él, el primero. */
   private pick(colors: readonly ThemeColor[], key: string, fallback: string): ThemeColor {
     return (colors.find((color) => color.key === key) ??
       colors.find((color) => color.key === fallback) ??
       colors[0]) as ThemeColor;
   }
 
-  /** An added colour that would be lost on the surface of the mode is painted with the closest tone that is seen. */
+  /** Un color añadido que se perdería sobre la superficie del modo se pinta con el tono más cercano que se ve. */
   private paintColor(): void {
     const color = this.pick(this.primaryColors(), this.chosenColor, DEFAULT_PRIMARY_COLOR_KEY);
     const dark = this.mode() === 'dark';
@@ -144,13 +144,13 @@ export class ThemeService {
     this.applyPrimaryPaletteVars(
       accent === color.swatch ? color.palette : colorRamp(accent, 'primary'),
     );
-    // The one semantic token that changes between light and dark: white in light, the 900 shade of the chosen surface
-    // palette in dark. On an added colour, the one of the two that is read best.
+    // El único valor semántico que cambia entre claro y oscuro: blanco en claro, el tono 900 de la paleta de superficie
+    // elegida en oscuro. En un color añadido, el de los dos que mejor se lee.
     this.rootElement.style.setProperty(
       '--sa-primary-contrast-color',
       color.custom ? readableOn(accent, darkText) : dark ? darkText : '#ffffff',
     );
-    // Attributes, not `dataset`: the DOM of the server renderer has no `dataset`.
+    // Atributos, no `dataset`: el DOM del renderizado en servidor no tiene `dataset`.
     this.rootElement.setAttribute('data-primary-color', color.key);
     this.primaryColorKey.set(color.key);
   }
@@ -175,8 +175,8 @@ export class ThemeService {
     }
   }
 
-  /** Sets the 50-950 ramp of the chosen palette and the semantic tokens derived from it:
-   *  color = 500, hover = 600, active = 700, the same in light and dark. */
+  /** Pone la escala 50-950 de la paleta elegida y los valores semánticos derivados:
+   *  color = 500, hover = 600, active = 700, iguales en claro y oscuro. */
   private applyPrimaryPaletteVars(palette: Record<string, string>): void {
     for (const [shade, value] of Object.entries(palette)) {
       this.rootElement.style.setProperty(`--sa-primary-${shade}`, value);
@@ -187,7 +187,7 @@ export class ThemeService {
     this.rootElement.style.setProperty('--sa-primary-active-color', palette['700']);
   }
 
-  /** Sets the 50-950 ramp of the chosen surface palette. */
+  /** Pone la escala 50-950 de la paleta de superficie elegida. */
   private applySurfacePaletteVars(palette: Record<string, string>): void {
     for (const [shade, value] of Object.entries(palette)) {
       this.rootElement.style.setProperty(`--sa-surface-${shade}`, value);

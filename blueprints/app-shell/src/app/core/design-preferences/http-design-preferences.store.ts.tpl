@@ -3,27 +3,27 @@ import type { DesignPreferences } from './design-preferences.service';
 import type { DesignPreferencesDocument, DesignPreferencesStore } from './design-preferences.store';
 
 export interface HttpDesignPreferencesStoreOptions {
-  /** The endpoint of the document, for example `/api/design-preferences` (see `docs/design-preferences.md`). */
+  /** El endpoint del documento, por ejemplo `/api/design-preferences` (ver `docs/design-preferences.md`). */
   readonly url: string;
-  /** Headers of every request, such as the token of the session. */
+  /** Cabeceras de cada petición, como el token de la sesión. */
   readonly headers?: () => Record<string, string>;
-  /** Who may press "Guardar cambios". Default: everybody; the server answers 403 to whoever may not. */
+  /** Quién puede pulsar "Guardar cambios". Por defecto: todos; el servidor responde 403 a quien no pueda. */
   readonly canSave?: Signal<boolean>;
-  /** Replaces `fetch`; for tests. */
+  /** Reemplaza a `fetch`; para las pruebas. */
   readonly fetch?: typeof fetch;
 }
 
-/** `{ version, preferences }`, or `null` when the server answered without a document. */
+/** `{ version, preferences }`, o `null` cuando el servidor respondió sin documento. */
 const toDocument = (body: unknown): DesignPreferencesDocument => {
   const { version, preferences } = (body ?? {}) as Record<string, unknown>;
-  if (typeof version !== 'string') throw new Error('The design document has no version.');
+  if (typeof version !== 'string') throw new Error('El documento de diseño no tiene versión.');
   return { version, preferences };
 };
 
 /**
- * The design of the platform on your server, over `fetch` (it needs no module and carries the cookies). `GET` brings
- * the document, `PUT` saves it; the contract of the endpoint is in `docs/design-preferences.md`. For `HttpClient` and
- * its interceptors, write a store that injects it: the contract is the interface, this is one implementation.
+ * El diseño de la plataforma en tu servidor, sobre `fetch` (no necesita módulo y lleva las cookies). `GET` trae
+ * el documento y `PUT` lo guarda; el contrato del endpoint está en `docs/design-preferences.md`. Para `HttpClient` y
+ * sus interceptores, escribe un almacén que lo inyecte: el contrato es la interfaz, esta es una implementación.
  */
 export class HttpDesignPreferencesStore implements DesignPreferencesStore {
   readonly canSave: Signal<boolean>;
@@ -35,7 +35,7 @@ export class HttpDesignPreferencesStore implements DesignPreferencesStore {
   async load(): Promise<DesignPreferencesDocument | null> {
     const response = await this.request({ method: 'GET' });
     if (response.status === 404 || response.status === 204) return null;
-    if (!response.ok) throw new Error(`The design could not be loaded (${response.status}).`);
+    if (!response.ok) throw new Error(`No se pudo cargar el diseño (${response.status}).`);
     return toDocument(await response.json());
   }
 
@@ -45,7 +45,7 @@ export class HttpDesignPreferencesStore implements DesignPreferencesStore {
       body: JSON.stringify({ preferences }),
       contentType: 'application/json',
     });
-    if (!response.ok) throw new Error(`The design could not be saved (${response.status}).`);
+    if (!response.ok) throw new Error(`No se pudo guardar el diseño (${response.status}).`);
     return toDocument(await response.json());
   }
 

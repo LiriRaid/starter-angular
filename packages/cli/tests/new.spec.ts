@@ -990,6 +990,7 @@ describe('sa new (interactive)', () => {
     // architecture, style, rendering, package manager, git, install, final confirmation: the
     // default Angular structure has no routing, shell, components or icon questions.
     const { prompter, asked } = createFakePrompter([
+      'es',
       'angular-default',
       'scss',
       'csr',
@@ -1002,6 +1003,7 @@ describe('sa new (interactive)', () => {
 
     expect(code).toBe(0);
     expect(asked.map((question) => question.name)).toEqual([
+      'language',
       'architecture',
       'style',
       'rendering',
@@ -1022,6 +1024,7 @@ describe('sa new (interactive)', () => {
     const runner = createFakeRunner();
     const { prompter, asked } = createFakePrompter([
       'my-app',
+      'es',
       'angular-default',
       'css',
       'csr',
@@ -1039,6 +1042,7 @@ describe('sa new (interactive)', () => {
     const fake = createFakeIo({ cwd, interactive: true });
     const runner = createFakeRunner();
     const { prompter } = createFakePrompter([
+      'es',
       'angular-default',
       'css',
       'csr',
@@ -1056,6 +1060,7 @@ describe('sa new (interactive)', () => {
     const fake = createFakeIo({ cwd, interactive: true });
     const runner = createFakeRunner();
     const { prompter, asked } = createFakePrompter([
+      'es',
       'angular-default',
       'scss',
       'csr',
@@ -1085,7 +1090,7 @@ describe('sa new (interactive)', () => {
     const cancelled = Object.assign(new Error('User force closed the prompt'), {
       name: 'ExitPromptError',
     });
-    const { prompter } = createFakePrompter([cancelled]);
+    const { prompter } = createFakePrompter(['es', cancelled]);
     expect(await run(['new', 'my-app'], fake.io, { run: createFakeRunner().run, prompter })).toBe(
       130,
     );
@@ -1093,7 +1098,7 @@ describe('sa new (interactive)', () => {
 
   it('does not prompt when --defaults is used, even in a terminal', async () => {
     const fake = createFakeIo({ cwd, interactive: true });
-    const { prompter, asked } = createFakePrompter([]);
+    const { prompter, asked } = createFakePrompter(['es']);
     expect(
       await run(['new', 'my-app', '--defaults', '--dry-run'], fake.io, {
         run: createFakeRunner().run,

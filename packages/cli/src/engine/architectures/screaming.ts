@@ -1,6 +1,7 @@
 import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { BLUEPRINTS_ROOT, copyBlueprint, renderTemplate } from '../blueprint.js';
+import { catalogFor, translate } from '../translate.js';
 import { EditShapeError, planEdit, writeEdits, type PlannedEdit } from '../edits/planned.js';
 import { addPathAliases } from '../edits/tsconfig.js';
 import {
@@ -53,7 +54,7 @@ export const screamingProfile: ArchitectureProfile = {
     'src/app/shared/components/index.ts',
   ],
 
-  async apply({ targetDir, name, prefix }) {
+  async apply({ targetDir, name, prefix, language }) {
     // Plan every edit first: a file that does not have the expected shape stops the stage before
     // anything is written.
     const planned = [];
@@ -63,6 +64,7 @@ export const screamingProfile: ArchitectureProfile = {
       source: join(BLUEPRINTS_ROOT, 'architectures', 'screaming'),
       target: targetDir,
       variables: { PROJECT_NAME: name, PREFIX: prefix },
+      language,
       overwrite: PLACEHOLDERS,
     });
     await writeEdits(planned);
@@ -98,15 +100,17 @@ export const screamingProfile: ArchitectureProfile = {
     }
   },
 
-  async adopt({ targetDir, name, prefix }) {
+  async adopt({ targetDir, name, prefix, language }) {
     const report: AdoptionReport = { adapted: [], removed: [], review: [] };
     const path = (file: string): string => join(targetDir, file);
     const read = (file: string): Promise<string | undefined> =>
       readFile(path(file), 'utf8').catch(() => undefined);
     const variables = { PROJECT_NAME: name, PREFIX: prefix };
+    const source = join(BLUEPRINTS_ROOT, 'architectures', 'screaming');
+    const catalog = await catalogFor(BLUEPRINTS_ROOT, source, language);
     const blueprint = (file: string): Promise<string> =>
-      readFile(join(BLUEPRINTS_ROOT, 'architectures', 'screaming', file), 'utf8').then((text) =>
-        renderTemplate(text, variables),
+      readFile(join(source, file), 'utf8').then((text) =>
+        renderTemplate(translate(text, catalog), variables),
       );
 
     // An alias that points somewhere else stops here, before anything is written.

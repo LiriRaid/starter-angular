@@ -57,7 +57,7 @@ describe('ChatWidget', () => {
     design.mockReturnValue(published);
   });
 
-  it('floats a button that opens the chat, and starts it with name, email and the question', async () => {
+  it('flota un botón que abre el chat, y lo empieza con nombre, correo y la pregunta', async () => {
     await create();
     expect(element.querySelector('.chat-panel')).toBeNull();
     button('Abrir el chat').click();
@@ -73,7 +73,7 @@ describe('ChatWidget', () => {
     expect(JSON.parse(localStorage.getItem(CHAT_KEY)!)).toEqual({ id: 'c1', token: 'llave' });
   });
 
-  it('comes back to the same conversation, answered as support, and refreshes it when it changes', async () => {
+  it('vuelve a la misma conversación, respondido como soporte, y la actualiza cuando cambia', async () => {
     localStorage.setItem(CHAT_KEY, JSON.stringify({ id: 'c1', token: 'llave' }));
     await create();
     button('Abrir el chat').click();
@@ -86,7 +86,7 @@ describe('ChatWidget', () => {
     expect(chat.history).toHaveBeenCalled();
   });
 
-  it('marks as read, on coming back, the answer that arrived with the tab hidden', async () => {
+  it('marca como leída, al volver, la respuesta que llegó con la pestaña oculta', async () => {
     let state: DocumentVisibilityState = 'hidden';
     const visibility = vi.spyOn(document, 'visibilityState', 'get').mockImplementation(() => state);
     localStorage.setItem(CHAT_KEY, JSON.stringify({ id: 'c1', token: 'llave' }));
@@ -102,7 +102,7 @@ describe('ChatWidget', () => {
     visibility.mockRestore();
   });
 
-  it('rings when support answers and the chat is not being looked at', async () => {
+  it('suena cuando soporte responde y no se está mirando el chat', async () => {
     const play = vi.spyOn(HTMLMediaElement.prototype, 'play').mockResolvedValue(undefined);
     localStorage.setItem(CHAT_KEY, JSON.stringify({ id: 'c1', token: 'llave' }));
     await create();
@@ -116,13 +116,13 @@ describe('ChatWidget', () => {
     play.mockRestore();
   });
 
-  it('shows no button when the chat section is off', async () => {
+  it('no muestra botón cuando la sección del chat está apagada', async () => {
     design.mockReturnValue({ sections: [{ id: 'chat', type: 'chat', visible: false, settings: {} }] });
     await create();
     expect(element.querySelector('button')).toBeNull();
   });
 
-  it('does not ask who is writing to someone signed in', async () => {
+  it('no pregunta quién escribe a alguien con sesión', async () => {
     customer.set({ id: 'u1', email: 'gonzalo@example.test', name: '' });
     await create();
     button('Abrir el chat').click();
@@ -139,7 +139,7 @@ describe('ChatWidget', () => {
     expect(localStorage.getItem(CHAT_KEY)).toBeNull();
   });
 
-  it('shows the format of an answer without running anything in it, and sends files', async () => {
+  it('muestra el formato de una respuesta sin ejecutar nada en ella, y envía archivos', async () => {
     localStorage.setItem(CHAT_KEY, JSON.stringify({ id: 'c1', token: 'llave' }));
     chat.history.mockResolvedValueOnce(thread([{ id: 2, from: 'support', body: '<p>Sí, en <strong>negro</strong></p><img src="x" onerror="window.hecho=1">', at: '2026-12-24T10:02:00Z', files: [{ path: 'c1/guia.pdf', name: 'guia.pdf', type: 'application/pdf', size: 10 }] }]));
     await create();
@@ -160,7 +160,7 @@ describe('ChatWidget', () => {
     expect(chat.send).toHaveBeenCalledWith({ id: 'c1', token: 'llave' }, '', ['c1/variante.png']);
   });
 
-  it('follows the conversation of the account, shows it ended today and starts a clean one on demand', async () => {
+  it('sigue la conversación de la cuenta, la muestra terminada hoy y empieza una limpia a petición', async () => {
     customer.set({ id: 'u1', email: 'gonzalo@example.test', name: 'Gonzalo' });
     chat.mine.mockResolvedValueOnce({ id: 'c1' });
     chat.history.mockResolvedValueOnce({ ...thread([{ id: 2, from: 'event', body: 'resolved', at: new Date().toISOString() }]), status: 'resolved' });
@@ -179,7 +179,7 @@ describe('ChatWidget', () => {
     expect(element.querySelector('.chat-messages')!.textContent).toContain('¿Y en negro?');
   });
 
-  it('opens clean when the conversation ended another day', async () => {
+  it('abre limpio cuando la conversación terminó otro día', async () => {
     localStorage.setItem(CHAT_KEY, JSON.stringify({ id: 'c1', token: 'llave' }));
     chat.history.mockResolvedValueOnce({ ...thread([{ id: 2, from: 'event', body: 'resolved', at: '2026-01-02T10:02:00Z' }]), status: 'resolved' });
     await create();
@@ -188,7 +188,7 @@ describe('ChatWidget', () => {
     expect(element.querySelector('.chat-messages')).toBeNull();
   });
 
-  it('reads the session before opening the conversation of an account', async () => {
+  it('lee la sesión antes de abrir la conversación de una cuenta', async () => {
     localStorage.setItem(CHAT_KEY, JSON.stringify({ id: 'c1', token: '' }));
     customer.set(undefined);
     let finish!: () => void;
@@ -203,7 +203,7 @@ describe('ChatWidget', () => {
     expect(localStorage.getItem(CHAT_KEY)).not.toBeNull();
   });
 
-  it('drops a live channel that arrives after the conversation was forgotten', async () => {
+  it('descarta un canal en vivo que llega después de olvidar la conversación', async () => {
     localStorage.setItem(CHAT_KEY, JSON.stringify({ id: 'c1', token: 'llave' }));
     customer.set({ id: 'u1', email: 'gonzalo@example.test', name: 'Gonzalo' });
     const leave = vi.fn();
@@ -218,7 +218,7 @@ describe('ChatWidget', () => {
     await vi.waitFor(() => expect(leave).toHaveBeenCalled());
   });
 
-  it('separates the days and shows what an answer quotes', async () => {
+  it('separa los días y muestra lo que cita una respuesta', async () => {
     localStorage.setItem(CHAT_KEY, JSON.stringify({ id: 'c1', token: 'llave' }));
     chat.history.mockResolvedValueOnce(thread([{ id: 2, from: 'support', body: '<p>Sobre eso</p>', at: '2027-01-05T10:02:00Z', replyTo: { id: 1, from: 'visitor', preview: '¿Hay variante M?' } }]));
     await create();
@@ -228,7 +228,7 @@ describe('ChatWidget', () => {
     expect(element.querySelector('.chat-quote')!.textContent).toContain('Tú');
   });
 
-  it('starts a new conversation when the current one is full', async () => {
+  it('empieza una conversación nueva cuando la actual está llena', async () => {
     localStorage.setItem(CHAT_KEY, JSON.stringify({ id: 'c1', token: 'llave' }));
     chat.send.mockRejectedValueOnce(Object.assign(new Error('Esta conversación está llena. Empieza una nueva.'), { code: 'THREAD_FULL' }));
     await create();
@@ -241,7 +241,7 @@ describe('ChatWidget', () => {
     expect(localStorage.getItem(CHAT_KEY)).toBeNull();
   });
 
-  it('forgets a conversation that no longer opens', async () => {
+  it('olvida una conversación que ya no se abre', async () => {
     localStorage.setItem(CHAT_KEY, JSON.stringify({ id: 'c1', token: 'vieja' }));
     chat.history.mockRejectedValueOnce(Object.assign(new Error('no'), { code: 'NOT_FOUND' }));
     await create();

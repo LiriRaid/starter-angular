@@ -55,7 +55,7 @@ describe('LayoutService', () => {
   // =========================
 
   describe('initialization', () => {
-    it('initializes as desktop expanded when innerWidth >= 1024 and initialState is EXPANDED', () => {
+    it('arranca como escritorio expandido cuando innerWidth >= 1024 e initialState es EXPANDED', () => {
       const service = setup(SidebarStatus.EXPANDED, 1280);
 
       expect(service.isMobile()).toBe(false);
@@ -64,7 +64,7 @@ describe('LayoutService', () => {
       expect(service.state()).toBe(SidebarStatus.EXPANDED);
     });
 
-    it('initializes as desktop collapsed when initialState is COLLAPSED', () => {
+    it('arranca como escritorio contraído cuando initialState es COLLAPSED', () => {
       const service = setup(SidebarStatus.COLLAPSED, 1280);
 
       expect(service.isMobile()).toBe(false);
@@ -73,7 +73,7 @@ describe('LayoutService', () => {
       expect(service.state()).toBe(SidebarStatus.COLLAPSED);
     });
 
-    it('initializes as mobile when innerWidth < 1024', () => {
+    it('arranca como móvil cuando innerWidth < 1024', () => {
       const service = setup(SidebarStatus.EXPANDED, 768);
 
       expect(service.isMobile()).toBe(true);
@@ -83,17 +83,17 @@ describe('LayoutService', () => {
   });
 
   // =========================
-  // state computed
+  // estado calculado
   // =========================
 
   describe('state', () => {
-    it('returns EXPANDED when isOpen is true', () => {
+    it('devuelve EXPANDED cuando isOpen es true', () => {
       const service = setup();
       service.setOpen(true);
       expect(service.state()).toBe(SidebarStatus.EXPANDED);
     });
 
-    it('returns COLLAPSED when isOpen is false', () => {
+    it('devuelve COLLAPSED cuando isOpen es false', () => {
       const service = setup();
       service.setOpen(false);
       expect(service.state()).toBe(SidebarStatus.COLLAPSED);
@@ -101,11 +101,11 @@ describe('LayoutService', () => {
   });
 
   // =========================
-  // setOpen — desktop
+  // setOpen — escritorio
   // =========================
 
-  describe('setOpen (desktop)', () => {
-    it('opens and closes on desktop directly', () => {
+  describe('setOpen (escritorio)', () => {
+    it('abre y cierra directamente en escritorio', () => {
       const service = setup(SidebarStatus.COLLAPSED);
 
       service.setOpen(true);
@@ -115,7 +115,7 @@ describe('LayoutService', () => {
       expect(service.isOpen()).toBe(false);
     });
 
-    it('updates lastUrl when currentUrl is provided', () => {
+    it('actualiza lastUrl cuando se entrega currentUrl', () => {
       const service = setup();
       service.setOpen(true, '/reports/summary');
       expect(service['_lastUrl']).toBe('/reports/summary');
@@ -123,11 +123,11 @@ describe('LayoutService', () => {
   });
 
   // =========================
-  // setOpen — mobile
+  // setOpen — móvil
   // =========================
 
-  describe('setOpen (mobile)', () => {
-    it('closes immediately on mobile without rAF', () => {
+  describe('setOpen (móvil)', () => {
+    it('cierra de inmediato en móvil, sin rAF', () => {
       const service = setup(SidebarStatus.EXPANDED, 768);
 
       service.setOpen(false);
@@ -135,7 +135,7 @@ describe('LayoutService', () => {
       expect(service.isOpen()).toBe(false);
     });
 
-    it('sets shouldRender then opens via double rAF on mobile', () => {
+    it('activa shouldRender y abre con doble rAF en móvil', () => {
       const service = setup(SidebarStatus.EXPANDED, 768);
 
       service.setOpen(true);
@@ -154,7 +154,7 @@ describe('LayoutService', () => {
   // =========================
 
   describe('toggle', () => {
-    it('toggles from open to closed', () => {
+    it('alterna de abierto a cerrado', () => {
       const service = setup(SidebarStatus.EXPANDED);
       expect(service.isOpen()).toBe(true);
 
@@ -163,7 +163,7 @@ describe('LayoutService', () => {
       expect(service.isOpen()).toBe(false);
     });
 
-    it('toggles from closed to open', () => {
+    it('alterna de cerrado a abierto', () => {
       const service = setup(SidebarStatus.COLLAPSED);
       expect(service.isOpen()).toBe(false);
 
@@ -178,7 +178,7 @@ describe('LayoutService', () => {
   // =========================
 
   describe('onTransitionClosed', () => {
-    it('hides the sidebar after CSS transition ends on mobile', () => {
+    it('oculta la barra lateral cuando termina la transición CSS en móvil', () => {
       const service = setup(SidebarStatus.EXPANDED, 768);
 
       service.setOpen(false);
@@ -187,7 +187,7 @@ describe('LayoutService', () => {
       expect(service.shouldRender()).toBe(false);
     });
 
-    it('does not affect shouldRender on desktop', () => {
+    it('no afecta a shouldRender en escritorio', () => {
       const service = setup(SidebarStatus.EXPANDED);
 
       service.setOpen(false);
@@ -198,11 +198,11 @@ describe('LayoutService', () => {
   });
 
   // =========================
-  // setMobile — desktop→mobile
+  // setMobile — escritorio→móvil
   // =========================
 
-  describe('setMobile (desktop → mobile)', () => {
-    it('enters transition state and collapses without becoming mobile yet', () => {
+  describe('setMobile (escritorio → móvil)', () => {
+    it('entra en transición y se contrae sin pasar todavía a móvil', () => {
       const service = setup(SidebarStatus.EXPANDED, 1280);
 
       service.setMobile(true);
@@ -212,7 +212,7 @@ describe('LayoutService', () => {
       expect(service.isOpen()).toBe(false);
     });
 
-    it('completes the transition after the CSS timeout', () => {
+    it('completa la transición tras la espera de CSS', () => {
       const service = setup(SidebarStatus.EXPANDED, 1280);
 
       service.setMobile(true);
@@ -223,7 +223,7 @@ describe('LayoutService', () => {
       expect(service.shouldRender()).toBe(false);
     });
 
-    it('ignores repeated setMobile(true) calls while already transitioning', () => {
+    it('ignora llamadas repetidas a setMobile(true) mientras ya está en transición', () => {
       const service = setup(SidebarStatus.EXPANDED, 1280);
 
       service.setMobile(true);
@@ -234,7 +234,7 @@ describe('LayoutService', () => {
       expect(service['_isDesktopToMobileTransition']()).toBe(firstState);
     });
 
-    it('blocks setOpen(false) during desktop→mobile transition', () => {
+    it('bloquea setOpen(false) durante la transición escritorio→móvil', () => {
       const service = setup(SidebarStatus.EXPANDED, 1280);
 
       service.setMobile(true);
@@ -247,11 +247,11 @@ describe('LayoutService', () => {
   });
 
   // =========================
-  // setMobile — mobile→desktop
+  // setMobile — móvil→escritorio
   // =========================
 
-  describe('setMobile (mobile → desktop)', () => {
-    it('restores desktop expanded state via double rAF', () => {
+  describe('setMobile (móvil → escritorio)', () => {
+    it('restaura el escritorio expandido con doble rAF', () => {
       const service = setup(SidebarStatus.EXPANDED, 768);
 
       service.setMobile(false);
@@ -262,7 +262,7 @@ describe('LayoutService', () => {
       expect(service.shouldRender()).toBe(true);
     });
 
-    it('restores desktop collapsed state when it was collapsed before', () => {
+    it('restaura el escritorio contraído cuando lo estaba antes', () => {
       const service = setup(SidebarStatus.COLLAPSED, 768);
 
       service.setMobile(false);
@@ -273,11 +273,11 @@ describe('LayoutService', () => {
   });
 
   // =========================
-  // setMobile — cancel transition
+  // setMobile — cancelar la transición
   // =========================
 
-  describe('setMobile (cancel desktop→mobile transition)', () => {
-    it('cancels the transition and restores desktop state when viewport grows back', () => {
+  describe('setMobile (cancelar la transición escritorio→móvil)', () => {
+    it('cancela la transición y restaura el escritorio cuando la ventana vuelve a crecer', () => {
       const service = setup(SidebarStatus.EXPANDED, 1280);
 
       service.setMobile(true);
@@ -294,7 +294,7 @@ describe('LayoutService', () => {
   // =========================
 
   describe('finishDesktopToMobileTransition', () => {
-    it('is a no-op when no transition is in progress', () => {
+    it('no hace nada cuando no hay una transición en curso', () => {
       const service = setup(SidebarStatus.EXPANDED);
 
       service.finishDesktopToMobileTransition();
@@ -302,7 +302,7 @@ describe('LayoutService', () => {
       expect(service.isMobile()).toBe(false);
     });
 
-    it('finalizes mobile state when called while transition is active', () => {
+    it('finaliza el estado móvil cuando se llama con la transición activa', () => {
       const service = setup(SidebarStatus.EXPANDED, 1280);
 
       service.setMobile(true);
@@ -319,7 +319,7 @@ describe('LayoutService', () => {
   // =========================
 
   describe('updateCurrentUrl', () => {
-    it('stores the url internally', () => {
+    it('guarda la url internamente', () => {
       const service = setup();
 
       service.updateCurrentUrl('/reports/alerts');
@@ -327,7 +327,7 @@ describe('LayoutService', () => {
       expect(service['_lastUrl']).toBe('/reports/alerts');
     });
 
-    it('ignores empty strings', () => {
+    it('ignora cadenas vacías', () => {
       const service = setup();
       service.updateCurrentUrl('/reports/alerts');
 
@@ -342,7 +342,7 @@ describe('LayoutService', () => {
   // =========================
 
   describe('getNavigationGroups / setNavigationGroups', () => {
-    it('returns the groups provided at initialization', () => {
+    it('devuelve los grupos entregados al inicializar', () => {
       const service = setup();
       const groups = service.getNavigationGroups();
 
@@ -350,7 +350,7 @@ describe('LayoutService', () => {
       expect(groups[0].label).toBe('Group');
     });
 
-    it('replaces groups after setNavigationGroups', () => {
+    it('reemplaza los grupos tras setNavigationGroups', () => {
       const service = setup();
 
       const newGroups: readonly NavigationGroup[] = [{ label: 'New', items: [] }];
@@ -365,7 +365,7 @@ describe('LayoutService', () => {
   // =========================
 
   describe('collapseAll', () => {
-    it('sets all items to unfolded = false', () => {
+    it('pone unfolded = false en todos los elementos', () => {
       const service = setup();
       service.getNavigationGroups()[0].items[0].unfolded = true;
 
@@ -380,7 +380,7 @@ describe('LayoutService', () => {
   // =========================
 
   describe('expandParentsOfActiveItem', () => {
-    it('expands parent items that contain the active route', () => {
+    it('expande los padres que contienen la ruta activa', () => {
       const service = setup();
       expect(service.getNavigationGroups()[0].items[0].unfolded).toBe(false);
 
@@ -395,7 +395,7 @@ describe('LayoutService', () => {
   // =========================
 
   describe('expandParentsIfNoManualExpansion', () => {
-    it('expands parents when there is no manual expansion', () => {
+    it('expande los padres cuando no hay expansión manual', () => {
       const service = setup();
 
       service.expandParentsIfNoManualExpansion('/reports/summary');
@@ -403,7 +403,7 @@ describe('LayoutService', () => {
       expect(service.getNavigationGroups()[0].items[0].unfolded).toBe(true);
     });
 
-    it('skips expansion when items are manually unfolded beyond the active route', () => {
+    it('omite la expansión cuando hay elementos desplegados a mano más allá de la ruta activa', () => {
       const service = setup();
       service.getNavigationGroups()[0].items[0].unfolded = true;
       service.updateCurrentUrl('/dashboard');
@@ -419,7 +419,7 @@ describe('LayoutService', () => {
   // =========================
 
   describe('handleNavigationChange', () => {
-    it('updates the last url', () => {
+    it('actualiza la última url', () => {
       const service = setup();
 
       service.handleNavigationChange('/reports/alerts');
@@ -427,7 +427,7 @@ describe('LayoutService', () => {
       expect(service['_lastUrl']).toBe('/reports/alerts');
     });
 
-    it('collapses and re-expands items on mobile when sidebar is open', () => {
+    it('contrae y vuelve a expandir los elementos en móvil cuando la barra está abierta', () => {
       const service = setup(SidebarStatus.EXPANDED, 768);
       service.getNavigationGroups()[0].items[0].unfolded = true;
 
@@ -440,7 +440,7 @@ describe('LayoutService', () => {
       expect(service.getNavigationGroups()[0].items[0].unfolded).toBe(true);
     });
 
-    it('does not touch expansion on desktop', () => {
+    it('no toca la expansión en escritorio', () => {
       const service = setup();
       service.getNavigationGroups()[0].items[0].unfolded = true;
 

@@ -1,18 +1,18 @@
 # features
 
-One folder per business capability. The folder names should tell what the product does.
+Una carpeta por capacidad del negocio. Los nombres de las carpetas deben decir qué hace el producto.
 
-A feature keeps everything that belongs to it:
+Una feature guarda todo lo que le pertenece:
 
 ```
 features/<feature>/
   <feature>.ts / .html / .css      main component
   <feature>.routes.ts              exports <FEATURE>_ROUTES, loaded lazily from app.routes.ts
-  models/ services/ utils/         as the feature needs them
+  models/ services/ utils/         según lo que necesite la feature
   validators/ modals/ drawers/
 ```
 
-- A feature imports from `core/` and `shared/`, never from another feature. Anything two features
-  need moves to `shared/`.
-- The application shell (layout, sidebar, header) lives in `features/app-shell` when it is added.
-- Import with the `@features/*` alias.
+- Una feature importa de `core/` y `shared/`, nunca de otra feature. Lo que dos features
+  necesitan pasa a `shared/`.
+- La estructura de la aplicación (disposición, barra lateral, cabecera) vive en `features/app-shell` cuando se añade.
+- Importa con el alias `@features/*`.

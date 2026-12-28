@@ -1,19 +1,19 @@
 # shared/animations
 
-`animations.css` is the one stylesheet of the animations the application shares. It is imported from
-`src/styles.css`, after the rest of the styles, so every class below is available anywhere.
+`animations.css` es la única hoja de estilo de las animaciones que comparte la aplicación. Se importa desde
+`src/styles.css`, después del resto de estilos, así todas las clases de abajo están disponibles en cualquier sitio.
 
-| Class                                                      | What it animates                                                                           |
-| ---------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
-| `fade-in-out-enter`, `fade-in-out-leave`                   | opacity, 350 ms in and 200 ms out                                                          |
-| `soft-fade-in-out-enter`, `soft-fade-in-out-leave`         | a shorter, subtler fade                                                                    |
-| `route-transition`, `route-entering`                       | the fade and the 4 px rise of a routed page when it appears                                |
-| `slide-in-out-enter`, `slide-in-out-leave`                 | a block of unknown height that opens and closes (an accordion) when it is added or removed |
-| `slide-in-from-bottom-enter`, `slide-in-from-bottom-leave` | a panel that comes up from the bottom edge                                                 |
-| `sa-collapse-grid`, `is-collapsed`                         | a block that is always in the page and collapses to zero height on a transition            |
+| Clase                                                      | Qué anima                                                                                 |
+| ---------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| `fade-in-out-enter`, `fade-in-out-leave`                   | opacidad, 350 ms al entrar y 200 ms al salir                                              |
+| `soft-fade-in-out-enter`, `soft-fade-in-out-leave`         | un fundido más corto y sutil                                                              |
+| `route-transition`, `route-entering`                       | el fundido y la subida de 4 px de una página con ruta cuando aparece                      |
+| `slide-in-out-enter`, `slide-in-out-leave`                 | un bloque de altura desconocida que se abre y cierra (un acordeón) al añadirlo o quitarlo |
+| `slide-in-from-bottom-enter`, `slide-in-from-bottom-leave` | un panel que sube desde el borde inferior                                                 |
+| `sa-collapse-grid`, `is-collapsed`                         | un bloque que siempre está en la página y se contrae a altura cero con una transición     |
 
-Use the `-enter` and `-leave` classes with Angular's `animate.enter` and `animate.leave` on content
-that appears and disappears with `@if`:
+Usa las clases `-enter` y `-leave` con `animate.enter` y `animate.leave` de Angular en contenido
+que aparece y desaparece con `@if`:
 
 <!-- prettier-ignore -->
 ```html
@@ -22,10 +22,10 @@ that appears and disappears with `@if`:
 }
 ```
 
-For content that is always there, toggle `is-collapsed` on an `sa-collapse-grid` wrapper instead:
-Angular runs `animate.enter` every time the element is mounted, including the first load of the page.
+En contenido que siempre está, alterna `is-collapsed` en un envoltorio `sa-collapse-grid`:
+Angular ejecuta `animate.enter` cada vez que se monta el elemento, incluida la primera carga de la página.
 
-The route fade, the collapse grid and the slide from the bottom switch themselves off for users who
-ask for reduced motion (`prefers-reduced-motion: reduce`); do the same with the ones you add. Add
-yours to this file, as a pair of `-enter` and `-leave` classes with their `@keyframes`, so the whole
-application keeps one vocabulary of motion.
+El fundido de rutas, la rejilla contraíble y la subida desde abajo se apagan solos para quien
+pide menos movimiento (`prefers-reduced-motion: reduce`); haz lo mismo con las que añadas. Añade
+las tuyas a este archivo, como un par de clases `-enter` y `-leave` con sus `@keyframes`, para que toda
+la aplicación mantenga un mismo vocabulario de movimiento.

@@ -15,7 +15,7 @@ describe('SaInput', () => {
     component = fixture.componentInstance;
   });
 
-  it('writes and emits plain input values through the ControlValueAccessor contract', () => {
+  it('escribe y emite valores simples por el contrato de ControlValueAccessor', () => {
     const onChange = vi.fn();
     const valueChangeSpy = vi.spyOn(component.valueChange, 'emit');
     component.registerOnChange(onChange);
@@ -32,7 +32,7 @@ describe('SaInput', () => {
     expect(valueChangeSpy).toHaveBeenCalledWith('updated');
   });
 
-  it('formats price values for display while preserving the raw control value while typing', () => {
+  it('da formato a los precios para mostrarlos, conservando el valor real del control mientras se escribe', () => {
     fixture.componentRef.setInput('type', 'price');
     component.writeValue('12345.67');
     fixture.detectChanges();
@@ -183,7 +183,7 @@ describe('SaInput', () => {
     });
   });
 
-  it('adds unique tags and emits the updated tag list', () => {
+  it('añade etiquetas únicas y emite la lista actualizada', () => {
     fixture.componentRef.setInput('isTagInput', true);
     const onChange = vi.fn();
     const tagsChangeSpy = vi.spyOn(component.tagsChange, 'emit');
@@ -199,7 +199,7 @@ describe('SaInput', () => {
     expect(tagsChangeSpy).toHaveBeenCalledWith(['ventas']);
   });
 
-  it('removes tags and emits the remaining tag list', () => {
+  it('quita etiquetas y emite la lista restante', () => {
     fixture.componentRef.setInput('isTagInput', true);
     const tagsChangeSpy = vi.spyOn(component.tagsChange, 'emit');
 
@@ -210,7 +210,7 @@ describe('SaInput', () => {
     expect(tagsChangeSpy).toHaveBeenCalledWith(['soporte']);
   });
 
-  it('only emits icon clicks when the icon is clickable and enabled', () => {
+  it('solo emite clics del icono cuando es pulsable y está habilitado', () => {
     const iconClickSpy = vi.spyOn(component.iconClick, 'emit');
     const clickEvent = new MouseEvent('click');
 
@@ -265,7 +265,7 @@ describe('SaInput', () => {
   });
 });
 
-describe('SaInput default of the application', () => {
+describe('valor por defecto de SaInput en la aplicación', () => {
   let fixture: ComponentFixture<SaInput>;
   let component: SaInput;
   let defaults: ComponentDefaultsService;
@@ -278,13 +278,13 @@ describe('SaInput default of the application', () => {
     component = fixture.componentInstance;
   });
 
-  it('is `on`, as always, while no default is set', () => {
+  it('es `on`, como siempre, mientras no haya valor por defecto', () => {
     fixture.detectChanges();
     expect(component.resolvedVariant()).toBe('on');
     expect(wrapper().classList.contains('sa-input-on')).toBe(true);
   });
 
-  it('takes the variant of the default when the input does not say one', () => {
+  it('toma la variante por defecto cuando el input no dice una', () => {
     defaults.set({ input: { variant: 'in' } });
     fixture.detectChanges();
     expect(component.resolvedVariant()).toBe('in');
@@ -292,7 +292,7 @@ describe('SaInput default of the application', () => {
     expect(wrapper().classList.contains('sa-input-on')).toBe(false);
   });
 
-  it('keeps the variant the input says over the default', () => {
+  it('conserva la variante que dice el input sobre la de defecto', () => {
     defaults.set({ input: { variant: 'in' } });
     fixture.componentRef.setInput('variant', 'over');
     fixture.detectChanges();
@@ -300,7 +300,7 @@ describe('SaInput default of the application', () => {
     expect(wrapper().classList.contains('sa-input-over')).toBe(true);
   });
 
-  it('follows a change of the default while it is shown', () => {
+  it('sigue un cambio del valor por defecto mientras se muestra', () => {
     fixture.detectChanges();
     defaults.set({ input: { variant: 'over' } });
     fixture.detectChanges();

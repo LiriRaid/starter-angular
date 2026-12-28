@@ -27,7 +27,7 @@ const setUp = (stored: unknown, platform: 'browser' | 'server' = 'browser') => {
 const root = document.documentElement;
 
 describe('StorefrontService', () => {
-  it('keeps the fixed branding of the store outside the configurable Header without rewriting its settings', async () => {
+  it('mantiene la marca fija de la tienda fuera de la cabecera configurable sin reescribir sus ajustes', async () => {
     const header = createSection('header', 'identity');
     const { store } = setUp({ storeDesign: { sections: [{ ...header, settings: { ...header.settings, brand: 'Marca configurada', logoUrl: '/store.svg' } }] } });
     document.title = 'El título de la página';
@@ -39,7 +39,7 @@ describe('StorefrontService', () => {
     expect(store.sections()[0]?.settings['brand']).toBe('Marca configurada');
     expect(store.sections()[0]?.settings['logoUrl']).toBe('/store.svg');
   });
-  it('gives the application tokens (surface and primary) to the page, so tooltips, popovers and panels have their colours', async () => {
+  it('da a la página los valores de la aplicación (superficie y primario), para que globos, popovers y paneles tengan sus colores', async () => {
     root.style.removeProperty('--sa-surface-300');
     const { store } = setUp({ storeDesign: { sections: [] } });
     await store.load();
@@ -48,7 +48,7 @@ describe('StorefrontService', () => {
     expect(root.getAttribute('data-surface-color')).toBeTruthy();
   });
 
-  it('renders a saved visitor mode on the server from the preference cookie', async () => {
+  it('dibuja en el servidor un modo guardado del visitante a partir de la cookie de preferencia', async () => {
     TestBed.configureTestingModule({
       providers: [
         {
@@ -64,7 +64,7 @@ describe('StorefrontService', () => {
     expect(root.getAttribute('data-store-preferred-mode')).toBe('dark');
   });
 
-  it('does not let a cookie override a published policy that disables visitor switching', async () => {
+  it('no deja que una cookie anule una política publicada que desactiva el cambio por el visitante', async () => {
     TestBed.configureTestingModule({
       providers: [
         {
@@ -77,7 +77,7 @@ describe('StorefrontService', () => {
     await store.load();
     expect(store.mode()).toBe('light');
   });
-  it('shows a connection failure separately and keeps the storefront empty', async () => {
+  it('muestra aparte un fallo de conexión y deja la tienda vacía', async () => {
     const { store, load } = setUp({});
     load.mockRejectedValue(new Error('offline'));
     await store.load();
@@ -85,7 +85,7 @@ describe('StorefrontService', () => {
     expect(store.loadFailed()).toBe(true);
   });
 
-  it('can retry a failed SSR render and recover without displaying the demo', async () => {
+  it('puede reintentar un renderizado en servidor fallido y recuperarse sin mostrar la demostración', async () => {
     const { store, load, transfer } = setUp({});
     transfer.set(makeStateKey<boolean>('store-document-failed'), true);
     await store.load();
@@ -110,7 +110,7 @@ describe('StorefrontService', () => {
     root.removeAttribute('style');
   });
 
-  it('cleans what the source gives: unknown types, bad colours and a palette that is not one', () => {
+  it('limpia lo que da la fuente: tipos desconocidos, colores malos y una paleta que no lo es', () => {
     const clean = sanitizeStoreDocument({
       storeDesign: {
         sections: [{ id: 'x', type: 'countdown' }, createSection('text', 't')],
@@ -124,7 +124,7 @@ describe('StorefrontService', () => {
     expect(sanitizeStoreDocument({ storePalette: 'invalid', palette: 'nope' }).storePalette).toEqual(INITIAL_THEME_PALETTE);
   });
 
-  it('takes the ecommerce palette of the document', () => {
+  it('toma la paleta de ecommerce del documento', () => {
     const storePalette = {
       primary: { custom: [{ key: 'store-red', label: 'Tienda roja', hex: '#dc2626' }] },
     };
@@ -132,12 +132,12 @@ describe('StorefrontService', () => {
     expect(saved.storePalette.primary.custom[0]?.hex).toBe('#dc2626');
   });
 
-  it('starts empty until the document is loaded', () => {
+  it('empieza vacío hasta que se carga el documento', () => {
     TestBed.configureTestingModule({ providers: [{ provide: StoreDocumentSource, useValue: { load: async () => ({}) } }] });
     expect(TestBed.inject(StorefrontService).sections()).toEqual([]);
   });
 
-  it('in the server reads the source, hands the document to the browser and marks the page with the mode of the store', async () => {
+  it('en el servidor lee la fuente, entrega el documento al navegador y marca la página con el modo de la tienda', async () => {
     const stored = {
       storeDesign: {
         theme: { defaultMode: 'dark', visitorSwitch: true },
@@ -155,7 +155,7 @@ describe('StorefrontService', () => {
     expect(root.classList.contains('dark')).toBe(true);
   });
 
-  it('in the browser takes the document the server handed over, without asking the source again', async () => {
+  it('en el navegador toma el documento que entregó el servidor, sin volver a pedir la fuente', async () => {
     const { load, store, transfer } = setUp({ storeDesign: { sections: [] } });
     transfer.set(KEY, { storeDesign: { sections: [createSection('footer', 'n')] } });
     await store.load();
@@ -163,7 +163,7 @@ describe('StorefrontService', () => {
     expect(store.sections().map((section) => section.id)).toEqual(['n', 'chat']);
   });
 
-  it('keeps the mode the visitor chose only when the header offers the switch', async () => {
+  it('conserva el modo que eligió el visitante solo cuando la cabecera ofrece el interruptor', async () => {
     localStorage.setItem(STORE_MODE_KEY, 'dark');
     const { store } = setUp({
       storeDesign: { theme: { defaultMode: 'light', visitorSwitch: false } },
@@ -178,7 +178,7 @@ describe('StorefrontService', () => {
     expect(root.classList.contains('dark')).toBe(true);
   });
 
-  it('saves the mode the visitor picks and paints the page with it', async () => {
+  it('guarda el modo que elige el visitante y pinta la página con él', async () => {
     const { store } = setUp({
       storeDesign: { theme: { defaultMode: 'dark', visitorSwitch: true } },
     });

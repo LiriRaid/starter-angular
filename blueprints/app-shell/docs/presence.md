@@ -1,51 +1,51 @@
-# Presence: connect it to your server
+# Presencia: conéctala a tu servidor
 
-The client side of presence is in `src/app/core/presence` (read its README first). It works out of the
-box with an in-memory transport that behaves like a server. This document is what you need to build the
-real one: the messages the client speaks, the Redis keys that hold the state, the rules a server must
-follow and a minimal server in Node.
+El lado del cliente de la presencia está en `src/app/core/presence` (lee primero su README). Funciona desde el
+primer momento con un transporte en memoria que se comporta como un servidor. Este documento explica lo que necesitas para
+construir el real: los mensajes que habla el cliente, las claves de Redis que guardan el estado, las reglas que un servidor
+debe seguir y un servidor mínimo en Node.
 
 ```
- browser                          your API                       Redis
- ┌─────────────┐   WebSocket    ┌──────────────┐   keys, TTL   ┌───────┐
- │ PresenceService ─ transport ─▶│ presence      │──────────────▶│ state │
- │ (status, idle, │◀─ snapshot ──│ endpoint      │◀──────────────│       │
- │  timers)       │◀─ updates ───│ + broadcast   │   pub/sub     └───────┘
+ navegador                        tu API                         Redis
+ ┌─────────────┐   WebSocket    ┌──────────────┐  claves, TTL  ┌───────┐
+ │ PresenceService ─ transporte ▶│ endpoint de   │──────────────▶│ estado│
+ │ (estado, inactivo,│◀─ foto ──│ presencia     │◀──────────────│       │
+ │  temporizadores)│◀─ cambios ──│ + difusión    │   pub/sub     └───────┘
  └─────────────┘                 └──────────────┘
 ```
 
-## 1. Connect the client
+## 1. Conecta el cliente
 
-In `app.config.ts`, replace `providePresence()` with:
+En `app.config.ts`, reemplaza `providePresence()` por:
 
 ```ts
 providePresence({ transport: 'websocket', url: 'wss://api.example.com/presence' });
 ```
 
-`url` can be a function, called on every (re)connection, to carry the token of the session:
+`url` puede ser una función, llamada en cada (re)conexión, para llevar el token de la sesión:
 
 ```ts
 providePresence({
   transport: 'websocket',
-  url: () => `wss://api.example.com/presence?token=${readSessionToken()}`, // your own function
+  url: () => `wss://api.example.com/presence?token=${readSessionToken()}`, // tu propia función
 });
 ```
 
-(Browsers cannot set headers on a WebSocket, so the token travels in the query string or in the first
-message; the server must authenticate the connection before it accepts it.)
+(El navegador no puede poner cabeceras en un WebSocket, así que el token viaja en la dirección o en el primer
+mensaje; el servidor debe autenticar la conexión antes de aceptarla.)
 
-## 2. The protocol: JSON over a WebSocket
+## 2. El protocolo: JSON sobre un WebSocket
 
-Every message is a JSON object in a text frame with a `type`. Anything else is ignored by the client, so
-the same socket can carry other features.
+Cada mensaje es un objeto JSON en una trama de texto con un `type`. El cliente ignora cualquier otra cosa, así que
+el mismo socket puede llevar otras funciones.
 
-### Server to client
+### Del servidor al cliente
 
-| `type`              | Fields                                                    | When                                                                          |
-| ------------------- | --------------------------------------------------------- | ----------------------------------------------------------------------------- |
-| `welcome`           | `userId`                                                  | right after the connection, so the client knows who it is                     |
-| `presence:snapshot` | `payload: [{ userId, status }]`, `timerRemainingSeconds?` | once, after `welcome`: the status of every user                               |
-| `presence`          | `userId`, `status`, `timerRemainingSeconds?`              | every time any user changes status, and to the user who changed it (the echo) |
+| `type`              | Campos                                                    | Cuándo                                                                      |
+| ------------------- | --------------------------------------------------------- | --------------------------------------------------------------------------- |
+| `welcome`           | `userId`                                                  | justo después de conectar, para que el cliente sepa quién es                |
+| `presence:snapshot` | `payload: [{ userId, status }]`, `timerRemainingSeconds?` | una vez, después de `welcome`: el estado de todos los usuarios              |
+| `presence`          | `userId`, `status`, `timerRemainingSeconds?`              | cada vez que un usuario cambia de estado, y también a quien lo cambió (eco) |
 
 ```json
 { "type": "welcome", "userId": "42" }
@@ -53,32 +53,32 @@ the same socket can carry other features.
 { "type": "presence", "userId": "7", "status": "away" }
 ```
 
-- `status` is one of `online`, `away`, `busy`, `invisible`. `invisible` is how an offline user appears.
-- `userId` may be a string or a number; the client reads it as a string.
-- `timerRemainingSeconds` is the time left of the duration the user chose for their own status. In the
-  snapshot it belongs to the connecting user; in an update, to the user of the update. Leave it out
-  when there is no duration.
+- `status` es `online`, `away`, `busy` o `invisible`. `invisible` es como se ve un usuario desconectado.
+- `userId` puede ser texto o número; el cliente lo lee como texto.
+- `timerRemainingSeconds` es el tiempo que queda de la duración que el usuario eligió para su estado. En la
+  foto inicial es del usuario que se conecta; en un cambio, del usuario del cambio. Omítelo
+  cuando no haya duración.
 
-### Client to server
+### Del cliente al servidor
 
 ```json
 { "type": "presence:set", "status": "busy", "durationMinutes": 60 }
 { "type": "presence:set", "status": "away", "auto": true }
 ```
 
-- `status`: one of the four. Reject anything else.
-- `durationMinutes` (optional): the status ends after this time and the user goes back to their
-  preferred status. The menu offers 15, 60, 480, 1440 and 4320.
-- `auto: true` is the automatic away of inactivity. It must **not** be stored as the status the user
-  chose: it neither starts a duration nor replaces the preference.
+- `status`: uno de los cuatro. Rechaza cualquier otro.
+- `durationMinutes` (opcional): el estado termina pasado ese tiempo y el usuario vuelve a su
+  estado preferido. El menú ofrece 15, 60, 480, 1440 y 4320.
+- `auto: true` es el ausente automático por inactividad. **No** debe guardarse como el estado que el usuario
+  eligió: ni inicia una duración ni reemplaza su preferencia.
 
-The server answers a change by broadcasting a `presence` event to everyone, including the sender. The
-client uses the echo to follow what other tabs of the same user do; it never sends an echo back.
+El servidor responde a un cambio difundiendo un evento `presence` a todos, incluido quien lo envió. El
+cliente usa ese eco para seguir lo que hacen otras pestañas del mismo usuario; nunca lo devuelve.
 
-## 3. Optional: change the status over REST
+## 3. Opcional: cambiar el estado por REST
 
-If your API already has an endpoint for the status, the client can use it for sending while the
-WebSocket stays for receiving. The body is the same as the message, without the `type`:
+Si tu API ya tiene un endpoint para el estado, el cliente puede usarlo para enviar mientras el
+WebSocket queda para recibir. El cuerpo es el mismo mensaje, sin el `type`:
 
 ```http
 PATCH /api/me/presence
@@ -92,9 +92,9 @@ Content-Type: application/json
 { "status": "busy" }
 ```
 
-`422` for a status that is not one of the four. The handler does exactly what the server does for a
-`presence:set` message (section 5) and then broadcasts. On the client, wrap it in a transport: keep the
-WebSocket transport for `connect` and `disconnect`, and replace `send`:
+`422` para un estado que no sea uno de los cuatro. El handler hace exactamente lo que hace el servidor con un
+mensaje `presence:set` (sección 5) y luego difunde. En el cliente, envuélvelo en un transporte: conserva el
+transporte WebSocket para `connect` y `disconnect`, y reemplaza `send`:
 
 ```ts
 import { WebSocketPresenceTransport } from '@core/presence/web-socket-presence.transport';
@@ -111,101 +111,101 @@ export class RestSendTransport extends WebSocketPresenceTransport {
 }
 ```
 
-and provide it, instead of `providePresence(...)`, with the transport and the start of the service:
+y provéelo, en lugar de `providePresence(...)`, con el transporte y el arranque del servicio:
 
 ```ts
 { provide: PRESENCE_TRANSPORT, useFactory: () => new RestSendTransport({ url }) },
 provideAppInitializer(() => { inject(PresenceService).start(); }),
 ```
 
-## 4. Redis: keys, TTL and expiration
+## 4. Redis: claves, TTL y expiración
 
-| Key                            | Type   | TTL                     | What it holds                                                                                        |
-| ------------------------------ | ------ | ----------------------- | ---------------------------------------------------------------------------------------------------- |
-| `presence:status`              | hash   | none                    | `userId` to its last status: what the snapshot reads                                                 |
-| `presence:manual:{userId}`     | string | none                    | the status the user chose with no end: what they go back to and what is restored when they reconnect |
-| `presence:timer:{userId}`      | string | the duration            | a random nonce. The TTL **is** the time left (`TTL key` gives `timerRemainingSeconds`)               |
-| `presence:disconnect:{userId}` | string | grace period + a margin | "this user's last socket closed and has not come back yet"                                           |
+| Clave                          | Tipo   | TTL                        | Qué guarda                                                                                      |
+| ------------------------------ | ------ | -------------------------- | ----------------------------------------------------------------------------------------------- |
+| `presence:status`              | hash   | ninguno                    | de cada `userId`, su último estado: lo que lee la foto inicial                                  |
+| `presence:manual:{userId}`     | string | ninguno                    | el estado que el usuario eligió sin fin: al que vuelve y el que se restaura cuando se reconecta |
+| `presence:timer:{userId}`      | string | la duración                | un valor al azar. El TTL **es** el tiempo que queda (`TTL key` da `timerRemainingSeconds`)      |
+| `presence:disconnect:{userId}` | string | periodo de gracia + margen | "el último socket de este usuario se cerró y todavía no ha vuelto"                              |
 
-Why each one exists:
+Para qué existe cada una:
 
-- **`presence:status`** is the state the snapshot is built from. Keep it in your database if the
-  status must survive a Redis flush; Redis is enough for presence.
-- **`presence:manual`** separates what the user _chose_ from what the system _derived_. The automatic
-  away never writes it, so when the user comes back they return to their choice and not to `away`.
-  `invisible` is a choice: a user who chose it is not made `online` when they reconnect.
-- **`presence:timer`** makes a duration survive a refresh and a server restart: the TTL keeps counting
-  in Redis while no process is watching. The value is a nonce so that a timer that was replaced by a
-  newer one does nothing when it fires.
-- **`presence:disconnect`** is the grace period (section 6).
+- **`presence:status`** es el estado con el que se arma la foto inicial. Guárdalo en tu base de datos si el
+  estado debe sobrevivir a un vaciado de Redis; para la presencia basta con Redis.
+- **`presence:manual`** separa lo que el usuario _eligió_ de lo que el sistema _dedujo_. El ausente
+  automático nunca lo escribe, así que cuando el usuario regresa vuelve a su elección y no a `away`.
+  `invisible` es una elección: a quien lo eligió no se le pone `online` al reconectarse.
+- **`presence:timer`** hace que una duración sobreviva a una recarga y a un reinicio del servidor: el TTL sigue contando
+  en Redis aunque ningún proceso lo mire. El valor es un número al azar para que un temporizador reemplazado por otro
+  más nuevo no haga nada al dispararse.
+- **`presence:disconnect`** es el periodo de gracia (sección 6).
 
-### How a duration ends
+### Cómo termina una duración
 
-When the key `presence:timer:{userId}` expires the user must go back to `manual` (or `online`) and the
-server must broadcast it. Two ways to notice:
+Cuando expira la clave `presence:timer:{userId}` el usuario debe volver a `manual` (u `online`) y el
+servidor debe difundirlo. Hay dos formas de enterarse:
 
-1. **A timer in the process** (the example below): `setTimeout` for the duration; when it fires,
-   compare the nonce with the key and, if it is the same, restore the status. Simple; it loses the timers
-   of a process that restarts, and the key then expires without anyone noticing.
-2. **Redis keyspace notifications**: enable `notify-keyspace-events Ex`, subscribe to
-   `__keyevent@0__:expired` and handle the keys that start with `presence:timer:`. It survives restarts
-   and works with several server processes (only one should handle each event: use a lock, such as
-   `SET presence:lock:{key} 1 NX EX 5`). The expired key no longer has its value: that is why the
-   preference lives in `presence:manual`.
+1. **Un temporizador en el proceso** (el ejemplo de abajo): `setTimeout` por la duración; al dispararse,
+   compara el valor con la clave y, si es el mismo, restaura el estado. Es simple; pierde los temporizadores
+   de un proceso que se reinicia, y la clave expira sin que nadie se entere.
+2. **Notificaciones de claves de Redis**: activa `notify-keyspace-events Ex`, suscríbete a
+   `__keyevent@0__:expired` y atiende las claves que empiezan por `presence:timer:`. Sobrevive a los reinicios
+   y funciona con varios procesos del servidor (solo uno debe atender cada evento: usa un candado, como
+   `SET presence:lock:{key} 1 NX EX 5`). La clave expirada ya no tiene su valor: por eso la
+   preferencia vive en `presence:manual`.
 
-### Several server processes
+### Varios procesos del servidor
 
-The sockets live in the process that accepted them, so a change handled by one process must reach the
-sockets of the others. `PUBLISH presence:events <json>` from the process that handles the change, and
-every process subscribes and writes the event to its own sockets. The state in Redis is already shared.
+Los sockets viven en el proceso que los aceptó, así que un cambio atendido por un proceso debe llegar a los
+sockets de los demás. `PUBLISH presence:events <json>` desde el proceso que atiende el cambio, y
+todos los procesos se suscriben y escriben el evento en sus propios sockets. El estado en Redis ya es compartido.
 
-## 5. What the server does
+## 5. Qué hace el servidor
 
-**On connection** (after authenticating the user):
+**Al conectarse** (después de autenticar al usuario):
 
-1. Delete `presence:disconnect:{userId}`. If it existed, this is a quick reconnection (a refresh): the
-   user never left, so do not restore anything.
+1. Borra `presence:disconnect:{userId}`. Si existía, es una reconexión rápida (una recarga): el
+   usuario nunca se fue, así que no restaures nada.
 2. Send `welcome`.
-3. Unless it was a quick reconnection, or a duration is still running (`TTL presence:timer:{userId}`
-   greater than 0): read `presence:manual:{userId}` (`online` if empty) and, unless it is `invisible`,
-   store it and broadcast `presence`.
-4. Send the **snapshot**: `HGETALL presence:status` as `payload`, with `timerRemainingSeconds` equal to the
-   `TTL` of the timer key when it is positive.
+3. Salvo que sea una reconexión rápida, o que todavía corra una duración (`TTL presence:timer:{userId}`
+   mayor que 0): lee `presence:manual:{userId}` (`online` si está vacío) y, salvo que sea `invisible`,
+   guárdalo y difunde `presence`.
+4. Envía la **foto inicial**: `HGETALL presence:status` como `payload`, con `timerRemainingSeconds` igual al
+   `TTL` de la clave del temporizador cuando sea positivo.
 
-**On `presence:set`** (or the REST call):
+**Al recibir `presence:set`** (o la llamada REST):
 
 1. Validate `status`.
-2. If `auto` is not `true`:
-   - with `durationMinutes`: `SETEX presence:timer:{userId} <minutes * 60> <nonce>` and start the timer;
-   - without it: `DEL presence:timer:{userId}` and `SET presence:manual:{userId} <status>`.
-3. Store the status in `presence:status` and broadcast `presence`, with `timerRemainingSeconds` when
-   there is a duration.
+2. Si `auto` no es `true`:
+   - con `durationMinutes`: `SETEX presence:timer:{userId} <minutos * 60> <valor>` y arranca el temporizador;
+   - sin él: `DEL presence:timer:{userId}` y `SET presence:manual:{userId} <status>`.
+3. Guarda el estado en `presence:status` y difunde `presence`, con `timerRemainingSeconds` cuando
+   haya duración.
 
-**On close** of a socket: if the user has no other socket open (another tab), start the grace period.
+**Al cerrarse** un socket: si al usuario no le queda otro abierto (otra pestaña), arranca el periodo de gracia.
 
-## 6. Disconnection and the grace period
+## 6. Desconexión y periodo de gracia
 
-A closed socket does not mean the user left: a page refresh, a route change that reloads the app or a
-network blip closes it and the client opens another one a moment later. Marking the user `invisible`
-at once would make everyone see them flicker offline.
+Un socket cerrado no significa que el usuario se fue: una recarga, un cambio de ruta que recarga la app o un
+corte de red lo cierran y el cliente abre otro un momento después. Marcar al usuario `invisible`
+de inmediato haría que todos lo vieran parpadear como desconectado.
 
-1. When the **last** socket of a user closes, `SETEX presence:disconnect:{userId} <grace + margin> 1`
-   and start a timer for the **grace** period (15 seconds is a good default).
-2. A new connection of that user deletes the key (see the connection steps above).
-3. When the timer fires, if the key still exists the user did not come back: store and broadcast
-   `invisible`, and delete the key.
+1. Cuando se cierra el **último** socket de un usuario, `SETEX presence:disconnect:{userId} <gracia + margen> 1`
+   y arranca un temporizador por el periodo de **gracia** (15 segundos es un buen valor).
+2. Una conexión nueva de ese usuario borra la clave (ver los pasos de conexión de arriba).
+3. Al dispararse el temporizador, si la clave sigue existiendo el usuario no volvió: guarda y difunde
+   `invisible`, y borra la clave.
 
-The TTL of the key is only a safety net (if the process dies, the key does not stay for ever). Give it a
-margin over the timer: if both end at the same instant the key may be gone when the timer looks for it.
+El TTL de la clave es solo una red de seguridad (si el proceso muere, la clave no queda para siempre). Dale un
+margen sobre el temporizador: si ambos terminan en el mismo instante, la clave puede haber desaparecido cuando él la busque.
 
-Never trust the client to say it is leaving: the tab closes, the laptop sleeps, the network drops.
-The connection closing is the only signal you always get.
+No confíes en que el cliente avise que se va: se cierra la pestaña, se suspende el equipo, se cae la red.
+El cierre de la conexión es la única señal que siempre recibes.
 
-## 7. A minimal server in Node
+## 7. Un servidor mínimo en Node
 
-`npm install ws ioredis` (and `typescript`, `@types/ws` and `@types/node` for the types). It keeps
-the sockets and the timers in memory, so it runs as a single process; section 4 says what changes with
-several. Run it with `PRESENCE_GRACE_SECONDS=15 node server.js` (or with `tsx`).
+`npm install ws ioredis` (y `typescript`, `@types/ws` y `@types/node` para los tipos). Guarda
+los sockets y los temporizadores en memoria, así que corre como un solo proceso; la sección 4 dice qué cambia con
+varios. Ejecútalo con `PRESENCE_GRACE_SECONDS=15 node server.js` (o con `tsx`).
 
 ```ts
 import { randomBytes } from 'node:crypto';
@@ -220,20 +220,20 @@ const GRACE_SECONDS = Number(process.env['PRESENCE_GRACE_SECONDS'] ?? 15);
 const redis = new Redis(process.env['REDIS_URL'] ?? 'redis://localhost:6379');
 
 const keys = {
-  status: 'presence:status', // hash: userId -> last status, what the snapshot reads
-  manual: (id: string) => `presence:manual:${id}`, // the status the user chose with no end
-  timer: (id: string) => `presence:timer:${id}`, // nonce of a duration; the TTL is the time left
-  disconnect: (id: string) => `presence:disconnect:${id}`, // grace period after the last socket closes
+  status: 'presence:status', // hash: userId -> último estado, lo que lee la foto inicial
+  manual: (id: string) => `presence:manual:${id}`, // el estado que el usuario eligió sin fin
+  timer: (id: string) => `presence:timer:${id}`, // valor de una duración; el TTL es el tiempo que queda
+  disconnect: (id: string) => `presence:disconnect:${id}`, // periodo de gracia tras cerrarse el último socket
 };
 
-const sockets = new Map<string, Set<WebSocket>>(); // userId -> its open sockets in this process
+const sockets = new Map<string, Set<WebSocket>>(); // userId -> sus sockets abiertos en este proceso
 const durationTimers = new Map<string, NodeJS.Timeout>();
 const graceTimers = new Map<string, NodeJS.Timeout>();
 
-/** Replace with your authentication: return the id of the user the request belongs to. */
+/** Cambia esto por tu autenticación: devuelve el id del usuario de la petición. */
 function authenticate(request: IncomingMessage): string | null {
   const token = new URL(request.url ?? '', 'http://localhost').searchParams.get('token');
-  return token === null || token === '' ? null : token; // here the token is the user id
+  return token === null || token === '' ? null : token; // aquí el token es el id del usuario
 }
 
 function broadcast(message: object): void {
@@ -264,7 +264,7 @@ async function sendSnapshot(socket: WebSocket, userId: string): Promise<void> {
 }
 
 async function onConnect(socket: WebSocket, userId: string): Promise<void> {
-  // A reconnection inside the grace period is a page refresh, not a user who left.
+  // Una reconexión dentro del periodo de gracia es una recarga, no un usuario que se fue.
   clearTimeout(graceTimers.get(userId));
   const wasRefresh = (await redis.del(keys.disconnect(userId))) === 1;
 
@@ -289,7 +289,7 @@ async function onSet(userId: string, message: Record<string, unknown>): Promise<
       durationTimers.set(
         userId,
         setTimeout(async () => {
-          if ((await redis.get(keys.timer(userId))) !== nonce) return; // a newer duration replaced it
+          if ((await redis.get(keys.timer(userId))) !== nonce) return; // una duración más nueva lo reemplazó
           await redis.del(keys.timer(userId));
           await setStatus(
             userId,
@@ -308,14 +308,14 @@ async function onSet(userId: string, message: Record<string, unknown>): Promise<
 function onClose(socket: WebSocket, userId: string): void {
   const set = sockets.get(userId);
   set?.delete(socket);
-  if (set && set.size > 0) return; // another tab of the user is still connected
+  if (set && set.size > 0) return; // otra pestaña del usuario sigue conectada
 
   sockets.delete(userId);
   void redis.setex(keys.disconnect(userId), GRACE_SECONDS + 5, '1');
   graceTimers.set(
     userId,
     setTimeout(async () => {
-      if ((await redis.exists(keys.disconnect(userId))) === 0) return; // it came back
+      if ((await redis.exists(keys.disconnect(userId))) === 0) return; // volvió
       await redis.del(keys.disconnect(userId));
       await setStatus(userId, 'invisible');
     }, GRACE_SECONDS * 1000),
@@ -344,16 +344,16 @@ export function startPresenceServer(port: number): WebSocketServer {
 }
 ```
 
-Start it with `startPresenceServer(3000)` and point the client at `ws://localhost:3000/presence?token=<user id>`.
-The `authenticate` function takes the token as the user id: replace it with the verification of your own
-session (a JWT, a session cookie) before using it for anything but a demo.
+Arráncalo con `startPresenceServer(3000)` y apunta el cliente a `ws://localhost:3000/presence?token=<user id>`.
+La función `authenticate` toma el token como id de usuario: cámbiala por la verificación de tu propia
+sesión (un JWT, una cookie de sesión) antes de usarlo para algo más que una demostración.
 
-## 8. Check it
+## 8. Compruébalo
 
-1. Open the application in two browsers with different users: each one appears in the other's lists with
-   its dot (`mode="presence"` of `sa-avatar`) the moment it connects.
-2. Choose `Ocupado` for 15 minutes in one: the other sees it at once, and the time left survives a refresh
-   (it comes in the snapshot as `timerRemainingSeconds`).
-3. Leave a tab without touching it for 5 minutes, or hide it: the user goes `away`; moving the mouse
-   brings them back.
-4. Close a tab: the user turns `invisible` after the grace period. Refresh it instead: they never do.
+1. Abre la aplicación en dos navegadores con usuarios distintos: cada uno aparece en las listas del otro con
+   su punto (`mode="presence"` de `sa-avatar`) en cuanto se conecta.
+2. Elige `Ocupado` por 15 minutos en uno: el otro lo ve al instante, y el tiempo restante sobrevive a una recarga
+   (llega en la foto inicial como `timerRemainingSeconds`).
+3. Deja una pestaña sin tocar 5 minutos, u ocúltala: el usuario pasa a `away`; al mover el ratón
+   vuelve.
+4. Cierra una pestaña: el usuario pasa a `invisible` tras el periodo de gracia. Si en cambio la recargas, nunca ocurre.

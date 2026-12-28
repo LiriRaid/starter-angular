@@ -1,4 +1,4 @@
-/** A piece of a documentation page. */
+/** Un trozo de una página de documentación. */
 export type DocBlock =
   | { readonly kind: 'text'; readonly text: string }
   | { readonly kind: 'heading'; readonly text: string }
@@ -16,7 +16,7 @@ export interface DocStep {
 export interface DocPage {
   readonly id: string;
   readonly title: string;
-  /** Name of an icon registered in core/common/icons. */
+  /** Nombre de un icono registrado en core/common/icons. */
   readonly icon: string;
   readonly summary: string;
   readonly blocks: readonly DocBlock[];
@@ -29,7 +29,7 @@ export interface DocSection {
 
 /** El boletín del proyecto: con qué está hecho, cómo está ordenado y qué reglas sigue. */
 const BULLETIN: DocPage = {
-  id: 'boletin',
+  id: 'bulletin',
   title: 'Boletín del proyecto',
   icon: 'FileText',
   summary: 'La arquitectura, las tecnologías y las convenciones de __PROJECT_NAME__.',
@@ -92,44 +92,44 @@ const BULLETIN: DocPage = {
 
 const GETTING_STARTED: DocPage = {
   id: 'getting-started',
-  title: 'Getting started',
+  title: 'Primeros pasos',
   icon: 'Play',
-  summary: 'What Starter Angular generated for __PROJECT_NAME__ and how to work with it.',
+  summary: 'Qué generó Starter Angular para __PROJECT_NAME__ y cómo trabajar con ello.',
   blocks: [
     {
       kind: 'text',
-      text: 'This is a regular Angular application. Starter Angular generated it and is not a dependency of it: nothing here talks to the CLI at runtime, and the official Angular CLI keeps working as usual.',
+      text: 'Esta es una aplicación Angular normal. La generó Starter Angular y no depende de él: nada de aquí habla con el CLI en ejecución, y el Angular CLI oficial sigue funcionando como siempre.',
     },
-    { kind: 'heading', text: 'Run it' },
+    { kind: 'heading', text: 'Ejecutarlo' },
     {
       kind: 'code',
       language: 'bash',
-      code: 'ng serve   # the development server, with live reload\nng test    # the unit tests\nng build   # the production build',
+      code: 'ng serve   # el servidor de desarrollo, con recarga en vivo\nng test    # las pruebas unitarias\nng build   # el build de producción',
     },
-    { kind: 'heading', text: 'The structure' },
+    { kind: 'heading', text: 'La estructura' },
     {
       kind: 'text',
-      text: 'The code follows the Screaming Architecture: the folders tell what the product does, not which Angular pieces it uses.',
+      text: 'El código sigue la Screaming Architecture: las carpetas dicen qué hace el producto, no qué piezas de Angular usa.',
     },
     {
       kind: 'list',
       items: [
-        'src/app/core: what the whole application needs once (theme, icons, design preferences).',
-        'src/app/shared: what several features reuse (the sa- components, services, utilities).',
-        'src/app/features: one folder per business capability, each with its own routes. The app shell, the home and the screens live here.',
+        'src/app/core: lo que toda la aplicación necesita una vez (tema, iconos, preferencias de diseño).',
+        'src/app/shared: lo que reutilizan varias features (los componentes sa-, servicios, utilidades).',
+        'src/app/features: una carpeta por capacidad del negocio, cada una con sus rutas. Aquí viven la estructura, el inicio y las pantallas.',
       ],
     },
     {
       kind: 'note',
-      text: 'A feature imports from core and shared, never from another feature. Anything two features need moves to shared.',
+      text: 'Una feature importa de core y de shared, nunca de otra feature. Lo que dos features necesitan pasa a shared.',
     },
-    { kind: 'heading', text: 'Keep going' },
+    { kind: 'heading', text: 'Seguir adelante' },
     {
       kind: 'list',
       items: [
-        'Follow the tutorials to add a page, use a component and change the theme.',
-        'Every piece has a README next to it: src/app/core/theme/README.md, src/app/shared/components/README.md and src/app/features/app-shell/README.md.',
-        'The decisions behind Starter Angular are in its repository: github.com/LiriRaid/starter-angular/tree/main/docs.',
+        'Sigue los tutoriales para añadir una página, usar un componente y cambiar el tema.',
+        'Cada pieza tiene un README al lado: src/app/core/theme/README.md, src/app/shared/components/README.md y src/app/features/app-shell/README.md.',
+        'Las decisiones detrás de Starter Angular están en su repositorio: github.com/LiriRaid/starter-angular/tree/main/docs.',
       ],
     },
   ],
@@ -137,57 +137,57 @@ const GETTING_STARTED: DocPage = {
 
 const DESIGN_BASE: DocPage = {
   id: 'design-base',
-  title: 'Design base',
+  title: 'Base de diseño',
   icon: 'Palette',
-  summary: 'Tokens, light and dark theme, colours and the design preferences page.',
+  summary: 'Valores de diseño, tema claro y oscuro, colores y la página de preferencias de diseño.',
   blocks: [
     {
       kind: 'text',
-      text: 'The look of the application comes from CSS variables (tokens) written once in src/styles/theme/theme-styles.css. Components read the tokens and never hard-code a colour, so the light and dark themes and the primary colour change everything at once.',
+      text: 'El aspecto de la aplicación sale de variables CSS (tokens) escritas una sola vez en src/styles/theme/theme-styles.css. Los componentes leen esas variables y nunca fijan un color, así los temas claro y oscuro y el color primario cambian todo a la vez.',
     },
-    { kind: 'heading', text: 'Use a token' },
+    { kind: 'heading', text: 'Usar un token' },
     {
       kind: 'code',
       language: 'html',
       code: '<p class="text-(--app-text-subtle)">Secondary text</p>\n<div class="border border-(--app-border-color) bg-(--app-panel-bg)">A panel</div>',
     },
-    { kind: 'heading', text: 'Try it' },
+    { kind: 'heading', text: 'Pruébalo' },
     {
       kind: 'list',
       items: [
-        'The switch in the header toggles light and dark; the colour picker changes the primary colour.',
-        'The user menu opens Preferencias de Diseño (/preference-design): layout, colours, radius, button size, density, font size and animations apply in real time and are kept with Guardar cambios.',
-        'With the UI System option, the UI tab of that page lists every installed component with its variants and code.',
+        'El interruptor de la cabecera alterna entre claro y oscuro; el selector de color cambia el color primario.',
+        'El menú de usuario abre Preferencias de Diseño (/preference-design): la disposición, los colores, el radio, el tamaño de botones, la densidad, el tamaño de fuente y las animaciones se aplican al momento y se conservan con Guardar cambios.',
+        'Con la opción UI System, la pestaña UI de esa página lista cada componente instalado con sus variantes y su código.',
       ],
     },
     {
       kind: 'note',
-      text: 'The ThemeService in src/app/core/theme keeps the theme and the palette. Read src/app/core/theme/README.md before adding a token.',
+      text: 'El ThemeService de src/app/core/theme guarda el tema y la paleta. Lee src/app/core/theme/README.md antes de añadir un token.',
     },
   ],
 };
 
 const COMPONENTS: DocPage = {
   id: 'components',
-  title: 'Native components',
+  title: 'Componentes nativos',
   icon: 'Sparkles',
-  summary: 'The sa- components: buttons, fields, tabs, popovers, tooltips and more.',
+  summary: 'Los componentes sa-: botones, campos, pestañas, popovers, globos de ayuda y más.',
   blocks: [
     {
       kind: 'text',
-      text: 'The components are plain Angular code that lives in your project (src/app/shared/components), so you can read and change them. Import them from @shared/components.',
+      text: 'Los componentes son código Angular normal que vive en tu proyecto (src/app/shared/components), así que puedes leerlos y cambiarlos. Impórtalos desde @shared/components.',
     },
     {
       kind: 'code',
       language: 'ts',
       code: "import { SaButton, SaInput } from '@shared/components';\n\n@Component({\n  imports: [SaButton, SaInput],\n  template: `\n    <sa-input label=\"Name\" [formControl]=\"name\" />\n    <sa-button label=\"Save\" icon=\"Check\" (onClick)=\"save()\" />\n  `,\n})\nexport class Profile {}",
     },
-    { kind: 'heading', text: 'The three modes of a field' },
+    { kind: 'heading', text: 'Los tres modos de un campo' },
     {
       kind: 'text',
-      text: 'sa-input, sa-textarea and sa-select take variant="on" (the label sits on the border), "in" (inside, above the text) or "over" (above the field).',
+      text: 'sa-input, sa-textarea y sa-select aceptan variant="on" (la etiqueta se apoya en el borde), "in" (dentro, encima del texto) u "over" (encima del campo).',
     },
-    { kind: 'heading', text: 'Add more' },
+    { kind: 'heading', text: 'Añadir más' },
     {
       kind: 'code',
       language: 'bash',
@@ -195,20 +195,20 @@ const COMPONENTS: DocPage = {
     },
     {
       kind: 'note',
-      text: 'src/app/shared/components/README.md lists the components this project has.',
+      text: 'src/app/shared/components/README.md lista los componentes que tiene este proyecto.',
     },
   ],
 };
 
 const APP_SHELL: DocPage = {
   id: 'app-shell',
-  title: 'App shell',
+  title: 'Estructura de la aplicación',
   icon: 'LayoutGrid',
-  summary: 'The sidebar, the header and the breadcrumb, all reading one navigation tree.',
+  summary: 'La barra lateral, la cabecera y las migas de pan, todas leyendo un mismo árbol de navegación.',
   blocks: [
     {
       kind: 'text',
-      text: 'The layout that frames every page lives in src/app/features/app-shell. The sidebar, the header and the breadcrumb read one tree, src/app/features/app-shell/navigation/navigation.data.ts: add a page there and it shows up with its title and its breadcrumb.',
+      text: 'La disposición que enmarca cada página vive en src/app/features/app-shell. La barra lateral, la cabecera y las migas leen un árbol, src/app/features/app-shell/navigation/navigation.data.ts: añade ahí una página y aparece con su título y sus migas.',
     },
     {
       kind: 'code',
@@ -218,86 +218,86 @@ const APP_SHELL: DocPage = {
     {
       kind: 'list',
       items: [
-        'app.routes.ts loads every page inside the Main layout route. A page without the shell goes outside of it and loads Empty.',
-        'An item can be hidden: it keeps its title and breadcrumb but the sidebar does not list it (the design preferences page is reached from the user menu this way).',
-        'The user menu shows an example identity: replace it with the user of your session.',
+        'app.routes.ts carga cada página dentro de la ruta de disposición Main. Una página sin la estructura va fuera de ella y carga Empty.',
+        'Un elemento puede estar oculto: conserva su título y sus migas, pero la barra lateral no lo lista (así se llega a la página de preferencias de diseño desde el menú de usuario).',
+        'El menú de usuario muestra una identidad de ejemplo: cámbiala por el usuario de tu sesión.',
       ],
     },
     {
       kind: 'note',
-      text: 'The dashboard, users, reports and settings pages are examples to try the navigation. Replace them with your product.',
+      text: 'Las páginas de tablero, usuarios, reportes y ajustes son ejemplos para probar la navegación. Cámbialas por tu producto.',
     },
   ],
 };
 
 const TUTORIALS: DocPage = {
   id: 'tutorials',
-  title: 'Tutorials',
+  title: 'Tutoriales',
   icon: 'Lightbulb',
-  summary: 'Three small tasks, step by step, with what this project already has.',
+  summary: 'Tres tareas cortas, paso a paso, con lo que este proyecto ya tiene.',
   blocks: [
-    { kind: 'heading', text: 'Add a page' },
+    { kind: 'heading', text: 'Añadir una página' },
     {
       kind: 'steps',
       steps: [
         {
-          title: 'Generate the feature',
-          text: 'It creates the folder with its routes and adds the page to the navigation tree.',
+          title: 'Genera la feature',
+          text: 'Crea la carpeta con sus rutas y añade la página al árbol de navegación.',
           code: 'sa generate feature products',
         },
         {
-          title: 'Open it',
-          text: 'Run the development server and click Products in the sidebar: the title and the breadcrumb are already there.',
+          title: 'Ábrela',
+          text: 'Ejecuta el servidor de desarrollo y pulsa Products en la barra lateral: el título y las migas ya están ahí.',
           code: 'ng serve',
         },
         {
-          title: 'Build the page',
-          text: 'Edit src/app/features/products/products.html. Use the sa- components and the tokens so the page follows the theme.',
+          title: 'Construye la página',
+          text: 'Edita src/app/features/products/products.html. Usa los componentes sa- y los valores del tema para que la página lo siga.',
         },
       ],
     },
-    { kind: 'heading', text: 'Use a component' },
+    { kind: 'heading', text: 'Usar un componente' },
     {
       kind: 'steps',
       steps: [
         {
-          title: 'Import it',
-          text: 'Add it to the imports of your component.',
+          title: 'Impórtalo',
+          text: 'Añádelo a los imports de tu componente.',
           code: "import { SaButton } from '@shared/components';",
         },
         {
-          title: 'Use it in the template',
-          text: 'Change variant, size or icon and watch the result.',
+          title: 'Úsalo en la plantilla',
+          text: 'Cambia variant, size o icon y mira el resultado.',
           code: '<sa-button label="Create" icon="Plus" variant="outlined" />',
         },
         {
-          title: 'See every variant',
-          text: 'With the UI System option, open Preferencias de Diseño, tab UI: each component shows its variants and the code of the one you pick.',
+          title: 'Mira todas las variantes',
+          text: 'Con la opción UI System, abre Preferencias de Diseño, pestaña UI: cada componente muestra sus variantes y el código de la que elijas.',
         },
       ],
     },
-    { kind: 'heading', text: 'Change the theme' },
+    { kind: 'heading', text: 'Cambiar el tema' },
     {
       kind: 'steps',
       steps: [
         {
-          title: 'Try it live',
-          text: 'Use the colour picker and the light and dark switch in the header, or open Preferencias de Diseño from the user menu.',
+          title: 'Pruébalo en vivo',
+          text: 'Usa el selector de colores y el interruptor de claro y oscuro del header, o abre Preferencias de Diseño desde el menú de usuario.',
         },
         {
-          title: 'Make it yours',
-          text: 'Edit the tokens in src/styles/theme/theme-styles.css. Every component reads them, so there is nothing else to change.',
+          title: 'Hazlo tuyo',
+          text: 'Edita los valores de src/styles/theme/theme-styles.css. Todos los componentes los leen, así que no hay nada más que cambiar.',
         },
       ],
     },
   ],
 };
 
-/** The pages of the documentation, in the order of the side menu. */
+/** Las páginas de la documentación, en el orden del menú lateral. */
 export const DOC_SECTIONS: readonly DocSection[] = [
   { label: 'Proyecto', pages: [BULLETIN] },
-  { label: 'Documentation', pages: [GETTING_STARTED, DESIGN_BASE, COMPONENTS, APP_SHELL] },
-  { label: 'Learn', pages: [TUTORIALS] },
+  { label: 'Documentación', pages: [GETTING_STARTED, DESIGN_BASE, COMPONENTS, APP_SHELL] },
+  { label: 'Aprender', pages: [TUTORIALS] },
 ];
 
 export const DOC_PAGES: readonly DocPage[] = DOC_SECTIONS.flatMap((section) => section.pages);

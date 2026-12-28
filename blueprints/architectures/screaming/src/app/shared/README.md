@@ -1,9 +1,9 @@
 # shared
 
-Reusable pieces with no business knowledge.
+Piezas reutilizables sin conocimiento del negocio.
 
-- `components/`: reusable UI components, exported from `components/index.ts` (`@shared/components`).
-  A component used by one feature stays in that feature.
-- Directives, pipes, utilities and models are added here only when two or more features use them.
-- `shared` may import from `core/`, never from `features/`.
-- Import with the `@shared/*` alias.
+- `components/`: componentes de interfaz reutilizables, exportados desde `components/index.ts` (`@shared/components`).
+  Un componente que usa una sola feature se queda en esa feature.
+- Directivas, pipes, utilidades y modelos se añaden aquí solo cuando los usan dos o más features.
+- `shared` puede importar de `core/`, nunca de `features/`.
+- Importa con el alias `@shared/*`.

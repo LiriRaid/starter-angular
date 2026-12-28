@@ -1,0 +1,5 @@
+{
+  "<p>__NAME__ funciona.</p>": "<p>__NAME__ works.</p>",
+  "it('debe crearse', () => {": "it('should create', () => {",
+  "it('debe mostrar su título', async () => {": "it('should render its title', async () => {"
+}

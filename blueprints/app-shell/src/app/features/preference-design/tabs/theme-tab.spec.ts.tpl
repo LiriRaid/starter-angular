@@ -32,7 +32,7 @@ describe('ThemeTab', () => {
     await fixture.whenStable();
   });
 
-  it('groups the backoffice palette and color mode with dividers and gap, not padding', () => {
+  it('agrupa la paleta del backoffice y el modo de color con divisores y separación, no con relleno', () => {
     const container = element().querySelector('[data-theme-settings-container]');
     const backofficePalette = container?.querySelector('[data-backoffice-palette-group]');
     const mode = container?.querySelector('[data-mode-group]');
@@ -45,7 +45,7 @@ describe('ThemeTab', () => {
     expect(mode?.classList.contains('border-t')).toBe(false);
   });
 
-  it('opens the palette of one row at a time', async () => {
+  it('abre la paleta de una fila a la vez', async () => {
     expect(element().querySelector('[data-palette-scope="backoffice"]')).toBeNull();
     await click('Editar los colores de Color principal');
     await click('Editar los colores de Superficie');
@@ -56,7 +56,7 @@ describe('ThemeTab', () => {
     );
   });
 
-  it('stops offering a colour that is turned off', async () => {
+  it('deja de ofrecer un color que se apaga', async () => {
     await click('Editar los colores de Color principal');
     await click('Ofrecer Angular');
     expect(swatches('Color principal')).not.toContain('Color Angular');
@@ -64,7 +64,7 @@ describe('ThemeTab', () => {
     expect(swatches('Color principal')).toContain('Color Angular');
   });
 
-  it('adds a colour with its name and deletes it', async () => {
+  it('añade un color con su nombre y lo elimina', async () => {
     await click('Editar los colores de Color principal');
     write('palette-primary-name', 'Dorado champán');
     write('palette-primary-hex', '#D4B072');
@@ -76,7 +76,7 @@ describe('ThemeTab', () => {
     expect(swatches('Color principal')).not.toContain('Color Dorado champán');
   });
 
-  it('says why a colour is not added', async () => {
+  it('dice por qué no se añade un color', async () => {
     await click('Editar los colores de Superficie');
     const alert = (): string | undefined =>
       element().querySelector('[role="alert"]')?.textContent?.trim();

@@ -12,7 +12,7 @@ describe('InMemoryPresenceTransport', () => {
     events = [];
   });
 
-  it('welcomes the client and sends the snapshot, like a server on connection', async () => {
+  it('da la bienvenida al cliente y envía la foto inicial, como un servidor al conectarse', async () => {
     const transport = new InMemoryPresenceTransport({
       userId: 'u1',
       peers: [{ userId: 'u2', status: 'busy' }],
@@ -31,13 +31,13 @@ describe('InMemoryPresenceTransport', () => {
     ]);
   });
 
-  it('delivers asynchronously, as a socket does', () => {
+  it('entrega de forma asíncrona, como lo hace un socket', () => {
     const transport = new InMemoryPresenceTransport();
     transport.connect(listener);
     expect(events).toEqual([]);
   });
 
-  it('echoes every change as an update, with the time left of its duration', async () => {
+  it('devuelve cada cambio como actualización, con el tiempo que queda de su duración', async () => {
     const transport = new InMemoryPresenceTransport({ userId: 'u1' });
     transport.connect(listener);
     await flush();
@@ -52,7 +52,7 @@ describe('InMemoryPresenceTransport', () => {
     ]);
   });
 
-  it('remembers the status while the page lives, so a reconnection restores it', async () => {
+  it('recuerda el estado mientras la página vive, para que una reconexión lo restaure', async () => {
     const transport = new InMemoryPresenceTransport({ userId: 'u1' });
     transport.connect(listener);
     transport.send({ status: 'invisible' });
@@ -67,7 +67,7 @@ describe('InMemoryPresenceTransport', () => {
     });
   });
 
-  it('delivers nothing after it disconnects, not even what was on its way', async () => {
+  it('no entrega nada tras desconectarse, ni siquiera lo que estaba en camino', async () => {
     const transport = new InMemoryPresenceTransport();
     transport.connect(listener);
     transport.disconnect();
@@ -77,7 +77,7 @@ describe('InMemoryPresenceTransport', () => {
     expect(events).toEqual([]);
   });
 
-  it('plays another user for a demo or a spec', async () => {
+  it('hace de otro usuario para una demostración o una prueba', async () => {
     const transport = new InMemoryPresenceTransport();
     transport.connect(listener);
     await flush();

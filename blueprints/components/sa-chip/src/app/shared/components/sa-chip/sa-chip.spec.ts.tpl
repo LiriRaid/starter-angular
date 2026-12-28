@@ -9,7 +9,7 @@ class Host {
 }
 
 describe('SaChip', () => {
-  it('encloses its text with the colour given, and its icon when there is one', async () => {
+  it('rodea su texto con el color dado, y su icono cuando lo hay', async () => {
     const fixture = TestBed.createComponent(Host);
     await fixture.whenStable();
     const [state, plain] = Array.from((fixture.nativeElement as HTMLElement).querySelectorAll<HTMLElement>('sa-chip'));

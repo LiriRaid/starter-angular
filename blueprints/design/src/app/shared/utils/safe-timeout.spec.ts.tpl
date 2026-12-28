@@ -2,7 +2,7 @@ import { describe, expect, it, vi, beforeEach, afterEach } from 'vitest';
 import { DestroyRef } from '@angular/core';
 import { safeTimeout, createTimer } from './safe-timeout';
 
-/** Minimal DestroyRef mock: stores all registered callbacks so tests can trigger destroy. */
+/** Simulacro mínimo de DestroyRef: guarda los callbacks registrados para que las pruebas disparen la destrucción. */
 function makeDestroyRef(): { ref: DestroyRef; triggerDestroy: () => void } {
   const callbacks: (() => void)[] = [];
   const ref = {
@@ -21,7 +21,7 @@ describe('safeTimeout', () => {
   beforeEach(() => vi.useFakeTimers());
   afterEach(() => vi.useRealTimers());
 
-  it('fires the handler after the specified delay', () => {
+  it('ejecuta el manejador tras la espera indicada', () => {
     const handler = vi.fn();
     const { ref } = makeDestroyRef();
 
@@ -32,7 +32,7 @@ describe('safeTimeout', () => {
     expect(handler).toHaveBeenCalledTimes(1);
   });
 
-  it('does not fire the handler before the delay elapses', () => {
+  it('no ejecuta el manejador antes de que pase la espera', () => {
     const handler = vi.fn();
     const { ref } = makeDestroyRef();
 
@@ -41,7 +41,7 @@ describe('safeTimeout', () => {
     expect(handler).not.toHaveBeenCalled();
   });
 
-  it('returned cancel function prevents the handler from firing', () => {
+  it('la función de cancelar devuelta impide que el manejador se ejecute', () => {
     const handler = vi.fn();
     const { ref } = makeDestroyRef();
 
@@ -52,7 +52,7 @@ describe('safeTimeout', () => {
     expect(handler).not.toHaveBeenCalled();
   });
 
-  it('auto-cancels when destroyRef.onDestroy fires before the timer', () => {
+  it('se cancela solo cuando destroyRef.onDestroy salta antes que el temporizador', () => {
     const handler = vi.fn();
     const { ref, triggerDestroy } = makeDestroyRef();
 
@@ -63,7 +63,7 @@ describe('safeTimeout', () => {
     expect(handler).not.toHaveBeenCalled();
   });
 
-  it('registers a cleanup callback with destroyRef', () => {
+  it('registra una limpieza en destroyRef', () => {
     const onDestroySpy = vi.fn().mockReturnValue(() => {});
     const ref = { onDestroy: onDestroySpy } as unknown as DestroyRef;
 
@@ -77,7 +77,7 @@ describe('createTimer', () => {
   beforeEach(() => vi.useFakeTimers());
   afterEach(() => vi.useRealTimers());
 
-  it('set fires the handler after the specified delay', () => {
+  it('set ejecuta el manejador tras la espera indicada', () => {
     const handler = vi.fn();
     const { ref } = makeDestroyRef();
 
@@ -88,21 +88,21 @@ describe('createTimer', () => {
     expect(handler).toHaveBeenCalledTimes(1);
   });
 
-  it('set cancels a previous pending handler before scheduling the new one', () => {
+  it('set cancela un manejador pendiente antes de programar el nuevo', () => {
     const first = vi.fn();
     const second = vi.fn();
     const { ref } = makeDestroyRef();
 
     const timer = createTimer(ref);
     timer.set(first, 300);
-    timer.set(second, 300); // replaces the first
+    timer.set(second, 300); // reemplaza al primero
 
     vi.advanceTimersByTime(300);
     expect(first).not.toHaveBeenCalled();
     expect(second).toHaveBeenCalledTimes(1);
   });
 
-  it('clear prevents a pending handler from firing', () => {
+  it('clear impide que un manejador pendiente se ejecute', () => {
     const handler = vi.fn();
     const { ref } = makeDestroyRef();
 
@@ -114,14 +114,14 @@ describe('createTimer', () => {
     expect(handler).not.toHaveBeenCalled();
   });
 
-  it('clear is a no-op when no timer is pending', () => {
+  it('clear no hace nada cuando no hay temporizador pendiente', () => {
     const { ref } = makeDestroyRef();
     const timer = createTimer(ref);
-    // should not throw
+    // no debe lanzar
     expect(() => timer.clear()).not.toThrow();
   });
 
-  it('auto-cancels on destroyRef.onDestroy', () => {
+  it('se cancela solo con destroyRef.onDestroy', () => {
     const handler = vi.fn();
     const { ref, triggerDestroy } = makeDestroyRef();
 
@@ -133,7 +133,7 @@ describe('createTimer', () => {
     expect(handler).not.toHaveBeenCalled();
   });
 
-  it('registers an onDestroy cleanup when created', () => {
+  it('registra una limpieza onDestroy al crearse', () => {
     const onDestroySpy = vi.fn().mockReturnValue(() => {});
     const ref = { onDestroy: onDestroySpy } as unknown as DestroyRef;
 

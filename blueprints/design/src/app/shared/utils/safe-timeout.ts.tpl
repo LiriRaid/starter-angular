@@ -1,6 +1,6 @@
 import { DestroyRef } from '@angular/core';
 
-/** One-shot timeout auto-cleared on component destroy. Returns a cancel function. */
+/** Temporizador de un solo uso que se limpia al destruir el componente. Devuelve una función de cancelar. */
 export function safeTimeout(handler: () => void, ms: number, destroyRef: DestroyRef): () => void {
   const id = setTimeout(handler, ms);
   const cancel = () => clearTimeout(id);
@@ -8,7 +8,7 @@ export function safeTimeout(handler: () => void, ms: number, destroyRef: Destroy
   return cancel;
 }
 
-/** Re-settable timer that auto-clears its previous pending call and cancels on destroy. */
+/** Temporizador reprogramable que borra su llamada pendiente anterior y se cancela al destruir. */
 export function createTimer(destroyRef: DestroyRef): {
   set: (handler: () => void, ms: number) => void;
   clear: () => void;

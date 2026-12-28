@@ -45,15 +45,15 @@ describe('SaToast', () => {
     fixture.detectChanges();
   });
 
-  it('should create', () => {
+  it('se crea', () => {
     expect(internals).toBeTruthy();
   });
 
-  it('should format message with bold tags', () => {
+  it('da formato al mensaje con etiquetas de negrita', () => {
     expect(internals.formattedMessage('Hola {{mundo}}')).toBe('Hola <strong>mundo</strong>');
   });
 
-  it('should format message without placeholders unchanged', () => {
+  it('deja sin cambios un mensaje sin marcadores', () => {
     expect(internals.formattedMessage('Sin formato')).toBe('Sin formato');
   });
 

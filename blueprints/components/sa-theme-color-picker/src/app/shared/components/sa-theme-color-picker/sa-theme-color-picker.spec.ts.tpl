@@ -58,7 +58,7 @@ describe('SaThemeColorPicker', () => {
     fixture.detectChanges();
   });
 
-  it('delegates trigger clicks to the popover panel', () => {
+  it('delega los clics del disparador al panel del popover', () => {
     const panel: MockPopoverPanel = { togglePopover: vi.fn(), hidePopover: vi.fn() };
     const clickEvent = new MouseEvent('click');
 
@@ -67,7 +67,7 @@ describe('SaThemeColorPicker', () => {
     expect(panel.togglePopover).toHaveBeenCalled();
   });
 
-  it('applies a primary color and hides the panel', () => {
+  it('aplica un color primario y oculta el panel', () => {
     const panel: MockPopoverPanel = { togglePopover: vi.fn(), hidePopover: vi.fn() };
 
     internals.selectPrimary('blue', panel);
@@ -77,7 +77,7 @@ describe('SaThemeColorPicker', () => {
     expect(panel.hidePopover).toHaveBeenCalled();
   });
 
-  it('applies a surface color without closing the panel', () => {
+  it('aplica un color de superficie sin cerrar el panel', () => {
     internals.selectSurface('slate');
 
     expect(themeService.applySurface).toHaveBeenCalledWith('slate');

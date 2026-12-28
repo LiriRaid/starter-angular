@@ -86,16 +86,16 @@ describe('SidebarRail', () => {
     await fixture.whenStable();
   });
 
-  it('shows only the mark of the project as the logo', () => {
+  it('muestra solo la marca del proyecto como logotipo', () => {
     const logo = host().querySelector('.rail-logo');
     expect(logo?.getAttribute('src')).toBe(BUSINESS.logo);
   });
 
-  it('has no user menu: in the compact layouts it is in the header', () => {
+  it('no tiene menú de usuario: en las disposiciones compactas está en la cabecera', () => {
     expect(host().querySelector('app-user-menu')).toBeNull();
   });
 
-  it('shows every visible item of the navigation, with its icon above its label', () => {
+  it('muestra cada elemento visible de la navegación, con su icono sobre su etiqueta', () => {
     expect(
       items().map((button) => button.querySelector('.rail-label')?.textContent?.trim()),
     ).toEqual(['Métricas', 'Usuarios', 'Facturas', 'Configuración', 'Reportes']);
@@ -106,7 +106,7 @@ describe('SidebarRail', () => {
     expect(children.indexOf('sa-icon')).toBeLessThan(children.indexOf('span'));
   });
 
-  it('goes to the page of an item and marks it as the current one', async () => {
+  it('va a la página de un elemento y lo marca como el actual', async () => {
     item('Usuarios')?.click();
     expect(router.navigateByUrl).toHaveBeenCalledWith('/users');
     fixture.componentInstance.currentUrl.set('/users');
@@ -116,7 +116,7 @@ describe('SidebarRail', () => {
   });
 
   describe('a folder', () => {
-    it('opens a small navigation next to the rail with what it holds', async () => {
+    it('abre junto al carril una pequeña navegación con lo que contiene', async () => {
       expect(item('Configuración')?.getAttribute('aria-expanded')).toBe('false');
       item('Configuración')?.click();
       await fixture.whenStable();
@@ -130,7 +130,7 @@ describe('SidebarRail', () => {
       expect(router.navigateByUrl).not.toHaveBeenCalled();
     });
 
-    it('lists its own page first when it has one, so it can still be reached', async () => {
+    it('lista primero su propia página cuando la tiene, para que se pueda llegar a ella', async () => {
       item('Facturas')?.click();
       await fixture.whenStable();
       expect(subnavButtons().map((button) => button.textContent?.trim())).toEqual([
@@ -141,7 +141,7 @@ describe('SidebarRail', () => {
       expect(router.navigateByUrl).toHaveBeenCalledWith('/billing');
     });
 
-    it('closes when the window is resized or the rail scrolls', async () => {
+    it('se cierra cuando cambia el tamaño de la ventana o se desplaza el carril', async () => {
       item('Configuración')?.click();
       await fixture.whenStable();
       window.dispatchEvent(new Event('resize'));
@@ -155,7 +155,7 @@ describe('SidebarRail', () => {
       expect(host().querySelector('.rail-subnav')).toBeNull();
     });
 
-    it('goes to the page that is chosen and closes', async () => {
+    it('va a la página elegida y se cierra', async () => {
       item('Configuración')?.click();
       await fixture.whenStable();
       subnavButtons()[1].click();
@@ -164,7 +164,7 @@ describe('SidebarRail', () => {
       expect(host().querySelector('.rail-subnav')).toBeNull();
     });
 
-    it('closes when its item is pressed again, with Escape or with a click outside', async () => {
+    it('se cierra al volver a pulsar su elemento, con Escape o con un clic fuera', async () => {
       item('Configuración')?.click();
       await fixture.whenStable();
       item('Configuración')?.click();
@@ -184,7 +184,7 @@ describe('SidebarRail', () => {
       expect(host().querySelector('.rail-subnav')).toBeNull();
     });
 
-    it('marks the folder as current while one of its pages is', async () => {
+    it('marca la carpeta como actual mientras lo sea una de sus páginas', async () => {
       fixture.componentInstance.currentUrl.set('/reports/alerts/email');
       await fixture.whenStable();
       expect(item('Configuración')?.getAttribute('aria-current')).toBe('true');

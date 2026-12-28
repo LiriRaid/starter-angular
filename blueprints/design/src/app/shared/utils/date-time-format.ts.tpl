@@ -11,14 +11,14 @@ function formatWith(value: DateInput, options: Intl.DateTimeFormatOptions, local
   return date ? new Intl.DateTimeFormat(locale, options).format(date) : '';
 }
 
-/** A date and time in the user's language ("Jan 15, 2026, 12:30 PM"). */
+/** Una fecha y hora en el idioma del usuario ("15 ene 2026, 12:30 p. m."). */
 export const formatDateTime = (value: DateInput, locale?: string): string =>
   formatWith(value, { dateStyle: 'medium', timeStyle: 'short' }, locale);
 
-/** A date without the time ("Jan 15, 2026"). */
+/** Una fecha sin la hora ("15 ene 2026"). */
 export const formatDate = (value: DateInput, locale?: string): string =>
   formatWith(value, { dateStyle: 'medium' }, locale);
 
-/** A time of day without the date ("12:30 PM"). */
+/** Una hora del día sin la fecha ("12:30 p. m."). */
 export const formatTime = (value: DateInput, locale?: string): string =>
   formatWith(value, { timeStyle: 'short' }, locale);

@@ -44,7 +44,7 @@ const dragEvent = (clientY: number): DragEvent =>
 const itemsField = (type: 'four-images' | 'carousel' | 'header' | 'faq', key: string): ItemsField =>
   sectionType(type)?.fields.find((field) => field.key === key) as ItemsField;
 
-describe('the items of a section', () => {
+describe('los elementos de una sección', () => {
   let design: StoreDesignService;
 
   const setUp = async (includeHeader = false): Promise<void> => {
@@ -77,7 +77,7 @@ describe('the items of a section', () => {
     );
 
   describe('SectionFields', () => {
-    it('lists the items in short, with the button that opens their editor', async () => {
+    it('lista los elementos en corto, con el botón que abre su editor', async () => {
       await setUp();
       const fixture = TestBed.createComponent(SectionFields);
       fixture.componentRef.setInput('section', design.sections()[0]);
@@ -97,7 +97,7 @@ describe('the items of a section', () => {
       expect(document.querySelector('[data-items-editor]')).not.toBeNull();
     });
 
-    it('changes the photo of an item from its square in the list, without opening the editor', async () => {
+    it('cambia la foto de un elemento desde su cuadro en la lista, sin abrir el editor', async () => {
       vi.stubGlobal(
         'createImageBitmap',
         vi.fn(async () => ({ width: 400, height: 300, close: vi.fn() })),
@@ -148,7 +148,7 @@ describe('the items of a section', () => {
       vi.restoreAllMocks();
     });
 
-    it('has no square in a list without images', async () => {
+    it('no tiene cuadro en una lista sin imágenes', async () => {
       await setUp();
       const fixture = TestBed.createComponent(SectionFields);
       fixture.componentRef.setInput('section', createSection('header', 'h'));
@@ -161,7 +161,7 @@ describe('the items of a section', () => {
     });
   });
 
-  it('gives an image of the section the same field as the one of an item', async () => {
+  it('da a una imagen de la sección el mismo campo que a la de un elemento', async () => {
     await setUp();
     const fixture = TestBed.createComponent(SectionFields);
     fixture.componentRef.setInput('section', createSection('header', 'h'));
@@ -176,7 +176,7 @@ describe('the items of a section', () => {
     expect(field.textContent).toContain('solo el logo');
   });
 
-  it('offers the colours of the palette for a section, the ones of the store first', async () => {
+  it('ofrece los colores de la paleta para una sección, primero los de la tienda', async () => {
     await setUp();
     const fixture = TestBed.createComponent(SectionFields);
     fixture.componentRef.setInput('section', design.sections()[0]);
@@ -206,7 +206,7 @@ describe('the items of a section', () => {
     expect(design.sections()[0]?.colors).toBeUndefined();
   });
 
-  it('lets the intensity of a colour of the section be lowered, only once a colour is chosen', async () => {
+  it('deja bajar la intensidad de un color de la sección, solo cuando hay un color elegido', async () => {
     await setUp();
     const fixture = TestBed.createComponent(SectionFields);
     fixture.componentRef.setInput('section', design.sections()[0]);
@@ -236,7 +236,7 @@ describe('the items of a section', () => {
     expect(sliders()).toHaveLength(1);
   });
 
-  it('chooses the destination of a button from the pages of the store', async () => {
+  it('elige el destino de un botón entre las páginas de la tienda', async () => {
     await setUp();
     const section = design.add('image-banner')!;
     const fixture = TestBed.createComponent(SectionFields);
@@ -249,7 +249,7 @@ describe('the items of a section', () => {
     expect(design.sections().find((item) => item.id === section.id)?.settings['buttonHref']).toBe('/new-arrivals');
   });
 
-  it('takes white from the palette, in the principals and in the surfaces', async () => {
+  it('toma el blanco de la paleta, en los principales y en las superficies', async () => {
     await setUp();
     const fixture = TestBed.createComponent(StoreColorSelect);
     fixture.componentRef.setInput('inputId', 'section-text');
@@ -262,7 +262,7 @@ describe('the items of a section', () => {
     fixture.destroy();
   });
 
-  it('still names a white text saved before white came from the palette', async () => {
+  it('sigue nombrando un texto blanco guardado antes de que el blanco viniera de la paleta', async () => {
     await setUp();
     const fixture = TestBed.createComponent(StoreColorSelect);
     fixture.componentRef.setInput('inputId', 'section-text');
@@ -274,7 +274,7 @@ describe('the items of a section', () => {
     fixture.destroy();
   });
 
-  it('lets each section choose its own principal', async () => {
+  it('deja que cada sección elija su propio principal', async () => {
     await setUp();
     const section = design.add('catalog')!;
     const fixture = TestBed.createComponent(SectionFields);
@@ -285,7 +285,7 @@ describe('the items of a section', () => {
     fixture.destroy();
   });
 
-  it('uses only the ecommerce palette for store-level colour selectors too', async () => {
+  it('usa solo la paleta de ecommerce también en los selectores de color de la tienda', async () => {
     await setUp();
     const fixture = TestBed.createComponent(StoreColorSelect);
     fixture.componentRef.setInput('inputId', 'store-primary');
@@ -299,7 +299,7 @@ describe('the items of a section', () => {
     fixture.destroy();
   });
 
-  it('offers only ecommerce surfaces for background and border, and primaries for text and for the principal of the section', async () => {
+  it('ofrece solo superficies de ecommerce para fondo y borde, y principales para el texto y el principal de la sección', async () => {
     await setUp();
     const fixture = TestBed.createComponent(SectionFields);
     fixture.componentRef.setInput('section', createSection('catalog', 'catalog'));
@@ -373,7 +373,7 @@ describe('the items of a section', () => {
       await fixture.whenStable();
     };
 
-    it('writes a long answer in a text area', async () => {
+    it('escribe una respuesta larga en un área de texto', async () => {
       await setUp();
       const faq = design.add('faq')!;
       fixture = TestBed.createComponent(SectionItemsEditor);
@@ -385,7 +385,7 @@ describe('the items of a section', () => {
       expect(cards()).toHaveLength(3);
     });
 
-    it('shows a card per item, each with its handle and its fields, next to the preview of the section', async () => {
+    it('muestra una tarjeta por elemento, cada una con su asa y sus campos, junto a la vista previa de la sección', async () => {
       await open();
       expect(cards()).toHaveLength(4);
       for (const card of cards()) {
@@ -406,7 +406,7 @@ describe('the items of a section', () => {
       ).not.toBeNull();
     });
 
-    it('offers dynamic page routes as destinations instead of block anchors', async () => {
+    it('ofrece como destinos rutas de página dinámicas en lugar de anclas de bloque', async () => {
       await open(0, itemsField('header', 'links'), true);
 
       const select = fixture.debugElement.query(By.directive(SaSelect));
@@ -431,7 +431,7 @@ describe('the items of a section', () => {
       );
     });
 
-    it('orders the page destination options by the current Header links', async () => {
+    it('ordena las opciones de destino de página según los enlaces actuales de la cabecera', async () => {
       await open(0, itemsField('header', 'links'), true);
       const header = design.sections().find((section) => section.type === 'header')!;
       design.update(header.id, { links: [
@@ -454,7 +454,7 @@ describe('the items of a section', () => {
       ]);
     });
 
-    it('creates a routed page when a header link is added', async () => {
+    it('crea una página con ruta cuando se añade un enlace a la cabecera', async () => {
       await open(0, itemsField('header', 'links'), true);
       fixture.componentInstance.addItem();
       await follow();
@@ -464,7 +464,7 @@ describe('the items of a section', () => {
       );
     });
 
-    it('moves an item by dragging its card by the handle, and the preview follows', async () => {
+    it('mueve un elemento arrastrando su tarjeta por el asa, y la vista previa lo sigue', async () => {
       await open();
       const editor = fixture.componentInstance;
       editor.drag.armHandle('0');
@@ -484,7 +484,7 @@ describe('the items of a section', () => {
       expect(tiles).toEqual(['Categoría 2', 'Categoría 3', 'Categoría 1', 'Categoría 4']);
     });
 
-    it('arms and disarms dragging from the reusable handle', async () => {
+    it('activa y desactiva el arrastre desde el asa reutilizable', async () => {
       await open();
       const grip = cards()[0]?.querySelector<HTMLButtonElement>(
         'article.store-section-card > button.store-section-grip',
@@ -496,7 +496,7 @@ describe('the items of a section', () => {
       expect(fixture.componentInstance.drag.armedId()).toBeNull();
     });
 
-    it('moves an item one place with the arrow keys on its handle', async () => {
+    it('mueve un elemento un puesto con las flechas sobre su asa', async () => {
       await open();
       const grip = cards()[0]?.querySelector('.store-section-grip') as HTMLButtonElement;
       grip.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true }));
@@ -504,7 +504,7 @@ describe('the items of a section', () => {
       expect(captions()).toEqual(['Categoría 2', 'Categoría 1', 'Categoría 3', 'Categoría 4']);
     });
 
-    it('gives the image of an item its own field, and says once that a photo is not kept yet', async () => {
+    it('da a la imagen de un elemento su propio campo, y dice una vez que la foto aún no se guarda', async () => {
       await open();
       expect(cards().map((card) => card.querySelectorAll('[data-image-field]').length)).toEqual([
         1, 1, 1, 1,
@@ -516,7 +516,7 @@ describe('the items of a section', () => {
       expect(document.querySelectorAll('[data-upload-notice]')).toHaveLength(1);
     });
 
-    it('keeps the items in their place while a photo uploads, so it lands on its own', async () => {
+    it('mantiene los elementos en su sitio mientras sube una foto, para que caiga en el suyo', async () => {
       TestBed.configureTestingModule({
         providers: [{ provide: MEDIA_UPLOADER, useValue: { upload: async () => uploaded('') } }],
       });
@@ -538,14 +538,14 @@ describe('the items of a section', () => {
       expect(blocked()).toEqual([false, false, false, false]);
     });
 
-    it('edits a field of an item', async () => {
+    it('edita un campo de un elemento', async () => {
       await open();
       fixture.componentInstance.setItem(1, 'caption', 'Bolsos');
       await follow();
       expect(captions()[1]).toBe('Bolsos');
     });
 
-    it('adds and removes items within the limits of the list', async () => {
+    it('añade y quita elementos dentro de los límites de la lista', async () => {
       await open(1, itemsField('carousel', 'slides'));
       const editor = fixture.componentInstance;
       expect(cards()).toHaveLength(2);

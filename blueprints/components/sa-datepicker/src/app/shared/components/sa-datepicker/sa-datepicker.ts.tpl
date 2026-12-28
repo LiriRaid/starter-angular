@@ -403,9 +403,9 @@ export class SaDatepicker implements ControlValueAccessor {
     if (opts.closeCalendar) this.closeCalendar();
   }
 
-  /** With `allowManualTime` the real time of the value (the one typed by hand) is shown. Without
-   *  it there is no "real" time to show (the stored value is always midnight), so the current time
-   *  is displayed instead. */
+  /** Con `allowManualTime` se muestra la hora real del valor (la escrita a mano). Sin él
+   *  no hay hora "real" que mostrar (el valor guardado siempre es medianoche), así que se muestra
+   *  la hora actual. */
   private displayTextFor(date: Date): string {
     if (this.allowManualTime()) return formatDisplayDate(date, true);
 

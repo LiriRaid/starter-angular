@@ -8,7 +8,7 @@ describe('Home', () => {
     }).compileComponents();
   });
 
-  it('should show the project name', async () => {
+  it('debe mostrar el nombre del proyecto', async () => {
     const fixture = TestBed.createComponent(Home);
     await fixture.whenStable();
     const compiled = fixture.nativeElement as HTMLElement;

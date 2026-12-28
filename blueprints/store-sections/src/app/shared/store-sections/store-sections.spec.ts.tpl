@@ -23,7 +23,7 @@ describe('StoreSections', () => {
     return fixture.nativeElement as HTMLElement;
   };
 
-  it('says so in a section whose code could not be loaded, so it is not left empty', async () => {
+  it('lo dice en una sección cuyo código no se pudo cargar, para que no quede vacía', async () => {
     fixture = TestBed.createComponent(StoreSections);
     fixture.componentRef.setInput('sections', [createSection('text', 't'), createSection('footer', 'f')]);
     await fixture.whenStable();
@@ -37,14 +37,14 @@ describe('StoreSections', () => {
       (node) => node.dataset['storeSection'],
     );
 
-  it('leaves unpainted only what starts further down the published page, never the header or the footer', async () => {
+  it('deja sin pintar solo lo que empieza más abajo en la página publicada, nunca la cabecera ni el pie', async () => {
     const sections = (['header', 'announcement', 'carousel', 'catalog', 'benefits', 'footer'] as const).map((type) => createSection(type, type));
     const skipped = (element: HTMLElement) => Array.from(element.querySelectorAll<HTMLElement>('.store-section.is-below-fold')).map((node) => node.dataset['storeSection']);
     expect(skipped(await render(sections))).toEqual(['catalog', 'benefits']);
     expect(skipped(await render(sections, true))).toEqual([]);
   });
 
-  it('emits independent framing keys for two appearances of the same gallery image', async () => {
+  it('emite claves de encuadre independientes para dos apariciones de la misma imagen de galería', async () => {
     const section = createSection('gallery', 'gallery');
     const original = section.settings['images'] as readonly Record<string, string>[];
     const images: readonly Record<string, string>[] = original
@@ -70,7 +70,7 @@ describe('StoreSections', () => {
   });
 
   it.each(['catalog', 'product-carousel'] as const)(
-    'frames a product image in %s',
+    'encuadra la imagen de un producto en %s',
     async (type) => {
       const section = createSection(type, type);
       const settings = {
@@ -91,7 +91,7 @@ describe('StoreSections', () => {
     },
   );
 
-  it('frames timeline images without changing the timeline content', async () => {
+  it('encuadra las imágenes de la línea de tiempo sin cambiar su contenido', async () => {
     const section = createSection('timeline', 'timeline');
     const original = section.settings['items'] as readonly Record<string, string>[];
     const items: readonly Record<string, string>[] = original.map((item) => ({
@@ -114,7 +114,7 @@ describe('StoreSections', () => {
     );
   });
 
-  it('draws the visible sections in their order, each one with its own piece', async () => {
+  it('dibuja las secciones visibles en su orden, cada una con su pieza', async () => {
     const hidden = { ...createSection('gallery', 'g'), visible: false };
     const element = await render([
       createSection('header', 'h'),
@@ -129,10 +129,10 @@ describe('StoreSections', () => {
     expect(element.querySelector('[data-store-section="n"] .store-newsletter')).not.toBeNull();
   });
 
-  it('emits keyboard and pointer framing changes for the image banner in preview only', async () => {
+  it('emite los cambios de encuadre con teclado y puntero del banner solo en la vista previa', async () => {
     const element = await render([createSection('image-banner', 'banner')], true);
     const banner = element.querySelector<HTMLElement>('.store-image-banner');
-    if (!banner) throw new Error('The image banner was not rendered.');
+    if (!banner) throw new Error('No se dibujó el banner de imagen.');
     const emit = vi.spyOn(fixture.componentInstance.imageFramingChange, 'emit');
     banner.dispatchEvent(
       new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true, cancelable: true }),
@@ -146,7 +146,7 @@ describe('StoreSections', () => {
       height: 100,
     } as DOMRect);
     const image = banner.querySelector('img');
-    if (!image) throw new Error('The banner image was not rendered.');
+    if (!image) throw new Error('No se dibujó la imagen del banner.');
     Object.defineProperty(image, 'naturalWidth', { value: 400 });
     Object.defineProperty(image, 'naturalHeight', { value: 400 });
     const pointer = (name: string, x: number, y: number): void => {
@@ -183,7 +183,7 @@ describe('StoreSections', () => {
     expect(emit).not.toHaveBeenCalled();
   });
 
-  it('renders both persisted image focal points in the storefront', async () => {
+  it('dibuja en la tienda los dos puntos de encuadre guardados', async () => {
     const section = createSection('image-banner', 'banner');
     const imageUrl = String(section.settings['imageUrl']);
     const element = await render([
@@ -207,7 +207,7 @@ describe('StoreSections', () => {
       };
       const element = await render([section], true);
       const image = element.querySelector<HTMLElement>(`[data-store-section="${type}"] img`);
-      if (!image) throw new Error('The image was not rendered.');
+      if (!image) throw new Error('No se dibujó la imagen.');
       const emit = vi.spyOn(fixture.componentInstance.imageFramingChange, 'emit');
       image.dispatchEvent(
         new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true, cancelable: true }),
@@ -218,7 +218,7 @@ describe('StoreSections', () => {
     },
   );
 
-  it('draws one piece for every type of the contract', async () => {
+  it('dibuja una pieza por cada tipo del contrato', async () => {
     const types = [
       'header',
       'text',
@@ -251,7 +251,7 @@ describe('StoreSections', () => {
     }
   });
 
-  it('draws the footer: newsletter beside the columns, then brand and social links, then the rights line', async () => {
+  it('dibuja el pie: boletín junto a las columnas, después marca y redes, después la línea de derechos', async () => {
     const footer = createSection('footer', 'f');
     const element = await render([
       {
@@ -282,7 +282,7 @@ describe('StoreSections', () => {
     );
   });
 
-  it('shows «Síguenos» only when it is on, with the networks that were added', async () => {
+  it('muestra «Síguenos» solo cuando está activado, con las redes añadidas', async () => {
     const footer = createSection('footer', 'f');
     expect((await render([footer])).querySelector('.store-footer-follow')).toBeNull();
     const element = await render([{ ...footer, settings: { ...footer.settings, showSocial: true, socialLinks: [{ network: 'telegram', href: 'https://t.me/mitienda' }, { network: 'x', href: '' }, { network: '', href: '' }] } }]);
@@ -292,7 +292,7 @@ describe('StoreSections', () => {
     expect(social.querySelectorAll('a')).toHaveLength(1);
   });
 
-  it('glues a full width section above or below only when it was chosen to', async () => {
+  it('pega una sección de ancho completo arriba o abajo solo cuando se eligió', async () => {
     const banner = createSection('image-banner', 'b');
     const full = (id: string, settings: Record<string, boolean | string>) => ({ ...banner, id, settings: { ...banner.settings, ...settings } });
     const element = await render([
@@ -306,7 +306,7 @@ describe('StoreSections', () => {
     expect(classes('contained')).toEqual([]);
   });
 
-  it('shows the products of the catalog a page at a time', async () => {
+  it('muestra los productos del catálogo una página cada vez', async () => {
     const catalog = createSection('catalog', 'c');
     const element = await render([{ ...catalog, settings: { ...catalog.settings, limit: 10, perPage: 4 } }]);
     const shown = (): number => element.querySelectorAll('[data-store-section="c"] .store-product').length;
@@ -317,12 +317,12 @@ describe('StoreSections', () => {
     expect(shown()).toBe(2);
   });
 
-  it('has no paginator while every product fits in one page', async () => {
+  it('no tiene paginador mientras todos los productos caben en una página', async () => {
     const element = await render([createSection('catalog', 'c')]);
     expect(element.querySelector('.sa-paginator')).toBeNull();
   });
 
-  it('sizes the contact title like a section title and does not link a phone with no digits', async () => {
+  it('da al título de contacto el tamaño de un título de sección y no enlaza un teléfono sin dígitos', async () => {
     const contact = createSection('contact', 'c');
     const element = await render([{ ...contact, settings: { ...contact.settings, phone: 'Pronto' } }]);
     const block = element.querySelector('[data-store-section="c"]') as HTMLElement;
@@ -331,7 +331,7 @@ describe('StoreSections', () => {
     expect(block.querySelector('a[href^="tel:"]')).toBeNull();
   });
 
-  it('draws the published products in the catalog sections instead of the samples', async () => {
+  it('dibuja en las secciones de catálogo los productos publicados en lugar de los de ejemplo', async () => {
     TestBed.configureTestingModule({
       providers: [{ provide: STORE_PRODUCTS, useValue: signal([{ id: 'p', name: 'Blusa real', description: '', price: 99, brand: null, category: null, type: null, images: [], featured: true, likes: 0, createdAt: '2026-12-22', sizes: [{ size: 'M', stock: 1 }] }]) }],
     });
@@ -344,14 +344,14 @@ describe('StoreSections', () => {
     expect(element.textContent).not.toContain('Bolso de cuero');
   });
 
-  it('spreads the collections over the width according to how many are shown', async () => {
+  it('reparte las colecciones por el ancho según cuántas se muestran', async () => {
     const list = createSection('collection-list', 'c');
     const element = await render([1, 2, 6].map((limit) => ({ ...list, id: `c${limit}`, settings: { ...list.settings, limit } })));
     const columns = (limit: number) => (element.querySelector(`[data-store-section="c${limit}"] .store-grid`) as HTMLElement).style.getPropertyValue('--columns');
     expect([columns(1), columns(2), columns(6)]).toEqual(['1', '2', '3']);
   });
 
-  it('lays a long text out as a centered column, with its lines in capitals as subheadings', async () => {
+  it('coloca un texto largo como columna centrada, con sus líneas en mayúsculas como subtítulos', async () => {
     const text = createSection('text', 't');
     const element = await render([{ ...text, settings: { ...text.settings, alignment: 'column', body: 'Un párrafo.\nPEDIDOS Y PAGOS\nOtro párrafo.' } }]);
     const block = element.querySelector('[data-store-section="t"] .store-text') as HTMLElement;
@@ -360,7 +360,7 @@ describe('StoreSections', () => {
     expect(block.querySelectorAll('p.store-body')).toHaveLength(2);
   });
 
-  it('repeats the announcement for the marquee, read only once', async () => {
+  it('repite el anuncio para la marquesina, leído una sola vez', async () => {
     const element = await render([createSection('announcement', 'a')]);
     const items = element.querySelectorAll('.store-announcement-item');
     expect(items.length).toBeGreaterThan(1);
@@ -368,7 +368,7 @@ describe('StoreSections', () => {
     expect(element.querySelectorAll('.store-announcement-item a:not([tabindex="-1"])')).toHaveLength(1);
   });
 
-  it('says a product row has nothing yet instead of leaving its arrows over an empty strip', async () => {
+  it('dice que una fila de productos aún no tiene nada en lugar de dejar sus flechas sobre una tira vacía', async () => {
     TestBed.configureTestingModule({ providers: [{ provide: STORE_PRODUCTS, useValue: signal([]) }] });
     const element = await render([createSection('product-carousel', 'r')]);
     const block = element.querySelector('[data-store-section="r"]') as HTMLElement;
@@ -376,7 +376,7 @@ describe('StoreSections', () => {
     expect(block.querySelector('.store-arrow')).toBeNull();
   });
 
-  it('uses reusable buttons for section links and product carousel controls', async () => {
+  it('usa botones reutilizables en los enlaces de sección y en los controles del carrusel de productos', async () => {
     const element = await render(
       [
         createSection('text', 'text'),
@@ -398,12 +398,12 @@ describe('StoreSections', () => {
     ).toBe(2);
   });
 
-  it('forwards newsletter addresses for the host application to subscribe', async () => {
+  it('entrega las direcciones del boletín para que la aplicación anfitriona las suscriba', async () => {
     const element = await render([createSection('footer', 'newsletter')], true);
     const input = element.querySelector<HTMLInputElement>('sa-input input');
     const button = element.querySelector<HTMLButtonElement>('sa-button button');
     const subscribe = vi.spyOn(fixture.componentInstance.newsletterSubscribe, 'emit');
-    if (!input || !button) throw new Error('The newsletter controls were not rendered.');
+    if (!input || !button) throw new Error('No se dibujaron los controles del boletín.');
 
     input.value = 'reader@example.com';
     input.dispatchEvent(new Event('input', { bubbles: true }));
@@ -413,7 +413,7 @@ describe('StoreSections', () => {
     expect(subscribe).toHaveBeenCalledWith('reader@example.com');
   });
 
-  it('emits the featured section when the reusable add-to-cart button is pressed', async () => {
+  it('emite la sección destacada al pulsar el botón reutilizable de añadir al carrito', async () => {
     const section = createSection('featured-product', 'featured');
     const element = await render([section], true);
     const add = vi.spyOn(fixture.componentInstance.addToCart, 'emit');
@@ -425,7 +425,7 @@ describe('StoreSections', () => {
     expect(add).toHaveBeenCalledWith(section);
   });
 
-  it('paints the page with the colours of the store, and a section whose colour left the palette like the page', async () => {
+  it('pinta la página con los colores de la tienda, y una sección cuyo color salió de la paleta como la página', async () => {
     const element = await render([
       { ...createSection('text', 't'), colors: { background: 'surface:slate' } },
     ]);
@@ -436,7 +436,7 @@ describe('StoreSections', () => {
     expect(section.classList).not.toContain('is-filled');
   });
 
-  it('sends both modes to the store, so the server page is right before the app loads, and only the shown one to the preview', async () => {
+  it('envía ambos modos a la tienda, para que la página del servidor esté bien antes de cargar la app, y solo el mostrado a la vista previa', async () => {
     const section = createSection('text', 't');
     const live = await render([section]);
     const page = live.querySelector('.store-page') as HTMLElement;
@@ -452,7 +452,7 @@ describe('StoreSections', () => {
     expect(shown.style.getPropertyValue('--dark-store-bg')).toBe('');
   });
 
-  it('takes in the published store the chosen text and the button text of the mode, as the preview does', async () => {
+  it('toma en la tienda publicada el texto elegido y el del botón según el modo, como la vista previa', async () => {
     await render([createSection('header', 'header')], false);
     const styles = Array.from(document.querySelectorAll('style'), (style) => style.textContent ?? '').join('\n');
     for (const name of ['chosen-text', 'on-accent-text']) {
@@ -463,7 +463,7 @@ describe('StoreSections', () => {
     }
   });
 
-  it('scopes SA component accents, button foregrounds and carets to the ecommerce section palette', async () => {
+  it('limita a la paleta de la sección de ecommerce los acentos, textos de botón y cursores de los componentes SA', async () => {
     await render([createSection('header', 'header')], true);
     const styles = Array.from(document.querySelectorAll('style'))
       .map((style) => style.textContent ?? '')
@@ -481,7 +481,7 @@ describe('StoreSections', () => {
     expect(styles).toMatch(/\.store-section,\s*__PREFIX__-store-page-frame,\s*__PREFIX__-store-chat > \.chat,\s*\.store-cart-drawer-content/);
   });
 
-  it('keeps the footer out of sight while a section is still on its way, and moves the content as it arrives', async () => {
+  it('mantiene oculto el pie mientras una sección sigue en camino, y mueve el contenido cuando llega', async () => {
     await render([createSection('text', 't'), createSection('footer', 'f')]);
     const styles = Array.from(document.querySelectorAll('style'))
       .map((style) => style.textContent ?? '')
@@ -491,7 +491,7 @@ describe('StoreSections', () => {
     expect(styles).toMatch(/\.store-section\.store-enter > \*\s*\{\s*animation: store-enter/);
   });
 
-  it('brings in what is already on screen the way the panel chose, not always rising', async () => {
+  it('hace entrar lo que ya está en pantalla como eligió el panel, no siempre subiendo', async () => {
     const section = (id: string, animation: string) => {
       const made = createSection('text', id);
       return { ...made, settings: { ...made.settings, animation } };
@@ -502,7 +502,7 @@ describe('StoreSections', () => {
     for (const name of ['fade', 'zoom']) expect(styles).toMatch(new RegExp(`\\.store-section\\.store-enter\\[data-enter=['"]?${name}['"]?\\] > \\*\\s*\\{\\s*animation-name: store-enter-${name}`));
   });
 
-  it('keeps the links still in a preview, and in the store opens its own pages without reloading', async () => {
+  it('mantiene quietos los enlaces en una vista previa, y en la tienda abre sus propias páginas sin recargar', async () => {
     const navigate = vi.spyOn(TestBed.inject(Router), 'navigateByUrl').mockResolvedValue(true);
     const click = (element: HTMLElement, init: MouseEventInit = {}): boolean => {
       const event = new MouseEvent('click', { bubbles: true, cancelable: true, ...init });
@@ -527,7 +527,7 @@ describe('StoreSections', () => {
   });
 
 
-  it('scrolls the home to the top when the brand is clicked on home', async () => {
+  it('sube arriba el inicio cuando se pulsa la marca estando en él', async () => {
     const scroll = vi.spyOn(window, 'scrollTo').mockImplementation(() => undefined);
     const element = await render([createSection('header', 'header')], false);
     const brand = element.querySelector<HTMLAnchorElement>('.sa-site-header-brand');
@@ -537,7 +537,7 @@ describe('StoreSections', () => {
     scroll.mockRestore();
   });
 
-  it('navigates to home and scrolls to the top when the brand is clicked on another route', async () => {
+  it('va al inicio y sube arriba cuando se pulsa la marca desde otra ruta', async () => {
     const router = TestBed.inject(Router);
     const current = vi.spyOn(router, 'url', 'get').mockReturnValue('/store');
     const navigate = vi.spyOn(router, 'navigateByUrl').mockResolvedValue(true);

@@ -1,50 +1,50 @@
 # app-shell
 
-The application shell: the layout that frames every page. It starts as the reference application:
-a wide sidebar that floats with the header and the content floating too. The shell has more
-than one layout and the administrator switches between them at run time, from the design
-preferences page.
+La estructura de la aplicación: la disposición que enmarca cada página. Empieza como la aplicación de referencia:
+una barra lateral ancha que flota, con la cabecera y el contenido flotando también. La estructura tiene más
+de una disposición y el administrador cambia entre ellas en ejecución, desde la página de preferencias
+de diseño.
 
 ```
 app-shell/
   layout/
-    main/                 the layout route: sidebar + header + the routed page (<router-outlet>)
-    empty/                a layout with no chrome, for pages such as a sign-in
-    header/               sidebar toggle, breadcrumb (or the search of the compact layouts), colour picker
-                          and light/dark mode
-    sidebar/              brand, search, the navigation tree and the user menu; sidebar-rail/ is the
-                          compact version: the logo and the icon above the text of each page
-    design-update-notice/ the alert that tells the users the design changed, with a button to reload
-    enums/                SidebarStatus (expanded, collapsed)
-  components/breadcrumb/  breadcrumb of the current page, with a menu for the crumbs that do not fit
-  providers/              provideLayout(tree, state): what the layout needs in app.ts; provideAppSearch:
-                          where the search finds its results
-  services/               LayoutService (sidebar state, mobile), the state of the folders, dropdowns
-  navigation/             the navigation tree: titles, breadcrumbs and the sidebar read it
+    main/                 la ruta de la disposición: barra lateral + cabecera + la página (<router-outlet>)
+    empty/                una disposición sin adornos, para páginas como un inicio de sesión
+    header/               botón de la barra lateral, migas de pan (o el buscador de las compactas), selector de color
+                          y modo claro u oscuro
+    sidebar/              marca, buscador, el árbol de navegación y el menú del usuario; sidebar-rail/ es la
+                          versión compacta: el logotipo y el icono sobre el texto de cada página
+    design-update-notice/ el aviso que dice a los usuarios que el diseño cambió, con un botón para recargar
+    enums/                SidebarStatus (expandida, contraída)
+  components/breadcrumb/  migas de pan de la página actual, con un menú para las que no caben
+  providers/              provideLayout(tree, state): lo que la disposición necesita en app.ts; provideAppSearch:
+                          de dónde salen los resultados del buscador
+  services/               LayoutService (estado de la barra lateral, móvil), el estado de las carpetas, menús
+  navigation/             el árbol de navegación: lo leen los títulos, las migas y la barra lateral
 ```
 
-- The sidebar draws `navigation/navigation.data.ts`. Add a page there and it shows up, with its
-  breadcrumb and title (`sa generate feature <name>` does both for you).
-- `app.ts` provides the layout (`provideLayout`) and `app.routes.ts` loads every page inside the
-  `Main` layout route. To show a page without the shell, add a route outside of it that loads `Empty`.
-- The user menu shows the person of the session (`core/session`), opens «Mis sesiones»
-  (`shared/sessions`) and signs them out. The header has the notifications bell and the sidebar the
-  counters of what is pending (`shared/inbox/pending.service.ts`).
-- "Preferencias de Diseño" in the user menu opens `/preference-design` (`features/preference-design`):
-  a page with the tabs Apariencia, Tema, UI and Otros whose changes apply in real time. The logic is
+- La barra lateral dibuja `navigation/navigation.data.ts`. Añade ahí una página y aparece, con sus
+  migas y su título (`sa generate feature <name>` hace ambas cosas por ti).
+- `app.ts` provee la disposición (`provideLayout`) y `app.routes.ts` carga cada página dentro de la
+  ruta de disposición `Main`. Para mostrar una página sin la estructura, añade fuera de ella una ruta que cargue `Empty`.
+- El menú de usuario muestra a la persona de la sesión (`core/session`), abre «Mis sesiones»
+  (`shared/sessions`) y las cierra. La cabecera tiene la campana de notificaciones y la barra lateral los
+  contadores de lo pendiente (`shared/inbox/pending.service.ts`).
+- «Preferencias de Diseño» en el menú de usuario abre `/preference-design` (`features/preference-design`):
+  una página con las pestañas Apariencia, Tema, UI y Otros cuyos cambios se aplican en tiempo real. La lógica está
   `core/design-preferences`.
-- **The layout is a variant, not a set of files.** Each layout is a mix of three traits (compact,
-  floating, transparent). `DesignPreferencesService.layoutTraits()` is a signal the components read
-  (`Sidebar.compact`, `Header.compact`) and the same traits are on `html`, where
-  `src/styles/features/layout-modes-styles.css` reads them. `compact-joined` and `floating-wide` are
-  built; the others are shown as under construction. The compact layouts show a search in the header
-  instead of the breadcrumb, and the user menu (with its presence) is in the header instead of the sidebar. Below 1024 px every layout uses the same drawer.
-- **The search** (in the sidebar, and in the header of the compact layouts) opens a list of results
-  under the field while you type, and goes to the one chosen with a click or with the arrows and
-  Enter. The results come from `APP_SEARCH_SOURCE`: by default the pages of the navigation tree. To
-  search your products, orders or anything else, provide your own source after `provideLayout` in
-  `app.ts`. The function gets the term and returns `SaSearchResult`s (`id`, `title`, `subtitle`,
-  `icon`, `link`) as an array, a promise or an observable:
+- **La disposición es una variante, no un juego de archivos.** Cada una combina tres rasgos (compacta,
+  flotante, transparente). `DesignPreferencesService.layoutTraits()` es una señal que leen los componentes
+  (`Sidebar.compact`, `Header.compact`) y los mismos rasgos están en `html`, donde
+  `src/styles/features/layout-modes-styles.css` los lee. `compact-joined` y `floating-wide` están
+  construidas; las demás se muestran como en construcción. Las compactas muestran un buscador en la cabecera
+  en lugar de las migas, y el menú del usuario (con su presencia) va en la cabecera en vez de la barra lateral. Por debajo de 1024 px todas usan el mismo cajón.
+- **El buscador** (en la barra lateral, y en la cabecera de las compactas) abre una lista de resultados
+  bajo el campo mientras escribes, y va al elegido con un clic o con las flechas y
+  Enter. Los resultados vienen de `APP_SEARCH_SOURCE`: por defecto, las páginas del árbol de navegación. Para
+  buscar en tus productos, pedidos u otra cosa, provee tu propia fuente después de `provideLayout` en
+  `app.ts`. La función recibe el término y devuelve `SaSearchResult`s (`id`, `title`, `subtitle`,
+  `icon`, `link`) como lista, promesa u observable:
 
   ```ts
   provideAppSearch(() => {
@@ -53,10 +53,10 @@ app-shell/
   }),
   ```
 
-- What the administrator saves is kept by your server, not by the browser, and the users who are online
-  get an alert to reload: `docs/design-preferences.md` explains how to connect it.
-- The user menu has the status of the user (online, away, busy, invisible) and the avatars can show the
-  presence dot; see `core/presence`.
-- `features/home` is the start page (`home.data.ts` holds its cards and links): edit it or replace it
-  with your own.
-- The shell is client-side only for now: it reads `window` while it is built.
+- Lo que guarda el administrador lo conserva tu servidor, no el navegador, y los usuarios conectados
+  reciben un aviso para recargar: `docs/design-preferences.md` explica cómo conectarlo.
+- El menú del usuario tiene su estado (en línea, ausente, ocupado, invisible) y los avatares pueden mostrar el
+  punto de presencia; ver `core/presence`.
+- `features/home` es la página de inicio (`home.data.ts` guarda sus tarjetas y enlaces): edítala o cámbiala
+  por la tuya.
+- Por ahora la estructura es solo del lado del cliente: lee `window` mientras se construye.

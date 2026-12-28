@@ -1,6 +1,6 @@
-/* Shared Animations Library */
+/* Biblioteca de animaciones compartidas */
 
-/* Fade In / Fade Out */
+/* Fundido de entrada / salida */
 
 .fade-in-out-enter {
   opacity: 0;
@@ -32,7 +32,7 @@
   }
 }
 
-/* Soft Fade In / Out */
+/* Fundido suave de entrada / salida */
 
 .soft-fade-in-out-enter {
   opacity: 0;
@@ -64,7 +64,7 @@
   }
 }
 
-/* Route Fade Transition */
+/* Transición de fundido entre rutas */
 
 .route-transition {
   contain: layout paint;

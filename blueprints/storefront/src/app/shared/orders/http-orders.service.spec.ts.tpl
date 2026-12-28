@@ -14,7 +14,7 @@ describe('HttpOrdersService', () => {
   });
   afterEach(() => vi.unstubAllGlobals());
 
-  it('sends the lines of the cart split into product, variant and quantity; never a price', async () => {
+  it('envía las líneas del carrito separadas en producto, variante y cantidad; nunca un precio', async () => {
     const details = { name: 'Ana', phone: '1', region: 'Centro', city: 'Norte', address: 'Calle 1' };
     await TestBed.inject(OrdersService).place(details, [{ productId: 'p1:S', quantity: 2 }]);
     const [url, init] = fetch.mock.calls[0]!;
@@ -26,7 +26,7 @@ describe('HttpOrdersService', () => {
     ['TOO_MANY_OPEN', 'demasiados pedidos abiertos'],
     ['OUT_OF_STOCK', 'No quedan suficientes unidades'],
     ['UNAUTHORIZED', 'Entra a tu cuenta'],
-  ])('explains %s in words the customer understands', async (code, words) => {
+  ])('explica %s con palabras que entiende el cliente', async (code, words) => {
     fetch.mockResolvedValueOnce(reply({ error: { code } }, 409));
     await expect(TestBed.inject(OrdersService).cancel('o1')).rejects.toThrow(words);
   });

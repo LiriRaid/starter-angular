@@ -11,7 +11,7 @@ describe('ReportTable', () => {
     return fixture.nativeElement as HTMLElement;
   };
 
-  it('draws the sheet with the table of the panel: the name on the left and everything else centred, heading and cells', async () => {
+  it('dibuja la hoja con la tabla del panel: el nombre a la izquierda y todo lo demás centrado, encabezado y celdas', async () => {
     for (const id of ['days', 'statuses']) {
       const element = await draw(id);
       expect(element.querySelector('sa-table')).not.toBeNull();

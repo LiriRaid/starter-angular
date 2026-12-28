@@ -1,19 +1,19 @@
 import { Injectable, InjectionToken, Signal, computed, inject, signal } from '@angular/core';
 
-/** What a default can be: the value of one input of a component. */
+/** Lo que puede ser un valor por defecto: el valor de una entrada de un componente. */
 export type ComponentDefaultValue = string | number | boolean;
 
-/** The defaults of one component, by input (`{ size: 'small' }`). */
+/** Los valores de un componente, por entrada (`{ size: 'small' }`). */
 export type ComponentDefaultsOf = Readonly<Record<string, ComponentDefaultValue>>;
 
-/** The defaults of the application, by component (`{ button: { size: 'small' } }`). */
+/** Los valores de la aplicación, por componente (`{ button: { size: 'small' } }`). */
 export type ComponentDefaults = Readonly<Record<string, ComponentDefaultsOf>>;
 
 /**
- * What can be a default: for each component, the inputs it accepts one for and the values each of them may
- * take. It is the only thing `sanitizeComponentDefaults` lets through, so a document that was edited or is old never
- * gives a component a value it does not understand. A component enters the list when it reads its default; the value
- * a component has when no default is set is not part of it: no entry means "the component's own".
+ * Lo que puede ser un valor por defecto: para cada componente, las entradas que lo admiten y los valores que puede tomar
+ * cada una. Es lo único que deja pasar `sanitizeComponentDefaults`, así un documento editado o viejo nunca
+ * le da a un componente un valor que no entiende. Un componente entra en la lista cuando lee su valor por defecto; el que
+ * tiene un componente cuando no hay ninguno fijado no forma parte de ella: sin entrada significa "el propio del componente".
  */
 export const COMPONENT_DEFAULTS_SCHEMA: Readonly<
   Record<string, Readonly<Record<string, readonly ComponentDefaultValue[]>>>
@@ -48,9 +48,9 @@ const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null && !Array.isArray(value);
 
 /**
- * Keeps only the defaults the schema allows: the components it lists, the inputs it lists for each and the values it
- * allows for each input. Only own properties count, so nothing comes from `Object.prototype`, and the result shares
- * nothing with what it received.
+ * Conserva solo los valores que permite el esquema: los componentes que lista, las entradas de cada uno y los valores que
+ * permite en cada entrada. Solo cuentan las propiedades propias, así nada viene de `Object.prototype`, y el resultado no comparte
+ * nada con lo recibido.
  */
 export function sanitizeComponentDefaults(value: unknown): ComponentDefaults {
   if (!isRecord(value)) return {};
@@ -77,7 +77,7 @@ const sameInputs = (a: ComponentDefaultsOf, b: ComponentDefaultsOf): boolean => 
   );
 };
 
-/** Whether two sets of defaults say the same, whatever the order of their keys. */
+/** Si dos conjuntos de valores dicen lo mismo, sea cual sea el orden de sus claves. */
 export function sameComponentDefaults(a: ComponentDefaults, b: ComponentDefaults): boolean {
   const components = Object.keys(a);
   return (
@@ -89,31 +89,31 @@ export function sameComponentDefaults(a: ComponentDefaults, b: ComponentDefaults
 }
 
 /**
- * The defaults of the application. The design preferences put here what the document of the platform says, so
- * a change shows at once in every component that reads it; a component reads it through `SA_COMPONENT_DEFAULTS`.
+ * Los valores por defecto de la aplicación. Las preferencias de diseño ponen aquí lo que dice el documento de la plataforma, así
+ * un cambio se ve al momento en cada componente que lo lee; un componente lo lee por `SA_COMPONENT_DEFAULTS`.
  */
 @Injectable({ providedIn: 'root' })
 export class ComponentDefaultsService {
   private readonly state = signal<ComponentDefaults>({});
 
-  /** The defaults in force; empty while nobody has set one, and then every component keeps its own. */
+  /** Los valores en vigor; vacío mientras nadie haya fijado ninguno, y entonces cada componente conserva el suyo. */
   readonly defaults = this.state.asReadonly();
 
-  /** Replaces the defaults with the valid ones of `value`; what is no longer there goes back to the component. */
+  /** Reemplaza los valores con los válidos de `value`; lo que ya no está vuelve al del componente. */
   set(value: unknown): void {
     const next = sanitizeComponentDefaults(value);
     if (!sameComponentDefaults(this.state(), next)) this.state.set(next);
   }
 
-  /** The defaults of one component. */
+  /** Los valores de un componente. */
   of(component: string): ComponentDefaultsOf {
     return this.state()[component] ?? EMPTY;
   }
 }
 
 /**
- * What the components read: a signal of the defaults in force. A project that draws its components with fixed defaults
- * (a storefront that does not load the document) provides its own.
+ * Lo que leen los componentes: una señal de los valores en vigor. Un proyecto que dibuja sus componentes con valores fijos
+ * (una tienda que no carga el documento) provee la suya.
  */
 export const SA_COMPONENT_DEFAULTS = new InjectionToken<Signal<ComponentDefaults>>(
   'SA_COMPONENT_DEFAULTS',
@@ -124,9 +124,9 @@ export const SA_COMPONENT_DEFAULTS = new InjectionToken<Signal<ComponentDefaults
 );
 
 /**
- * The defaults of one component as a signal, to use as the fallback of an input the caller did not set:
- * `this.size() ?? defaults().size ?? 'medium'`. `T` is the shape the schema allows for that component; the value only
- * changes when the defaults of this component do. Call it in an injection context.
+ * Los valores de un componente como señal, para usarlos cuando quien lo usa no puso la entrada:
+ * `this.size() ?? defaults().size ?? 'medium'`. `T` es la forma que permite el esquema para ese componente; el valor solo
+ * cambia cuando cambian los de ese componente. Llámalo en un contexto de inyección.
  */
 export function injectComponentDefaults<T extends ComponentDefaultsOf = ComponentDefaultsOf>(
   component: string,

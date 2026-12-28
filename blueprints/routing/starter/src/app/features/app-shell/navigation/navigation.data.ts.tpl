@@ -1,8 +1,8 @@
 import type { NavigationGroup } from '@core/navigation/navigation.types';
 
 /**
- * The navigation tree of the application. Page titles and breadcrumbs read it, and so does the
- * sidebar when the App Shell is added. Links are plain strings: the routes themselves stay in each
+ * El árbol de navegación de la aplicación. Lo leen los títulos de página y las migas, y también la
+ * barra lateral cuando se añade la estructura. Los enlaces son cadenas simples: las rutas se quedan en cada
  * feature's `<feature>.routes.ts`.
  */
 export const APP_NAVIGATION: readonly NavigationGroup[] = [
@@ -10,16 +10,16 @@ export const APP_NAVIGATION: readonly NavigationGroup[] = [
     label: 'General',
     items: [{ id: 'home', title: 'Home', icon: 'Home', type: 'basic', link: '/home' }],
   },
-  // Items nest to any depth, can be hidden from the sidebar and can require a permission:
+  // Los elementos se anidan a cualquier profundidad, se pueden ocultar de la barra lateral y pueden exigir un permiso:
   // {
-  //   label: 'Administration',
+  //   label: 'Administración',
   //   items: [
   //     {
   //       id: 'users',
-  //       title: 'Users',
+  //       title: 'Usuarios',
   //       type: 'collapsable',
   //       children: [
-  //         { id: 'users-list', title: 'All users', link: '/admin/users', permission: 'users.view' },
+  //         { id: 'users-list', title: 'Todos los usuarios', link: '/admin/users', permission: 'users.view' },
   //       ],
   //     },
   //   ],

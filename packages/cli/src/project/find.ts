@@ -46,6 +46,8 @@ export async function findProject(startDir: string): Promise<StarterProject> {
  */
 function absentOptions(recorded: Record<string, unknown>): Record<string, string> {
   return {
+    // Projects made before the language existed are in Spanish.
+    language: 'es',
     presence: 'none',
     ssrPurpose: recorded['rendering'] === 'starter-ssr' ? 'ecommerce' : 'none',
     layout: recorded['appShell'] === 'starter' ? 'floating-wide' : 'none',

@@ -1,4 +1,5 @@
 export type CapabilityCategory =
+  | 'language'
   | 'architecture'
   | 'routing'
   | 'style'
@@ -84,6 +85,25 @@ export const SHOWN_WHEN_PLANNED: readonly CapabilityCategory[] = ['ssrPurpose', 
  * the list read every text from here.
  */
 export const CAPABILITIES: Registry = {
+  language: [
+    {
+      id: 'es',
+      label: 'Español',
+      description:
+        'The interface, the sample data, the comments and the documentation of the project are in Spanish.',
+      docs: `${STARTER_DOCS}/0037-project-language.md`,
+      available: true,
+      default: true,
+    },
+    {
+      id: 'en',
+      label: 'English',
+      description:
+        'The interface, the sample data, the comments and the documentation of the project are in English.',
+      docs: `${STARTER_DOCS}/0037-project-language.md`,
+      available: true,
+    },
+  ],
   architecture: [
     {
       id: 'angular-default',
@@ -297,7 +317,7 @@ export const CAPABILITIES: Registry = {
       id: 'ecommerce',
       label: 'Backoffice for Ecommerce',
       description:
-        'The same backoffice, plus the Apariencia para Ecommerce tab for store sections and a live preview. Choose the recommended components, all components or none; required editor components are kept when you choose none.',
+        'The same backoffice, plus the Ecommerce appearance tab for store sections and a live preview. Choose the recommended components, all components or none; required editor components are kept when you choose none.',
       docs: STARTER_ECOMMERCE_DOCS,
       available: true,
       requires: { appShell: ['starter'] },

@@ -4,8 +4,8 @@ import { ChatsService } from '@shared/inbox/chats.service';
 import { SaPopover } from '@shared/components/sa-popover/sa-popover';
 import { SaComposer } from './sa-composer';
 
-describe('SaComposer, a mail nobody reads', () => {
-  it('changes its help text with the thread, to the one of a note and back', async () => {
+describe('SaComposer, un correo que nadie lee', () => {
+  it('cambia su texto de ayuda con el hilo, al de una nota y de vuelta', async () => {
     TestBed.configureTestingModule({ imports: [SaComposer], providers: [{ provide: ChatsService, useValue: { team: async () => [], replies: async () => [] } }] });
     const fixture = TestBed.createComponent(SaComposer);
     fixture.componentRef.setInput('mode', 'email');
@@ -21,11 +21,11 @@ describe('SaComposer, a mail nobody reads', () => {
   });
 });
 
-describe('SaComposer, the list of people to mention', () => {
+describe('SaComposer, la lista de personas a mencionar', () => {
   afterEach(() => vi.unstubAllGlobals());
 
   // La caja que lo contiene (con `container-type`) cambia el origen de lo fijo: la lista salía corrida hacia abajo y a la derecha.
-  it('opens at the cursor even inside a box that moves the origin of fixed things', async () => {
+  it('se abre junto al cursor incluso dentro de una caja que mueve el origen de lo fijo', async () => {
     // jsdom no tiene la API de popover.
     vi.spyOn(SaPopover.prototype, 'show').mockImplementation(() => undefined);
     vi.spyOn(SaPopover.prototype, 'hide').mockImplementation(() => undefined);
@@ -40,7 +40,7 @@ describe('SaComposer, the list of people to mention', () => {
     composer.showPeople([], () => undefined, { left: 300, top: 400, height: 18 });
     expect([anchor.style.left, anchor.style.top]).toEqual(['200px', '350px']);
   });
-  it('writes «Guardar nota» in white over its amber', async () => {
+  it('escribe «Guardar nota» en blanco sobre su ámbar', async () => {
     TestBed.configureTestingModule({ providers: [{ provide: ChatsService, useValue: { team: async () => [], replies: async () => [] } }] });
     TestBed.createComponent(SaComposer);
     const styles = Array.from(document.querySelectorAll('style'), (style) => style.textContent ?? '').join('\n');

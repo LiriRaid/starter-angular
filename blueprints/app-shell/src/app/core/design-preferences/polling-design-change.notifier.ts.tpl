@@ -1,20 +1,20 @@
 import { fetchDesignVersion, type DesignChange, type DesignChangeNotifier } from './design-change-notifier';
 
 export interface PollingDesignChangeOptions {
-  /** The endpoint that answers `{ "version": "…" }` with the version of the design (see `docs/design-preferences.md`). */
+  /** El endpoint que responde `{ "version": "…" }` con la versión del diseño (ver `docs/design-preferences.md`). */
   readonly url: string;
-  /** Time between checks. Default: one minute. */
+  /** Tiempo entre comprobaciones. Por defecto: un minuto. */
   readonly intervalMs?: number;
-  /** A tab that comes back checks at once, unless it checked less than this ago. Default: ten seconds. */
+  /** Una pestaña que regresa comprueba de inmediato, salvo que lo haya hecho hace menos de esto. Por defecto: diez segundos. */
   readonly minGapMs?: number;
   readonly headers?: () => Record<string, string>;
-  /** Replaces `fetch`; for tests. */
+  /** Reemplaza a `fetch`; para las pruebas. */
   readonly fetch?: typeof fetch;
 }
 
 /**
- * Finds out about a new design by asking the server for its version: every minute, and when the tab comes back to the
- * foreground. It needs no sockets, only the version endpoint, and it does nothing while the tab is hidden.
+ * Se entera de un diseño nuevo preguntando al servidor por su versión: cada minuto, y cuando la pestaña vuelve al
+ * primer plano. No necesita sockets, solo el endpoint de la versión, y no hace nada mientras la pestaña está oculta.
  */
 export class PollingDesignChangeNotifier implements DesignChangeNotifier {
   private listener: ((change: DesignChange) => void) | null = null;

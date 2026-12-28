@@ -60,7 +60,7 @@ describe('ImageField', () => {
     vi.restoreAllMocks();
   });
 
-  it('offers upload, choosing from the library and removal', async () => {
+  it('ofrece subir, elegir de la biblioteca y quitar', async () => {
     await render('/fotos/a.webp');
     expect(square().getAttribute('aria-label')).toBe('Cambiar imagen');
     const buttons = Array.from(element().querySelectorAll('button')).filter(
@@ -73,7 +73,7 @@ describe('ImageField', () => {
     ]);
   });
 
-  describe('choosing from the library', () => {
+  describe('elegir de la biblioteca', () => {
     const library = (asset: MediaAsset) => {
       const list = vi.fn(async () => ({ assets: [asset], next: null }));
       TestBed.configureTestingModule({
@@ -90,7 +90,7 @@ describe('ImageField', () => {
       );
     };
 
-    it('opens the library on the folder of the field and writes the address of the image chosen, uploading nothing', async () => {
+    it('abre la biblioteca en la carpeta del campo y escribe la dirección de la imagen elegida, sin subir nada', async () => {
       const list = library(stored('https://cdn.test/home/logo.webp'));
       const upload = vi.fn();
       await render('', { upload });
@@ -103,7 +103,7 @@ describe('ImageField', () => {
       expect(upload).not.toHaveBeenCalled();
     });
 
-    it('does not write an address the store would not accept, and says so', async () => {
+    it('no escribe una dirección que la tienda no aceptaría, y lo dice', async () => {
       library(stored('javascript:alert(1)'));
       await render();
       await openLibrary();
@@ -114,7 +114,7 @@ describe('ImageField', () => {
     });
   });
 
-  it('with no storage connected, shows the photo for now and says that it is not kept', async () => {
+  it('sin almacenamiento conectado, muestra la foto por ahora y dice que no se conserva', async () => {
     URL.createObjectURL = vi.fn(() => 'blob:http://localhost/foto');
     await render();
     expect(element().querySelector('[data-upload-notice]')).toBeNull();
@@ -130,7 +130,7 @@ describe('ImageField', () => {
     expect(element().querySelector<HTMLInputElement>('sa-input input')?.value).toBe('');
   });
 
-  it('uploads the reduced photo and writes the address it got', async () => {
+  it('sube la foto reducida y escribe la dirección que recibe', async () => {
     const upload = vi.fn(async () => uploaded('https://cdn.test/foto.webp'));
     await render('', { upload });
     const states: boolean[] = [];
@@ -142,7 +142,7 @@ describe('ImageField', () => {
     expect(states).toEqual([true, false]);
   });
 
-  it('uploads to Inicio unless it is given another folder', async () => {
+  it('sube a Inicio salvo que se le dé otra carpeta', async () => {
     const upload = vi.fn(async () => uploaded('https://cdn.test/foto.webp'));
     await render('', { upload });
     pick();
@@ -150,7 +150,7 @@ describe('ImageField', () => {
     expect((upload.mock.calls as unknown as [Blob, { folder: string }][])[0]?.[1]).toEqual({ folder: 'home', bucket: 'site-images' });
   });
 
-  it('uploads to the folder it is given', async () => {
+  it('sube a la carpeta que se le da', async () => {
     const upload = vi.fn(async () => uploaded('https://cdn.test/foto.webp'));
     await render('', { upload });
     fixture.componentRef.setInput('folder', 'logo');
@@ -160,10 +160,10 @@ describe('ImageField', () => {
     expect((upload.mock.calls as unknown as [Blob, { folder: string }][])[0]?.[1]).toEqual({ folder: 'logo', bucket: 'site-images' });
   });
 
-  describe('when the image is already in the library', () => {
+  describe('cuando la imagen ya está en la biblioteca', () => {
     const existing = uploaded('https://cdn.test/existente.webp', 'exists');
 
-    it('asks, and uses the one that exists when the person accepts, without uploading anything else', async () => {
+    it('pregunta, y usa la que existe cuando la persona acepta, sin subir nada más', async () => {
       const upload = vi.fn(async () => existing);
       await render('', { upload });
       const ask = vi.spyOn(TestBed.inject(MediaDecisionService), 'ask').mockResolvedValue(true);
@@ -174,7 +174,7 @@ describe('ImageField', () => {
       expect(written).toEqual(['https://cdn.test/existente.webp']);
     });
 
-    it('leaves the field as it was when the person cancels', async () => {
+    it('deja el campo como estaba cuando la persona cancela', async () => {
       await render('/fotos/a.webp', { upload: async () => existing });
       vi.spyOn(TestBed.inject(MediaDecisionService), 'ask').mockResolvedValue(false);
       pick();
@@ -183,7 +183,7 @@ describe('ImageField', () => {
     });
   });
 
-  it('cancels a question that is still open when the field goes away', async () => {
+  it('cancela una pregunta que sigue abierta cuando el campo desaparece', async () => {
     const existing = uploaded('https://cdn.test/existente.webp', 'exists');
     await render('', { upload: async () => existing });
     const decisions = TestBed.inject(MediaDecisionService);
@@ -194,10 +194,10 @@ describe('ImageField', () => {
     expect(written).toEqual([]);
   });
 
-  describe('when another image already has that name', () => {
+  describe('cuando otra imagen ya tiene ese nombre', () => {
     const conflict = uploaded('https://cdn.test/vieja.webp', 'name_conflict');
 
-    it('replaces it, uploading again with permission to, when the person accepts', async () => {
+    it('la reemplaza, volviendo a subir con permiso para ello, cuando la persona acepta', async () => {
       const upload = vi.fn<MediaUploader['upload']>().mockResolvedValueOnce(conflict).mockResolvedValueOnce(uploaded('https://cdn.test/nueva.webp', 'replaced'));
       await render('', { upload });
       const ask = vi.spyOn(TestBed.inject(MediaDecisionService), 'ask').mockResolvedValue(true);
@@ -209,7 +209,7 @@ describe('ImageField', () => {
       expect(written).toEqual(['https://cdn.test/nueva.webp']);
     });
 
-    it('says so, and writes nothing, when the name is taken again right after accepting', async () => {
+    it('lo dice, y no escribe nada, cuando el nombre se vuelve a ocupar justo después de aceptar', async () => {
       const upload = vi.fn(async () => conflict);
       await render('', { upload });
       vi.spyOn(TestBed.inject(MediaDecisionService), 'ask').mockResolvedValue(true);
@@ -220,7 +220,7 @@ describe('ImageField', () => {
       expect(element().querySelector('[role="alert"]')?.textContent).toContain('Otra persona acaba de subir una imagen con ese nombre');
     });
 
-    it('uploads nothing more and changes nothing when the person cancels', async () => {
+    it('no sube nada más ni cambia nada cuando la persona cancela', async () => {
       const upload = vi.fn(async () => conflict);
       await render('', { upload });
       vi.spyOn(TestBed.inject(MediaDecisionService), 'ask').mockResolvedValue(false);
@@ -231,14 +231,14 @@ describe('ImageField', () => {
     });
   });
 
-  it('shows the image it has, to change it or to remove it', async () => {
+  it('muestra la imagen que tiene, para cambiarla o quitarla', async () => {
     await render('/fotos/a.webp', { upload: async () => uploaded('') });
     expect(element().querySelector('img')?.getAttribute('src')).toBe('/fotos/a.webp');
     button('Quitar')?.click();
     expect(written).toEqual(['']);
   });
 
-  it('shows the photo large when asked, only when there is one', async () => {
+  it('muestra la foto en grande cuando se pide, solo cuando la hay', async () => {
     await render('/fotos/a.webp');
     button('Ver en grande')!.click();
     await fixture.whenStable();
@@ -246,7 +246,7 @@ describe('ImageField', () => {
     expect([preview.visible(), preview.url()]).toEqual([true, '/fotos/a.webp']);
   });
 
-  it('says what failed and leaves the field as it was', async () => {
+  it('dice qué falló y deja el campo como estaba', async () => {
     const upload = vi
       .fn<() => Promise<MediaUploadResult>>()
       .mockRejectedValueOnce(new Error('offline'))
@@ -265,7 +265,7 @@ describe('ImageField', () => {
     expect(written).toEqual([]);
   });
 
-  it('keeps the address typed while a photo uploads', async () => {
+  it('conserva la dirección escrita mientras se sube una foto', async () => {
     let answer: (result: MediaUploadResult) => void = () => undefined;
     await render('', { upload: () => new Promise((resolve) => (answer = resolve)) });
     pick();
@@ -278,7 +278,7 @@ describe('ImageField', () => {
     expect(written).toEqual(['https://cdn.test/pegada.webp']);
   });
 
-  it('drops the photo when the field goes away while it uploads', async () => {
+  it('descarta la foto cuando el campo desaparece mientras sube', async () => {
     let answer: (result: MediaUploadResult) => void = () => undefined;
     await render('', { upload: () => new Promise((resolve) => (answer = resolve)) });
     pick();

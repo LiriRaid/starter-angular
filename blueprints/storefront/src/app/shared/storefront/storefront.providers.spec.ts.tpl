@@ -16,7 +16,7 @@ describe('provideNewsletter', () => {
     return { save: TestBed.inject(STORE_NEWSLETTER), subscribe, alerts: TestBed.inject(AlertService) };
   };
 
-  it('saves the address through the newsletter port and says so', async () => {
+  it('guarda la dirección por el puerto del boletín y lo dice', async () => {
     const { save, subscribe, alerts } = setup();
     const success = vi.spyOn(alerts, 'showSuccess');
     await save('reader@example.com');
@@ -24,7 +24,7 @@ describe('provideNewsletter', () => {
     expect(success).toHaveBeenCalledWith('Suscripción lista', expect.any(String));
   });
 
-  it('rejects with the reason the port gives, so the store can say it', async () => {
+  it('rechaza con el motivo que da el puerto, para que la tienda lo pueda decir', async () => {
     const { save, alerts } = setup(new Error('Ese correo ya está suscrito.'));
     const error = vi.spyOn(alerts, 'showError');
     await expect(save('reader@example.com')).rejects.toThrow('Ese correo ya está suscrito.');

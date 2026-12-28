@@ -46,13 +46,13 @@ describe('ProductUploadDialog', () => {
   };
   const photo = (name: string) => new File(['x'], name, { type: 'image/png' });
 
-  it('names the folder of a category without accents or spaces, and the library without one', () => {
+  it('nombra la carpeta de una categoría sin acentos ni espacios, y la biblioteca sin ninguna', () => {
     expect(productFolder('Pantalón de Mujer')).toBe('pantalon-de-mujer');
     expect(productFolder('2x1')).toBe('c-2x1');
     expect(productFolder('')).toBe('library');
   });
 
-  it('keeps its actions in the footer of the modal, each with its icon, and the footer sends', async () => {
+  it('deja sus acciones en el pie del modal, cada una con su icono, y el pie envía', async () => {
     const dialog = await open();
     const footer = Array.from(document.querySelectorAll<HTMLButtonElement>('.sa-modal-footer button'));
     expect(footer.map((button) => button.textContent?.trim())).toEqual(['Cancelar', 'Subir']);
@@ -61,7 +61,7 @@ describe('ProductUploadDialog', () => {
     expect(dialog.error()).toBe('Elige al menos una foto.');
   });
 
-  it('asks for the photos, the category and the price before sending anything', async () => {
+  it('pide las fotos, la categoría y el precio antes de enviar nada', async () => {
     const dialog = await open();
     await dialog.save();
     expect(dialog.error()).toBe('Elige al menos una foto.');
@@ -71,7 +71,7 @@ describe('ProductUploadDialog', () => {
     expect(upload).not.toHaveBeenCalled();
   });
 
-  it('keeps what each photo says when only the failed ones are uploaded again', async () => {
+  it('conserva lo que dice cada foto cuando solo se vuelven a subir las que fallaron', async () => {
     const dialog = await open();
     const files = [photo('a.png'), photo('b.png'), photo('c.png')];
     dialog.files.set(files);
@@ -90,7 +90,7 @@ describe('ProductUploadDialog', () => {
     expect(sent.map((body) => (body as { product: { name: string } }).product.name)).toEqual(['Uno', 'Dos', 'Tres']);
   });
 
-  it('stores each photo in the folder of its category and creates its product', async () => {
+  it('guarda cada foto en la carpeta de su categoría y crea su producto', async () => {
     const dialog = await open();
     dialog.files.set([photo('blusa-roja.png'), photo('blusa_azul.png')]);
     dialog.category.set('c');
@@ -107,7 +107,7 @@ describe('ProductUploadDialog', () => {
     expect(dialog.visible()).toBe(false);
   });
 
-  it('creates the product with its category and its type, in the folder of the type, showing what was picked and how far it goes', async () => {
+  it('crea el producto con su categoría y su tipo, en la carpeta del tipo, mostrando lo elegido y hasta dónde llega', async () => {
     const dialog = await open();
     vi.spyOn(TestBed.inject(ProductsService), 'options').mockReturnValue([{ id: 'w', kind: 'category', name: 'Mujer' }, { id: 't', kind: 'type', name: 'Suéteres' }]);
     dialog.files.set([photo('gris.png')]);
@@ -132,7 +132,7 @@ describe('ProductUploadDialog', () => {
   const choose = (dialog: ProductUploadDialog, ...names: string[]) => dialog.pick({ target: { files: names.map(chosen), value: '' } } as unknown as Event);
   const names = (dialog: ProductUploadDialog) => dialog.files().map((file) => dialog.entry(file).name);
 
-  it('adds what is chosen to what was already there, names each after its file and lets one be taken out', async () => {
+  it('suma lo elegido a lo que ya había, nombra cada una por su archivo y deja quitar una', async () => {
     const dialog = await open();
     choose(dialog, 'Falda azul marino profundo.png');
     expect(names(dialog)).toEqual(['Falda azul marino profundo']);
@@ -144,14 +144,14 @@ describe('ProductUploadDialog', () => {
     expect(names(dialog)).toEqual(['falda gris de vuelo']);
   });
 
-  it('gives a name written before choosing to the first photo', async () => {
+  it('da a la primera foto un nombre escrito antes de elegir', async () => {
     const dialog = await open();
     dialog.writeName('Blusa');
     choose(dialog, 'otra.png');
     expect(names(dialog)).toEqual(['Blusa']);
   });
 
-  it('shows a card for each photo, with its own fields and a button to take it out', async () => {
+  it('muestra una tarjeta por foto, con sus propios campos y un botón para quitarla', async () => {
     const dialog = await open();
     choose(dialog, 'a.png', 'b.png');
     await vi.waitFor(() => expect(document.querySelector('#upload-name-1')).not.toBeNull());
@@ -160,7 +160,7 @@ describe('ProductUploadDialog', () => {
     expect(document.querySelectorAll('[data-preview] button[aria-label^="Quitar "]')).toHaveLength(2);
   });
 
-  it('creates each garment with its own data, and with the common one where it says nothing', async () => {
+  it('crea cada prenda con sus propios datos, y con los comunes donde no dice nada', async () => {
     const dialog = await open();
     choose(dialog, 'a.png', 'b.png');
     const [, second] = dialog.files();
@@ -178,7 +178,7 @@ describe('ProductUploadDialog', () => {
     ]);
   });
 
-  it('creates what was chosen when the upload started, whatever is touched meanwhile', async () => {
+  it('crea lo que estaba elegido cuando empezó la subida, se toque lo que se toque mientras tanto', async () => {
     const dialog = await open();
     choose(dialog, 'a.png', 'b.png');
     const [first, second] = dialog.files();
@@ -195,7 +195,7 @@ describe('ProductUploadDialog', () => {
     expect(sent.map((body) => (body as { product: unknown }).product)).toEqual([expect.objectContaining({ name: 'a', price: 300 }), expect.objectContaining({ name: 'b', price: 450 })]);
   });
 
-  it('shows in the common fields what the only photo left had of its own', async () => {
+  it('muestra en los campos comunes lo que la única foto restante tenía de propio', async () => {
     const dialog = await open();
     choose(dialog, 'a.png', 'b.png');
     const [first, second] = dialog.files();
@@ -207,7 +207,7 @@ describe('ProductUploadDialog', () => {
     expect(dialog.entry(first!)).toMatchObject({ name: 'a', price: '250' });
   });
 
-  it('does not give the name written before choosing to a later photo', async () => {
+  it('no da a una foto posterior el nombre escrito antes de elegir', async () => {
     const dialog = await open();
     dialog.writeName('Falda roja');
     choose(dialog, 'a.png');
@@ -221,7 +221,7 @@ describe('ProductUploadDialog', () => {
     asset: { id, bucket: 'product-images' as const, folder: 'blusas', path: '', name: 'Blusa vieja', mimeType: 'image/webp', bytes: 1, createdAt: '', url },
   });
 
-  it('shows a photo nobody uses as new: with the name and the folder of the garment', async () => {
+  it('muestra como nueva una foto que nadie usa: con el nombre y la carpeta de la prenda', async () => {
     const remove = vi.fn(async () => undefined);
     TestBed.overrideProvider(MEDIA_LIBRARY, { useValue: { list: vi.fn(), remove } });
     const dialog = await open();
@@ -237,7 +237,7 @@ describe('ProductUploadDialog', () => {
     expect(sent).toEqual([{ product: expect.objectContaining({ images: ['https://cdn.test/blusas-de-mujer/a.png'] }) }]);
   });
 
-  it('keeps a photo the site still uses, and does not create a second garment with the photo of another', async () => {
+  it('conserva una foto que el sitio sigue usando, y no crea una segunda prenda con la foto de otra', async () => {
     const remove = vi.fn(async () => {
       throw new Error('in use');
     });
@@ -265,7 +265,7 @@ describe('ProductUploadDialog', () => {
     expect(dialog.error()).toContain('«Blusa rosa»');
   });
 
-  it('creates nothing when the unused photo was taken out and saving it again fails', async () => {
+  it('no crea nada cuando se quitó la foto sin usar y vuelve a fallar al guardarla', async () => {
     TestBed.overrideProvider(MEDIA_LIBRARY, { useValue: { list: vi.fn(), remove: vi.fn(async () => undefined) } });
     const dialog = await open();
     upload.mockResolvedValueOnce(existing('old', 'https://cdn.test/blusas/a.png') as never).mockRejectedValueOnce(new Error('sin red'));
@@ -277,7 +277,7 @@ describe('ProductUploadDialog', () => {
     expect(dialog.files()).toHaveLength(1);
   });
 
-  it('brings the data of the only photo that failed to the fields on screen', async () => {
+  it('trae a los campos en pantalla los datos de la única foto que falló', async () => {
     const dialog = await open();
     const [first, second] = [photo('a.png'), photo('b.png')];
     dialog.files.set([first, second]);
@@ -296,7 +296,7 @@ describe('ProductUploadDialog', () => {
     expect(dialog.entry(second).price).toBe('350');
   });
 
-  it('does not create two garments from the same photo chosen twice', async () => {
+  it('no crea dos prendas de la misma foto elegida dos veces', async () => {
     TestBed.overrideProvider(MEDIA_LIBRARY, { useValue: { list: vi.fn(), remove: vi.fn() } });
     const dialog = await open();
     const same = existing('new', 'https://cdn.test/blusas-de-mujer/a.png');
@@ -311,7 +311,7 @@ describe('ProductUploadDialog', () => {
     expect(dialog.error()).toContain('«blusa»');
   });
 
-  it('opens blank again after being used', async () => {
+  it('vuelve a abrirse en blanco después de usarse', async () => {
     const dialog = await open();
     choose(dialog, 'a.png');
     dialog.category.set('c');
@@ -328,7 +328,7 @@ describe('ProductUploadDialog', () => {
     expect([dialog.category(), dialog.type(), dialog.brand(), dialog.price(), dialog.size(), dialog.units(), dialog.published()]).toEqual(['', '', '', '', 'Única', '1', false]);
   });
 
-  it('gives the product its brand, chosen or written on the spot', async () => {
+  it('da al producto su marca, elegida o escrita en el momento', async () => {
     const dialog = await open();
     const added = vi.spyOn(TestBed.inject(ProductsService), 'addOption').mockResolvedValue({ id: 'm', kind: 'brand', name: 'Lovito' });
     expect(document.querySelector('#upload-brand')).not.toBeNull();
@@ -344,7 +344,7 @@ describe('ProductUploadDialog', () => {
     expect(sent).toEqual([{ product: expect.objectContaining({ brandId: 'm' }) }]);
   });
 
-  it('adds the written type with Enter instead of uploading, and forgets it when it opens again', async () => {
+  it('añade con Enter el tipo escrito en lugar de subir, y lo olvida al abrirse otra vez', async () => {
     const dialog = await open();
     const added = vi.spyOn(TestBed.inject(ProductsService), 'addOption').mockResolvedValue({ id: 't', kind: 'type', name: 'Shorts' });
     dialog.files.set([photo('short.png')]);
@@ -362,7 +362,7 @@ describe('ProductUploadDialog', () => {
     await vi.waitFor(() => expect(dialog.type()).toBe(''));
   });
 
-  it('creates a hidden product without sizes when the size is left empty, and says it went well', async () => {
+  it('crea un producto oculto sin tallas cuando la talla queda vacía, y dice que salió bien', async () => {
     const dialog = await open();
     const shown = vi.spyOn(TestBed.inject(AlertService), 'showSuccess');
     dialog.files.set([photo('falda.png')]);
@@ -376,7 +376,7 @@ describe('ProductUploadDialog', () => {
     expect(document.querySelector<HTMLInputElement>('#upload-units')?.readOnly).toBe(true);
   });
 
-  it('does not show in the store a product without a size, and warns', async () => {
+  it('no muestra en la tienda un producto sin talla, y avisa', async () => {
     const dialog = await open();
     const warned = vi.spyOn(TestBed.inject(AlertService), 'showWarning');
     dialog.files.set([photo('falda.png')]);

@@ -28,7 +28,7 @@ describe('Metrics', () => {
 
   beforeEach(() => vi.clearAllMocks());
 
-  it('keeps the dates of the figures on screen while another period is still on its way', async () => {
+  it('conserva las fechas de las cifras en pantalla mientras otro periodo sigue en camino', async () => {
     const { fixture, element, click } = await create();
     const loaded = fixture.componentInstance['loaded']();
     reports.sales.mockReturnValueOnce(new Promise<never>(() => undefined));
@@ -37,7 +37,7 @@ describe('Metrics', () => {
     expect(element.querySelector('[data-kpi="total"]')?.textContent).toContain(`${CURRENCY_SYMBOL} 550.00`);
   });
 
-  it('moves the other date when the period would be longer than a year, and says why', async () => {
+  it('mueve la otra fecha cuando el periodo pasaría de un año, y dice por qué', async () => {
     const { fixture, element, click } = await create();
     await click('Elegir fechas');
     fixture.componentInstance['setDate']('from', '2020-01-01');
@@ -47,7 +47,7 @@ describe('Metrics', () => {
     expect(element.textContent).toContain('un año como máximo');
   });
 
-  it('covers the stock line and the best day while the first figures are on their way', async () => {
+  it('cubre la línea de existencias y el mejor día mientras las primeras cifras vienen en camino', async () => {
     reports.sales.mockReturnValueOnce(new Promise<never>(() => undefined));
     const { element } = await create();
     const covered = Array.from(element.querySelectorAll('.sa-skr-loading [data-sk-dynamic]'), (piece) => piece.textContent ?? '');
@@ -57,14 +57,14 @@ describe('Metrics', () => {
     expect(covered.some((text) => text.trim().startsWith(`${CURRENCY_SYMBOL} `))).toBe(true);
   });
 
-  it('hides the inventory from whoever cannot see the store', async () => {
+  it('oculta el inventario a quien no puede ver la tienda', async () => {
     reports.sales.mockResolvedValueOnce({ ...sampleReport(), inventory: null });
     const { element } = await create();
     expect(element.querySelector('[data-inventory]')).toBeNull();
     expect(element.querySelector('[data-kpi="total"]')).not.toBeNull();
   });
 
-  it('opens with the sales of today', async () => {
+  it('abre con las ventas de hoy', async () => {
     const { element } = await create();
     const [first, last] = reports.sales.mock.lastCall as unknown as [string, string];
     expect(first).toBe(last);
@@ -74,7 +74,7 @@ describe('Metrics', () => {
     expect(element.textContent).not.toMatch(/ISV\s*:/);
   });
 
-  it('reads again when the period changes', async () => {
+  it('vuelve a leer cuando cambia el periodo', async () => {
     const { click } = await create();
     await click('Este mes');
     const [from, to] = reports.sales.mock.lastCall as unknown as [string, string];
@@ -82,20 +82,20 @@ describe('Metrics', () => {
     expect(to >= from).toBe(true);
   });
 
-  it('filters the inventory to the sold out sizes', async () => {
+  it('filtra el inventario a las tallas agotadas', async () => {
     const { element, click } = await create();
     expect(element.querySelectorAll('[data-inventory] tbody tr')).toHaveLength(3);
     await click('Agotadas');
     expect(element.querySelectorAll('[data-inventory] tbody tr')).toHaveLength(1);
   });
 
-  it('asks for nothing without permission to see the orders', async () => {
+  it('no pide nada sin permiso para ver los pedidos', async () => {
     const { element } = await create(false);
     expect(reports.sales).not.toHaveBeenCalled();
     expect(element.textContent).toContain('No tienes permiso');
   });
 
-  it('says so when the report cannot be read, and lets try again', async () => {
+  it('lo dice cuando no se puede leer el reporte, y deja reintentar', async () => {
     reports.sales.mockRejectedValueOnce(new Error('No se pudo cargar el reporte.'));
     const { element, click } = await create();
     expect(element.querySelector('[role="alert"]')?.textContent).toContain('No se pudo cargar el reporte.');
@@ -103,13 +103,13 @@ describe('Metrics', () => {
     expect(element.querySelector('[data-kpi="total"]')).not.toBeNull();
   });
 
-  it('is called Métricas and draws the sales and the stock by brand, category and type', async () => {
+  it('se llama Métricas y dibuja las ventas y el stock por marca, categoría y tipo', async () => {
     const { element } = await create();
     expect(element.querySelector('h1')?.textContent).toContain('Métricas');
     expect(element.querySelectorAll('__PREFIX__-report-breakdown')).toHaveLength(2);
   });
 
-  it('draws the announced figures and rows while the first report loads', async () => {
+  it('dibuja las cifras y filas anunciadas mientras carga el primer reporte', async () => {
     reports.sales.mockReturnValueOnce(new Promise<never>(() => undefined));
     await TestBed.configureTestingModule({ imports: [Metrics], providers: [provideRouter([]), { provide: ReportsService, useValue: reports }, { provide: SessionService, useValue: { hasPermission: () => true } }] }).compileComponents();
     TestBed.inject(SkeletonHintsStore).set({ metrics: { summary: 1, 'summary:0:total': 1500, 'summary:0:orders': 4, brand: 3 } });

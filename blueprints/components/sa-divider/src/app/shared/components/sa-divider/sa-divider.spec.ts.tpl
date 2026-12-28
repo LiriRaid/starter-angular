@@ -20,17 +20,17 @@ describe('SaDivider', () => {
     fixture.detectChanges();
   });
 
-  it('creates the component', () => {
+  it('crea el componente', () => {
     expect(component).toBeTruthy();
   });
 
-  it('defaults to a horizontal solid divider aligned left', () => {
+  it('por defecto es un divisor horizontal, continuo y alineado a la izquierda', () => {
     expect(component.hostClasses()).toBe(
       'sa-divider sa-divider-horizontal sa-divider-solid sa-divider-left',
     );
   });
 
-  it('reflects layout, type and align inputs in the host classes', () => {
+  it('refleja las entradas layout, type y align en las clases del host', () => {
     ref.setInput('layout', 'vertical');
     ref.setInput('type', 'dashed');
     ref.setInput('align', 'bottom');
@@ -41,7 +41,7 @@ describe('SaDivider', () => {
     );
   });
 
-  it('exposes aria-orientation matching the layout', () => {
+  it('expone aria-orientation según la disposición', () => {
     ref.setInput('layout', 'vertical');
     fixture.detectChanges();
 
@@ -50,7 +50,7 @@ describe('SaDivider', () => {
   });
 });
 
-describe('SaDivider default of the application', () => {
+describe('valor por defecto de SaDivider en la aplicación', () => {
   let fixture: ComponentFixture<SaDivider>;
   let component: SaDivider;
   let defaults: ComponentDefaultsService;
@@ -63,11 +63,11 @@ describe('SaDivider default of the application', () => {
     fixture.detectChanges();
   });
 
-  it('is solid, as always, while no default is set', () => {
+  it('es continuo, como siempre, mientras no haya valor por defecto', () => {
     expect(component.hostClasses()).toContain('sa-divider-solid');
   });
 
-  it('takes the line of the default, and the one the divider says wins', () => {
+  it('toma la línea por defecto, y gana la que dice el divisor', () => {
     defaults.set({ divider: { type: 'dashed' } });
     fixture.detectChanges();
     expect(component.hostClasses()).toContain('sa-divider-dashed');

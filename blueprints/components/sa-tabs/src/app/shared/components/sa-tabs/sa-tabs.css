@@ -29,8 +29,8 @@ sa-tabs {
     transparent 100%
   );
 
-  /* The layout of the list, the scroller and the buttons is in the classes of the template, and the
-     rules below are nested under the host: the stylesheet of a component has a budget. */
+  /* La disposición de la lista, el desplazador y los botones está en las clases de la plantilla, y el
+     las reglas de abajo van anidadas bajo el host: la hoja de estilo de un componente tiene un presupuesto. */
   .sa-tablist:has(.sa-tablist-prev-button) .sa-tablist-content {
     mask-image: var(--sa-tabs-mask-left);
   }

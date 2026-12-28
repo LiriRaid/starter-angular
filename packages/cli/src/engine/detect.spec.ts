@@ -55,6 +55,7 @@ describe('detectProject', () => {
       icons: 'none',
       packageManager: 'npm',
       prefix: 'app',
+      language: 'es',
     });
   });
 

@@ -23,15 +23,15 @@ describe('SaModal', () => {
     fixture.detectChanges();
   });
 
-  it('creates the component', () => {
+  it('crea el componente', () => {
     expect(component).toBeTruthy();
   });
 
-  it('starts hidden by default', () => {
+  it('empieza oculto por defecto', () => {
     expect(component.visible()).toBe(false);
   });
 
-  it('sets visible to false and emits hide when close is called', () => {
+  it('pone visible en false y emite hide cuando se llama a close', () => {
     component.visible.set(true);
     const emitSpy = vi.spyOn(component.hide, 'emit');
 
@@ -41,11 +41,11 @@ describe('SaModal', () => {
     expect(emitSpy).toHaveBeenCalled();
   });
 
-  it('defaults to the "default" variant', () => {
+  it('por defecto usa la variante "default"', () => {
     expect(component.variant()).toBe('default');
   });
 
-  it('reflects the visible model when set externally', () => {
+  it('refleja el modelo visible cuando se pone desde fuera', () => {
     fixture.componentRef.setInput('title', 'Detalle');
     component.visible.set(true);
 
@@ -53,7 +53,7 @@ describe('SaModal', () => {
     expect(component.title()).toBe('Detalle');
   });
 
-  it('onBackdropClick does not close when closable is false', () => {
+  it('onBackdropClick no cierra cuando closable es false', () => {
     fixture.componentRef.setInput('closable', false);
     fixture.detectChanges();
     component.visible.set(true);
@@ -63,7 +63,7 @@ describe('SaModal', () => {
     expect(component.visible()).toBe(true);
   });
 
-  it('onBackdropClick does not close when dismissableMask is false', () => {
+  it('onBackdropClick no cierra cuando dismissableMask es false', () => {
     fixture.componentRef.setInput('dismissableMask', false);
     fixture.detectChanges();
     component.visible.set(true);
@@ -73,7 +73,7 @@ describe('SaModal', () => {
     expect(component.visible()).toBe(true);
   });
 
-  it('onBackdropClick closes when closable and dismissableMask are true', () => {
+  it('onBackdropClick cierra cuando closable y dismissableMask son true', () => {
     component.visible.set(true);
     const closeSpy = vi.spyOn(component, 'close');
 
@@ -84,7 +84,7 @@ describe('SaModal', () => {
 
   const escape = () => document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
 
-  it('a preview closes by clicking outside it and with Escape, as any modal', () => {
+  it('una vista previa se cierra con un clic fuera y con Escape, como cualquier modal', () => {
     fixture.componentRef.setInput('variant', 'preview');
     component.visible.set(true);
     fixture.detectChanges();
@@ -96,7 +96,7 @@ describe('SaModal', () => {
     expect(component.visible()).toBe(false);
   });
 
-  it('Escape closes only the modal on top, not the one under it', () => {
+  it('Escape cierra solo el modal de arriba, no el de debajo', () => {
     component.visible.set(true);
     fixture.detectChanges();
     const above = TestBed.createComponent(SaModal);
@@ -111,7 +111,7 @@ describe('SaModal', () => {
     above.destroy();
   });
 
-  it('hostClasses includes the preview modifier and consumer styleClass', () => {
+  it('hostClasses incluye el modificador de vista previa y el styleClass de quien lo usa', () => {
     fixture.componentRef.setInput('variant', 'preview');
     fixture.componentRef.setInput('styleClass', 'admin-host');
     fixture.detectChanges();

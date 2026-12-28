@@ -5,7 +5,7 @@ import { SaButton } from '@shared/components';
 import { StoreCartPanel } from './store-cart-panel';
 import { StoreSignIn } from './store-sign-in';
 
-describe('Store account and cart buttons', () => {
+describe('botones de cuenta y carrito de la tienda', () => {
   const create = (sentTo = '') => {
     const fixture = TestBed.createComponent(StoreSignIn);
     fixture.componentRef.setInput('sentTo', sentTo);
@@ -15,7 +15,7 @@ describe('Store account and cart buttons', () => {
 
   const buttons = (element: HTMLElement) => Array.from(element.querySelectorAll('sa-button button'));
 
-  it('fills the card with the Google button and the code button, each with its logo', () => {
+  it('llena la tarjeta con el botón de Google y el del código, cada uno con su logotipo', () => {
     const fixture = create();
     const element = fixture.nativeElement as HTMLElement;
     const [google, code] = buttons(element);
@@ -27,14 +27,14 @@ describe('Store account and cart buttons', () => {
     expect(code.textContent).toContain('Enviarme un código');
   });
 
-  it('keeps the same shape on the step that asks for the code', () => {
+  it('conserva la misma forma en el paso que pide el código', () => {
     const element = create('ana@example.test').nativeElement as HTMLElement;
 
     expect(buttons(element)).toHaveLength(2);
     expect(buttons(element).every((button) => button.classList.contains('w-full'))).toBe(true);
   });
 
-  it('fills the cart with its continue button', () => {
+  it('llena el carrito con su botón de continuar', () => {
     const fixture = TestBed.createComponent(StoreCartPanel);
     fixture.componentRef.setInput('empty', false);
     fixture.detectChanges();

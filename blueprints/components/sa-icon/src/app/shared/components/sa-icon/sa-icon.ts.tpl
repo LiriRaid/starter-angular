@@ -132,9 +132,9 @@ export class SaIcon {
   readonly color = input<string | undefined>(undefined);
   readonly spin = input<boolean>(false);
   readonly extraClass = input<string>('');
-  /** Fills the inside of the icon with the colour of its stroke (a solid star, a solid heart). Lucide icons only: a registered SVG file is not filled. */
+  /** Rellena el interior del icono con el color de su trazo (una estrella sólida, un corazón sólido). Solo iconos de Lucide: un SVG registrado no se rellena. */
   readonly filled = input(false, { transform: booleanAttribute });
-  /** Fills the inside with a colour of its own, apart from the stroke (`color`). Wins over `filled`. Lucide icons only. */
+  /** Rellena el interior con un color propio, aparte del trazo (`color`). Gana a `filled`. Solo iconos de Lucide. */
   readonly fillColor = input<string | undefined>(undefined);
 
   readonly svgEntry = computed(() => {
@@ -176,7 +176,7 @@ export class SaIcon {
     return [base, extra].filter(Boolean).join(' ');
   });
 
-  /** The CSS `fill` of a Lucide icon: its own colour, the colour of the stroke, or none (a plain outline). */
+  /** El `fill` de CSS de un icono de Lucide: su color propio, el del trazo, o ninguno (solo contorno). */
   readonly resolvedFill = computed(
     () => this.fillColor() || (this.filled() ? 'currentColor' : null),
   );

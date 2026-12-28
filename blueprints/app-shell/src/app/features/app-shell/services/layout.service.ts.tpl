@@ -154,8 +154,8 @@ export class LayoutService {
        * Esto cambia el estado a collapsed.
        * Como todavía NO es mobile, el CSS puede animar:
        *
-       * expanded 18.5rem -> 0
-       * collapsed 4rem -> 0
+       * expandida 18.5rem -> 0
+       * contraída 4rem -> 0
        */
       this._isOpen.set(false);
 

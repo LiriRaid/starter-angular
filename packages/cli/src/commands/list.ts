@@ -7,6 +7,7 @@ import { println, type CliIo } from '../io.js';
 import { createStyler, wrapText } from '../ui/format.js';
 
 const TITLES: Record<CapabilityCategory, string> = {
+  language: 'Languages of the project',
   architecture: 'Architectures',
   routing: 'Routing systems',
   style: 'Stylesheet formats',
@@ -24,6 +25,7 @@ const TITLES: Record<CapabilityCategory, string> = {
 
 /** The flag of `sa new` that sets each category. */
 const NEW_FLAGS: Record<CapabilityCategory, string> = {
+  language: '--language',
   architecture: '--architecture',
   routing: '--routing',
   style: '--style',

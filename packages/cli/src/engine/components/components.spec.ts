@@ -185,8 +185,13 @@ describe('components profile', () => {
   beforeEach(async () => {
     project = await mkdtemp(join(tmpdir(), 'sa-components-'));
     await writeGeneratedWorkspace(project, { 'src/styles.css': "@import 'tailwindcss';\n" });
-    await screamingProfile.apply({ targetDir: project, name: 'demo', prefix: 'app' });
-    await designProfile.apply({ targetDir: project, name: 'demo', prefix: 'app' });
+    await screamingProfile.apply({
+      targetDir: project,
+      name: 'demo',
+      prefix: 'app',
+      language: 'es',
+    });
+    await designProfile.apply({ targetDir: project, name: 'demo', prefix: 'app', language: 'es' });
   });
 
   afterEach(async () => {
@@ -195,7 +200,13 @@ describe('components profile', () => {
 
   const read = (file: string): Promise<string> => readFile(join(project, file), 'utf8');
   const apply = (set: 'recommended' | 'all') =>
-    componentsProfile.apply({ targetDir: project, name: 'demo', prefix: 'app', set });
+    componentsProfile.apply({
+      targetDir: project,
+      name: 'demo',
+      prefix: 'app',
+      language: 'es',
+      set,
+    });
 
   it('writes every component of the collection with its spec', async () => {
     await apply('recommended');

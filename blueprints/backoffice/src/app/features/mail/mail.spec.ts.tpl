@@ -84,7 +84,7 @@ describe('Mail', () => {
 
   beforeEach(() => vi.clearAllMocks());
 
-  it('lists the conversations under its title and count, as Conversaciones does, without figures on top', async () => {
+  it('lista las conversaciones bajo su título y su número, como Conversaciones, sin cifras arriba', async () => {
     await create();
     expect(conversations()).toHaveLength(2);
     expect(conversations()[0].classList).toContain('is-unread');
@@ -102,7 +102,7 @@ describe('Mail', () => {
     expect(element.textContent).toContain('Elige una conversación');
   });
 
-  it('takes no reply for an automatic mail: only a note for the team, and nobody waiting', async () => {
+  it('no admite respuesta a un correo automático: solo una nota para el equipo, y nadie esperando', async () => {
     const automatic = { ...inbox.items[0]!, email: 'no-reply@google.com', name: 'Google' };
     api.list.mockResolvedValueOnce({ ...inbox, items: [automatic] });
     api.thread.mockResolvedValueOnce({ ...thread, email: automatic.email, name: 'Google', orders: [], messages: [message] });
@@ -126,7 +126,7 @@ describe('Mail', () => {
     expect(element.querySelector('sa-contact-panel')!.textContent).not.toContain('Primera respuesta');
   });
 
-  it('opens a conversation: marks it read, shows the text as written and its orders', async () => {
+  it('abre una conversación: la marca como leída, muestra el texto tal como se escribió y sus pedidos', async () => {
     await create();
     await openFirst();
     expect(api.thread).toHaveBeenCalledWith('ana@example.test');
@@ -145,7 +145,7 @@ describe('Mail', () => {
     expect(element.querySelector('a[href="/orders?status=review&order=o1"]')?.textContent).toContain('1001');
   });
 
-  it('shows what arrived with its design, apart and loading nothing from outside until asked', async () => {
+  it('muestra lo que llegó con su diseño, aparte y sin cargar nada de fuera hasta que se pide', async () => {
     const html = '<style>p{color:red}</style><p>Oferta</p><img src="https://rastro.test/pixel.gif"><script>alert(1)</script><meta http-equiv="refresh" content="0;url=https://otro.test">';
     api.thread.mockResolvedValueOnce({ ...thread, messages: [{ ...message, html }] });
     await create();
@@ -162,7 +162,7 @@ describe('Mail', () => {
     expect(frame().srcdoc).toContain('img-src data: https:;');
   });
 
-  it('puts the initials of the client on the heading and their messages, and the brand on ours', async () => {
+  it('pone las iniciales del cliente en el encabezado y en sus mensajes, y la marca en los nuestros', async () => {
     await create();
     await openFirst();
     expect(element.querySelector('.mail-head sa-avatar')!.textContent!.trim()).toBe('AL');
@@ -171,7 +171,7 @@ describe('Mail', () => {
     expect(theirs.querySelector('sa-avatar')!.textContent!.trim()).toBe('AL');
   });
 
-  it('replies with the composer in mail mode: to, subject, format and the design as it will arrive', async () => {
+  it('responde con el redactor en modo correo: para, asunto, formato y el diseño tal como llegará', async () => {
     await create(true, { thread: 'ana@example.test' });
     const [to, subject] = Array.from(element.querySelectorAll<HTMLInputElement>('.composer-email input'));
     expect(to.value).toBe('ana@example.test');
@@ -190,14 +190,14 @@ describe('Mail', () => {
     expect(composer().editor!.getText()).toBe('');
   });
 
-  it('takes off the mention of a note on opening a conversation with nothing unread', async () => {
+  it('quita la mención de una nota al abrir una conversación sin nada sin leer', async () => {
     await create();
     conversations()[1].click();
     await fixture.whenStable();
     expect(api.markRead).toHaveBeenCalledWith('luz@example.test');
   });
 
-  it('searches inside the mails of a conversation from the header menu', async () => {
+  it('busca dentro de los correos de una conversación desde el menú de la cabecera', async () => {
     await create(true, { thread: 'ana@example.test' });
     const menu = fixture.debugElement.queryAll(By.directive(SaPopover)).find((entry) => entry.nativeElement.classList.contains('thread-menu'))!.componentInstance as SaPopover;
     menu.actionSelected.emit('find');
@@ -209,7 +209,7 @@ describe('Mail', () => {
     expect(element.querySelector('.mail-row-message.is-found')!.textContent).toContain('Ya transferí');
   });
 
-  it('shows who wrote each note, with their photo instead of the logo of the store', async () => {
+  it('muestra quién escribió cada nota, con su foto en lugar del logotipo de la tienda', async () => {
     api.thread.mockResolvedValueOnce({ ...thread, messages: [{ ...message, id: 5, direction: 'note' as const, body: 'Revisa este pedido', attachments: 0, author: 'Luz Equipo', authorPhoto: 'https://files.test/luz' }] });
     await create(true, { thread: 'ana@example.test' });
     const row = element.querySelector('.mail-row-message')!;
@@ -218,7 +218,7 @@ describe('Mail', () => {
     expect(row.querySelector('.brand-face')).toBeNull();
   });
 
-  it('keeps a note for the team, apart from the mails', async () => {
+  it('guarda una nota para el equipo, aparte de los correos', async () => {
     await create(true, { thread: 'ana@example.test' });
     await click('Nota interna');
     expect(element.querySelector('.composer-email')).toBeNull();
@@ -229,7 +229,7 @@ describe('Mail', () => {
     expect(element.querySelector('sa-contact-panel')!.textContent).toMatch(/Mensajes\s*2/);
   });
 
-  it('shows the name and the shape of the thread while it opens', async () => {
+  it('muestra el nombre y la forma del hilo mientras se abre', async () => {
     api.thread.mockImplementationOnce(() => new Promise(() => undefined));
     api.list.mockResolvedValueOnce({ ...inbox, items: [{ ...inbox.items[0], shape: [
       { from: 'out', kind: 'design', lines: 2, files: 0, at: '2026-12-23T15:00:00Z' },
@@ -245,12 +245,12 @@ describe('Mail', () => {
     expect(element.textContent).not.toContain('Sin conversación seleccionada');
   });
 
-  it('does not offer to reply without the permission', async () => {
+  it('no ofrece responder sin el permiso', async () => {
     await create(false, { thread: 'ana@example.test' });
     expect(element.querySelector('sa-composer')).toBeNull();
   });
 
-  it('brings older conversations on demand, and keeps them when it refreshes', async () => {
+  it('trae conversaciones más antiguas a petición, y las conserva al actualizar', async () => {
     api.list.mockImplementation(async (_search: string, page = 0) => ({ ...inbox, total: 3, items: page === 0 ? inbox.items : [{ ...inbox.items[1], email: 'vieja@example.test' }] }));
     await create();
     const more = () => Array.from(element.querySelectorAll('button')).find((button) => button.textContent?.includes('Ver más'));
@@ -266,13 +266,13 @@ describe('Mail', () => {
     api.list.mockImplementation(async () => inbox);
   });
 
-  it('shows who is writing beside the conversation', async () => {
+  it('muestra quién escribe al lado de la conversación', async () => {
     await create(true, { thread: 'ana@example.test' });
     const panel = element.querySelector('sa-contact-panel')!.textContent!;
     for (const text of ['Ana López', 'ana@example.test', 'Correo', 'Pedido #1001']) expect(panel).toContain(text);
   });
 
-  it('draws each loading row as announced: who wrote last, whether it is answered, the time and the unread', async () => {
+  it('dibuja cada fila en carga según lo anunciado: quién escribió último, si se respondió, la hora y los no leídos', async () => {
     api.list.mockReturnValueOnce(new Promise(() => undefined));
     TestBed.configureTestingModule({
       imports: [Mail],
@@ -291,7 +291,7 @@ describe('Mail', () => {
     expect(rows.map((row) => row.querySelector('.conversation-unread')?.textContent?.trim() ?? '')).toEqual(['', '2']);
   });
 
-  it('says there is no mail right away when the API announced zero', async () => {
+  it('dice de inmediato que no hay correo cuando la API anunció cero', async () => {
     api.list.mockReturnValueOnce(new Promise(() => undefined));
     TestBed.configureTestingModule({
       imports: [Mail],
@@ -304,7 +304,7 @@ describe('Mail', () => {
     expect(element.querySelector('.mail-empty')!.textContent).toContain('Todavía no hay correos');
   });
 
-  it('draws each line of a mail that is opening as long as the real one, blank ones too', async () => {
+  it('dibuja cada línea de un correo que se abre tan larga como la real, también las vacías', async () => {
     api.thread.mockImplementationOnce(() => new Promise(() => undefined));
     api.list.mockResolvedValueOnce({ ...inbox, items: [{ ...inbox.items[0]!, shape: [{ from: 'in', kind: 'text', lines: 3, widths: [20, 0, 70], files: 0, at: '2026-12-23T16:00:00Z' }] }] });
     await create();
@@ -313,13 +313,13 @@ describe('Mail', () => {
     expect(lines.map((line) => [line.style.width, line.classList.contains('mail-line--blank')])).toEqual([['9rem', false], ['0rem', true], ['31.5rem', false]]);
   });
 
-  it('forgets the open conversation on leaving', async () => {
+  it('olvida la conversación abierta al salir', async () => {
     await create(true, { thread: 'ana@example.test' });
     fixture.destroy();
     expect(pending.reading()).toBeNull();
   });
 
-  it('refreshes by itself when something arrives, and says when there is no mail', async () => {
+  it('se actualiza solo cuando llega algo, y dice cuando no hay correo', async () => {
     await create();
     api.list.mockResolvedValueOnce({ items: [], total: 0, summary: { unread: 0, conversations: 0, received: 0, sent: 0 } });
     ping();

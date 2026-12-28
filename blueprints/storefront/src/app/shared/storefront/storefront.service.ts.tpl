@@ -118,7 +118,7 @@ export class StorefrontService {
     try {
       this.document.cookie = `${STORE_MODE_KEY}=${mode}; Path=/; Max-Age=31536000; SameSite=Lax${secure}`;
     } catch {
-      // The current page can still change mode when preference cookies are blocked.
+      // La página actual aún puede cambiar de modo cuando las cookies de preferencia están bloqueadas.
     }
   }
 
@@ -127,7 +127,7 @@ export class StorefrontService {
       const stored = localStorage.getItem(STORE_MODE_KEY);
       if (isMode(stored)) return stored;
     } catch {
-      // Cookies keep the SSR preference available when local storage is blocked.
+      // Las cookies conservan la preferencia para el renderizado en servidor cuando el almacenamiento local está bloqueado.
     }
     try {
       return this.cookieMode(this.document.cookie);

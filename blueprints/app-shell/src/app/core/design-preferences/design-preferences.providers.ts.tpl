@@ -10,13 +10,13 @@ import { DESIGN_PREFERENCES_STORE, type DesignPreferencesStore } from './design-
 import { ThemePaletteService } from './theme-palette.service';
 
 export interface DesignPreferencesOptions {
-  /** Where the design of the platform lives. It runs in an injection context, so it can `inject(HttpClient)`. Default: in memory. */
+  /** Dónde vive el diseño de la plataforma. Corre en un contexto de inyección, así que puede usar `inject(HttpClient)`. Por defecto: en memoria. */
   readonly store?: () => DesignPreferencesStore;
-  /** How the users who are online are told that the design changed. Default: nobody, they see it on the next reload. */
+  /** Cómo se avisa a los usuarios conectados de que el diseño cambió. Por defecto: a nadie, lo ven en la siguiente recarga. */
   readonly notifier?: () => DesignChangeNotifier;
 }
 
-/** Loads the design of the platform before the first render and applies it. */
+/** Carga el diseño de la plataforma antes del primer dibujado y lo aplica. */
 export const provideDesignPreferences = (
   options: DesignPreferencesOptions = {},
 ): EnvironmentProviders =>
@@ -26,7 +26,7 @@ export const provideDesignPreferences = (
       ? [{ provide: DESIGN_CHANGE_NOTIFIER, useFactory: options.notifier }]
       : []),
     provideAppInitializer(() => {
-      // It registers its part of the document before it is loaded: the first render already has the colours of the platform.
+      // Registra su parte del documento antes de que se cargue: el primer dibujado ya sale con los colores de la plataforma.
       inject(ThemePaletteService);
       return inject(DesignPreferencesService).initialize();
     }),

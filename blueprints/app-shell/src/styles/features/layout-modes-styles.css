@@ -1,11 +1,11 @@
 /*
- * Layout modes. The design preferences put the traits of the layout on <html>:
- * data-layout="compact-joined" and data-layout-traits="compact" (any of compact, floating, transparent).
- * The components of the shell draw the floating, wide look; what is below changes it for the other modes.
- * It is outside any @layer on purpose: it has to win over the styles of the components.
+ * Modos de disposición. Las preferencias de diseño ponen los rasgos de la disposición en <html>:
+ * data-layout="compact-joined" y data-layout-traits="compact" (cualquiera de compact, floating, transparent).
+ * Los componentes de la estructura dibujan el aspecto flotante y ancho; lo de abajo lo cambia para los otros modos.
+ * Está fuera de cualquier @layer a propósito: tiene que ganar a los estilos de los componentes.
  */
 
-/* Joined: the sidebar, the header and the content touch each other, with no gap and no floating panels. */
+/* Unidas: la barra lateral, la cabecera y el contenido se tocan, sin hueco ni paneles flotantes. */
 html:not([data-layout-traits~='floating']) __PREFIX__-main .app-layout {
   padding: 0;
   gap: 0;
@@ -22,7 +22,7 @@ html:not([data-layout-traits~='floating']) __PREFIX__-sidebar {
   box-shadow: none;
 }
 
-/* Compact: the user menu is in the header, after a divider, as wide as its content. */
+/* Compacta: el menú de usuario va en la cabecera, tras un divisor, tan ancho como su contenido. */
 __PREFIX__-header .header-user-divider {
   align-self: stretch;
   width: 1px;

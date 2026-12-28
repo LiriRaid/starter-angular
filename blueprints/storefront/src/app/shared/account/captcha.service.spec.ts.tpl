@@ -18,12 +18,12 @@ describe('CaptchaService', () => {
     document.querySelectorAll('script[src*="turnstile"], .store-captcha').forEach((node) => node.remove());
   });
 
-  it('asks for nothing while no site key is configured', async () => {
+  it('no pide nada mientras no haya una clave de sitio configurada', async () => {
     await expect(create('').token()).resolves.toBeUndefined();
     expect(document.querySelector('script[src*="turnstile"]')).toBeNull();
   });
 
-  it('loads the widget once, gives its token and takes it away', async () => {
+  it('carga el widget una vez, entrega su token y lo retira', async () => {
     (window as { turnstile?: unknown }).turnstile = turnstile;
     const token = create('clave-publica').token();
     await vi.waitFor(() => expect(turnstile.render).toHaveBeenCalled());
@@ -35,7 +35,7 @@ describe('CaptchaService', () => {
     expect(document.querySelector('.store-captcha')).toBeNull();
   });
 
-  it.each(['timeout-callback', 'unsupported-callback', 'expired-callback'] as const)('gives up on %s instead of waiting for ever', async (callback) => {
+  it.each(['timeout-callback', 'unsupported-callback', 'expired-callback'] as const)('se rinde con %s en lugar de esperar para siempre', async (callback) => {
     (window as { turnstile?: unknown }).turnstile = turnstile;
     const token = create('clave-publica').token();
     await vi.waitFor(() => expect(turnstile.render).toHaveBeenCalled());
@@ -44,7 +44,7 @@ describe('CaptchaService', () => {
     expect(document.querySelector('.store-captcha')).toBeNull();
   });
 
-  it('gives up after two minutes without an answer', async () => {
+  it('se rinde tras dos minutos sin respuesta', async () => {
     (window as { turnstile?: unknown }).turnstile = turnstile;
     const service = create('clave-publica');
     vi.useFakeTimers();
@@ -58,7 +58,7 @@ describe('CaptchaService', () => {
     }
   });
 
-  it('says so when it cannot tell that a person is asking', async () => {
+  it('lo dice cuando no puede saber que quien pide es una persona', async () => {
     (window as { turnstile?: unknown }).turnstile = turnstile;
     const token = create('clave-publica').token();
     await vi.waitFor(() => expect(turnstile.render).toHaveBeenCalled());

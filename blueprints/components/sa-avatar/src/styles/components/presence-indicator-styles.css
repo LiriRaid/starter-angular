@@ -1,5 +1,5 @@
 @layer legacy-overrides {
-  /* Shared presence badge used by user menu, profile and admin users table. */
+  /* Distintivo de presencia compartido por el menú de usuario, el perfil y la tabla de usuarios. */
   .presence-dot {
     position: absolute;
     right: 1px;

@@ -23,7 +23,7 @@ let project: string;
 beforeEach(async () => {
   project = await mkdtemp(join(tmpdir(), 'sa-ui-system-'));
   await writeGeneratedWorkspace(project);
-  const base = { targetDir: project, name: 'demo', prefix: 'app' };
+  const base = { targetDir: project, name: 'demo', prefix: 'app', language: 'es' as const };
   await screamingProfile.apply(base);
   await starterRoutingProfile.apply(base);
   await designProfile.apply(base);
@@ -37,7 +37,7 @@ afterEach(async () => {
 
 const read = (file: string): Promise<string> => readFile(join(project, file), 'utf8');
 const apply = (prefix = 'app') =>
-  uiSystemProfile.apply({ targetDir: project, name: 'demo', prefix });
+  uiSystemProfile.apply({ targetDir: project, name: 'demo', prefix, language: 'es' });
 
 describe('UI System profile (ADR-0010)', () => {
   it('creates the catalog, its page section and the spec', async () => {
@@ -190,7 +190,7 @@ describe('UI System catalog by installed components', () => {
     await rm(project, { recursive: true, force: true });
     project = await mkdtemp(join(tmpdir(), 'sa-ui-system-'));
     await writeGeneratedWorkspace(project);
-    const base = { targetDir: project, name: 'demo', prefix: 'app' };
+    const base = { targetDir: project, name: 'demo', prefix: 'app', language: 'es' as const };
     await screamingProfile.apply(base);
     await starterRoutingProfile.apply(base);
     await designProfile.apply(base);
@@ -262,6 +262,7 @@ describe('UI System catalog by installed components', () => {
         targetDir: project,
         name: 'demo',
         prefix: 'app',
+        language: 'es',
         set: ['timeline', 'site-header'],
       });
       expect(await uiSystemProfile.missingEntries(project)).toEqual(
@@ -276,12 +277,14 @@ describe('UI System catalog by installed components', () => {
         targetDir: project,
         name: 'demo',
         prefix: 'app',
+        language: 'es',
         set: ['timeline'],
       });
       const report = await uiSystemProfile.update({
         targetDir: project,
         name: 'demo',
         prefix: 'app',
+        language: 'es',
       });
       expect(report).toMatchObject({
         status: 'updated',
@@ -313,12 +316,14 @@ describe('UI System catalog by installed components', () => {
         targetDir: project,
         name: 'demo',
         prefix: 'app',
+        language: 'es',
         set: ['timeline'],
       });
       const report = await uiSystemProfile.update({
         targetDir: project,
         name: 'demo',
         prefix: 'app',
+        language: 'es',
       });
       expect(report).toMatchObject({
         status: 'edited',
@@ -331,7 +336,12 @@ describe('UI System catalog by installed components', () => {
     it('does nothing when the catalog is complete', async () => {
       await apply();
       expect(
-        await uiSystemProfile.update({ targetDir: project, name: 'demo', prefix: 'app' }),
+        await uiSystemProfile.update({
+          targetDir: project,
+          name: 'demo',
+          prefix: 'app',
+          language: 'es',
+        }),
       ).toEqual({
         status: 'current',
       });

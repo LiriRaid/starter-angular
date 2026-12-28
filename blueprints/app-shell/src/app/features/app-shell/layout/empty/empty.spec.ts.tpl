@@ -15,7 +15,7 @@ describe('Empty', () => {
     fixture.detectChanges();
   });
 
-  it('renders a router outlet for pages without the layout', () => {
+  it('dibuja un router outlet para las páginas sin la disposición', () => {
     expect(fixture.nativeElement.querySelector('router-outlet')).not.toBeNull();
   });
 });

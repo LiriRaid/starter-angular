@@ -1,29 +1,29 @@
-# Design preferences: change the design of the platform from production
+# Preferencias de diseño: cambia el diseño de la plataforma desde producción
 
 The administrator opens **Preferencias de Diseño** (`/preference-design`), picks another layout, presses _Guardar
-cambios_ and, a moment later, everybody who uses the platform is told that the design changed and reloads the page to
-see it. No code change and no deploy. This document is what you need to connect that to your server. The client side
-is in `src/app/core/design-preferences` (read its README first).
+cambios_ y, un momento después, todos los que usan la plataforma reciben el aviso de que el diseño cambió y recargan la página para
+verlo. Sin cambiar código y sin desplegar. Este documento explica lo que necesitas para conectarlo con tu servidor. El lado del cliente
+está en `src/app/core/design-preferences` (lee primero su README).
 
 ```
- administrator            your API                      everybody else
- ┌───────────────┐  PUT   ┌───────────────┐  notice    ┌─────────────────┐
+ administrador            tu API                        los demás
+ ┌───────────────┐  PUT   ┌───────────────┐  aviso     ┌─────────────────┐
  │ preferences   │───────▶│ one document  │───────────▶│ "El diseño de la │
- │ page          │        │ { version,    │ (poll or   │ plataforma       │
+ │ página        │        │ { version,    │ (sondeo o  │ plataforma       │
  └───────────────┘        │  preferences }│  WebSocket)│ cambió" [Recargar]│
                           └───────┬───────┘            └─────────────────┘
-                                  │ GET when the app starts
+                                  │ GET al arrancar la app
 ```
 
-Nothing is kept in the browser (`localStorage` and `sessionStorage` are per browser: nobody else would see it) and
-nothing is applied by itself: the notice offers to reload, so a user is never interrupted in the middle of a task.
-There is one small document for the whole platform, so there is nothing to cache per user and nobody to push a heavy
-payload to: the notice carries only the new `version`.
+No se guarda nada en el navegador (`localStorage` y `sessionStorage` son de cada navegador: nadie más lo vería) y
+nada se aplica solo: el aviso ofrece recargar, así nadie queda interrumpido en mitad de una tarea.
+Hay un solo documento pequeño para toda la plataforma, así que no hay nada que cachear por usuario ni nadie a quien
+mandarle datos pesados: el aviso lleva solo la nueva `version`.
 
-Out of the box the document lives in memory (`MemoryDesignPreferencesStore`): the changes apply, but they last until the
-page is reloaded and nobody else sees them. Connect your server with the two pieces below.
+Recién creado, el documento vive en memoria (`MemoryDesignPreferencesStore`): los cambios se aplican, pero duran hasta que
+se recarga la página y nadie más los ve. Conecta tu servidor con las dos piezas de abajo.
 
-## 1. The document: `DESIGN_PREFERENCES_STORE`
+## 1. El documento: `DESIGN_PREFERENCES_STORE`
 
 In `app.config.ts`:
 
@@ -32,33 +32,33 @@ provideDesignPreferences({
   store: () =>
     new HttpDesignPreferencesStore({
       url: '/api/design-preferences',
-      headers: () => ({ authorization: `Bearer ${readSessionToken()}` }), // your own function
-      canSave: inject(Session).isAdmin, // a Signal<boolean>: only the administrator sees "Guardar cambios" enabled
+      headers: () => ({ authorization: `Bearer ${readSessionToken()}` }), // tu propia función
+      canSave: inject(Session).isAdmin, // un Signal<boolean>: solo el administrador ve habilitado "Guardar cambios"
     }),
 });
 ```
 
-`HttpDesignPreferencesStore` speaks this to your API (it uses `fetch` and sends the cookies; for `HttpClient` and its
-interceptors, write a class that implements `DesignPreferencesStore` and injects it):
+`HttpDesignPreferencesStore` le habla así a tu API (usa `fetch` y envía las cookies; para usar `HttpClient` y sus
+interceptores, escribe una clase que implemente `DesignPreferencesStore` e inyéctala):
 
-| Request                               | Answer                                                                                                                                              |
-| ------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `GET /api/design-preferences`         | `200 { "version": "…", "preferences": { … } }`, or `404` while nobody has saved one                                                                 |
-| `PUT /api/design-preferences`         | body `{ "preferences": { … } }`; `200 { "version": "…", "preferences": { … } }` with the **new** version, `403` if the user is not an administrator |
-| `GET /api/design-preferences/version` | `200 { "version": "…" }` (only for the polling notifier and for catching up after a reconnection)                                                   |
+| Petición                              | Respuesta                                                                                                                                |
+| ------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| `GET /api/design-preferences`         | `200 { "version": "…", "preferences": { … } }`, o `404` mientras nadie haya guardado uno                                                 |
+| `PUT /api/design-preferences`         | cuerpo `{ "preferences": { … } }`; `200 { "version": "…", "preferences": { … } }` con la versión **nueva**, `403` si no es administrador |
+| `GET /api/design-preferences/version` | `200 { "version": "…" }` (solo para el notificador por sondeo y para ponerse al día tras una reconexión)                                 |
 
-- `version` is any string that changes with every save: a counter, a timestamp, a revision of the row.
-- The application waits at most five seconds for `GET`; if it does not answer, it starts with the default design.
-- The client keeps only the values it understands, so an old or edited document never breaks the page.
-- `canSave` is a convenience of the screen. **The server has to refuse the `PUT` of whoever may not save.**
+- `version` es cualquier texto que cambie en cada guardado: un contador, una marca de tiempo, una revisión de la fila.
+- La aplicación espera como mucho cinco segundos el `GET`; si no responde, arranca con el diseño por defecto.
+- El cliente conserva solo los valores que entiende, así que un documento viejo o editado nunca rompe la página.
+- `canSave` es una comodidad de la pantalla. **El servidor tiene que rechazar el `PUT` de quien no pueda guardar.**
 
-## 2. The notice: `DESIGN_CHANGE_NOTIFIER`
+## 2. El aviso: `DESIGN_CHANGE_NOTIFIER`
 
-A notifier only reports the version of the design that was saved. Pick one, or write yours (the interface has two
-methods, `connect(listener)` and `disconnect()`).
+Un notificador solo informa la versión del diseño que se guardó. Elige uno o escribe el tuyo (la interfaz tiene dos
+métodos, `connect(listener)` y `disconnect()`).
 
-**Polling, no sockets.** It asks `GET /api/design-preferences/version` every minute, and when a tab that was in the
-background comes back (never while it is hidden):
+**Sondeo, sin sockets.** Pide `GET /api/design-preferences/version` cada minuto, y cuando vuelve una pestaña que estaba
+en segundo plano (nunca mientras está oculta):
 
 ```ts
 provideDesignPreferences({
@@ -67,30 +67,30 @@ provideDesignPreferences({
 });
 ```
 
-**Real time, WebSocket.** The server sends `{ "type": "design-changed", "version": "…" }` to every connection when
-somebody saves. The notifier reconnects with backoff and, because a channel does not replay what a disconnected client
-missed, asks for the version once after every reconnection:
+**Tiempo real, WebSocket.** El servidor envía `{ "type": "design-changed", "version": "…" }` a todas las conexiones cuando
+alguien guarda. El notificador se reconecta con espera creciente y, como un canal no repite lo que un cliente desconectado
+se perdió, pide la versión una vez después de cada reconexión:
 
 ```ts
 provideDesignPreferences({
   store: () => new HttpDesignPreferencesStore({ url: '/api/design-preferences' }),
   notifier: () =>
     new WebSocketDesignChangeNotifier({
-      url: () => `wss://api.example.com/design?token=${readSessionToken()}`, // a function: a fresh token on every connection
+      url: () => `wss://api.example.com/design?token=${readSessionToken()}`, // una función: un token nuevo en cada conexión
       versionUrl: '/api/design-preferences/version',
     }),
 });
 ```
 
-Browsers cannot set headers on a WebSocket, so the token travels in the query string or in the first message; the
-server must authenticate the connection before it accepts it.
+El navegador no puede poner cabeceras en un WebSocket, así que el token viaja en la dirección o en el primer mensaje; el
+servidor debe autenticar la conexión antes de aceptarla.
 
-The user who saved is not told about their own change.
+A quien guardó no se le avisa de su propio cambio.
 
-## 3. A minimal server
+## 3. Un servidor mínimo
 
-Node 22, no dependencies; it keeps the document in a file and answers the three requests (`design-server.mjs`). The
-administrator is whoever sends `x-role: admin`: replace `isAdministrator` with your authentication.
+Node 22, sin dependencias; guarda el documento en un archivo y responde las tres peticiones (`design-server.mjs`). El
+administrador es quien envíe `x-role: admin`: cambia `isAdministrator` por tu autenticación.
 
 ```js
 import { createServer } from 'node:http';
@@ -131,22 +131,22 @@ createServer(async (request, response) => {
 }).listen(3000);
 ```
 
-Run it with `node design-server.mjs`, and let `ng serve` reach it without CORS with a `proxy.conf.json`
-(`{ "/api": { "target": "http://localhost:3000" } }`) and `ng serve --proxy-config proxy.conf.json`. Send the header of
-the administrator from the application (`headers: () => ({ 'x-role': 'admin' })`) to be allowed to save.
+Ejecútalo con `node design-server.mjs` y deja que `ng serve` llegue a él sin CORS con un `proxy.conf.json`
+(`{ "/api": { "target": "http://localhost:3000" } }`) y `ng serve --proxy-config proxy.conf.json`. Envía la cabecera del
+administrador desde la aplicación (`headers: () => ({ 'x-role': 'admin' })`) para que te permita guardar.
 
-### Several servers, a cache and real time with Redis
+### Varios servidores, una caché y tiempo real con Redis
 
-With more than one instance of your API, keep the document where all of them see it (a database row, or a Redis key
-in front of it: `GET design:preferences`) and use Redis pub/sub to tell every instance that it changed, so each one
-can push the notice to its own WebSocket connections:
+Con más de una instancia de tu API, guarda el documento donde todas lo vean (una fila de la base de datos, o una clave de Redis
+delante de ella: `GET design:preferences`) y usa pub/sub de Redis para avisar a cada instancia de que cambió, así cada una
+puede empujar el aviso a sus propias conexiones WebSocket:
 
 ```js
-// on every save, after writing the document
+// en cada guardado, después de escribir el documento
 await redis.set('design:preferences', JSON.stringify(document));
 await redis.publish('design-changed', document.version);
 
-// on every instance
+// en cada instancia
 const subscriber = redis.duplicate();
 await subscriber.subscribe('design-changed');
 subscriber.on('message', (_channel, version) => {
@@ -154,6 +154,6 @@ subscriber.on('message', (_channel, version) => {
 });
 ```
 
-Pub/sub keeps no history: an instance or a client that was away misses the message, which is why the client asks for the
-version after reconnecting. The document stays small and identical for everybody, so it can sit behind any cache; keep
-`Cache-Control: no-cache` (revalidate) on the three requests so that a reload always brings the current version.
+Pub/sub no guarda historial: una instancia o un cliente que no estaba se pierde el mensaje, por eso el cliente pide la
+versión al reconectarse. El documento sigue siendo pequeño e igual para todos, así que puede ir detrás de cualquier caché;
+mantén `Cache-Control: no-cache` (revalidar) en las tres peticiones para que al recargar llegue siempre la versión actual.

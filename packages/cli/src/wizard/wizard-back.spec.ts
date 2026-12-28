@@ -6,7 +6,7 @@ import { CancelledError } from '../errors.js';
 import { runWizard, type WizardReview } from './wizard.js';
 
 const NO_ENV = {};
-const SETTLED = { packageManager: 'npm', git: true, install: true } as const;
+const SETTLED = { language: 'es', packageManager: 'npm', git: true, install: true } as const;
 
 /** Every question of a backoffice, answered with the recommended component collection. */
 const FULL_FLOW = [
@@ -29,7 +29,7 @@ const names = (asked: { name: string }[]): string[] => asked.map((question) => q
 describe('runWizard going back', () => {
   it('offers going back on every question but the first one', async () => {
     const { prompter, asked } = createFakePrompter(FULL_FLOW);
-    await runWizard({}, prompter, NO_ENV, FULL);
+    await runWizard({ language: 'es' }, prompter, NO_ENV, FULL);
     expect(asked.map((question) => question.canGoBack)).toEqual([
       false,
       ...Array<boolean>(asked.length - 1).fill(true),
@@ -51,7 +51,7 @@ describe('runWizard going back', () => {
       true,
       true,
     ]);
-    const answers = await runWizard({}, prompter, NO_ENV, FULL);
+    const answers = await runWizard({ language: 'es' }, prompter, NO_ENV, FULL);
 
     expect(names(asked).slice(5)).toEqual([
       'components',
@@ -83,7 +83,7 @@ describe('runWizard going back', () => {
       true,
     ]);
     // Only the second question went back: the architecture was not asked a second time.
-    await runWizard({}, prompter, NO_ENV, FULL);
+    await runWizard({ language: 'es' }, prompter, NO_ENV, FULL);
     expect(names(asked).slice(0, 5)).toEqual([
       'architecture',
       'routing',
@@ -110,7 +110,7 @@ describe('runWizard going back', () => {
       true,
       true,
     ]);
-    const answers = await runWizard({}, prompter, NO_ENV, FULL);
+    const answers = await runWizard({ language: 'es' }, prompter, NO_ENV, FULL);
 
     // With the shell gone there is no kind of backoffice, no layout, no presence and no UI System; the shell implied Lucide,
     // and that is undone as well, so the icons are chosen again.
@@ -149,7 +149,7 @@ describe('runWizard going back', () => {
     it('shows the summary and asks to create, change an answer or cancel', async () => {
       const { prompter, asked } = createFakePrompter([...FULL_FLOW, 'create']);
       const shown = review();
-      const answers = await runWizard({}, prompter, NO_ENV, FULL, shown);
+      const answers = await runWizard({ language: 'es' }, prompter, NO_ENV, FULL, shown);
 
       const confirm = asked.at(-1);
       expect(confirm).toMatchObject({
@@ -167,15 +167,15 @@ describe('runWizard going back', () => {
 
     it('is not asked when no one wants a review', async () => {
       const { prompter, asked } = createFakePrompter(FULL_FLOW);
-      await runWizard({}, prompter, NO_ENV, FULL);
+      await runWizard({ language: 'es' }, prompter, NO_ENV, FULL);
       expect(names(asked)).not.toContain('confirm');
     });
 
     it('cancels like Ctrl+C would', async () => {
       const { prompter } = createFakePrompter([...FULL_FLOW, 'cancel']);
-      await expect(runWizard({}, prompter, NO_ENV, FULL, review())).rejects.toBeInstanceOf(
-        CancelledError,
-      );
+      await expect(
+        runWizard({ language: 'es' }, prompter, NO_ENV, FULL, review()),
+      ).rejects.toBeInstanceOf(CancelledError);
     });
 
     it('lists the answers and asks again from the one that is changed', async () => {
@@ -191,7 +191,7 @@ describe('runWizard going back', () => {
         'create',
       ]);
       const shown = review();
-      const answers = await runWizard({}, prompter, NO_ENV, FULL, shown);
+      const answers = await runWizard({ language: 'es' }, prompter, NO_ENV, FULL, shown);
 
       const list = asked.find((question) => question.name === 'changeAnswer');
       expect(list?.message).toBe('Which answer would you like to change?');
@@ -230,7 +230,7 @@ describe('runWizard going back', () => {
 
     it('goes back to the last question with Esc', async () => {
       const { prompter, asked } = createFakePrompter([...FULL_FLOW, BACK, false, 'create']);
-      const answers = await runWizard({}, prompter, NO_ENV, FULL, review());
+      const answers = await runWizard({ language: 'es' }, prompter, NO_ENV, FULL, review());
       expect(names(asked).slice(-4)).toEqual(['install', 'confirm', 'install', 'confirm']);
       const install = asked.filter((question) => question.name === 'install');
       expect(install[1]?.default).toBe(true);
@@ -239,7 +239,7 @@ describe('runWizard going back', () => {
 
     it('returns from the list of answers to the confirmation with Esc', async () => {
       const { prompter, asked } = createFakePrompter([...FULL_FLOW, 'change', BACK, 'create']);
-      await runWizard({}, prompter, NO_ENV, FULL, review());
+      await runWizard({ language: 'es' }, prompter, NO_ENV, FULL, review());
       expect(names(asked).slice(-3)).toEqual(['confirm', 'changeAnswer', 'confirm']);
     });
 

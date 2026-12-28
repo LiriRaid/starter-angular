@@ -43,7 +43,7 @@ describe('StoreDesignService', () => {
   const ids = (service: StoreDesignService): string[] =>
     service.sections().map((section) => section.id);
 
-  it('saves the description of a page for Google, trimmed, and refuses one longer than the limit', async () => {
+  it('guarda la descripción de una página para Google, recortada, y rechaza una más larga que el límite', async () => {
     const service = await start();
     expect(service.savePage('Ofertas', 'ofertas', undefined, '  Lo más barato  ')).toBeNull();
     const id = service.activePageId();
@@ -60,7 +60,7 @@ describe('StoreDesignService', () => {
     expect(service.value().pages.find((page) => page.id === id)).not.toHaveProperty('description');
   });
 
-  it('creates independent pages, persists membership and retains shared header/navigation', async () => {
+  it('crea páginas independientes, guarda a cuál pertenece cada cosa y conserva la cabecera y navegación compartidas', async () => {
     const service = await start();
     service.add('header');
     const intro = service.add('text')!;
@@ -81,7 +81,7 @@ describe('StoreDesignService', () => {
     expect(service.pageSections().map(section => section.id)).toContain(products.id);
   });
 
-  it('keeps the footer last and on every page, and starts it with the brand of the header', async () => {
+  it('mantiene el pie al final y en todas las páginas, y lo empieza con la marca de la cabecera', async () => {
     const service = await start();
     service.add('header');
     const header = service.sections()[0]!;
@@ -100,7 +100,7 @@ describe('StoreDesignService', () => {
     expect(service.add('footer')?.id).toBe(footer.id);
   });
 
-  it('keeps the manually reordered Header links when a page name or slug is saved', async () => {
+  it('conserva los enlaces reordenados a mano de la cabecera cuando se guarda el nombre o la dirección de una página', async () => {
     const service = await start();
     service.add('header');
     const header = service.sections().find((section) => section.type === 'header')!;
@@ -121,7 +121,7 @@ describe('StoreDesignService', () => {
     ]);
   });
 
-  it('orders the pages as the Header links are ordered, leaving the pages without a link at the end', async () => {
+  it('ordena las páginas como están ordenados los enlaces de la cabecera, dejando al final las que no tienen', async () => {
     const service = await start();
     service.add('header');
     const header = service.sections().find((section) => section.type === 'header')!;
@@ -138,7 +138,7 @@ describe('StoreDesignService', () => {
     expect(service.pages().map((page) => page.slug)).toEqual(['about', 'home', 'store', 'new-arrivals']);
   });
 
-  it('follows a link even when it carries a trailing slash, a query or an anchor', async () => {
+  it('sigue un enlace aunque lleve barra final, consulta o ancla', async () => {
     const service = await start();
     service.add('header');
     const header = service.sections().find((section) => section.type === 'header')!;
@@ -150,7 +150,7 @@ describe('StoreDesignService', () => {
     expect(service.pages().map((page) => page.slug)).toEqual(['about', 'store', 'new-arrivals', 'home']);
   });
 
-  it('makes the link of a renamed page take the new name, even when the link had its own text', async () => {
+  it('hace que el enlace de una página renombrada tome el nombre nuevo, aunque tuviera texto propio', async () => {
     const service = await start();
     service.add('header');
     const header = service.sections().find((section) => section.type === 'header')!;
@@ -169,7 +169,7 @@ describe('StoreDesignService', () => {
     ]);
   });
 
-  it('shares the space between two sections: taking it off in one takes it off in its neighbour', async () => {
+  it('comparte el espacio entre dos secciones: al quitarlo en una se quita en la vecina', async () => {
     const service = await start();
     const [first, second, third] = (['image-banner', 'two-images', 'carousel'] as const).map((type) => service.add(type)!);
     for (const section of [first!, second!, third!]) service.update(section.id, { width: 'full' });
@@ -187,7 +187,7 @@ describe('StoreDesignService', () => {
     expect(service.spaced(second!.id, 'spaceBottom')).toBe(true);
   });
 
-  it('keeps the links of the footer pointing to a page whose address changes', async () => {
+  it('mantiene los enlaces del pie apuntando a una página cuya dirección cambia', async () => {
     const service = await start();
     service.add('footer');
     const news = service.pages().find((page) => page.slug === 'new-arrivals')!;
@@ -196,7 +196,7 @@ describe('StoreDesignService', () => {
     expect(footer.settings['infoLinks']).toContainEqual({ label: 'Novedades', href: '/sale' });
   });
 
-  it('points the factory links of the footer and the announcement to where those pages are today', async () => {
+  it('apunta los enlaces de fábrica del pie y del anuncio a donde están hoy esas páginas', async () => {
     const service = await start();
     service.add('announcement');
     const news = service.pages().find((page) => page.id === 'news')!;
@@ -212,7 +212,7 @@ describe('StoreDesignService', () => {
     expect(announced()).toBe('/sale');
   });
 
-  it('sets and clears how strong a colour of a section is, and forgets it when the colour is taken off', async () => {
+  it('pone y quita lo fuerte que es un color de una sección, y lo olvida al quitar el color', async () => {
     const service = await start();
     const section = service.add('text')!;
     const colors = () => service.sections().find((item) => item.id === section.id)?.colors;
@@ -226,7 +226,7 @@ describe('StoreDesignService', () => {
     expect(colors()).toBeUndefined();
   });
 
-  it('undoes a change of intensity', async () => {
+  it('deshace un cambio de intensidad', async () => {
     const service = await start();
     const section = service.add('text')!;
     service.setSectionColor(section.id, 'border', 'surface:beige');
@@ -235,7 +235,7 @@ describe('StoreDesignService', () => {
     expect(service.sections().find((item) => item.id === section.id)?.colors).toEqual({ border: 'surface:beige' });
   });
 
-  it('starts empty when the platform has no design of the store', async () => {
+  it('empieza vacío cuando la plataforma no tiene diseño de la tienda', async () => {
     const service = await start();
     expect(service.sections()).toEqual([]);
     expect(service.pages().map(({ name, slug }) => [name, slug])).toEqual([
@@ -244,7 +244,7 @@ describe('StoreDesignService', () => {
     expect(preferences.hasChanges()).toBe(false);
   });
 
-  it('reads the sections saved in the document of the design preferences, cleaned', async () => {
+  it('lee las secciones guardadas en el documento de las preferencias de diseño, depuradas', async () => {
     const service = await start({
       version: 'v0',
       preferences: {
@@ -254,7 +254,7 @@ describe('StoreDesignService', () => {
     expect(ids(service)).toEqual(['a']);
   });
 
-  it('adds a section of a type at the end and opens it', async () => {
+  it('añade al final una sección de un tipo y la abre', async () => {
     const service = await start();
     const added = service.add('carousel');
     expect(service.sections().at(-1)?.id).toBe(added?.id);
@@ -263,7 +263,7 @@ describe('StoreDesignService', () => {
     expect(preferences.hasChanges()).toBe(true);
   });
 
-  it('moves, duplicates, hides and removes sections', async () => {
+  it('mueve, duplica, oculta y elimina secciones', async () => {
     const service = await start({
       version: 'v0',
       preferences: {
@@ -280,7 +280,7 @@ describe('StoreDesignService', () => {
     expect(ids(service)).toEqual(['a', copy?.id, 'b']);
   });
 
-  it('has one header at most, always first: adding it again opens it, and it is not duplicated nor moved', async () => {
+  it('tiene como mucho una cabecera, siempre primera: al añadirla otra vez la abre, y no se duplica ni se mueve', async () => {
     const service = await start({
       version: 'v0',
       preferences: { storeDesign: { sections: [createSection('text', 'a')] } },
@@ -295,7 +295,7 @@ describe('StoreDesignService', () => {
     expect(ids(service)).toEqual([header?.id, 'a', 'chat']);
   });
 
-  it('adds and duplicates nothing at the limit, instead of dropping the last section', async () => {
+  it('no añade ni duplica nada en el límite, en lugar de descartar la última sección', async () => {
     const sections = Array.from({ length: MAX_SECTIONS }, (_, index) =>
       createSection('text', `s${index}`),
     );
@@ -307,7 +307,7 @@ describe('StoreDesignService', () => {
     expect(ids(service)).toEqual(before);
   });
 
-  it('ignores an order that does not have the same sections', async () => {
+  it('ignora un orden que no tiene las mismas secciones', async () => {
     const service = await start({
       version: 'v0',
       preferences: { storeDesign: { sections: ['a', 'b'].map((id) => createSection('text', id)) } },
@@ -316,7 +316,7 @@ describe('StoreDesignService', () => {
     expect(ids(service)).toEqual(['a', 'b']);
   });
 
-  it('updates a setting of a section and keeps it valid', async () => {
+  it('actualiza un ajuste de una sección y lo mantiene válido', async () => {
     const service = await start({
       version: 'v0',
       preferences: { storeDesign: { sections: [createSection('catalog', 'a')] } },
@@ -325,7 +325,7 @@ describe('StoreDesignService', () => {
     expect(service.sections()[0]?.settings).toMatchObject({ heading: 'Nuevos', limit: 24 });
   });
 
-  it('saves the sections with the design preferences and resets them to none', async () => {
+  it('guarda las secciones con las preferencias de diseño y las restablece a ninguna', async () => {
     const service = await start();
     service.add('text');
     await preferences.save();
@@ -337,7 +337,7 @@ describe('StoreDesignService', () => {
     expect(service.sections()).toEqual([]);
   });
 
-  it('says that nothing is left to save once it is saved', async () => {
+  it('dice que no queda nada por guardar cuando ya se guardó', async () => {
     const service = await start();
     expect(preferences.hasChanges()).toBe(false);
     service.add('text');
@@ -346,7 +346,7 @@ describe('StoreDesignService', () => {
     expect(preferences.hasChanges()).toBe(false);
   });
 
-  it('keeps the colours of the store and of a section, saves them and resets them', async () => {
+  it('conserva los colores de la tienda y de una sección, los guarda y los restablece', async () => {
     const service = await start({
       version: 'v0',
       preferences: {
@@ -390,7 +390,7 @@ describe('StoreDesignService', () => {
     });
   });
 
-  it('keeps the size chosen for a role of a section, and saves it', async () => {
+  it('conserva el tamaño elegido para un rol de una sección, y lo guarda', async () => {
     const service = await start({
       version: 'v0',
       preferences: { storeDesign: { sections: [createSection('header', 'h')] } },
@@ -405,7 +405,7 @@ describe('StoreDesignService', () => {
     });
   });
 
-  it('keeps a mobile size apart from the desktop one, and automatic takes it off', async () => {
+  it('guarda el tamaño de móvil aparte del de escritorio, y automático lo quita', async () => {
     const service = await start({
       version: 'v0',
       preferences: { storeDesign: { sections: [createSection('header', 'h')] } },
@@ -420,7 +420,7 @@ describe('StoreDesignService', () => {
     expect(service.sections()[0]?.mobileSizes).toBeUndefined();
   });
 
-  it('saves separate image framing for desktop and mobile with the design', async () => {
+  it('guarda con el diseño el encuadre de imagen aparte para escritorio y móvil', async () => {
     const section = createSection('image-banner', 'hero');
     const service = await start({
       version: 'v0',
@@ -439,13 +439,13 @@ describe('StoreDesignService', () => {
     });
   });
 
-  it('shows the mode the store opens with until another one is looked at', async () => {
+  it('muestra el modo con el que abre la tienda hasta que se mira otro', async () => {
     const service = await start();
     service.setTheme({ defaultMode: 'dark' });
     expect(service.look().mode).toBe('dark');
     service.showMode('light');
     expect(service.look().mode).toBe('light');
-    // The preview changes in one frame: the colour transitions stay at 0 s meanwhile.
+    // La vista previa cambia en un fotograma: las transiciones de color quedan en 0 s mientras tanto.
     expect(document.documentElement.classList.contains('theme-switching')).toBe(true);
     expect(service.theme().defaultMode).toBe('dark');
     service.setTheme({ defaultMode: 'light' });
@@ -455,7 +455,7 @@ describe('StoreDesignService', () => {
     expect(service.look().mode).toBe('dark');
   });
 
-  it('shows the mode of this browser while the store follows the system', async () => {
+  it('muestra el modo de este navegador mientras la tienda sigue al sistema', async () => {
     const dark = vi
       .spyOn(window, 'matchMedia')
       .mockReturnValue({
@@ -474,7 +474,7 @@ describe('StoreDesignService', () => {
     dark.mockRestore();
   });
 
-  describe('a photo that is not in a storage yet', () => {
+  describe('una foto que aún no está en un almacenamiento', () => {
     const slide = (imageUrl: string, heading: string) => ({ imageUrl, mobileImageUrl: '', heading, body: '' });
     const savedSettings = (save: number, section: number): Record<string, unknown> | undefined =>
       (
@@ -487,7 +487,7 @@ describe('StoreDesignService', () => {
       settings: { imageUrl: 'https://cdn.test/a.webp' },
     };
 
-    it('keeps the saved image framing when a temporary replacement cannot be persisted', async () => {
+    it('conserva el encuadre guardado cuando un reemplazo temporal no se puede persistir', async () => {
       const original = {
         ...banner,
         framing: { 'https://cdn.test/a.webp': { desktop: { x: 20, y: 80 } } },
@@ -511,7 +511,7 @@ describe('StoreDesignService', () => {
       });
     });
 
-    it('is shown, but the image it replaced is the one that is saved, however many times it changes', async () => {
+    it('se muestra, pero se guarda la imagen que reemplazó, por muchas veces que cambie', async () => {
       const service = await start({
         version: 'v0',
         preferences: { storeDesign: { sections: [banner] } },
@@ -528,7 +528,7 @@ describe('StoreDesignService', () => {
       ]);
     });
 
-    it('keeps the image of its own item when the list is reordered', async () => {
+    it('conserva la imagen de su propio elemento cuando se reordena la lista', async () => {
       const carousel = {
         ...createSection('carousel', 'b'),
         settings: { slides: [slide('/uno.webp', 'Uno'), slide('/dos.webp', 'Dos')] },
@@ -550,7 +550,7 @@ describe('StoreDesignService', () => {
       ]);
     });
 
-    it('leaves no image where there was none, and removing it removes the one before too', async () => {
+    it('no deja imagen donde no la había, y quitarla quita también la anterior', async () => {
       const service = await start({
         version: 'v0',
         preferences: { storeDesign: { sections: [createSection('header', 'h'), banner] } },

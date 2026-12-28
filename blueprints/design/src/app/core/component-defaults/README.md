@@ -1,18 +1,18 @@
 # core/component-defaults
 
-The default of each `sa-` component: what a component does when the code that uses it does not say, for the whole
-application. A button that is `small` and `outlined` everywhere, an input that is `in`, without writing it on each one.
+El valor por defecto de cada componente `sa-`: lo que hace un componente cuando el código que lo usa no dice, para toda la
+aplicación. Un botón `small` y `outlined` en todas partes, un input `in`, sin escribirlo en cada uno.
 
 ```
 component-defaults/
-  component-defaults.ts       the schema, sanitizeComponentDefaults(), ComponentDefaultsService, SA_COMPONENT_DEFAULTS
+  component-defaults.ts       el esquema, sanitizeComponentDefaults(), ComponentDefaultsService, SA_COMPONENT_DEFAULTS
   component-defaults.spec.ts
 ```
 
-## How a component reads it
+## Cómo lo lee un componente
 
-An explicit value always wins; the default only fills the input the caller left out; and with no default the component
-keeps its own value, so adding this changes nothing until a default is set.
+Un valor explícito siempre gana; el valor por defecto solo rellena la entrada que quien lo usa dejó sin poner; y sin valor por defecto el componente
+conserva el suyo, así que añadir esto no cambia nada hasta que se fija un valor.
 
 ```ts
 readonly size = input<ButtonSize | undefined>(undefined);
@@ -20,18 +20,18 @@ private readonly defaults = injectComponentDefaults<{ size: ButtonSize }>('butto
 readonly effectiveSize = computed(() => this.size() ?? this.defaults().size ?? 'medium');
 ```
 
-`SA_COMPONENT_DEFAULTS` is a signal of the defaults in force (`{ button: { size: 'small' } }`). By default it is the one of
-`ComponentDefaultsService`; a project that draws its components with fixed defaults provides its own.
+`SA_COMPONENT_DEFAULTS` es una señal de los valores en vigor (`{ button: { size: 'small' } }`). Por defecto es la de
+`ComponentDefaultsService`; un proyecto que dibuja sus componentes con valores fijos provee la suya.
 
-## What can be a default
+## Qué puede ser un valor por defecto
 
-`COMPONENT_DEFAULTS_SCHEMA` lists, for each component, the inputs that accept a default and the values each may take.
-`sanitizeComponentDefaults()` keeps only that, the way the design preferences keep only the valid values: a component, an
-input or a value that is not in the list is dropped, and an old or edited document never gives a component something it
-does not understand. A component enters the schema when it reads its default.
+`COMPONENT_DEFAULTS_SCHEMA` lista, para cada componente, las entradas que admiten un valor por defecto y los valores que puede tomar cada una.
+`sanitizeComponentDefaults()` conserva solo eso, igual que las preferencias de diseño conservan solo los valores válidos: un componente, una
+entrada o un valor que no está en la lista se descarta, y un documento viejo o editado nunca le da a un componente algo que
+no entiende. Un componente entra en el esquema cuando lee su valor por defecto.
 
-## Who sets it
+## Quién lo fija
 
-`DesignPreferencesService` (`core/design-preferences`) keeps the defaults in the document of the platform, in
-`preferences.componentDefaults`, and puts them here every time they change, so every component that reads them follows at
-once. The UI System tab shows and changes the default of each card.
+`DesignPreferencesService` (`core/design-preferences`) guarda los valores en el documento de la plataforma, en
+`preferences.componentDefaults`, y los pone aquí cada vez que cambian, así cada componente que los lee los sigue al
+instante. La pestaña UI System muestra y cambia el valor por defecto de cada tarjeta.

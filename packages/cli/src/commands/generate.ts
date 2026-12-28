@@ -5,6 +5,8 @@ import { addNavigationItem, addRoutes } from '../engine/edits/typescript.js';
 import { pathExists } from '../engine/fs.js';
 import { RuntimeError, UsageError } from '../errors.js';
 import { println, type CliIo } from '../io.js';
+import type { Language } from '../config/schema.js';
+import { catalogFor, translate } from '../engine/translate.js';
 import { findProject, type StarterProject } from '../project/find.js';
 import { printDryRun } from '../ui/dry-run.js';
 import { GENERATE_KINDS } from './generate-kinds.js';
@@ -103,7 +105,10 @@ async function planFeature(project: StarterProject, name: string): Promise<Plan>
     ['feature.routes.ts.tpl', 'routes.ts'],
     ['feature.spec.ts.tpl', 'spec.ts'],
   ] as const) {
-    create.set(`${folder}/${name}.${extension}`, await render('feature', template, variables));
+    create.set(
+      `${folder}/${name}.${extension}`,
+      await render('feature', template, variables, project.options.language),
+    );
   }
 
   const update = new Map<string, string>();
@@ -176,7 +181,10 @@ async function componentPlan(
     ['component.css.tpl', 'css'],
     ['component.spec.ts.tpl', 'spec.ts'],
   ] as const) {
-    create.set(`${folder}/${name}.${extension}`, await render('component', template, variables));
+    create.set(
+      `${folder}/${name}.${extension}`,
+      await render('component', template, variables, project.options.language),
+    );
   }
 
   const update = new Map<string, string>();
@@ -243,9 +251,12 @@ async function render(
   folder: string,
   template: string,
   variables: Readonly<Record<string, string>>,
+  language: Language,
 ): Promise<string> {
-  const text = await readFile(join(BLUEPRINTS_ROOT, 'generate', folder, template), 'utf8');
-  return renderTemplate(text, variables);
+  const source = join(BLUEPRINTS_ROOT, 'generate', folder);
+  const catalog = await catalogFor(BLUEPRINTS_ROOT, source, language);
+  const text = await readFile(join(source, template), 'utf8');
+  return renderTemplate(translate(text, catalog), variables);
 }
 
 /** Computes the new text of an existing file; a file that does not have the expected shape fails. */

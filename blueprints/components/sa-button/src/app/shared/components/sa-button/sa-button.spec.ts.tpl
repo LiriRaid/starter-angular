@@ -16,7 +16,7 @@ describe('SaButton', () => {
     component = fixture.componentInstance;
   });
 
-  it('keeps width classes on the host and text classes on the label', () => {
+  it('mantiene las clases de ancho en el host y las de texto en la etiqueta', () => {
     fixture.componentRef.setInput('styleClass', 'w-full text-caption-1-bold rounded-lg');
     fixture.detectChanges();
 
@@ -26,7 +26,7 @@ describe('SaButton', () => {
     expect(component.computedLabelClass()).toContain('text-caption-1-bold');
   });
 
-  it('emits the click event through the custom output', () => {
+  it('emite el evento de clic por la salida propia', () => {
     const clickEvent = new MouseEvent('click');
     const emitSpy = vi.spyOn(component.onClick, 'emit');
 
@@ -35,7 +35,7 @@ describe('SaButton', () => {
     expect(emitSpy).toHaveBeenCalledWith(clickEvent);
   });
 
-  it('associates a footer submit button with its form by id', () => {
+  it('asocia por id un botón de envío del pie con su formulario', () => {
     fixture.componentRef.setInput('type', 'submit');
     fixture.componentRef.setInput('form', 'role-editor-form');
     fixture.detectChanges();
@@ -60,21 +60,21 @@ describe('SaButton', () => {
 
   // ── isDisabled ──────────────────────────────────────────────────────────────
 
-  it('isDisabled returns true when disabled input is true', () => {
+  it('isDisabled devuelve true cuando la entrada disabled es true', () => {
     fixture.componentRef.setInput('disabled', true);
     fixture.detectChanges();
 
     expect(component.isDisabled()).toBe(true);
   });
 
-  it('isDisabled returns true when loading input is true', () => {
+  it('isDisabled devuelve true cuando la entrada loading es true', () => {
     fixture.componentRef.setInput('loading', true);
     fixture.detectChanges();
 
     expect(component.isDisabled()).toBe(true);
   });
 
-  it('isDisabled returns false when both disabled and loading are false', () => {
+  it('isDisabled devuelve false cuando disabled y loading son false', () => {
     fixture.componentRef.setInput('disabled', false);
     fixture.componentRef.setInput('loading', false);
     fixture.detectChanges();
@@ -82,9 +82,9 @@ describe('SaButton', () => {
     expect(component.isDisabled()).toBe(false);
   });
 
-  // ── handleClick when disabled ───────────────────────────────────────────────
+  // ── handleClick deshabilitado ───────────────────────────────────────────────
 
-  it('handleClick does NOT emit when isDisabled is true (disabled input)', () => {
+  it('handleClick NO emite cuando isDisabled es true (entrada disabled)', () => {
     fixture.componentRef.setInput('disabled', true);
     fixture.detectChanges();
 
@@ -95,7 +95,7 @@ describe('SaButton', () => {
     expect(emitSpy).not.toHaveBeenCalled();
   });
 
-  it('handleClick does NOT emit when isDisabled is true (loading input)', () => {
+  it('handleClick NO emite cuando isDisabled es true (entrada loading)', () => {
     fixture.componentRef.setInput('loading', true);
     fixture.detectChanges();
 
@@ -108,7 +108,7 @@ describe('SaButton', () => {
 
   // ── isIconOnly ──────────────────────────────────────────────────────────────
 
-  it('isIconOnly is true when there is an icon and no label or badge', () => {
+  it('isIconOnly es true cuando hay icono y ni etiqueta ni distintivo', () => {
     fixture.componentRef.setInput('icon', 'Search');
     fixture.componentRef.setInput('label', '');
     fixture.componentRef.setInput('badge', null);
@@ -117,7 +117,7 @@ describe('SaButton', () => {
     expect(component.isIconOnly()).toBe(true);
   });
 
-  it('isIconOnly is false when there is an icon and a label', () => {
+  it('isIconOnly es false cuando hay icono y etiqueta', () => {
     fixture.componentRef.setInput('icon', 'Search');
     fixture.componentRef.setInput('label', 'Buscar');
     fixture.detectChanges();
@@ -125,7 +125,7 @@ describe('SaButton', () => {
     expect(component.isIconOnly()).toBe(false);
   });
 
-  it('isIconOnly is false when there is an icon and a badge', () => {
+  it('isIconOnly es false cuando hay icono y distintivo', () => {
     fixture.componentRef.setInput('icon', 'Bell');
     fixture.componentRef.setInput('label', '');
     fixture.componentRef.setInput('badge', '3');
@@ -136,21 +136,21 @@ describe('SaButton', () => {
 
   // ── isOutlined ──────────────────────────────────────────────────────────────
 
-  it('isOutlined is true when outlined input is true', () => {
+  it('isOutlined es true cuando la entrada outlined es true', () => {
     fixture.componentRef.setInput('outlined', true);
     fixture.detectChanges();
 
     expect(component.isOutlined()).toBe(true);
   });
 
-  it('isOutlined is true when variant is "outlined"', () => {
+  it('isOutlined es true cuando variant es "outlined"', () => {
     fixture.componentRef.setInput('variant', 'outlined');
     fixture.detectChanges();
 
     expect(component.isOutlined()).toBe(true);
   });
 
-  it('isOutlined is false when neither outlined nor variant is set', () => {
+  it('isOutlined es false cuando no se indica outlined ni variant', () => {
     fixture.detectChanges();
 
     expect(component.isOutlined()).toBe(false);
@@ -171,7 +171,7 @@ describe('SaButton', () => {
   });
 });
 
-describe('SaButton default of the application', () => {
+describe('valor por defecto de SaButton en la aplicación', () => {
   let fixture: ComponentFixture<SaButton>;
   let component: SaButton;
   let defaults: ComponentDefaultsService;
@@ -183,7 +183,7 @@ describe('SaButton default of the application', () => {
     component = fixture.componentInstance;
   });
 
-  it('looks the same as always while no default is set', () => {
+  it('se ve igual que siempre mientras no haya valor por defecto', () => {
     fixture.detectChanges();
     expect(component.buttonClass()).toBe('sa-btn sa-btn-medium');
     expect(component.isOutlined()).toBe(false);
@@ -191,14 +191,14 @@ describe('SaButton default of the application', () => {
     expect(component.isDashed()).toBe(false);
   });
 
-  it('takes the size of the default when the button does not say one', () => {
+  it('toma el tamaño por defecto cuando el botón no dice uno', () => {
     defaults.set({ button: { size: 'small' } });
     fixture.detectChanges();
     expect(component.buttonClass()).toContain('sa-btn-small');
     expect(component.buttonClass()).not.toContain('sa-btn-medium');
   });
 
-  it('keeps the size the button says over the default', () => {
+  it('conserva el tamaño que dice el botón sobre el de defecto', () => {
     defaults.set({ button: { size: 'small' } });
     fixture.componentRef.setInput('size', 'large');
     fixture.detectChanges();
@@ -206,7 +206,7 @@ describe('SaButton default of the application', () => {
     expect(component.buttonClass()).not.toContain('sa-btn-small');
   });
 
-  it('takes the severity of the default, and the one the button says wins', () => {
+  it('toma la severidad por defecto, y gana la que dice el botón', () => {
     defaults.set({ button: { severity: 'danger' } });
     fixture.detectChanges();
     expect(component.buttonClass()).toContain('sa-btn-danger');
@@ -216,7 +216,7 @@ describe('SaButton default of the application', () => {
     expect(component.buttonClass()).not.toContain('sa-btn-danger');
   });
 
-  it('takes the mode of the default: outlined, text or dashed', () => {
+  it('toma el modo por defecto: contorno, texto o discontinuo', () => {
     defaults.set({ button: { variant: 'outlined' } });
     fixture.detectChanges();
     expect(component.isOutlined()).toBe(true);
@@ -231,7 +231,7 @@ describe('SaButton default of the application', () => {
     expect(component.buttonClass()).toContain('sa-btn-dashed');
   });
 
-  it('keeps the mode the button says over the default, with the variant or with the flags', () => {
+  it('conserva el modo que dice el botón sobre el de defecto, con variant o con las banderas', () => {
     defaults.set({ button: { variant: 'outlined' } });
     fixture.componentRef.setInput('variant', 'text');
     fixture.detectChanges();
@@ -245,7 +245,7 @@ describe('SaButton default of the application', () => {
     expect(component.isOutlined()).toBe(false);
   });
 
-  it('follows a change of the default while it is shown', () => {
+  it('sigue un cambio del valor por defecto mientras se muestra', () => {
     fixture.detectChanges();
     defaults.set({ button: { size: 'xsmall', severity: 'success' } });
     fixture.detectChanges();
@@ -256,7 +256,7 @@ describe('SaButton default of the application', () => {
     expect(component.buttonClass()).toBe('sa-btn sa-btn-medium');
   });
 
-  it('does not size a button whose icon is stacked, with or without a default', () => {
+  it('no cambia el tamaño de un botón con el icono apilado, con o sin valor por defecto', () => {
     defaults.set({ button: { size: 'small' } });
     fixture.componentRef.setInput('iconPos', 'top');
     fixture.componentRef.setInput('icon', 'Home');

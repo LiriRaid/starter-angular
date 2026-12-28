@@ -50,7 +50,7 @@ describe('HeaderSearch', () => {
     );
   };
 
-  // The search waits a moment after the last key before it asks the source.
+  // El buscador espera un momento tras la última tecla antes de preguntar a la fuente.
   const search = async (text: string): Promise<void> => {
     field().dispatchEvent(new FocusEvent('focusin', { bubbles: true }));
     component.control.setValue(text);
@@ -74,36 +74,36 @@ describe('HeaderSearch', () => {
     await fixture.whenStable();
   });
 
-  it('shows a search field and no list until something is typed', () => {
+  it('muestra un campo de búsqueda y ninguna lista hasta que se escribe algo', () => {
     expect(host().querySelector('sa-search')).not.toBeNull();
     expect(host().querySelector('[role="listbox"]')).toBeNull();
   });
 
-  it('lists the pages of the navigation that match what is typed', async () => {
+  it('lista las páginas de la navegación que coinciden con lo escrito', async () => {
     await search('usu');
     expect(options().map((option) => option.textContent?.trim())).toEqual([
       expect.stringContaining('Usuarios'),
     ]);
   });
 
-  it('finds the pages inside a folder and says which folder holds them', async () => {
+  it('encuentra las páginas dentro de una carpeta y dice cuál las contiene', async () => {
     await search('notific');
     expect(options()).toHaveLength(1);
     expect(options()[0].textContent).toContain('Notificaciones');
     expect(options()[0].textContent).toContain('Configuración');
   });
 
-  it('never lists the hidden pages', async () => {
+  it('nunca lista las páginas ocultas', async () => {
     await search('secreto');
     expect(options()).toHaveLength(0);
   });
 
-  it('says so when nothing matches', async () => {
+  it('lo dice cuando nada coincide', async () => {
     await search('zzz');
     expect(host().textContent).toContain('Sin resultados');
   });
 
-  it('goes to the page that is chosen and clears the field', async () => {
+  it('va a la página elegida y limpia el campo', async () => {
     await search('metricas');
     options()[0].click();
     await fixture.whenStable();
@@ -112,7 +112,7 @@ describe('HeaderSearch', () => {
     expect(host().querySelector('[role="listbox"]')).toBeNull();
   });
 
-  it('chooses with the keyboard: the arrows move, Enter goes and Escape closes', async () => {
+  it('elige con el teclado: las flechas mueven, Enter va y Escape cierra', async () => {
     await search('configuracion');
     expect(options().length).toBeGreaterThan(1);
     key('ArrowDown');

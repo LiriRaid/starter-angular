@@ -49,17 +49,17 @@ describe('SaTabs', () => {
     fixture.detectChanges();
   });
 
-  it('creates the component', () => {
+  it('crea el componente', () => {
     expect(component).toBeTruthy();
   });
 
-  it('updates the active tab when selecting another option', () => {
+  it('actualiza la pestaña activa al elegir otra opción', () => {
     component.active.set('activity');
 
     expect(component.active()).toBe('activity');
   });
 
-  it('keeps the same active tab when selecting the current one', () => {
+  it('conserva la pestaña activa al elegir la actual', () => {
     component.active.set('info');
 
     expect(component.active()).toBe('info');
@@ -218,7 +218,7 @@ describe('SaTabs · contador (template real)', () => {
   });
 });
 
-describe('SaTabs default of the application', () => {
+describe('valor por defecto de SaTabs en la aplicación', () => {
   let fixture: ComponentFixture<SaTabs>;
   let component: SaTabs;
   let defaults: ComponentDefaultsService;
@@ -234,14 +234,14 @@ describe('SaTabs default of the application', () => {
     fixture.detectChanges();
   });
 
-  it('looks the same as always while no default is set', () => {
+  it('se ve igual que siempre mientras no haya valor por defecto', () => {
     expect(component.resolvedVariant()).toBe('default');
     expect(component.resolvedSize()).toBe('default');
     expect(fixture.nativeElement.classList.contains('sa-tabs--pills')).toBe(false);
     expect(fixture.nativeElement.classList.contains('sa-tabs--compact')).toBe(false);
   });
 
-  it('takes the variant and the size of the default, on the host too', () => {
+  it('toma la variante y el tamaño por defecto, también en el host', () => {
     defaults.set({ tabs: { variant: 'pills', size: 'compact' } });
     fixture.detectChanges();
     expect(component.resolvedVariant()).toBe('pills');
@@ -250,7 +250,7 @@ describe('SaTabs default of the application', () => {
     expect(fixture.nativeElement.classList.contains('sa-tabs--compact')).toBe(true);
   });
 
-  it('keeps what the tabs say over the default', () => {
+  it('conserva lo que dicen las pestañas sobre el valor por defecto', () => {
     defaults.set({ tabs: { variant: 'pills', size: 'compact' } });
     fixture.componentRef.setInput('variant', 'default');
     fixture.componentRef.setInput('size', 'default');

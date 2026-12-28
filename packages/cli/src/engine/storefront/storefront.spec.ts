@@ -24,7 +24,7 @@ export const appConfig: ApplicationConfig = {
 };
 `,
   });
-  const base = { targetDir: project, name: 'demo', prefix: 'shop' };
+  const base = { targetDir: project, name: 'demo', prefix: 'shop', language: 'es' as const };
   await screamingProfile.apply(base);
   await starterRoutingProfile.apply(base);
 });
@@ -34,7 +34,8 @@ afterEach(async () => {
 });
 
 const read = (file: string): Promise<string> => readFile(join(project, file), 'utf8');
-const apply = () => storefrontProfile.apply({ targetDir: project, name: 'Shop', prefix: 'shop' });
+const apply = () =>
+  storefrontProfile.apply({ targetDir: project, name: 'Shop', prefix: 'shop', language: 'es' });
 
 describe('storefront profile (ADR-0031, ADR-0032, ADR-0035)', () => {
   it('brings the whole store: the pages of the design, the product, the cart, the account and the chat', async () => {

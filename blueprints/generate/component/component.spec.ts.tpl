@@ -8,7 +8,7 @@ describe('__CLASS__', () => {
     }).compileComponents();
   });
 
-  it('should create', () => {
+  it('debe crearse', () => {
     const fixture = TestBed.createComponent(__CLASS__);
     expect(fixture.componentInstance).toBeTruthy();
   });

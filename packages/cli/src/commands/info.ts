@@ -24,7 +24,9 @@ export async function infoCommand(io: CliIo, deps: ProgramDeps): Promise<void> {
   if (options) {
     println(io.stdout);
     println(io.stdout, `Project configuration (${PROJECT_CONFIG_FILE})`);
-    const rows = Object.entries(options).map(([key, value]) => [key, String(value)] as const);
+    const rows = Object.entries({ language: 'es', ...options }).map(
+      ([key, value]) => [key, String(value)] as const,
+    );
     for (const line of formatRows(rows)) println(io.stdout, line);
   }
 }

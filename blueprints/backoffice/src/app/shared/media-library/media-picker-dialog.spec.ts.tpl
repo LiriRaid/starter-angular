@@ -47,12 +47,12 @@ describe('MediaPickerDialog', () => {
   });
   afterEach(() => fixture.destroy());
 
-  it('does not ask for the library until it is opened', () => {
+  it('no pide la biblioteca hasta que se abre', () => {
     expect(asked).toEqual([]);
     expect(dialog()).toBeNull();
   });
 
-  it('opens on the folder of the field, with every image of the site one chip away', async () => {
+  it('abre en la carpeta del campo, con todas las imágenes del sitio a una etiqueta de distancia', async () => {
     await open('store');
     expect(asked[0]).toMatchObject({ bucket: 'site-images', folder: 'store' });
     expect(dialog()?.textContent).toContain('Elegir de la biblioteca');
@@ -62,20 +62,20 @@ describe('MediaPickerDialog', () => {
     expect(chips).toContain('Tienda');
   });
 
-  it('stays fixed in the centre: it cannot be dragged or resized', async () => {
+  it('queda fija en el centro: no se puede arrastrar ni cambiar de tamaño', async () => {
     await open();
     expect(dialog()?.classList.contains('sa-modal--fixed')).toBe(true);
     expect(dialog()?.querySelector('.sa-modal-resize-handle')).toBeNull();
   });
 
-  it('offers a chip for each page of the design, with the name it has there', async () => {
+  it('ofrece una etiqueta por cada página del diseño, con el nombre que tiene allí', async () => {
     await open('ofertas');
     const chips = Array.from(dialog()!.querySelectorAll('[data-media-folders] button')).map((chip) => chip.textContent?.trim());
     expect(chips).toContain('Ofertas');
     expect(chips).toContain('Novedades');
   });
 
-  it('hands over the chosen image and closes, without uploading anything', async () => {
+  it('entrega la imagen elegida y se cierra, sin subir nada', async () => {
     await open();
     const chosen: MediaAsset[] = [];
     fixture.componentInstance.picked.subscribe((picked) => chosen.push(picked));
@@ -85,7 +85,7 @@ describe('MediaPickerDialog', () => {
     expect(fixture.componentInstance.visible()).toBe(false);
   });
 
-  it('closes with the close button without choosing anything', async () => {
+  it('se cierra con el botón de cerrar sin elegir nada', async () => {
     await open();
     const chosen: MediaAsset[] = [];
     fixture.componentInstance.picked.subscribe((picked) => chosen.push(picked));

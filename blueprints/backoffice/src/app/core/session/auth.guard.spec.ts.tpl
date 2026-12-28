@@ -11,12 +11,12 @@ describe('authGuard', () => {
 
   beforeEach(() => TestBed.configureTestingModule({ providers: [provideRouter([]), { provide: SessionSource, useClass: InMemorySessionSource }] }));
 
-  it('lets in whoever has a session', async () => {
+  it('deja entrar a quien tiene sesión', async () => {
     vi.spyOn(TestBed.inject(SessionService), 'checkFor').mockResolvedValue(true);
     expect(await run()).toBe(true);
   });
 
-  it('sends to the login whoever has none', async () => {
+  it('envía al inicio de sesión a quien no la tiene', async () => {
     vi.spyOn(TestBed.inject(SessionService), 'checkFor').mockResolvedValue(false);
     const result = await run();
     expect(TestBed.inject(Router).serializeUrl(result as UrlTree)).toBe('/login');

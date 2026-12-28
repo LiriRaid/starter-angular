@@ -67,7 +67,7 @@ function keyEvent(key: string): KeyboardEvent {
 }
 
 describe('createSelectInteractions', () => {
-  describe('single select', () => {
+  describe('selección simple', () => {
     it('confirma el valor y limpia el termino de busqueda cuando el value coincide con una opcion', () => {
       const deps = createDeps({ searchable: vi.fn(() => true) });
       const interactions = createSelectInteractions(deps);
@@ -104,7 +104,7 @@ describe('createSelectInteractions', () => {
     });
   });
 
-  describe('multi select', () => {
+  describe('selección múltiple', () => {
     it('togglea todas las opciones visibles cuando el value incluye SELECT_ALL_VALUE', () => {
       const deps = createDeps({ isAnyMultiSelect: vi.fn(() => true) });
       const interactions = createSelectInteractions(deps);

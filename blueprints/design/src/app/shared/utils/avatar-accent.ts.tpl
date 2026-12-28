@@ -1,9 +1,9 @@
 import { PREVIEW_ACCENTS } from '@shared/data/accent-palette';
 
 /**
- * Background of avatars without a photo. The color is derived from an id or a name (`accentFor`) so
- * the same person always gets the same one: keep this the single source of truth, or the same
- * person ends up with a different color depending on the screen.
+ * Fondo de los avatares sin foto. El color se obtiene de un id o un nombre (`accentFor`) para que
+ * la misma persona tenga siempre el mismo: mantén aquí la única fuente de verdad, o la misma
+ * persona acaba con un color distinto según la pantalla.
  */
 export const AVATAR_ACCENTS = PREVIEW_ACCENTS;
 

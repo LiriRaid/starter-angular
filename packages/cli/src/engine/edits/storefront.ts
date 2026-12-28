@@ -1,3 +1,5 @@
+import type { Language } from '../../config/schema.js';
+import { localized } from '../translate.js';
 import { applyEdits, modify, parse } from 'jsonc-parser';
 import type { ParseError } from 'jsonc-parser';
 import { SyntaxKind } from 'ts-morph';
@@ -137,21 +139,33 @@ export const STORE_MODE_SCRIPT = '/assets/store-theme-init.js';
  * fonts of the store (served by the store itself, preloaded so no other shows meanwhile) and the script that marks the
  * light or dark mode on `<html>` before anything is painted.
  */
-export function addStorefrontHead(html: string, name: string): string {
+export function addStorefrontHead(html: string, name: string, language: Language): string {
   const site = JSON.stringify({
     '@context': 'https://schema.org',
     '@type': 'WebSite',
     name,
-    url: 'https://ejemplo.com/',
+    url: localized(language, 'https://ejemplo.com/', 'https://example.com/'),
   }).replaceAll('<', '\\u003c');
-  return addToHead(removeInterFont(setDocumentLanguage(html, 'es')), STORE_MODE_SCRIPT, [
-    '<!-- El nombre del sitio en los resultados de Google. Cambia la dirección por la tuya. -->',
+  return addToHead(removeInterFont(setDocumentLanguage(html, language)), STORE_MODE_SCRIPT, [
+    localized(
+      language,
+      '<!-- El nombre del sitio en los resultados de Google. Cambia la dirección por la tuya. -->',
+      '<!-- The name of the site in Google results. Change the address to yours. -->',
+    ),
     `<script type="application/ld+json">${site}</script>`,
     '<meta name="color-scheme" content="light dark" />',
-    '<!-- La letra de la tienda y la de su nombre llegan antes del primer pintado. -->',
+    localized(
+      language,
+      '<!-- La letra de la tienda y la de su nombre llegan antes del primer pintado. -->',
+      '<!-- The store font and the one of its name arrive before the first paint. -->',
+    ),
     '<link rel="preload" href="/assets/fonts/inter-latin-v21.woff2" as="font" type="font/woff2" crossorigin />',
     '<link rel="preload" href="/assets/fonts/cinzel-latin-v1.woff2" as="font" type="font/woff2" crossorigin />',
-    '<!-- Corre antes de cualquier estilo: marca el modo en <html> para que el primer pintado ya salga en él. -->',
+    localized(
+      language,
+      '<!-- Corre antes de cualquier estilo: marca el modo en <html> para que el primer pintado ya salga en él. -->',
+      '<!-- Runs before any style: marks the mode on <html> so the first paint already uses it. -->',
+    ),
     `<script src="${STORE_MODE_SCRIPT}"></script>`,
   ]);
 }
@@ -170,7 +184,7 @@ const INTER_FACES = [
 ] as const;
 
 /** The colours of the two modes where no section brings them, and Inter served by the store itself (SIL OFL). */
-export function addStoreStyles(css: string): string {
+export function addStoreStyles(css: string, language: Language): string {
   if (css.includes(STORE_MODES_IMPORT)) return css;
   const eol = css.includes('\r\n') ? '\r\n' : '\n';
   const faces = INTER_FACES.map(
@@ -185,9 +199,20 @@ export function addStoreStyles(css: string): string {
 }
 `,
   ).join('');
-  const added = `/* Qué colores de la tienda valen en cada modo: también donde no hay secciones que traigan estas reglas. */
+  const [modes, fonts] = localized(
+    language,
+    [
+      'Qué colores de la tienda valen en cada modo: también donde no hay secciones que traigan estas reglas.',
+      'Inter desde nuestro dominio: solo los dos juegos latinos, y el extendido se pide si algún texto lo usa.',
+    ],
+    [
+      'Which store colors apply in each mode, also where no section brings these rules.',
+      'Inter from our own domain: only the two Latin sets; the extended one is requested when a text uses it.',
+    ],
+  );
+  const added = `/* ${modes} */
 ${STORE_MODES_IMPORT}
 
-/* Inter desde nuestro dominio: solo los dos juegos latinos, y el extendido se pide si algún texto lo usa. */${faces}`;
+/* ${fonts} */${faces}`;
   return `${css.trimEnd()}${eol}${added.replaceAll('\n', eol)}`;
 }

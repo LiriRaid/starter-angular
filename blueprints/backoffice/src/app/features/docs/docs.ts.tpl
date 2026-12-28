@@ -4,7 +4,7 @@ import { ActivatedRoute, RouterLink, RouterLinkActive } from '@angular/router';
 import { SaIcon } from '@shared/components';
 import { DOC_PAGES, DOC_SECTIONS } from './docs.data';
 
-/** The documentation of Starter Angular inside the application: a side menu and the page that the route names. */
+/** La documentación de Starter Angular dentro de la aplicación: un menú lateral y la página que nombra la ruta. */
 @Component({
   selector: '__PREFIX__-docs',
   imports: [SaIcon, RouterLink, RouterLinkActive],

@@ -23,7 +23,7 @@ describe('SaMediaPreview', () => {
     fixture.detectChanges();
   });
 
-  it('takes the shape of the picture once it arrives, so no bars are left around it', async () => {
+  it('toma la forma de la imagen cuando llega, para que no queden franjas alrededor', async () => {
     fixture.componentRef.setInput('url', 'https://bucket.example.com/banner.webp');
     component.visible.set(true);
     await fixture.whenStable();

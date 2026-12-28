@@ -7,7 +7,7 @@ import { StorefrontService } from '@shared/storefront/storefront.service';
 import { createSection } from '@shared/store-design/store-design';
 import { provideSampleData } from '../../data.providers';
 
-describe('dynamic storefront routing', () => {
+describe('rutas dinámicas de la tienda', () => {
   const setup = async () => {
     TestBed.configureTestingModule({
       providers: [
@@ -29,13 +29,13 @@ describe('dynamic storefront routing', () => {
     await TestBed.inject(StorefrontService).load();
     return RouterTestingHarness.create();
   };
-  it('takes the cart address to the checkout, keeping what it brought', async () => {
+  it('lleva la dirección del carrito al pedido, conservando lo que traía', async () => {
     const harness = await setup();
     await harness.navigateByUrl('/shopping-cart?from=mail');
     expect(TestBed.inject(Router).url).toBe('/shopping-cart/checkout?from=mail');
   }, 15000);
 
-  it('redirects / to /home and navigates to independent page blocks', async () => {
+  it('redirige / a /home y navega a bloques de página independientes', async () => {
     const harness = await setup();
     await harness.navigateByUrl('/#home');
     expect(TestBed.inject(Router).url).toBe('/home');
@@ -48,7 +48,7 @@ describe('dynamic storefront routing', () => {
     await harness.navigateByUrl('/home');
     expect(harness.routeNativeElement?.querySelector('[data-store-section="intro"]')).not.toBeNull();
   }, 15000);
-  it('opens a published page directly and shows a missing-page state for unknown slugs', async () => {
+  it('abre directamente una página publicada y muestra que no existe con direcciones desconocidas', async () => {
     const harness = await setup();
     await harness.navigateByUrl('/catalog');
     expect(harness.routeNativeElement?.querySelector('[data-store-section="products"]')).not.toBeNull();

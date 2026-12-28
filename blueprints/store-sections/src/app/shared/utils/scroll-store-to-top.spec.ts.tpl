@@ -16,20 +16,20 @@ describe('scrollStoreToTop', () => {
     vi.restoreAllMocks();
   });
 
-  it('scrolls __PREFIX__-root when it is the container that scrolls', () => {
+  it('desplaza __PREFIX__-root cuando es el contenedor que se desplaza', () => {
     root.style.overflowY = 'auto';
     scrollStoreToTop(document, 'smooth');
     expect(root.scrollTo).toHaveBeenCalledWith({ top: 0, behavior: 'smooth' });
     expect(windowScroll).not.toHaveBeenCalled();
   });
 
-  it('scrolls the window on touch screens, where the page itself scrolls', () => {
+  it('desplaza la ventana en pantallas táctiles, donde se desplaza la propia página', () => {
     scrollStoreToTop(document);
     expect(windowScroll).toHaveBeenCalledWith({ top: 0, behavior: 'auto' });
     expect(root.scrollTo).not.toHaveBeenCalled();
   });
 
-  it('does nothing without a window, as on the server', () => {
+  it('no hace nada sin ventana, como en el servidor', () => {
     const noWindow = { defaultView: null, querySelector: () => null } as unknown as Document;
     expect(() => scrollStoreToTop(noWindow)).not.toThrow();
   });

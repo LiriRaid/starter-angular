@@ -47,7 +47,7 @@ describe('UserStatusMenu', () => {
     vi.useRealTimers();
   });
 
-  it('lists the four statuses of the reference, in Spanish, and which ones can end', () => {
+  it('lista los cuatro estados de la referencia, en español, y cuáles pueden terminar', () => {
     expect(
       menu.statusOptions.map((option) => [option.id, option.label, option.hasDuration]),
     ).toEqual([
@@ -59,7 +59,7 @@ describe('UserStatusMenu', () => {
     expect(menu.durationOptions.at(-1)).toEqual({ minutes: null, label: 'Para siempre' });
   });
 
-  it('labels the status, with how long it lasts when it does', () => {
+  it('etiqueta el estado, con cuánto dura cuando dura', () => {
     expect(menu.statusLabel()).toBe('En línea');
     expect(menu.countdownLabel()).toBeNull();
     TestBed.inject(PresenceService).setManualStatus('busy', 60);
@@ -71,12 +71,12 @@ describe('UserStatusMenu', () => {
     expect(menu.countdownLabel()).toBeNull();
   });
 
-  it('opens the status panel next to the popover when the pointer enters the row', () => {
+  it('abre el panel del estado junto al popover cuando el puntero entra en la fila', () => {
     menu.onStatusTriggerEnter();
     expect(menu.statusSubPanelPos()).toEqual({ top: 10, left: 20 });
   });
 
-  it('closes the panels a moment after the pointer leaves, unless it comes back', () => {
+  it('cierra los paneles un momento después de que salga el puntero, salvo que vuelva', () => {
     menu.onStatusTriggerEnter();
     menu.onStatusTriggerLeave();
     menu.onStatusPanelEnter();
@@ -88,7 +88,7 @@ describe('UserStatusMenu', () => {
     expect(menu.statusSubPanelPos()).toBeNull();
   });
 
-  it('opens the durations only for the statuses that can end', () => {
+  it('abre las duraciones solo en los estados que pueden terminar', () => {
     menu.onStatusTriggerEnter();
     menu.onStatusOptionHover('busy');
     expect(menu.hoveredStatus()).toBe('busy');
@@ -99,7 +99,7 @@ describe('UserStatusMenu', () => {
     expect(menu.durationSubPanelPos()).toBeNull();
   });
 
-  it('applies the hovered status for the chosen time, or for ever', () => {
+  it('aplica el estado señalado por el tiempo elegido, o sin fin', () => {
     menu.onStatusOptionHover('busy');
     menu.selectWithDuration(60);
     menu.selectWithDuration(null);
@@ -109,17 +109,17 @@ describe('UserStatusMenu', () => {
     ]);
   });
 
-  it('applies a status with no end straight away', () => {
+  it('aplica de inmediato un estado sin fin', () => {
     menu.selectStatusDirect('invisible');
     expect(sent).toEqual([{ status: 'invisible', auto: false }]);
   });
 
-  it('does nothing when a duration is chosen without a status', () => {
+  it('no hace nada cuando se elige una duración sin estado', () => {
     menu.selectWithDuration(15);
     expect(sent).toEqual([]);
   });
 
-  it('closes the panels with the popover', () => {
+  it('cierra los paneles junto con el popover', () => {
     menu.onStatusTriggerEnter();
     menu.onStatusOptionHover('away');
     open.set(false);

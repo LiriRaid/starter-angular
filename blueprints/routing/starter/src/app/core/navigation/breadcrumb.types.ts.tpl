@@ -1,6 +1,6 @@
 export interface BreadcrumbItem {
   readonly label: string;
-  /** Absent for the last crumb and for entries that cannot be navigated to. */
+  /** Ausente en la última miga y en las entradas a las que no se puede navegar. */
   readonly link?: string;
   readonly icon?: string;
   readonly isLast: boolean;

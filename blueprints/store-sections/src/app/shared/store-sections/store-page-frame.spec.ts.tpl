@@ -15,9 +15,9 @@ class Host {
   readonly sections = signal([createSection('header', 'header'), createSection('text', 'intro'), createSection('footer', 'footer')]);
 }
 
-describe('StorePageFrame, the letter of the name', () => {
+describe('StorePageFrame, la letra del nombre', () => {
   // El pie va aparte del header: la letra elegida en el header viaja como variable de la página.
-  it('writes the name in the footer with the letter chosen in the header', async () => {
+  it('escribe el nombre en el pie con la letra elegida en la cabecera', async () => {
     await TestBed.configureTestingModule({ imports: [StorePageFrame], providers: [provideRouter([])] }).compileComponents();
     const fixture = TestBed.createComponent(StorePageFrame);
     const header = createSection('header', 'header');
@@ -34,9 +34,9 @@ describe('StorePageFrame, the letter of the name', () => {
   });
 });
 
-describe('StorePageFrame, a wide page', () => {
+describe('StorePageFrame, una página ancha', () => {
   // La ficha o la marca, cargando, miden poco: sin esto el footer asoma a media pantalla y luego baja.
-  it('is at least as tall as the screen, so the footer does not show while it loads', async () => {
+  it('es al menos tan alta como la pantalla, para que el pie no se vea mientras carga', async () => {
     await TestBed.configureTestingModule({ imports: [StorePageFrame], providers: [provideRouter([])] }).compileComponents();
     const fixture = TestBed.createComponent(StorePageFrame);
     fixture.componentRef.setInput('sections', []);
@@ -47,8 +47,8 @@ describe('StorePageFrame, a wide page', () => {
   });
 });
 
-describe('StorePageFrame, a short and fixed page', () => {
-  it('sits in the middle of the page, a bit wider than the rest', async () => {
+describe('StorePageFrame, una página corta y fija', () => {
+  it('queda en el centro de la página, un poco más ancha que el resto', async () => {
     await TestBed.configureTestingModule({ imports: [StorePageFrame], providers: [provideRouter([])] }).compileComponents();
     const fixture = TestBed.createComponent(StorePageFrame);
     fixture.componentRef.setInput('sections', []);
@@ -62,9 +62,9 @@ describe('StorePageFrame, a short and fixed page', () => {
   });
 });
 
-describe('StorePageFrame, the header', () => {
+describe('StorePageFrame, la cabecera', () => {
   // Pegado dentro de una caja de su mismo alto no se queda: lo que se pega es esa caja.
-  it('stays at the top while the page goes down, as on the pages of the design', async () => {
+  it('se queda arriba mientras la página baja, como en las páginas del diseño', async () => {
     await TestBed.configureTestingModule({ imports: [StorePageFrame], providers: [provideRouter([])] }).compileComponents();
     const fixture = TestBed.createComponent(StorePageFrame);
     fixture.componentRef.setInput('sections', []);
@@ -78,7 +78,7 @@ describe('StorePageFrame, the header', () => {
 });
 
 describe('StorePageFrame', () => {
-  it('puts the header and the footer of the store around the page, and nothing else of the home', async () => {
+  it('pone la cabecera y el pie de la tienda alrededor de la página, y nada más del inicio', async () => {
     await TestBed.configureTestingModule({ imports: [Host], providers: [provideRouter([])] }).compileComponents();
     const fixture = TestBed.createComponent(Host);
     await fixture.whenStable();

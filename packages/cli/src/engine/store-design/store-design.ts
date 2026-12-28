@@ -1,3 +1,5 @@
+import { localized } from '../translate.js';
+import type { Language } from '../../config/schema.js';
 import { join } from 'node:path';
 import { RuntimeError } from '../../errors.js';
 import { BLUEPRINTS_ROOT, copyBlueprint } from '../blueprint.js';
@@ -17,6 +19,7 @@ export interface StoreDesignProject {
   targetDir: string;
   name: string;
   prefix: string;
+  language: Language;
 }
 
 /**
@@ -44,7 +47,7 @@ export const storeDesignProfile = {
     `${STORE_PAGE}/store-appearance/store-palette-editor.ts`,
   ],
 
-  async apply({ targetDir, name, prefix }: StoreDesignProject): Promise<void> {
+  async apply({ targetDir, name, prefix, language }: StoreDesignProject): Promise<void> {
     if (!(await pathExists(join(targetDir, `${PAGE_FILE}.ts`)))) {
       throw new RuntimeError(
         `The design preferences page (${PAGE}) is not in this project: the design of the store goes in it.`,
@@ -113,28 +116,29 @@ export const storeDesignProfile = {
           addNavigationItem(
             addNavigationItem(text, {
               id: 'store-appearance',
-              title: 'Apariencia Ecommerce',
+              title: localized(language, 'Apariencia Ecommerce', 'Ecommerce appearance'),
               icon: 'Palette',
               link: '/store-appearance',
-              group: 'Sistema',
+              group: localized(language, 'Sistema', 'System'),
               beforeId: 'preference-design',
             }),
             {
               id: 'image-library',
-              title: 'Biblioteca de imágenes',
+              title: localized(language, 'Biblioteca de imágenes', 'Image library'),
               icon: 'Image',
               link: '/image-library',
-              group: 'Sistema',
+              group: localized(language, 'Sistema', 'System'),
               beforeId: 'preference-design',
             },
           ),
       ),
     ];
-    await storeSectionsProfile.apply({ targetDir, prefix });
+    await storeSectionsProfile.apply({ targetDir, prefix, language });
     await copyBlueprint({
       source: BLUEPRINT,
       target: targetDir,
       variables: { PROJECT_NAME: name, PREFIX: prefix },
+      language,
     });
     await writeEdits(planned);
   },

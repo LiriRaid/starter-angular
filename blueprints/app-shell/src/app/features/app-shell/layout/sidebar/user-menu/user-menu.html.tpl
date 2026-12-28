@@ -63,7 +63,7 @@
   </div>
 </sa-popover>
 
-<!-- Sub-panels of the status: outside the popover, whose panel is in the top layer, so that position: fixed is relative to the viewport. -->
+<!-- Subpaneles del estado: fuera del popover, cuyo panel está en la capa superior, para que position: fixed sea relativo a la ventana. -->
 @if (statusMenu.statusSubPanelPos(); as pos) {
   <div class="um-sub-panel fixed z-9999 min-w-48 p-1" data-popover-sub-panel [style.top.px]="pos.top ?? null" [style.bottom.px]="pos.bottom ?? null" [style.left.px]="pos.left ?? null" [style.right.px]="pos.right ?? null" (mouseenter)="statusMenu.onStatusPanelEnter()" (mouseleave)="statusMenu.onStatusPanelLeave()" (click)="$event.stopPropagation()">
     <div class="um-sub-panel-header pt-1.5 px-2.5 pb-1 text-[0.65rem] font-bold tracking-[0.06em] uppercase text-(--app-text-subtle)">Estado</div>

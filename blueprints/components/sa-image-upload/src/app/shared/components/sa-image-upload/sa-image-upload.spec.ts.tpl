@@ -12,7 +12,7 @@ describe('SaImageUpload', () => {
     await fixture.whenStable();
   });
 
-  it('opens the file picker from the square itself, with or without an image', async () => {
+  it('abre el selector de archivos desde el propio cuadro, con o sin imagen', async () => {
     const opened = vi.spyOn(fileInput(), 'click');
     button().click();
     fixture.componentRef.setInput('imageUrl', '/fotos/a.webp');
@@ -22,7 +22,7 @@ describe('SaImageUpload', () => {
     expect(fixture.nativeElement.querySelector('img').getAttribute('src')).toBe('/fotos/a.webp');
   });
 
-  it('says in its name whether it uploads or changes the image', async () => {
+  it('dice en su nombre si sube o cambia la imagen', async () => {
     fixture.componentRef.setInput('label', 'logo');
     await fixture.whenStable();
     expect(button().getAttribute('aria-label')).toBe('Subir logo');
@@ -31,7 +31,7 @@ describe('SaImageUpload', () => {
     expect(button().getAttribute('aria-label')).toBe('Cambiar logo');
   });
 
-  it('gives the chosen file and empties the field, so the same file can be chosen again', () => {
+  it('entrega el archivo elegido y vacía el campo, para poder elegir el mismo otra vez', () => {
     const chosen: File[] = [];
     fixture.componentInstance.fileSelected.subscribe((file) => chosen.push(file));
     const file = new File(['x'], 'foto.png', { type: 'image/png' });
@@ -44,7 +44,7 @@ describe('SaImageUpload', () => {
     expect(target.value).toBe('');
   });
 
-  it('does nothing while it uploads, without losing the focus, nor when it is disabled', async () => {
+  it('no hace nada mientras sube, sin perder el foco, ni cuando está deshabilitado', async () => {
     const opened = vi.spyOn(fileInput(), 'click');
     document.body.append(fixture.nativeElement);
     button().focus();

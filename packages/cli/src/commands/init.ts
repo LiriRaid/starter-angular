@@ -2,7 +2,7 @@ import { existsSync } from 'node:fs';
 import { readFile, writeFile } from 'node:fs/promises';
 import { basename, join } from 'node:path';
 import { ANGULAR_CLI_VERSION } from '../compat.js';
-import type { StarterOptions } from '../config/schema.js';
+import { LANGUAGES, type StarterOptions } from '../config/schema.js';
 import {
   PROJECT_CONFIG_FILE,
   createProjectConfig,
@@ -18,6 +18,7 @@ import { CLI_VERSION } from '../version.js';
 export interface InitFlags {
   force?: boolean;
   dryRun?: boolean;
+  language?: string;
 }
 
 /**
@@ -41,7 +42,9 @@ export async function initCommand(io: CliIo, flags: InitFlags): Promise<void> {
   }
 
   const detected = await detectProject(root);
-  const options = flags.force ? await keepRecorded(file, detected.options) : detected.options;
+  const kept = flags.force ? await keepRecorded(file, detected.options) : detected.options;
+  const options =
+    flags.language === undefined ? kept : { ...kept, language: languageOf(flags.language) };
   const notes = detected.notes;
   const style = createStyler(io.color);
   println(io.stdout, style.bold('Found in the project:'));
@@ -84,6 +87,14 @@ export async function initCommand(io: CliIo, flags: InitFlags): Promise<void> {
   );
 }
 
+function languageOf(value: string): StarterOptions['language'] {
+  const language = LANGUAGES.find((id) => id === value);
+  if (!language) {
+    throw new UsageError(`Unknown language "${value}". Choose one of: ${LANGUAGES.join(', ')}.`);
+  }
+  return language;
+}
+
 /** The package.json as an object; one that is not valid JSON is treated as having nothing in it. */
 async function readManifest(root: string): Promise<{
   devDependencies?: Record<string, string>;
@@ -117,6 +128,7 @@ async function keepRecorded(file: string, detected: StarterOptions): Promise<Sta
       detected.rendering === 'starter-ssr'
         ? (recorded.ssrPurpose ?? detected.ssrPurpose)
         : detected.ssrPurpose,
+    language: recorded.language ?? detected.language,
     git: recorded.git ?? detected.git,
     install: recorded.install ?? detected.install,
   };

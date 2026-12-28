@@ -3,7 +3,7 @@ import { InMemorySessionSource } from './in-memory-session.source';
 describe('InMemorySessionSource', () => {
   beforeEach(() => sessionStorage.clear());
 
-  it('enters with any email and password, and a reload keeps the sample session', async () => {
+  it('entra con cualquier correo y contraseña, y una recarga conserva la sesión de ejemplo', async () => {
     const source = new InMemorySessionSource();
     expect((await source.current()).state).toBeNull();
     const answer = await source.signIn({ email: ' ana@ejemplo.com ', password: 'secreta', remember: true });
@@ -11,11 +11,11 @@ describe('InMemorySessionSource', () => {
     expect((await new InMemorySessionSource().current()).state?.permissions).toContain('users.manage');
   });
 
-  it('asks for the email and the password', async () => {
+  it('pide el correo y la contraseña', async () => {
     await expect(new InMemorySessionSource().signIn({ email: '', password: '', remember: false })).rejects.toThrow('Escribe tu correo y tu contraseña.');
   });
 
-  it('signs out', async () => {
+  it('cierra la sesión', async () => {
     const source = new InMemorySessionSource();
     await source.signInWithGoogle();
     await source.signOut();

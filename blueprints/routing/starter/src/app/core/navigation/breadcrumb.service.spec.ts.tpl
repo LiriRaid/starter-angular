@@ -30,7 +30,7 @@ describe('BreadcrumbService', () => {
 
   const labels = () => service.breadcrumbs().map((crumb) => crumb.label);
 
-  it('follows the navigation', async () => {
+  it('sigue la navegación', async () => {
     await router.navigateByUrl('/admin/users');
     expect(labels()).toEqual(['Admin', 'Users']);
     await router.navigateByUrl('/reports');

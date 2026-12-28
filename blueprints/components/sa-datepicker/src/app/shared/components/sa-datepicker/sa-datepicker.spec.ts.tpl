@@ -17,7 +17,7 @@ describe('SaDatepicker', () => {
     fixture.detectChanges();
   });
 
-  it('creates the component', () => {
+  it('crea el componente', () => {
     expect(component).toBeTruthy();
   });
 
@@ -198,7 +198,7 @@ describe('SaDatepicker', () => {
   });
 });
 
-describe('SaDatepicker default of the application', () => {
+describe('valor por defecto de SaDatepicker en la aplicación', () => {
   let fixture: ComponentFixture<SaDatepicker>;
   let component: SaDatepicker;
   let defaults: ComponentDefaultsService;
@@ -212,11 +212,11 @@ describe('SaDatepicker default of the application', () => {
     fixture.detectChanges();
   });
 
-  it('is `over`, as always, while no default is set', () => {
+  it('es `over`, como siempre, mientras no haya valor por defecto', () => {
     expect(component.resolvedVariant()).toBe('over');
   });
 
-  it('takes the variant of the default, and the one the datepicker says wins', () => {
+  it('toma la variante por defecto, y gana la que dice el datepicker', () => {
     defaults.set({ datepicker: { variant: 'in' } });
     expect(component.resolvedVariant()).toBe('in');
     fixture.componentRef.setInput('variant', 'on');
@@ -225,7 +225,7 @@ describe('SaDatepicker default of the application', () => {
   });
 });
 
-describe('SaDatepicker: the label and the placeholder', () => {
+describe('SaDatepicker: la etiqueta y el texto de ayuda', () => {
   const render = async (variant: 'on' | 'in' | 'over', label: string | undefined = 'Entrega') => {
     await TestBed.configureTestingModule({ imports: [SaDatepicker] }).compileComponents();
     const fixture = TestBed.createComponent(SaDatepicker);
@@ -243,7 +243,7 @@ describe('SaDatepicker: the label and the placeholder', () => {
   };
 
   for (const variant of ['on', 'in'] as const) {
-    it(`never paints the placeholder under the label in \`${variant}\`: it shows once the label has moved up`, async () => {
+    it(`nunca pinta el texto de ayuda bajo la etiqueta en \`${variant}\`: aparece cuando la etiqueta ha subido`, async () => {
       const { fixture, text } = await render(variant);
       expect(text()).toBe('');
       fixture.componentInstance.onFocusInput();
@@ -252,11 +252,11 @@ describe('SaDatepicker: the label and the placeholder', () => {
     });
   }
 
-  it('always shows the placeholder in `over`, whose label is outside of the field', async () => {
+  it('siempre muestra el texto de ayuda en `over`, cuya etiqueta está fuera del campo', async () => {
     expect((await render('over')).text()).toBe('Elige un día');
   });
 
-  it('always shows the placeholder without a label', async () => {
+  it('siempre muestra el texto de ayuda sin etiqueta', async () => {
     expect((await render('on', '')).text()).toBe('Elige un día');
   });
 });

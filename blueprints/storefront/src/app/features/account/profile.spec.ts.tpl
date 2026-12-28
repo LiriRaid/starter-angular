@@ -70,7 +70,7 @@ describe('Profile', () => {
     await fixture.whenStable();
   };
 
-  it('draws the whole page while the session is read, and sends whoever has no session to sign in', async () => {
+  it('dibuja la página entera mientras se lee la sesión, y manda a iniciar sesión a quien no la tiene', async () => {
     expect(element().querySelector('[role="status"]')!.textContent).toContain('Cargando tu cuenta');
     expect(element().querySelector('.profile-rest')!.textContent).toContain('Datos de entrega');
     // Lo que es texto fijo se ve tal cual mientras se lee la sesión.
@@ -86,7 +86,7 @@ describe('Profile', () => {
     expect(go).toHaveBeenCalledWith('/sign-in', { replaceUrl: true });
   });
 
-  it('offers to add an address to whoever has none, with the name of the account', async () => {
+  it('ofrece añadir una dirección a quien no tiene ninguna, con el nombre de la cuenta', async () => {
     await signIn([], 'Gonzalo Castro');
     expect(element().querySelector('#profile-name')).toBeNull();
     expect(replace).toHaveBeenCalledWith('/profile/gonzalo-castro');
@@ -96,7 +96,7 @@ describe('Profile', () => {
     expect(button('Cancelar')).toBeUndefined();
   });
 
-  it('draws as many address cards as the API announced', async () => {
+  it('dibuja tantas tarjetas de dirección como anunció la API', async () => {
     orders.hint.mockResolvedValueOnce({ orders: 0, profile: true, addresses: 2 });
     orders.addresses.mockReturnValueOnce(new Promise(() => undefined));
     customer.set({ id: 'u1', email: 'ana@example.test' });
@@ -104,7 +104,7 @@ describe('Profile', () => {
     expect(element().querySelector('#profile-city')).toBeNull();
   });
 
-  it('shows the default address with its chip, names the page after it and edits it', async () => {
+  it('muestra la dirección principal con su etiqueta, nombra la página por ella y la edita', async () => {
     await signIn([main]);
     expect(replace).toHaveBeenCalledWith('/profile/ana-lopez');
     expect(element().querySelector('.address-chip')!.textContent).toContain('Predeterminada');
@@ -118,7 +118,7 @@ describe('Profile', () => {
     expect(element().querySelector('#profile-name')).toBeNull();
   });
 
-  it('marks another one as default with its star, and asks before deleting', async () => {
+  it('marca otra como principal con su estrella, y pregunta antes de eliminar', async () => {
     await signIn([main, { ...other, id: 'a2', isDefault: false }]);
     icon('Usar como predeterminada').click();
     await fixture.whenStable();
@@ -132,13 +132,13 @@ describe('Profile', () => {
     expect(orders.deleteAddress).toHaveBeenCalledWith('a1');
   });
 
-  it('keeps the name of the account, whoever the default address is for', async () => {
+  it('conserva el nombre de la cuenta, sea de quien sea la dirección principal', async () => {
     await signIn([{ ...main, name: 'Doña Luz' }], 'Ana López');
     expect(element().querySelector('.profile-who strong')!.textContent).toBe('Ana López');
     expect(replace).toHaveBeenLastCalledWith('/profile/ana-lopez');
   });
 
-  it('adds another address without touching the one there', async () => {
+  it('añade otra dirección sin tocar la que hay', async () => {
     await signIn([main]);
     button('Agregar dirección').click();
     await fixture.whenStable();
@@ -149,14 +149,14 @@ describe('Profile', () => {
     expect(orders.saveAddress).not.toHaveBeenCalled();
   });
 
-  it('shows a phone saved without the code of the country as it is dialed, with its flag', async () => {
+  it('muestra un teléfono guardado sin código de país como se marca, con su bandera', async () => {
     await signIn([{ ...main, phone: '(555) 010-0123' }]);
     const card = element().querySelector('.address-card')!;
     expect(card.textContent).toContain('+1 555 010 0123');
     expect(card.querySelector('use')!.getAttribute('href')).toBe('assets/flags-sprite.svg#fi-us');
   });
 
-  it('does not take a failed reading for having no data, and lets it be tried again', async () => {
+  it('no toma una lectura fallida por no tener datos, y deja intentarlo otra vez', async () => {
     orders.addresses.mockRejectedValueOnce(new Error('sin red'));
     customer.set({ id: 'u1', email: 'ana@example.test' });
     await fixture.whenStable();
@@ -176,7 +176,7 @@ describe('Profile', () => {
     return file;
   };
 
-  it('shows the Google photo until another is uploaded, and goes back to it when that one is removed', async () => {
+  it('muestra la foto de Google hasta que se sube otra, y vuelve a ella cuando se quita', async () => {
     const google = 'https://lh3.googleusercontent.com/a/ana=s96-c';
     const shown = () => element().querySelector('.profile-photo img')?.getAttribute('src');
     customer.set({ id: 'u1', email: 'ana@example.test', name: 'Ana López', googlePhoto: google });
@@ -200,7 +200,7 @@ describe('Profile', () => {
     account.photoUrl.mockResolvedValue(null);
   });
 
-  it('shows the chosen photo before saving it, saves it, and lets it be removed', async () => {
+  it('muestra la foto elegida antes de guardarla, la guarda y deja quitarla', async () => {
     Object.assign(URL, { createObjectURL: vi.fn(() => 'blob:elegida'), revokeObjectURL: vi.fn() });
     await signIn([main]);
     expect(element().querySelector('.profile-photo')!.textContent!.trim()).toBe('AL');
@@ -233,7 +233,7 @@ describe('Profile', () => {
     expect(button('Subir foto')).not.toBeUndefined();
   });
 
-  it('links to the orders and lets them leave', async () => {
+  it('enlaza con los pedidos y deja salir', async () => {
     await signIn([main]);
     button('Mis pedidos').click();
     expect(go).toHaveBeenCalledWith('/orders');
