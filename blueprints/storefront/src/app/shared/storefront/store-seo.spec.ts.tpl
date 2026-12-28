@@ -2,6 +2,7 @@ import { DOCUMENT } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { Meta, Title } from '@angular/platform-browser';
 
+import { CURRENCY_CODE } from '@shared/utils/format-price';
 import { DEFAULT_DESCRIPTION, StoreSeo } from './store-seo';
 import { SITE_LOCALE, SITE_NAME, SITE_ORIGIN } from './store-site';
 
@@ -57,7 +58,7 @@ describe('StoreSeo', () => {
       '@type': 'Product',
       name: 'Top </script>',
       brand: { '@type': 'Brand', name: 'Lovito' },
-      offers: { '@type': 'Offer', price: 250, priceCurrency: 'HNL', availability: 'https://schema.org/InStock', url: `${SITE_ORIGIN}/product/top` },
+      offers: { '@type': 'Offer', price: 250, priceCurrency: CURRENCY_CODE, availability: 'https://schema.org/InStock', url: `${SITE_ORIGIN}/product/top` },
     });
     seo.apply({ id: 'p1', name: 'Top', slug: 'product/top' }, photo, { ...garment, sizes: [{ stock: 0 }] });
     expect(JSON.parse(data()!.textContent!).offers.availability).toBe('https://schema.org/OutOfStock');

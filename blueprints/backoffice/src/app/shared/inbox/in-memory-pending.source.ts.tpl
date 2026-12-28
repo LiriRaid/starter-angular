@@ -3,6 +3,7 @@ import { Injectable, InjectionToken, inject } from '@angular/core';
 import { ago } from '@shared/data/sample-delay';
 import { sampleImage } from '@shared/data/sample-image';
 import { OrdersService, type AdminOrder } from '@shared/orders/orders.service';
+import { CURRENCY_CODE } from '@shared/utils/format-price';
 import { InMemoryChatsService } from './in-memory-chats.service';
 import { PendingSource, type Pending, type PendingItem } from './pending.source';
 
@@ -22,7 +23,7 @@ const LIKES: readonly PendingItem[] = [
 /** Una entrada a la cuenta desde otro equipo: solo queda en el historial. */
 const SESSION: PendingItem = { kind: 'session', key: 's-phone', title: 'Se entró a tu cuenta', detail: 'Chrome · Android', at: ago(120) };
 
-const money = (amount: number): string => amount.toLocaleString('es', { style: 'currency', currency: 'USD' });
+const money = (amount: number): string => amount.toLocaleString('es', { style: 'currency', currency: CURRENCY_CODE });
 
 /**
  * Los avisos de ejemplo: salen de los pedidos, chats y correos de ejemplo, así que aprobar un pedido o leer un chat

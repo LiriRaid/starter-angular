@@ -2,6 +2,7 @@ import { Injectable, DOCUMENT, inject } from '@angular/core';
 import { Meta, Title } from '@angular/platform-browser';
 
 import { sanitizePageDescription, type StorePage } from '@shared/store-design/store-pages';
+import { CURRENCY_CODE } from '@shared/utils/format-price';
 import { SITE_LOCALE, SITE_NAME, SITE_ORIGIN } from './store-site';
 
 /** El título de la portada: el nombre de la tienda, que es lo que Google enseña como enlace. Agrégale lo que la gente busca. */
@@ -88,7 +89,7 @@ export class StoreSeo {
       ...(description && { description }),
       ...(brand && { brand: { '@type': 'Brand', name: brand } }),
       image: images.map(shared),
-      offers: { '@type': 'Offer', price, priceCurrency: 'HNL', availability: `https://schema.org/${sizes.some((size) => size.stock > 0) ? 'InStock' : 'OutOfStock'}`, url },
+      offers: { '@type': 'Offer', price, priceCurrency: CURRENCY_CODE, availability: `https://schema.org/${sizes.some((size) => size.stock > 0) ? 'InStock' : 'OutOfStock'}`, url },
     };
     const script = this.document.createElement('script');
     script.setAttribute('type', 'application/ld+json');
