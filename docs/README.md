@@ -89,7 +89,10 @@ How `sa add` works, which is what a person trying a project piece by piece meets
 | [0030](adr/0030-backoffice-for-ecommerce-and-component-defaults.md)                                                                                            | Backoffice for Ecommerce, and a default per component                                  |
 | [0031](adr/0031-storefront-with-incremental-hydration.md)                                                                                                      | The storefront, rendered on the server from the published design                       |
 | [0032](adr/0032-the-storefront-follows-the-portfolio.md)                                                                                                       | The storefront follows the portfolio, and is connected in the generated project        |
+| [0033](adr/0033-independent-store-palette.md)                                                                                                                  | A palette of the store, apart from the one of the backoffice                           |
+| [0034](adr/0034-ecommerce-appearance-feature.md)                                                                                                               | The appearance of the store as a feature of its own                                    |
 | [0035](adr/0035-complete-backoffice-and-storefront.md)                                                                                                         | The generated backoffice and storefront are complete applications, ready to connect    |
+| [0036](adr/0036-inbox-pieces-buttons-and-project-bulletin.md)                                                                                                  | The inbox pieces, `sa-button` on native buttons and the project bulletin               |
 
 Each plan in `plans/` has the number of its decision's step list and ends with its gates; the one of
 [ADR-0024](adr/0024-ui-system-by-installed-components-budgets-and-project-readme.md) is
