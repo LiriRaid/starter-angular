@@ -65,7 +65,7 @@ describe('InMemoryOrdersService', () => {
     // La revisión de la tienda de ejemplo tarda unos segundos: el reloj se adelanta.
     vi.useFakeTimers({ toFake: ['setTimeout'] });
     const sending = orders.uploadReceipt(order.id, new File(['x'], 'pago.pdf', { type: 'application/pdf' }));
-    await vi.runAllTimersAsync();
+    await vi.advanceTimersByTimeAsync(10_000);
     const sent = await sending;
     expect(sent.status).toBe('review');
     await expect(orders.receiptUrl(sent.receiptPath!)).resolves.toBe('blob:comprobante');
