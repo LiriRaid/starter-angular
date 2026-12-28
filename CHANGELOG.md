@@ -22,6 +22,12 @@ The last published version.
 - Presence comes with the application shell and is no longer asked.
 - The login scene is lighter and the login downloads only the components it uses; the sections of the store below the fold wait until they come near.
 
+### Fixed
+
+- Connected to a server, a backoffice with nobody signed in asked for the session without end: the 401 of that question announced a lost session, which asked again.
+- `format:check` starts green in a new project, and the build budgets match the complete applications.
+- `sa add components theme-color-picker` brings the button it uses.
+
 ### Removed
 
 - The sample pages (Dashboard, Users, Reports and Settings) and the welcome home of 0.2.x.

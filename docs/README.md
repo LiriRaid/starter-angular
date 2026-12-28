@@ -54,7 +54,8 @@ How `sa add` works, which is what a person trying a project piece by piece meets
   preferences, the store the developer connects (`DESIGN_PREFERENCES_STORE`) keeps it and the users online are told
   to reload ([ADR-0029](adr/0029-layout-modes-as-runtime-variants-and-shared-design-preferences.md),
   [plan 0026](plans/0026-layout-modes-and-shared-design-preferences.md)).
-- With the shell or the components the budget of the initial bundle goes to 1 MB (warning) and 2 MB (error),
+- With the shell or the storefront the budget of the initial bundle goes to 1.3 MB (warning), with the components
+  alone to 1 MB, and to 2 MB (error),
   unless you changed the one Angular writes.
 
 ## Decisions

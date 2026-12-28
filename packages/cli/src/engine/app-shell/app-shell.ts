@@ -3,7 +3,7 @@ import { join } from 'node:path';
 import { BACKOFFICE_COMPONENT_IDS } from '../../config/components.js';
 import { BLUEPRINTS_ROOT, copyBlueprint } from '../blueprint.js';
 import { componentsProfile } from '../components/components.js';
-import { addBuildOptions, setBackofficeBudgets, type AssetEntry } from '../edits/angular-json.js';
+import { addBuildOptions, setApplicationBudgets, type AssetEntry } from '../edits/angular-json.js';
 import {
   addComponentProvider,
   addNavigationGroups,
@@ -333,7 +333,7 @@ async function planEdits(targetDir: string, fresh: boolean): Promise<PlannedEdit
     ),
     await planEdit(targetDir, PACKAGE_JSON, (text) => addDependencies(text, BACKOFFICE_PACKAGES)),
     await planEdit(targetDir, ANGULAR_JSON, (text) =>
-      setBackofficeBudgets(
+      setApplicationBudgets(
         addBuildOptions(text, { assets: [PDF_WORKER], allowedCommonJsDependencies: COMMONJS }),
       ),
     ),

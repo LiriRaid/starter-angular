@@ -225,6 +225,8 @@ describe('tooling stages', () => {
         ['run', 'format'],
         expect.objectContaining({ cwd: join(tmpdir(), 'demo') }),
       );
+      // Twice: Prettier settles some long lines only on its second pass.
+      expect(run).toHaveBeenCalledTimes(2);
     },
   );
 

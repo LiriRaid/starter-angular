@@ -164,19 +164,19 @@ export function addBuildOptions(
   return next;
 }
 
-/** The budgets of the backoffice, over the ones of the design base or of `ng new`. */
-const BACKOFFICE_BUDGETS: Readonly<
+/** The budgets of a backoffice or a store, over the ones of the design base or of `ng new`. */
+const APPLICATION_BUDGETS: Readonly<
   Record<string, { from: readonly string[]; warning: string; error: string }>
 > = {
-  initial: { from: ['1MB/2MB', '500kB/1MB'], warning: '1.1MB', error: '2MB' },
+  initial: { from: ['1MB/2MB', '500kB/1MB'], warning: '1.3MB', error: '2MB' },
   anyComponentStyle: { from: ['4kB/8kB'], warning: '7kB', error: '8kB' },
 };
 
 /**
- * Gives the production build the budgets the screens of the backoffice were measured with. A budget the developer
+ * Gives the production build the budgets the complete applications were measured with. A budget the developer
  * already changed is left as it is.
  */
-export function setBackofficeBudgets(text: string): string {
+export function setApplicationBudgets(text: string): string {
   const errors: ParseError[] = [];
   const config = parse(text, errors, { allowTrailingComma: true }) as {
     projects?: Record<
@@ -189,7 +189,7 @@ export function setBackofficeBudgets(text: string): string {
   const budgets = definition?.architect?.build?.configurations?.production?.budgets ?? [];
   let result = text;
   for (const [index, budget] of budgets.entries()) {
-    const wanted = BACKOFFICE_BUDGETS[budget.type ?? ''];
+    const wanted = APPLICATION_BUDGETS[budget.type ?? ''];
     if (
       project === undefined ||
       !wanted?.from.includes(`${budget.maximumWarning}/${budget.maximumError}`)

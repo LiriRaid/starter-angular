@@ -3,7 +3,7 @@ import {
   addBuildOptions,
   addTestSetupFile,
   raiseInitialBudget,
-  setBackofficeBudgets,
+  setApplicationBudgets,
 } from './angular-json.js';
 
 /** The part of angular.json that `ng new` (Angular CLI 22.3) writes and the edit reads. */
@@ -183,7 +183,7 @@ describe('addBuildOptions', () => {
   });
 });
 
-describe('setBackofficeBudgets', () => {
+describe('setApplicationBudgets', () => {
   const json = (initial: string, style: string) =>
     JSON.stringify({
       projects: {
@@ -206,15 +206,15 @@ describe('setBackofficeBudgets', () => {
   const budgets = (text: string) =>
     JSON.parse(text).projects.demo.architect.build.configurations.production.budgets;
 
-  it('takes the budgets of the backoffice', () => {
-    expect(budgets(setBackofficeBudgets(json('1MB', '4kB')))).toEqual([
-      { type: 'initial', maximumWarning: '1.1MB', maximumError: '2MB' },
+  it('takes the budgets of the complete applications', () => {
+    expect(budgets(setApplicationBudgets(json('1MB', '4kB')))).toEqual([
+      { type: 'initial', maximumWarning: '1.3MB', maximumError: '2MB' },
       { type: 'anyComponentStyle', maximumWarning: '7kB', maximumError: '8kB' },
     ]);
   });
 
   it('leaves a budget the developer changed', () => {
     const custom = json('3MB', '6kB');
-    expect(setBackofficeBudgets(custom)).toBe(custom);
+    expect(setApplicationBudgets(custom)).toBe(custom);
   });
 });

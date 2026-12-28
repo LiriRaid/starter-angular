@@ -1,6 +1,7 @@
 import { rm } from 'node:fs/promises';
 import { join } from 'node:path';
 import { BLUEPRINTS_ROOT, copyBlueprint } from '../blueprint.js';
+import { setApplicationBudgets } from '../edits/angular-json.js';
 import { planEdit, writeEdits } from '../edits/planned.js';
 import {
   adaptStorefrontConfig,
@@ -72,7 +73,9 @@ export const storefrontProfile = {
     const edits = [
       await planEdit(targetDir, APP_CONFIG, adaptStorefrontConfig),
       await planEdit(targetDir, INDEX_HTML, (text) => addStorefrontHead(text, name)),
-      await planEdit(targetDir, 'angular.json', (text) => withoutInlinedCss(toStaticOutput(text))),
+      await planEdit(targetDir, 'angular.json', (text) =>
+        setApplicationBudgets(withoutInlinedCss(toStaticOutput(text))),
+      ),
       await planEdit(targetDir, 'package.json', withoutNodeServer),
     ];
     await storeSectionsProfile.apply({ targetDir, prefix });

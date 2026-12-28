@@ -390,11 +390,14 @@ export const formatProject: Stage = {
   enabled: ({ options }) => options.install,
   async run({ options, targetDir, deps, verbose, warnings }) {
     try {
-      await deps.run(options.packageManager, ['run', 'format'], {
-        cwd: targetDir,
-        inherit: verbose,
-        timeoutMs: FORMAT_TIMEOUT_MS,
-      });
+      // Prettier settles some long lines only on its second pass: with one, `format:check` would not start green.
+      for (let pass = 0; pass < 2; pass++) {
+        await deps.run(options.packageManager, ['run', 'format'], {
+          cwd: targetDir,
+          inherit: verbose,
+          timeoutMs: FORMAT_TIMEOUT_MS,
+        });
+      }
     } catch (error) {
       warnings.push(
         `The generated code could not be formatted (${describe(error)}). Run "${options.packageManager} run format" inside the project.`,
