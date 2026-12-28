@@ -3,7 +3,9 @@ import { Router } from '@angular/router';
 import { SessionService } from '@core/session/session.service';
 import { SESSIONS_CHANGED } from '@core/session/session.source';
 import { openedAgo, type OpenSession } from '@shared/sessions/open-session';
-import { SaButton, SaIcon, SaModal } from '@shared/components';
+import { SaButton } from '@shared/components/sa-button/sa-button';
+import { SaIcon } from '@shared/components/sa-icon/sa-icon';
+import { SaModal } from '@shared/components/sa-modal/sa-modal';
 import { AlertService } from '@shared/services/alert.service';
 
 /** A dónde entra quien ya tiene sesión. */

@@ -23,7 +23,7 @@ import {
   removeNativeOverlayListeners,
   resolveOverlayTriggerElement,
 } from '../../utils/native-overlay-dismiss';
-import { SaButton } from '..';
+import { SaButton } from '../sa-button/sa-button';
 import { getPopoverPanelLayout, resolvePopoverPlacement } from '../sa-popover/sa-popover.config';
 import { SaTooltip } from '../sa-tooltip/sa-tooltip.directive';
 

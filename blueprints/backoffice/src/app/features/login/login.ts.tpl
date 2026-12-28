@@ -11,7 +11,13 @@ import { SessionService } from '@core/session/session.service';
 import { SessionSource } from '@core/session/session.source';
 import { expectWelcome, takeWelcome } from '@core/session/welcome';
 import { ThemeService } from '@core/theme/theme.service';
-import { SaAvatar, SaButton, SaCheckbox, SaIcon, SaInput, SaThemeColorPicker } from '@shared/components';
+// Cada componente desde su archivo: desde el índice, esta pantalla descargaría también los que no usa.
+import { SaAvatar } from '@shared/components/sa-avatar/sa-avatar';
+import { SaButton } from '@shared/components/sa-button/sa-button';
+import { SaCheckbox } from '@shared/components/sa-checkbox/sa-checkbox';
+import { SaIcon } from '@shared/components/sa-icon/sa-icon';
+import { SaInput } from '@shared/components/sa-input/sa-input';
+import { SaThemeColorPicker } from '@shared/components/sa-theme-color-picker/sa-theme-color-picker';
 import { AlertService } from '@shared/services/alert.service';
 import { LoginScene } from './login-scene';
 import { SessionTakeover } from './session-takeover/session-takeover';
@@ -29,7 +35,7 @@ const HOME = '/home';
   imports: [ReactiveFormsModule, SaAvatar, SaButton, SaCheckbox, SaIcon, SaInput, SaThemeColorPicker, SessionTakeover],
   providers: [LoginScene],
   templateUrl: './login.html',
-  styleUrl: './login.css',
+  styleUrls: ['./login.css', './login-backdrop.css'],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
     '(mousemove)': 'scene.pointer($event)',
@@ -188,7 +194,8 @@ export class Login implements AfterViewInit {
     this.destroyRef.onDestroy(() => this.scene.stop());
     const media = gsap.matchMedia(root);
     media.add('(prefers-reduced-motion: no-preference)', () => {
-      gsap.fromTo('[data-login-enter]', { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.6, stagger: 0.08, ease: 'power3.out', clearProps: 'opacity,transform' });
+      // Arranca visible: un texto transparente no cuenta como pintado hasta que aparece.
+      gsap.fromTo('[data-login-enter]', { opacity: 0.4, y: 12 }, { opacity: 1, y: 0, duration: 0.6, stagger: 0.08, ease: 'power3.out', clearProps: 'opacity,transform' });
       gsap.fromTo('[data-preview-bar]', { scaleY: 0 }, { scaleY: 1, duration: 0.9, stagger: 0.06, ease: 'power3.out', delay: 0.4, transformOrigin: 'bottom' });
       return this.typeHeadlines(root);
     });
@@ -200,6 +207,11 @@ export class Login implements AfterViewInit {
     const lines = Array.from(root.querySelectorAll<HTMLElement>('[data-typing-line]'));
     const originals = lines.map((line) => line.textContent ?? '');
     const states = lines.map(() => ({ length: 0 }));
+    // GSAP avisa en cada fotograma: el texto solo se toca cuando cambia de letras.
+    const write = (index: number, message: readonly string[]): void => {
+      const text = message[index]!.slice(0, Math.round(states[index]!.length));
+      if (lines[index]!.textContent !== text) lines[index]!.textContent = text;
+    };
     const timeline = gsap.timeline({ repeat: -1, repeatDelay: 0.8, delay: 0.3 });
     lines.forEach((line) => (line.textContent = ''));
     this.headlines.forEach((message) => {
@@ -209,14 +221,14 @@ export class Login implements AfterViewInit {
           duration: message[index]!.length * 0.045,
           ease: 'none',
           onStart: () => line.classList.add('is-typing'),
-          onUpdate: () => (line.textContent = message[index]!.slice(0, Math.round(states[index]!.length))),
+          onUpdate: () => write(index, message),
           onComplete: () => line.classList.remove('is-typing'),
         });
       });
       timeline.to({}, { duration: 5 });
       [...lines].reverse().forEach((line) => {
         const index = lines.indexOf(line);
-        timeline.to(states[index]!, { length: 0, duration: message[index]!.length * 0.018, ease: 'none', onUpdate: () => (line.textContent = message[index]!.slice(0, Math.round(states[index]!.length))) });
+        timeline.to(states[index]!, { length: 0, duration: message[index]!.length * 0.018, ease: 'none', onUpdate: () => write(index, message) });
       });
     });
     const visibility = (): void => void timeline.paused(document.hidden);

@@ -9,24 +9,35 @@ interface Particle {
   layer: 0 | 1 | 2;
 }
 
-interface GlowOrb {
+/** Dónde está un orbe de luz: GSAP mueve estos números y cada fotograma de la escena los lleva a su capa. */
+interface Glow {
+  element: HTMLElement;
   x: number;
   y: number;
-  baseX: number;
-  baseY: number;
-  radius: number;
   opacity: number;
 }
 
 type QuickSetter = (value: number | string) => void;
 
 /** Lo lejos que se unen dos partículas con una línea. */
-const LINK_DISTANCE = 130;
+const LINK_DISTANCE = 120;
+/** Las líneas van en unos pocos tonos: un trazo por tono, no uno por pareja. */
+const LINK_SHADES = 4;
+/** El fondo deriva despacio: con 30 fotogramas por segundo basta, aunque la pantalla refresque a 144. */
+const FRAME_SECONDS = 1 / 30;
+/** Cuánto espera la escena antes de arrancar: el primer pintado y la entrada no compiten con ella. */
+const START_DELAY = 1;
+/** El lado, en píxeles, del punto con halo que se copia por cada partícula. */
+const SPRITE = 64;
+/** Cuántos radios de la partícula alcanza su halo. */
+const HALO = 3.5;
 
 /**
  * El fondo vivo del login: partículas del color primario que derivan en tres capas, unidas cuando se acercan, orbes de
- * luz que respiran y un brillo que sigue al puntero. Todo lo mueve GSAP sobre un `<canvas>`; se detiene con la pestaña
- * oculta y no arranca si la persona pidió menos movimiento.
+ * luz que respiran y un brillo que sigue al puntero. Las partículas van sobre un `<canvas>` y los orbes son capas que
+ * solo se desplazan; los dos cambian al mismo ritmo, así lo que hay encima se vuelve a componer 30 veces por segundo y no
+ * a cada refresco. Arranca cuando la entrada ya pasó (y aparece con un fundido), se detiene con la pestaña oculta y no
+ * arranca si la persona pidió menos movimiento.
  */
 @Injectable()
 export class LoginScene {
@@ -34,42 +45,39 @@ export class LoginScene {
   private canvas?: HTMLCanvasElement;
   private context?: CanvasRenderingContext2D;
   private particles: Particle[] = [];
-  private orbs: GlowOrb[] = [];
+  private glows: Glow[] = [];
+  private sprite?: HTMLCanvasElement;
   private width = 0;
   private height = 0;
   private color = '99,102,241';
-  private frame = 0;
-  private ticker?: () => void;
+  private drawn = 0;
+  private frames = 0;
+  private starting?: gsap.core.Tween;
+  private ticker?: (time: number) => void;
   private observer?: ResizeObserver;
   private glowX?: QuickSetter;
   private glowY?: QuickSetter;
   private glowOpacity?: QuickSetter;
 
-  /** Arranca la escena sobre `canvas`; el brillo del puntero se pinta con las variables de `root`. */
+  /** Prepara la escena sobre `canvas`; el brillo del puntero se pinta con las variables de `root`. */
   start(root: HTMLElement, canvas: HTMLCanvasElement): void {
     if (typeof window.matchMedia !== 'function' || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    const context = canvas.getContext('2d');
-    if (!context) return;
     this.root = root;
     this.canvas = canvas;
-    this.context = context;
     this.glowX = gsap.quickSetter(root, '--mouse-x', '%') as QuickSetter;
     this.glowY = gsap.quickSetter(root, '--mouse-y', '%') as QuickSetter;
     this.glowOpacity = gsap.quickTo(root, '--mouse-glow-opacity', { duration: 0.28, ease: 'power2.out' }) as QuickSetter;
     gsap.set(root, { '--mouse-x': '50%', '--mouse-y': '50%', '--mouse-glow-opacity': 0 });
-    this.readColor();
-    this.resize();
-    this.observer = new ResizeObserver(() => this.resize());
-    if (canvas.parentElement) this.observer.observe(canvas.parentElement);
-    this.play();
+    this.starting = gsap.delayedCall(START_DELAY, () => this.begin());
   }
 
   stop(): void {
+    this.starting?.kill();
     this.pause();
     this.observer?.disconnect();
-    gsap.killTweensOf([...this.particles, ...this.orbs]);
+    gsap.killTweensOf([...this.particles, ...this.glows]);
     this.particles = [];
-    this.orbs = [];
+    this.glows = [];
     this.context?.clearRect(0, 0, this.width, this.height);
     this.context = undefined;
   }
@@ -93,9 +101,24 @@ export class LoginScene {
     this.glowOpacity?.(0);
   }
 
+  private begin(): void {
+    const root = this.root;
+    const context = this.canvas?.getContext('2d');
+    if (!root || !context) return;
+    this.context = context;
+    this.readColor();
+    this.resize();
+    this.observer = new ResizeObserver(() => this.resize());
+    if (this.canvas?.parentElement) this.observer.observe(this.canvas.parentElement);
+    this.glows = Array.from(root.querySelectorAll<HTMLElement>('[data-login-orb]'), (element) => ({ element, x: 0, y: 0, opacity: 0.8 }));
+    for (const glow of this.glows) this.breathe(glow);
+    root.classList.add('is-scene-ready');
+    this.play();
+  }
+
   private play(): void {
     if (this.ticker) return;
-    this.ticker = () => this.draw();
+    this.ticker = (time) => this.draw(time);
     gsap.ticker.add(this.ticker);
   }
 
@@ -109,44 +132,61 @@ export class LoginScene {
   private readColor(): void {
     if (!this.canvas) return;
     const parts = getComputedStyle(this.canvas).color.match(/\d+/g);
-    if (parts && parts.length >= 3) this.color = `${parts[0]},${parts[1]},${parts[2]}`;
+    const color = parts && parts.length >= 3 ? `${parts[0]},${parts[1]},${parts[2]}` : this.color;
+    if (color === this.color && this.sprite) return;
+    this.color = color;
+    this.sprite = this.paintSprite();
+  }
+
+  /** El punto con su halo, pintado una vez por color y copiado por cada partícula. */
+  private paintSprite(): HTMLCanvasElement {
+    const sprite = document.createElement('canvas');
+    sprite.width = sprite.height = SPRITE;
+    const context = sprite.getContext('2d');
+    if (!context) return sprite;
+    const center = SPRITE / 2;
+    const halo = context.createRadialGradient(center, center, 0, center, center, center);
+    halo.addColorStop(0, `rgba(${this.color},0.45)`);
+    halo.addColorStop(1, `rgba(${this.color},0)`);
+    context.fillStyle = halo;
+    context.fillRect(0, 0, SPRITE, SPRITE);
+    context.fillStyle = `rgb(${this.color})`;
+    context.beginPath();
+    context.arc(center, center, center / HALO, 0, Math.PI * 2);
+    context.fill();
+    return sprite;
   }
 
   private resize(): void {
     const canvas = this.canvas;
     const context = this.context;
     if (!canvas || !context) return;
-    const ratio = window.devicePixelRatio || 1;
-    this.width = canvas.parentElement?.clientWidth ?? window.innerWidth;
-    this.height = canvas.parentElement?.clientHeight ?? window.innerHeight;
-    canvas.width = this.width * ratio;
-    canvas.height = this.height * ratio;
-    canvas.style.width = `${this.width}px`;
-    canvas.style.height = `${this.height}px`;
+    const width = canvas.parentElement?.clientWidth ?? window.innerWidth;
+    const height = canvas.parentElement?.clientHeight ?? window.innerHeight;
+    if (width === this.width && height === this.height) return;
+    // Un fondo difuso no gana nada con más de 1,5 píxeles por punto, y en pantallas densas cuesta el triple.
+    const ratio = Math.min(window.devicePixelRatio || 1, 1.5);
+    this.width = width;
+    this.height = height;
+    canvas.width = width * ratio;
+    canvas.height = height * ratio;
     context.setTransform(ratio, 0, 0, ratio, 0, 0);
     this.seed();
   }
 
   private seed(): void {
-    gsap.killTweensOf([...this.particles, ...this.orbs]);
+    gsap.killTweensOf(this.particles);
     const { width: w, height: h } = this;
-    const count = Math.round(gsap.utils.clamp(60, 110, (w * h) / 8000));
+    const count = Math.round(gsap.utils.clamp(28, 70, (w * h) / 16000));
     const radii = [1.2, 1.8, 2.6];
     this.particles = Array.from({ length: count }, (_, index) => {
       const layer = (index % 3) as Particle['layer'];
-      return { x: gsap.utils.random(0, w), y: gsap.utils.random(0, h), radius: radii[layer]! + gsap.utils.random(-0.3, 0.3), opacity: gsap.utils.random(0.25, 0.75), layer };
+      return { x: gsap.utils.random(0, w), y: gsap.utils.random(0, h), radius: radii[layer]! + gsap.utils.random(-0.3, 0.3), opacity: gsap.utils.random(0.25, 0.7), layer };
     });
     for (const particle of this.particles) {
       this.drift(particle);
-      gsap.to(particle, { opacity: gsap.utils.random(0.15, 0.85), duration: gsap.utils.random(3, 8), ease: 'sine.inOut', yoyo: true, repeat: -1 });
+      gsap.to(particle, { opacity: gsap.utils.random(0.15, 0.75), duration: gsap.utils.random(3, 8), ease: 'sine.inOut', yoyo: true, repeat: -1 });
     }
-    const r = Math.min(w, h) * 0.42;
-    this.orbs = [
-      [0.15, 0.22, 1.1, 0.13],
-      [0.82, 0.68, 0.92, 0.11],
-      [0.52, 0.06, 0.78, 0.09],
-    ].map(([x, y, size, opacity]) => ({ x: w * x!, y: h * y!, baseX: w * x!, baseY: h * y!, radius: r * size!, opacity: opacity! }));
-    for (const orb of this.orbs) this.breathe(orb);
   }
 
   private drift(particle: Particle): void {
@@ -154,66 +194,57 @@ export class LoginScene {
     gsap.to(particle, {
       x: gsap.utils.clamp(8, this.width - 8, particle.x + gsap.utils.random(-travel, travel)),
       y: gsap.utils.clamp(8, this.height - 8, particle.y + gsap.utils.random(-travel, travel)),
-      duration: gsap.utils.random(4, 11) / [0.7, 1, 1.35][particle.layer]!,
+      duration: gsap.utils.random(5, 13) / [0.7, 1, 1.35][particle.layer]!,
       ease: 'sine.inOut',
       onComplete: () => this.drift(particle),
     });
   }
 
-  private breathe(orb: GlowOrb): void {
-    const reach = gsap.utils.random(30, 70);
-    gsap.to(orb, {
-      x: orb.baseX + gsap.utils.random(-reach, reach),
-      y: orb.baseY + gsap.utils.random(-reach, reach),
-      opacity: gsap.utils.random(0.07, 0.18),
+  private breathe(glow: Glow): void {
+    gsap.to(glow, {
+      x: gsap.utils.random(-60, 60),
+      y: gsap.utils.random(-60, 60),
+      opacity: gsap.utils.random(0.6, 1),
       duration: gsap.utils.random(8, 18),
       ease: 'sine.inOut',
-      onComplete: () => this.breathe(orb),
+      onComplete: () => this.breathe(glow),
     });
   }
 
-  private draw(): void {
+  private draw(time: number): void {
     const context = this.context;
-    if (!context || !this.width || !this.height) return;
-    if (++this.frame % 30 === 0) this.readColor();
-    const rgb = this.color;
-    context.clearRect(0, 0, this.width, this.height);
-    for (const orb of this.orbs) {
-      const gradient = context.createRadialGradient(orb.x, orb.y, 0, orb.x, orb.y, orb.radius);
-      gradient.addColorStop(0, `rgba(${rgb},${orb.opacity})`);
-      gradient.addColorStop(0.45, `rgba(${rgb},${(orb.opacity * 0.35).toFixed(3)})`);
-      gradient.addColorStop(1, `rgba(${rgb},0)`);
-      context.fillStyle = gradient;
-      context.beginPath();
-      context.arc(orb.x, orb.y, orb.radius, 0, Math.PI * 2);
-      context.fill();
+    if (!context || !this.sprite || !this.width || !this.height) return;
+    // El margen absorbe el vaivén del reloj: sin él, a 60 Hz se saltarían dos fotogramas en lugar de uno.
+    if (time - this.drawn < FRAME_SECONDS - 0.004) return;
+    this.drawn = time;
+    if (++this.frames % 30 === 0) this.readColor();
+    for (const glow of this.glows) {
+      glow.element.style.transform = `translate3d(${glow.x.toFixed(1)}px, ${glow.y.toFixed(1)}px, 0)`;
+      glow.element.style.opacity = glow.opacity.toFixed(3);
     }
-    context.lineWidth = 0.8;
+    context.clearRect(0, 0, this.width, this.height);
+    const links = Array.from({ length: LINK_SHADES }, () => new Path2D());
     for (let i = 0; i < this.particles.length; i++) {
       const a = this.particles[i]!;
       for (let j = i + 1; j < this.particles.length; j++) {
         const b = this.particles[j]!;
         const distance = Math.hypot(a.x - b.x, a.y - b.y);
         if (distance >= LINK_DISTANCE) continue;
-        context.strokeStyle = `rgba(${rgb},${((1 - distance / LINK_DISTANCE) * 0.32).toFixed(3)})`;
-        context.beginPath();
-        context.moveTo(a.x, a.y);
-        context.lineTo(b.x, b.y);
-        context.stroke();
+        const link = links[Math.min(LINK_SHADES - 1, Math.floor((1 - distance / LINK_DISTANCE) * LINK_SHADES))]!;
+        link.moveTo(a.x, a.y);
+        link.lineTo(b.x, b.y);
       }
     }
+    context.lineWidth = 0.8;
+    links.forEach((link, shade) => {
+      context.strokeStyle = `rgba(${this.color},${(((shade + 0.5) / LINK_SHADES) * 0.26).toFixed(3)})`;
+      context.stroke(link);
+    });
     for (const particle of this.particles) {
-      const halo = context.createRadialGradient(particle.x, particle.y, 0, particle.x, particle.y, particle.radius * 3.5);
-      halo.addColorStop(0, `rgba(${rgb},${(particle.opacity * 0.45).toFixed(3)})`);
-      halo.addColorStop(1, `rgba(${rgb},0)`);
-      context.fillStyle = halo;
-      context.beginPath();
-      context.arc(particle.x, particle.y, particle.radius * 3.5, 0, Math.PI * 2);
-      context.fill();
-      context.fillStyle = `rgba(${rgb},${particle.opacity.toFixed(3)})`;
-      context.beginPath();
-      context.arc(particle.x, particle.y, particle.radius, 0, Math.PI * 2);
-      context.fill();
+      const size = particle.radius * HALO;
+      context.globalAlpha = particle.opacity;
+      context.drawImage(this.sprite, particle.x - size, particle.y - size, size * 2, size * 2);
     }
+    context.globalAlpha = 1;
   }
 }

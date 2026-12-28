@@ -1,5 +1,6 @@
 <main class="login-page">
   <div class="login-backdrop" aria-hidden="true">
+    <div class="login-orbs"><i data-login-orb></i><i data-login-orb></i><i data-login-orb></i></div>
     <canvas #scene class="login-scene"></canvas>
     <div class="login-vignette"></div>
     <div class="login-mouse-glow"></div>
