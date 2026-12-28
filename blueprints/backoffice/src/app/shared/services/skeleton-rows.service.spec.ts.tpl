@@ -3,6 +3,15 @@ import { SkeletonHintsStore } from '@core/skeleton/skeleton-hints.store';
 import { SkeletonRowsService } from './skeleton-rows.service';
 
 describe('SkeletonRowsService', () => {
+  it('las pistas que vuelven a llegar ponen las cifras sin pisar la forma de lo ya visto', () => {
+    const service = TestBed.inject(SkeletonRowsService);
+    const store = TestBed.inject(SkeletonHintsStore);
+    service.learn('roles', { rows: [{ name: 'Ventas' }] });
+    store.set({ roles: { rows: 3, 'rows:0:name': 400 } });
+    expect(store.hints()['roles']!['rows']).toBe(3);
+    expect(typeof store.hints()['roles']!['rows:0:name']).toBe('string');
+  });
+
   it('lee las pistas de una región, las guarda en memoria y las descarta a petición', () => {
     const service = TestBed.inject(SkeletonRowsService);
     const store = TestBed.inject(SkeletonHintsStore);

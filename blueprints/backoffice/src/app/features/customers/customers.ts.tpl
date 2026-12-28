@@ -7,6 +7,7 @@ import { debounceTime } from 'rxjs';
 
 import { CustomersService, type Customer, type CustomerPage, type Subscriber, type SubscriberPage } from '@features/customers/services/customers.service';
 import { SkeletonRowsService } from '@shared/services/skeleton-rows.service';
+import { isFiller } from '@shared/utils/skeleton-rows';
 import { SessionService } from '@core/session/session.service';
 import { SaAvatar, SaButton, SaInput, SaTable, SaTabs, SaTooltip, type SaTab } from '@shared/components';
 import { SaKpiGrid, type SaKpi } from '@shared/components/sa-kpi-grid/sa-kpi-grid';
@@ -54,7 +55,7 @@ const SAMPLE_DATE = Date.parse('2026-01-01T12:00:00Z');
       <ng-template #phoneCell let-row>
         <span class="inline-flex items-center gap-1.5 whitespace-nowrap" data-sk-dynamic>
           @if (row.phone) {
-            <svg class="h-3.5 w-5 shrink-0 rounded-xs" aria-hidden="true"><use [attr.href]="'assets/flags-sprite.svg#fi-' + dialed(row.phone).iso2" /></svg>{{ dialed(row.phone).text }}
+            <svg class="h-3.5 w-5 shrink-0 rounded-xs" aria-hidden="true"><use [attr.href]="'assets/flags-sprite.svg#fi-' + dialed(row.phone).iso2" /></svg>{{ row.phoneText || dialed(row.phone).text }}
           } @else {
             —
           }
@@ -174,9 +175,9 @@ export class Customers {
   /** Solo las filas que anunció el API. */
   protected readonly pendingRows = computed<Customer[]>(() =>
     this.skeleton
-      .pending('customers', 'rows', { name: 'Nombre y apellido', email: 'correo@ejemplo.com', phone: SAMPLE_PHONE, city: 'Ciudad, Región', orders: 0, spent: 0, since: SAMPLE_DATE }, 0)
-      // El API dice si hay teléfono; la ciudad ya viene entera, con su región.
-      .map((row) => ({ ...row, phone: row.phone && SAMPLE_PHONE, address: '', region: '', photo: null, since: new Date(row.since).toISOString() })),
+      .pending('customers', 'rows', { name: 'Nombre y apellido', email: 'correo@ejemplo.com', phone: SAMPLE_PHONE, phoneText: ' ', city: 'Ciudad, Región', orders: 0, spent: 0, since: SAMPLE_DATE }, 0)
+      // El API solo dice si hay teléfono; el que ya se cargó se dibuja tal cual. La ciudad ya viene entera, con su región.
+      .map((row) => ({ ...row, phone: isFiller(row.phone) ? SAMPLE_PHONE : row.phone, phoneText: row.phoneText.trim() || isFiller(row.phoneText) ? row.phoneText : '', address: '', region: '', photo: null, since: new Date(row.since).toISOString() })),
   );
   protected readonly kpis = computed<readonly SaKpi[]>(() => {
     const summary = this.data()?.summary ?? (this.error() ? null : this.skeleton.figures('customers', { total: 0, recent: 0, buyers: 0 }));
@@ -264,7 +265,7 @@ export class Customers {
       this.data.set(result);
       this.stale.set(false);
       if (!search && !this.index) {
-        const seen = result.items.map((row) => ({ name: row.name || row.email, email: row.email, phone: row.phone ? SAMPLE_PHONE : '', city: this.place(row), orders: row.orders, spent: row.spent, since: Date.parse(row.since) || 0 }));
+        const seen = result.items.map((row) => ({ name: row.name || row.email, email: row.email, phone: row.phone, phoneText: row.phone ? this.dialed(row.phone).text : '', city: this.place(row), orders: row.orders, spent: row.spent, since: Date.parse(row.since) || 0 }));
         this.skeleton.learn('customers', { rows: seen, summary: [result.summary] });
       }
     } catch (failure) {

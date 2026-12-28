@@ -25,7 +25,7 @@
   <ng-template #codeCell let-row>
     <!-- Chip y código juntos, igual en la tabla y en la tarjeta. -->
     <span class="inline-flex items-center gap-2">
-      <span class="permission-code-chip" data-sk-dynamic data-sk-box="pill" [style.--permission-color]="color(row.code)">{{ module(row.code) }}</span>
+      <span class="permission-code-chip" data-sk-dynamic data-sk-box="pill" [style.--permission-color]="color(row.code)">{{ row.module ?? module(row.code) }}</span>
       <code class="text-caption-2-regular text-(--app-text-muted)" data-sk-dynamic>{{ row.code }}</code>
     </span>
   </ng-template>

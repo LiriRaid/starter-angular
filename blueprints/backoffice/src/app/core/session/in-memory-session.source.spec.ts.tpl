@@ -15,6 +15,19 @@ describe('InMemorySessionSource', () => {
     await expect(new InMemorySessionSource().signIn({ email: '', password: '', remember: false })).rejects.toThrow('Escribe tu correo y tu contraseña.');
   });
 
+  it('calcula las pistas del skeleton solo cuando se piden, y sin ellas la sesión abre igual', async () => {
+    const source = new InMemorySessionSource();
+    const hints = vi.fn(async () => ({ orders: { rows: 1 } }));
+    source.hints = hints;
+    await source.signInWithGoogle();
+    hints.mockClear();
+    expect((await source.current(false)).state?.skeletonHints).toBeUndefined();
+    expect(hints).not.toHaveBeenCalled();
+    expect((await source.current(true)).state?.skeletonHints).toEqual({ orders: { rows: 1 } });
+    hints.mockRejectedValueOnce(new Error('x'));
+    expect((await source.current(true)).state).not.toBeNull();
+  });
+
   it('cierra la sesión', async () => {
     const source = new InMemorySessionSource();
     await source.signInWithGoogle();

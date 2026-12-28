@@ -11,7 +11,7 @@ export interface SessionState {
   readonly roles: readonly { readonly id: string; readonly name: string }[];
   /** Los códigos de permiso (`orders.manage`, `users.manage`…): la interfaz se adapta, el servidor decide. */
   readonly permissions: readonly string[];
-  /** Cuántas filas tenía cada lista la última vez, para dibujar el skeleton del tamaño justo (opcional). */
+  /** Para que el skeleton mida lo que va a llegar (opcional): por pantalla, filas y formas, nunca datos. Ver `sample-skeleton-hints.ts`. */
   readonly skeletonHints?: unknown;
 }
 

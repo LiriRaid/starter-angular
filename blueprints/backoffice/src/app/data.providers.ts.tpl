@@ -1,4 +1,6 @@
-import { makeEnvironmentProviders, type EnvironmentProviders } from '@angular/core';
+import { inject, Injector, makeEnvironmentProviders, type EnvironmentProviders } from '@angular/core';
+
+import { sampleSkeletonHints } from './sample-skeleton-hints';
 
 import { HttpPresenceTransport } from '@core/presence/http-presence.transport';
 import { PRESENCE_TRANSPORT } from '@core/presence/presence.transport';
@@ -44,7 +46,16 @@ import { ProductsService } from '@shared/products/products.service';
  */
 export function provideSampleData(): EnvironmentProviders {
   return makeEnvironmentProviders([
-    InMemorySessionSource,
+    {
+      provide: InMemorySessionSource,
+      useFactory: () => {
+        const injector = inject(Injector);
+        const source = new InMemorySessionSource();
+        // Lo que tu API mandaría al entrar para que el skeleton mida lo que va a llegar (ver `sample-skeleton-hints.ts`).
+        source.hints = () => sampleSkeletonHints(injector);
+        return source;
+      },
+    },
     { provide: SessionSource, useExisting: InMemorySessionSource },
     InMemoryProductsService,
     { provide: ProductsService, useExisting: InMemoryProductsService },
@@ -57,9 +68,12 @@ export function provideSampleData(): EnvironmentProviders {
     // El correo sin leer que la campana de ejemplo cuenta: lo da el buzón, que es de su feature.
     { provide: SAMPLE_UNREAD_MAIL, useExisting: InMemoryInboxService },
     { provide: PendingSource, useClass: InMemoryPendingSource },
-    { provide: UsersService, useClass: InMemoryUsersService },
-    { provide: CustomersService, useClass: InMemoryCustomersService },
-    { provide: ReportsService, useClass: InMemoryReportsService },
+    InMemoryUsersService,
+    { provide: UsersService, useExisting: InMemoryUsersService },
+    InMemoryCustomersService,
+    { provide: CustomersService, useExisting: InMemoryCustomersService },
+    InMemoryReportsService,
+    { provide: ReportsService, useExisting: InMemoryReportsService },
     InMemoryMediaStore,
     { provide: MEDIA_LIBRARY, useExisting: InMemoryMediaStore },
     { provide: MEDIA_UPLOADER, useExisting: InMemoryMediaStore },

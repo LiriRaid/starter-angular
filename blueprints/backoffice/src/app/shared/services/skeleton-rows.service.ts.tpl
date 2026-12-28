@@ -16,7 +16,8 @@ export class SkeletonRowsService {
 
   /** Cuántas filas anunció el API de esa lista; `null` si no dijo nada. Con 0 se muestra ya el vacío. */
   count(region: string, list: string): number | null {
-    return this.store.hints()[region]?.[list] ?? null;
+    const known = this.store.hints()[region]?.[list];
+    return typeof known === 'number' ? known : null;
   }
 
   /** Las cifras de los indicadores de una pantalla, tal como las anunció el API (o las de `sample`). */

@@ -19,6 +19,9 @@ const wait = (ms = 250): Promise<void> => new Promise((resolve) => setTimeout(re
  */
 @Injectable()
 export class InMemorySessionSource extends SessionSource {
+  /** Las pistas del skeleton que van con la sesión; las pone `provideSampleData()`. */
+  hints: (() => Promise<object>) | null = null;
+
   private get signedIn(): boolean {
     return typeof sessionStorage !== 'undefined' && sessionStorage.getItem(KEY) === '1';
   }
@@ -29,21 +32,29 @@ export class InMemorySessionSource extends SessionSource {
     else sessionStorage.removeItem(KEY);
   }
 
-  override async current(): Promise<SessionAnswer> {
-    return { state: this.signedIn ? SAMPLE : null, problem: null };
+  override async current(hints = false): Promise<SessionAnswer> {
+    if (!this.signedIn) return { state: null, problem: null };
+    return { state: hints ? await this.withHints(SAMPLE) : SAMPLE, problem: null };
   }
 
   override async signIn({ email, password }: Credentials): Promise<SessionAnswer> {
     await wait();
     if (!email.trim() || !password) throw new Error('Escribe tu correo y tu contraseña.');
     this.signedIn = true;
-    return { state: { ...SAMPLE, user: { ...SAMPLE.user, email: email.trim() } }, problem: null };
+    return { state: await this.withHints({ ...SAMPLE, user: { ...SAMPLE.user, email: email.trim() } }), problem: null };
   }
 
   override async signInWithGoogle(): Promise<SessionAnswer> {
     await wait();
     this.signedIn = true;
-    return { state: SAMPLE, problem: null };
+    return { state: await this.withHints(SAMPLE), problem: null };
+  }
+
+  private async withHints(state: SessionState): Promise<SessionState> {
+    if (!this.hints) return state;
+    // Sin pistas la pantalla carga igual, con sus filas de ejemplo: nunca dejan a nadie fuera.
+    const skeletonHints = await this.hints().catch(() => undefined);
+    return { ...state, skeletonHints };
   }
 
   override async openSessions(): Promise<readonly OpenSession[] | null> {
@@ -52,7 +63,7 @@ export class InMemorySessionSource extends SessionSource {
 
   override async takeOver(): Promise<SessionAnswer> {
     this.signedIn = true;
-    return { state: SAMPLE, problem: null };
+    return { state: await this.withHints(SAMPLE), problem: null };
   }
 
   /** La de este equipo y otra de ejemplo, que se puede cerrar. */
