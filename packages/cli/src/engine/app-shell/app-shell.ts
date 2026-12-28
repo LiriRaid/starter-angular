@@ -1,7 +1,7 @@
-import { readFile } from 'node:fs/promises';
+import { readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { BACKOFFICE_COMPONENT_IDS } from '../../config/components.js';
-import { BLUEPRINTS_ROOT, copyBlueprint } from '../blueprint.js';
+import { BLUEPRINTS_ROOT, copyBlueprint, renderTemplate } from '../blueprint.js';
 import { componentsProfile } from '../components/components.js';
 import { addBuildOptions, setApplicationBudgets, type AssetEntry } from '../edits/angular-json.js';
 import {
@@ -17,9 +17,11 @@ import { pathExists } from '../fs.js';
 import { addToHead, setDocumentLanguage } from '../edits/html.js';
 import { addComponentStyles, addFeatureStyles } from '../edits/styles.js';
 import {
+  addLoginRoute,
   addProvider,
   addRoutes,
   addToastHost,
+  hasOwnRoutes,
   TOAST_HOST,
   type RouteSpec,
 } from '../edits/typescript.js';
@@ -38,9 +40,14 @@ const TREE = 'src/app/features/app-shell/navigation/navigation.data.ts';
 const PACKAGE_JSON = 'package.json';
 const ANGULAR_JSON = 'angular.json';
 const PNPM_WORKSPACE = 'pnpm-workspace.yaml';
-const HOME_FILES = ['home.ts', 'home.html', 'home.css', 'home.spec.ts'].map(
-  (file) => `src/app/features/home/${file}`,
+const HOME_FOLDER = 'src/app/features/home';
+const HOME_ROUTES_FILE = `${HOME_FOLDER}/home.routes.ts`;
+/** The files of the neutral home the architecture writes. */
+const HOME_FILES = ['home.ts', 'home.html', 'home.css', 'home.spec.ts', 'home.routes.ts'].map(
+  (file) => `${HOME_FOLDER}/${file}`,
 );
+const HOME_DATA = `${HOME_FOLDER}/home.data.ts`;
+const ARCHITECTURE = join(BLUEPRINTS_ROOT, 'architectures', 'screaming');
 
 /**
  * The components the shell and the backoffice draw with (ADR-0008, ADR-0035): every component but the ones of a store.
@@ -114,7 +121,6 @@ const LAYOUT = { file: '@features/app-shell/layout/main/main', exportName: 'Main
 
 /** The routes of the modules, for a project whose routes are its own (`sa add app-shell`). */
 const MODULE_ROUTES: readonly RouteSpec[] = [
-  ['home', 'home', 'HOME_ROUTES'],
   ['metrics', 'metrics', 'METRICS_ROUTES'],
   ['notifications', 'notifications', 'NOTIFICATIONS_ROUTES'],
   ['users', 'users', 'USERS_ROUTES'],
@@ -131,6 +137,16 @@ const MODULE_ROUTES: readonly RouteSpec[] = [
   path: path!,
   lazy: { file: `@features/${feature}/${feature}.routes`, exportName: exportName! },
 }));
+
+/** The route and the menu of the home, for a project that has none. */
+const HOME_ROUTE: RouteSpec = {
+  path: 'home',
+  lazy: { file: '@features/home/home.routes', exportName: 'HOME_ROUTES' },
+};
+const HOME_GROUP: NavigationGroupSpec = {
+  label: 'General',
+  items: [{ id: 'home', title: 'Inicio', icon: 'Home', link: '/home' }],
+};
 
 /** The menu of the modules, for a project whose navigation is its own (`sa add app-shell`). */
 const MODULE_GROUPS: readonly NavigationGroupSpec[] = [
@@ -218,9 +234,9 @@ export const appShellProfile = {
     prefix,
     layout = 'floating-wide',
   }: AppShellProject): Promise<void> {
-    const fresh = await isFresh(targetDir);
+    const start = await startOf(targetDir);
     // Plan every edit first: a file that does not have the expected shape stops the stage before anything is written.
-    await planEdits(targetDir, fresh);
+    await planEdits(targetDir, start);
 
     // The blueprints go first: they refuse to overwrite (a feature of the same name, for example) before anything else
     // has been written.
@@ -240,21 +256,18 @@ export const appShellProfile = {
       source: join(BLUEPRINTS_ROOT, 'backoffice'),
       target: targetDir,
       variables: { PROJECT_NAME: name, PREFIX: prefix },
-      ...(fresh
+      ...(start.fresh
         ? { overwrite: [APP_ROUTES, TREE, ...HOME_FILES] }
-        : {
-            exclude: [
-              APP_ROUTES,
-              TREE,
-              ...HOME_FILES,
-              'src/app/features/home/home.data.ts',
-              ROBOTS,
-            ],
-          }),
+        : { exclude: keptFiles(start) }),
     });
+    // The home of a project that only has the structure (`sa add architecture`) lacks the routes the architecture writes.
+    if (start.home === 'none') {
+      const routes = await readFile(join(ARCHITECTURE, `${HOME_ROUTES_FILE}.tpl`), 'utf8');
+      await writeFile(join(targetDir, HOME_ROUTES_FILE), routes);
+    }
     await componentsProfile.apply({ targetDir, name, prefix, set: SHELL_COMPONENTS });
     // Planned again: the components have added their own stylesheets to `styles.css` meanwhile.
-    await writeEdits(await planEdits(targetDir, fresh));
+    await writeEdits(await planEdits(targetDir, start));
     await refreshGeneratedReadmes(targetDir);
   },
 
@@ -264,13 +277,18 @@ export const appShellProfile = {
       await files.edit(file);
     if (await files.exists(PNPM_WORKSPACE)) await files.edit(PNPM_WORKSPACE);
     await files.blueprint(join(BLUEPRINTS_ROOT, 'app-shell'));
-    await files.blueprint(join(BLUEPRINTS_ROOT, 'backoffice'));
+    const start = await startOf(files.targetDir);
+    await files.blueprint(join(BLUEPRINTS_ROOT, 'backoffice'), start.fresh ? [] : keptFiles(start));
+    if (!start.fresh) for (const file of [APP_ROUTES, TREE]) await files.edit(file);
+    if (!(await files.exists(HOME_ROUTES_FILE)) && start.home === 'none') {
+      await files.write(HOME_ROUTES_FILE);
+    }
     await componentsProfile.plan(files, SHELL_COMPONENTS);
     await planGeneratedReadmes(files, { components: true, styles: true });
   },
 };
 
-async function planEdits(targetDir: string, fresh: boolean): Promise<PlannedEdit[]> {
+async function planEdits(targetDir: string, { fresh, home }: ProjectStart): Promise<PlannedEdit[]> {
   return [
     await planEdit(targetDir, STYLES, (text) =>
       addComponentStyles(addFeatureStyles(text, SHELL_STYLES), MODULE_STYLES),
@@ -346,22 +364,81 @@ async function planEdits(targetDir: string, fresh: boolean): Promise<PlannedEdit
       ? []
       : [
           await planEdit(targetDir, APP_ROUTES, (text) =>
-            addRoutes(wrapRoutesInLayout(text, LAYOUT), MODULE_ROUTES),
+            addLoginRoute(
+              addRoutes(
+                wrapRoutesInLayout(text, LAYOUT),
+                home === 'unrouted' ? MODULE_ROUTES : [HOME_ROUTE, ...MODULE_ROUTES],
+              ),
+            ),
           ),
-          await planEdit(targetDir, TREE, (text) => addNavigationGroups(text, MODULE_GROUPS)),
+          await planEdit(targetDir, TREE, (text) =>
+            addNavigationGroups(
+              text,
+              home === 'none' ? [HOME_GROUP, ...MODULE_GROUPS] : MODULE_GROUPS,
+            ),
+          ),
         ]),
   ];
 }
 
+/** What the backoffice brings and a project of its own keeps as it has it. */
+const keptFiles = ({ home }: ProjectStart): string[] => [
+  APP_ROUTES,
+  TREE,
+  ROBOTS,
+  ...(home === 'none' ? [] : [...HOME_FILES, HOME_DATA]),
+];
+
+interface ProjectStart {
+  /** Nothing of the developer's yet: the routes, the navigation and the home are replaced by the ones of the backoffice. */
+  fresh: boolean;
+  /** The home a project of its own has: `none` gets the one of the backoffice, and one without a routes file gets no route. */
+  home: 'none' | 'routed' | 'unrouted';
+}
+
 /**
- * A project `sa new` just created: its navigation has only the home of the starter routing, so its routes,
- * navigation and home are replaced by the ones of the backoffice. A project with a navigation of its own
- * (`sa add app-shell`) keeps them: the modules are added to its routes and menu, and its home stays.
+ * Whether the project is still as the starter wrote it: a menu with at most its home, no other route, and the home of
+ * the architecture unchanged. Anything the developer wrote makes it a project of its own, which keeps its routes,
+ * navigation and home: the modules are added to them.
  */
-async function isFresh(targetDir: string): Promise<boolean> {
-  const tree = await readFile(join(targetDir, TREE), 'utf8').catch(() => '');
-  const items = tree
+async function startOf(targetDir: string): Promise<ProjectStart> {
+  const read = (file: string) => readFile(join(targetDir, file), 'utf8').catch(() => '');
+  const items = (await read(TREE))
     .split('\n')
     .filter((line) => !line.trim().startsWith('//') && /\bid: '/.test(line));
-  return items.length <= 1;
+  const present: string[] = [];
+  for (const file of [...HOME_FILES, HOME_DATA]) {
+    if (await pathExists(join(targetDir, file))) present.push(file);
+  }
+  // A project that is only being planned (`sa new --dry-run`) has no routes on disk yet.
+  const routes = await read(APP_ROUTES);
+  const ownRoutes = routes !== '' && hasOwnRoutes(routes);
+  const pristine = await Promise.all(present.map((file) => isPristine(targetDir, file)));
+  return {
+    fresh: items.length <= 1 && pristine.every(Boolean) && !ownRoutes,
+    home:
+      present.length === 0 ? 'none' : present.includes(HOME_ROUTES_FILE) ? 'routed' : 'unrouted',
+  };
+}
+
+/** The spaces and trailing commas a formatter may have changed since the file was written. */
+const unformatted = (text: string): string => text.replace(/\s+/g, '').replace(/,(?=[)\]}])/g, '');
+
+/**
+ * True when the file is the one of the architecture's blueprint, whatever the project name
+ * and the prefix were when it was generated
+ * (`sa add app-shell` knows the package name, `sa new` the name typed).
+ */
+async function isPristine(targetDir: string, file: string): Promise<boolean> {
+  const source = join(ARCHITECTURE, file);
+  const template = await readFile(file.endsWith('.ts') ? `${source}.tpl` : source, 'utf8').catch(
+    () => undefined,
+  );
+  if (template === undefined) return false;
+  const anyName = '\u0000';
+  const pattern = unformatted(renderTemplate(template, { PROJECT_NAME: anyName, PREFIX: anyName }))
+    .replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+    .replaceAll(anyName, '.*?');
+  const current = await readFile(join(targetDir, file), 'utf8');
+  return new RegExp(`^${pattern}$`).test(unformatted(current));
 }

@@ -508,6 +508,63 @@ describe('App Shell profile', () => {
     expect(await read('public/robots.txt')).toBe('User-agent: *\nAllow: /\n');
   });
 
+  describe('in a project of its own', () => {
+    const ROUTES = 'src/app/app.routes.ts';
+    const HOME = 'src/app/features/home';
+
+    it('keeps the routes the developer wrote, reachable next to the modules', async () => {
+      await writeFile(
+        join(project, ROUTES),
+        "import { Routes } from '@angular/router';\n\nexport const routes: Routes = [\n  { path: 'billing', loadComponent: () => import('./billing').then((m) => m.Billing) },\n  { path: '**', redirectTo: 'billing' },\n];\n",
+      );
+      await apply();
+      const routes = await read(ROUTES);
+      expect(routes).toContain("path: 'billing'");
+      expect(routes).toContain('@features/metrics/metrics.routes');
+      expect(routes.indexOf('@features/docs/docs.routes')).toBeLessThan(routes.indexOf("'**'"));
+      expect(routes.indexOf("path: 'login'")).toBeLessThan(
+        routes.indexOf('@features/app-shell/layout/main/main'),
+      );
+    });
+
+    it('keeps a home the developer changed', async () => {
+      await writeFile(join(project, HOME, 'home.html'), '<h1>Mine</h1>\n');
+      await apply();
+      expect(await read(`${HOME}/home.html`)).toBe('<h1>Mine</h1>\n');
+      await expect(read(`${HOME}/home.data.ts`)).rejects.toThrow();
+    });
+
+    it('takes a home that was only formatted as the one of the starter', async () => {
+      const file = join(project, HOME, 'home.routes.ts');
+      await writeFile(file, (await readFile(file, 'utf8')).replaceAll('  ', '    '));
+      await apply();
+      expect(await read(`${HOME}/home.html`)).toContain('Bienvenido');
+    });
+
+    it('brings the home, with its routes file, to a project that has none', async () => {
+      await rm(join(project, HOME), { recursive: true });
+      await writeFile(
+        join(project, ROUTES),
+        "import { Routes } from '@angular/router';\n\nexport const routes: Routes = [];\n",
+      );
+      await apply();
+      expect(await read(ROUTES)).toContain('@features/home/home.routes');
+      expect(await read(`${HOME}/home.routes.ts`)).toContain('HOME_ROUTES');
+    });
+
+    it('adds no route to a home without a routes file', async () => {
+      await rm(join(project, HOME, 'home.routes.ts'));
+      await writeFile(join(project, HOME, 'home.ts'), 'export class Home {}\n');
+      await writeFile(
+        join(project, ROUTES),
+        "import { Routes } from '@angular/router';\n\nexport const routes: Routes = [];\n",
+      );
+      await apply();
+      expect(await read(ROUTES)).not.toContain('@features/home/home.routes');
+      expect(await read(`${HOME}/home.ts`)).toBe('export class Home {}\n');
+    });
+  });
+
   it('lists the files the verification stage must find', () => {
     expect(appShellProfile.requiredFiles).toEqual(
       expect.arrayContaining([

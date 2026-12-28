@@ -27,6 +27,7 @@ The last published version.
 - Connected to a server, a backoffice with nobody signed in asked for the session without end: the 401 of that question announced a lost session, which asked again.
 - `format:check` starts green in a new project, and the build budgets match the complete applications.
 - `sa add components theme-color-picker` brings the button it uses.
+- `sa add app-shell` keeps the routes and the home of a project of its own, and brings a home to one that has none.
 
 ### Removed
 
