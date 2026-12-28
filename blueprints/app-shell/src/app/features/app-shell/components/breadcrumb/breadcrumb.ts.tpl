@@ -1,22 +1,33 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, afterNextRender, computed, inject, input, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  ElementRef,
+  afterNextRender,
+  computed,
+  inject,
+  input,
+  signal,
+  viewChild,
+} from '@angular/core';
 import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
 import { Router } from '@angular/router';
 import { BreadcrumbItem } from '@core/navigation/breadcrumb.types';
 import { DropdownCoordinatorService } from '../../services/dropdown-coordinator.service';
 import { LayoutService } from '../../services/layout.service';
 import { SidebarStatus } from '../../layout/enums/sidebar-status.enum';
-import { SaIcon } from '@shared/components';
+import { SaIcon, SaPopover } from '@shared/components';
+import { SaNativeButton } from '@shared/components/sa-button/sa-native-button';
 
 @Component({
   selector: '__PREFIX__-breadcrumb',
   standalone: true,
-  imports: [SaIcon],
+  imports: [SaNativeButton, SaIcon, SaPopover],
   templateUrl: './breadcrumb.html',
   styleUrls: ['./breadcrumb.css'],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
     '(window:resize)': 'onResize()',
-    '(document:click)': 'onDocumentClick($event)',
   },
 })
 export class BreadcrumbComponent {
@@ -29,7 +40,6 @@ export class BreadcrumbComponent {
   private readonly FIRST_LEVEL_ONLY_BREAKPOINT = 399;
   private readonly DESKTOP_EXPANDED_HIDE_CURRENT_BREAKPOINT = 1024;
   private readonly MIN_CRUMBS_FOR_HIDE_CURRENT_RULE = 4;
-  private readonly DROPDOWN_ID = 'breadcrumb-menu';
 
   private readonly elementRef = inject(ElementRef<HTMLElement>);
   private readonly destroyRef = inject(DestroyRef);
@@ -37,7 +47,7 @@ export class BreadcrumbComponent {
   private readonly dropdownCoordinator = inject(DropdownCoordinatorService);
   private readonly layoutService = inject(LayoutService);
 
-  readonly dropdownOpen = computed(() => this.dropdownCoordinator.isOpen(this.DROPDOWN_ID));
+  private readonly menu = viewChild<SaPopover>('menu');
 
   readonly visibleBreadcrumbs = computed(() => {
     const start = this.hiddenStartIndex();
@@ -51,9 +61,13 @@ export class BreadcrumbComponent {
 
   readonly hasHiddenBreadcrumbs = computed(() => this.hiddenBreadcrumbs().length > 0);
 
-  readonly hiddenContextBreadcrumbs = computed(() => this.hiddenBreadcrumbs().filter(this.isContextCrumb));
+  readonly hiddenContextBreadcrumbs = computed(() =>
+    this.hiddenBreadcrumbs().filter(this.isContextCrumb),
+  );
 
-  readonly hiddenActionBreadcrumbs = computed(() => this.hiddenBreadcrumbs().filter(this.isActionCrumb));
+  readonly hiddenActionBreadcrumbs = computed(() =>
+    this.hiddenBreadcrumbs().filter(this.isActionCrumb),
+  );
 
   readonly hiddenContextLabel = computed(() =>
     this.hiddenContextBreadcrumbs()
@@ -63,14 +77,20 @@ export class BreadcrumbComponent {
 
   readonly hasHiddenContext = computed(() => this.hiddenContextBreadcrumbs().length > 0);
 
-  readonly shouldPushToggleToEnd = computed(() => this.hasHiddenBreadcrumbs() && this.visibleBreadcrumbs().length === 1);
+  readonly shouldPushToggleToEnd = computed(
+    () => this.hasHiddenBreadcrumbs() && this.visibleBreadcrumbs().length === 1,
+  );
 
   readonly isDesktopExpandedSidebar = computed(() => {
     return !this.layoutService.isMobile() && this.layoutService.state() !== SidebarStatus.COLLAPSED;
   });
 
   readonly shouldHideOnlyCurrentCrumb = computed(() => {
-    return this.isDesktopExpandedSidebar() && this.viewportWidth() <= this.DESKTOP_EXPANDED_HIDE_CURRENT_BREAKPOINT && this.breadcrumbs().length >= this.MIN_CRUMBS_FOR_HIDE_CURRENT_RULE;
+    return (
+      this.isDesktopExpandedSidebar() &&
+      this.viewportWidth() <= this.DESKTOP_EXPANDED_HIDE_CURRENT_BREAKPOINT &&
+      this.breadcrumbs().length >= this.MIN_CRUMBS_FOR_HIDE_CURRENT_RULE
+    );
   });
 
   constructor() {
@@ -104,24 +124,6 @@ export class BreadcrumbComponent {
   onResize(): void {
     this.viewportWidth.set(window.innerWidth);
     this.updateIconSize();
-
-    if (!this.hasHiddenBreadcrumbs()) {
-      this.closeDropdown();
-    }
-  }
-
-  toggleDropdown(event: MouseEvent): void {
-    event.stopPropagation();
-    this.dropdownCoordinator.toggle(this.DROPDOWN_ID);
-  }
-
-  onDocumentClick(event: MouseEvent): void {
-    if (!this.dropdownOpen()) return;
-
-    const target = event.target as Node | null;
-    if (target && !this.elementRef.nativeElement.contains(target)) {
-      this.closeDropdown();
-    }
   }
 
   onCrumbClick(crumb: BreadcrumbItem): void {
@@ -135,6 +137,7 @@ export class BreadcrumbComponent {
 
   navigateTo(link: string): void {
     this.dropdownCoordinator.closeAll();
+    this.menu()?.hide();
     this.router.navigate([link]);
   }
 
@@ -143,7 +146,6 @@ export class BreadcrumbComponent {
 
     if (breadcrumbs.length <= 1) {
       this.hiddenStartIndex.set(null);
-      this.closeDropdown();
       return;
     }
 
@@ -166,7 +168,15 @@ export class BreadcrumbComponent {
 
     for (let visibleCount = breadcrumbs.length; visibleCount >= 1; visibleCount--) {
       const hasHidden = visibleCount < breadcrumbs.length;
-      const requiredWidth = this.calculateMinimumTrackWidth(itemWidths, separatorWidths, trackGap, visibleCount, this.getMinVisibleWidth(), hasHidden, toggleWidth);
+      const requiredWidth = this.calculateMinimumTrackWidth(
+        itemWidths,
+        separatorWidths,
+        trackGap,
+        visibleCount,
+        this.getMinVisibleWidth(),
+        hasHidden,
+        toggleWidth,
+      );
 
       if (requiredWidth <= availableWidth) {
         bestVisibleCount = visibleCount;
@@ -177,10 +187,6 @@ export class BreadcrumbComponent {
     const nextHiddenStartIndex = bestVisibleCount === breadcrumbs.length ? null : bestVisibleCount;
 
     this.hiddenStartIndex.set(nextHiddenStartIndex);
-
-    if (nextHiddenStartIndex === null) {
-      this.closeDropdown();
-    }
   }
 
   private getLayoutMetrics() {
@@ -199,21 +205,42 @@ export class BreadcrumbComponent {
       availableWidth: shell.clientWidth,
       trackGap: this.readGap(track),
       itemWidths: measureItems.map((item) => item.getBoundingClientRect().width),
-      separatorWidths: measureSeparators.map((separator) => separator.getBoundingClientRect().width),
+      separatorWidths: measureSeparators.map(
+        (separator) => separator.getBoundingClientRect().width,
+      ),
       toggleWidth: measureToggle.getBoundingClientRect().width,
     };
   }
 
-  private calculateMinimumTrackWidth(itemWidths: number[], separatorWidths: number[], gap: number, visibleCount: number, minLastWidth: number, hasHiddenBreadcrumbs: boolean, toggleWidth: number): number {
-    const visibleItemsWidth = itemWidths.slice(0, Math.max(visibleCount - 1, 0)).reduce((sum, width) => sum + width, 0);
+  private calculateMinimumTrackWidth(
+    itemWidths: number[],
+    separatorWidths: number[],
+    gap: number,
+    visibleCount: number,
+    minLastWidth: number,
+    hasHiddenBreadcrumbs: boolean,
+    toggleWidth: number,
+  ): number {
+    const visibleItemsWidth = itemWidths
+      .slice(0, Math.max(visibleCount - 1, 0))
+      .reduce((sum, width) => sum + width, 0);
 
-    const visibleSeparatorsWidth = separatorWidths.slice(0, Math.max(visibleCount - 1, 0)).reduce((sum, width) => sum + width, 0);
+    const visibleSeparatorsWidth = separatorWidths
+      .slice(0, Math.max(visibleCount - 1, 0))
+      .reduce((sum, width) => sum + width, 0);
 
-    const renderedElementCount = visibleCount + Math.max(visibleCount - 1, 0) + (hasHiddenBreadcrumbs ? 1 : 0);
+    const renderedElementCount =
+      visibleCount + Math.max(visibleCount - 1, 0) + (hasHiddenBreadcrumbs ? 1 : 0);
 
     const totalGapWidth = Math.max(renderedElementCount - 1, 0) * gap;
 
-    return visibleItemsWidth + visibleSeparatorsWidth + totalGapWidth + minLastWidth + (hasHiddenBreadcrumbs ? toggleWidth : 0);
+    return (
+      visibleItemsWidth +
+      visibleSeparatorsWidth +
+      totalGapWidth +
+      minLastWidth +
+      (hasHiddenBreadcrumbs ? toggleWidth : 0)
+    );
   }
 
   private updateIconSize(): void {
@@ -227,10 +254,6 @@ export class BreadcrumbComponent {
 
   private getMinVisibleWidth(): number {
     return 0;
-  }
-
-  private closeDropdown(): void {
-    this.dropdownCoordinator.close(this.DROPDOWN_ID);
   }
 
   private getElement<T extends Element>(selector: string): T | null {

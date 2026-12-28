@@ -5,7 +5,16 @@ import type { ValidationErrors } from '@angular/forms';
 import { groupNationalDigits } from '@shared/utils/format-phone-number';
 import type { SaIconPosition, SaInputType, SaVariant } from './sa-input.entity';
 
-const ALLOWED_INPUT_TYPES: readonly SaInputType[] = ['text', 'password', 'email', 'number', 'date', 'tel', 'url', 'price'];
+const ALLOWED_INPUT_TYPES: readonly SaInputType[] = [
+  'text',
+  'password',
+  'email',
+  'number',
+  'date',
+  'tel',
+  'url',
+  'price',
+];
 
 export function coerceReadonly(value: boolean | string): boolean {
   return value === '' || value === true || value === 'true';
@@ -17,15 +26,25 @@ export function coerceReadonly(value: boolean | string): boolean {
  * Con texto + `sanitizeDecimalInput` no hay saneo nativo y el punto y el cursor se comportan como en cualquier campo.
  */
 export function resolveInputType(type: SaInputType): string {
-  return type === 'price' || type === 'number' ? 'text' : ALLOWED_INPUT_TYPES.includes(type) ? type : 'text';
+  return type === 'price' || type === 'number'
+    ? 'text'
+    : ALLOWED_INPUT_TYPES.includes(type)
+      ? type
+      : 'text';
 }
 
 /** Deja solo dígitos y un único punto decimal (y, si se pide, un "-" inicial); conserva estados intermedios como "1.". La coma decimal ("2,5") se toma como punto. */
-export function sanitizeDecimalInput(input: string, { allowNegative = false }: { allowNegative?: boolean } = {}): string {
+export function sanitizeDecimalInput(
+  input: string,
+  { allowNegative = false }: { allowNegative?: boolean } = {},
+): string {
   if (!input) return '';
 
   const negative = allowNegative && input.trim().startsWith('-');
-  const [integerPart, ...decimalParts] = input.replace(/,/g, '.').replace(/[^\d.]/g, '').split('.');
+  const [integerPart, ...decimalParts] = input
+    .replace(/,/g, '.')
+    .replace(/[^\d.]/g, '')
+    .split('.');
   const digits = decimalParts.length > 0 ? `${integerPart}.${decimalParts.join('')}` : integerPart;
 
   return (negative ? '-' : '') + digits;
@@ -50,7 +69,19 @@ export function addPrecise(a: number, b: number): number {
  * realinea al múltiplo de `step` más cercano (con paso 1, 1.5 salta a 2 en vez de a 2.5): aquí se suma el paso directo sobre el
  * valor actual. Un valor vacío cuenta como 0, un paso inválido como 1, y `min`/`max` acotan el resultado.
  */
-export function stepNumberValue({ current, direction, step, min, max }: { current: string; direction: 1 | -1; step?: number | string; min?: number; max?: number }): string {
+export function stepNumberValue({
+  current,
+  direction,
+  step,
+  min,
+  max,
+}: {
+  current: string;
+  direction: 1 | -1;
+  step?: number | string;
+  min?: number;
+  max?: number;
+}): string {
   const parsedStep = typeof step === 'number' ? step : parseFloat(String(step ?? ''));
   const amount = parsedStep || 1;
   let next = addPrecise(parseFloat(current) || 0, amount * direction);
@@ -61,18 +92,35 @@ export function stepNumberValue({ current, direction, step, min, max }: { curren
   return String(next);
 }
 
-export function resolveInputErrorMessage(errors: ValidationErrors | null | undefined, label: string): string {
+export function resolveInputErrorMessage(
+  errors: ValidationErrors | null | undefined,
+  label: string,
+): string {
   if (!errors) return '';
   if (errors['required']) return `${label} es requerido`;
   if (errors['email']) return 'Ingrese un correo electrónico válido';
-  if (errors['minlength']) return `${label} debe tener al menos ${errors['minlength'].requiredLength} caracteres`;
-  if (errors['maxlength']) return `${label} no puede exceder ${errors['maxlength'].requiredLength} caracteres`;
+  if (errors['minlength'])
+    return `${label} debe tener al menos ${errors['minlength'].requiredLength} caracteres`;
+  if (errors['maxlength'])
+    return `${label} no puede exceder ${errors['maxlength'].requiredLength} caracteres`;
   if (errors['pattern']) return `${label} tiene un formato inválido`;
   return `${label} es inválido`;
 }
 
-export function resolveInputFieldStyles(type: SaInputType, hasLeftIcon: boolean, showCurrencySymbol: boolean, hasRightIcon: boolean, variant: SaVariant, hasStepper = false): Record<string, string> {
-  const paddingLeft = type === 'price' ? resolvePricePaddingLeft(hasLeftIcon, showCurrencySymbol) : hasLeftIcon ? '2.5rem' : '1rem';
+export function resolveInputFieldStyles(
+  type: SaInputType,
+  hasLeftIcon: boolean,
+  showCurrencySymbol: boolean,
+  hasRightIcon: boolean,
+  variant: SaVariant,
+  hasStepper = false,
+): Record<string, string> {
+  const paddingLeft =
+    type === 'price'
+      ? resolvePricePaddingLeft(hasLeftIcon, showCurrencySymbol)
+      : hasLeftIcon
+        ? '2.5rem'
+        : '1rem';
 
   return {
     'padding-top': variant === 'in' ? '24px' : '0.625rem',
@@ -88,7 +136,12 @@ export function resolveInputFieldStyles(type: SaInputType, hasLeftIcon: boolean,
  * empieza debajo (24px, como el input); un icono a la izquierda o a la derecha reserva su lado para que el
  * texto no pase por debajo.
  */
-export function resolveTextareaFieldStyles(variant: SaVariant, hasLabel: boolean, hasLeftIcon: boolean, hasRightIcon: boolean): Record<string, string> {
+export function resolveTextareaFieldStyles(
+  variant: SaVariant,
+  hasLabel: boolean,
+  hasLeftIcon: boolean,
+  hasRightIcon: boolean,
+): Record<string, string> {
   return {
     'padding-top': variant === 'in' && hasLabel ? '1.5rem' : '0.625rem',
     'padding-bottom': '0.625rem',
@@ -97,31 +150,51 @@ export function resolveTextareaFieldStyles(variant: SaVariant, hasLabel: boolean
   };
 }
 
-export function resolveControlBackground(disabled: boolean, readonly: boolean): string {
+function resolveControlBackground(disabled: boolean, readonly: boolean): string {
   return disabled || readonly ? 'var(--app-control-disabled-bg)' : 'var(--app-control-surface-bg)';
 }
 
-export function resolveInputTextColor(disabled: boolean, readonly: boolean): string {
-  return disabled || readonly ? 'var(--app-control-disabled-text)' : 'var(--app-control-surface-text)';
+function resolveInputTextColor(disabled: boolean, readonly: boolean): string {
+  return disabled || readonly
+    ? 'var(--app-control-disabled-text)'
+    : 'var(--app-control-surface-text)';
 }
 
-export function resolveInputBorderColor(hasErrors: boolean, disabled: boolean, readonly: boolean): string {
+function resolveInputBorderColor(
+  hasErrors: boolean,
+  disabled: boolean,
+  readonly: boolean,
+): string {
   if (hasErrors) return '#e51d21';
-  return disabled || readonly ? 'var(--app-control-disabled-border)' : 'var(--app-control-surface-border)';
+  return disabled || readonly
+    ? 'var(--app-control-disabled-border)'
+    : 'var(--app-control-surface-border)';
 }
 
-export function resolveFocusBoxShadow(hasErrors: boolean, focused: boolean): string {
+function resolveFocusBoxShadow(hasErrors: boolean, focused: boolean): string {
   if (hasErrors && focused) return 'inset 0 0 0 2px rgba(229, 29, 33, 0.4)';
   return focused ? 'inset 0 0 0 2px var(--app-control-focus-ring)' : 'none';
 }
 
-export function resolveFieldsetBoxShadow(hasErrors: boolean, focused: boolean, disabled: boolean, readonly: boolean): string {
+export function resolveFieldsetBoxShadow(
+  hasErrors: boolean,
+  focused: boolean,
+  disabled: boolean,
+  readonly: boolean,
+): string {
   if (hasErrors) return `inset 0 0 0 ${focused ? 2 : 1}px var(--app-error-color)`;
   if (disabled || readonly) return 'inset 0 0 0 1px var(--app-control-disabled-border)';
-  return focused ? 'inset 0 0 0 2px var(--app-control-focus-ring)' : 'inset 0 0 0 1px var(--app-control-surface-border)';
+  return focused
+    ? 'inset 0 0 0 2px var(--app-control-focus-ring)'
+    : 'inset 0 0 0 1px var(--app-control-surface-border)';
 }
 
-export function resolveLabelColor(hasErrors: boolean, disabled: boolean, focused: boolean, hasValue: boolean): string {
+export function resolveLabelColor(
+  hasErrors: boolean,
+  disabled: boolean,
+  focused: boolean,
+  hasValue: boolean,
+): string {
   if (hasErrors) return '#e51d21';
   if (disabled) return 'var(--app-disabled-text)';
   if (focused) return 'var(--app-text-primary)';
@@ -135,14 +208,25 @@ export function resolveLabelColor(hasErrors: boolean, disabled: boolean, focused
  * `sa-input` usa `-top-2`, `sa-select` usa `-top-2.5` — por eso ese valor se recibe
  * explícito en vez de codificarlo acá, para no perder esa diferencia deliberada entre ambos.
  */
-export function resolveLabelPositionClass(variant: string, shouldFloat: boolean, hasLeftAffordance: boolean, defaultFloatOffsetClass: string): Record<string, boolean> {
+export function resolveLabelPositionClass(
+  variant: string,
+  shouldFloat: boolean,
+  hasLeftAffordance: boolean,
+  defaultFloatOffsetClass: string,
+): Record<string, boolean> {
   const classes: Record<string, boolean> = {
     // `over` vive afuera, arriba del campo: no hay icono debajo que esquivar, así que no se corre.
-    [hasLeftAffordance && variant !== 'over' ? 'left-8' : variant === 'on' ? 'left-3' : 'left-2']: true,
+    [hasLeftAffordance && variant !== 'over' ? 'left-8' : variant === 'on' ? 'left-3' : 'left-2']:
+      true,
   };
 
   if (variant === 'in') {
-    return { ...classes, ...(shouldFloat ? { 'top-2': true, 'translate-y-0': true, 'text-caption-2-bold': true } : centeredLabelClasses()) };
+    return {
+      ...classes,
+      ...(shouldFloat
+        ? { 'top-2': true, 'translate-y-0': true, 'text-caption-2-bold': true }
+        : centeredLabelClasses()),
+    };
   }
 
   // `over` — el label vive siempre afuera/arriba del campo (nunca centrado adentro como
@@ -153,10 +237,19 @@ export function resolveLabelPositionClass(variant: string, shouldFloat: boolean,
     return { ...classes, '-top-4.5': true, 'translate-y-0': true, 'text-caption-2-bold': true };
   }
 
-  return { ...classes, ...(shouldFloat ? { [defaultFloatOffsetClass]: true, 'translate-y-0': true, 'text-caption-2-bold': true } : centeredLabelClasses()) };
+  return {
+    ...classes,
+    ...(shouldFloat
+      ? { [defaultFloatOffsetClass]: true, 'translate-y-0': true, 'text-caption-2-bold': true }
+      : centeredLabelClasses()),
+  };
 }
 
-export function resolveInputLabelClass(variant: SaVariant, shouldFloat: boolean, hasLeftAffordance: boolean): Record<string, boolean> {
+export function resolveInputLabelClass(
+  variant: SaVariant,
+  shouldFloat: boolean,
+  hasLeftAffordance: boolean,
+): Record<string, boolean> {
   return resolveLabelPositionClass(variant, shouldFloat, hasLeftAffordance, '-top-2');
 }
 
@@ -168,7 +261,7 @@ export function unformatPrice(input: string): string {
   return parts.length > 1 ? parts[0] + '.' + parts.slice(1).join('') : stripped;
 }
 
-export function formatPrice(raw: string): string {
+function formatPrice(raw: string): string {
   if (!raw) return '';
 
   const sign = raw.startsWith('-') ? '-' : '';
@@ -177,7 +270,10 @@ export function formatPrice(raw: string): string {
   const intPart = (intPartRaw || '').replace(/^0+(?=\d)/, '');
   const withCommas = (intPart || '0').replace(/\B(?=(\d{3})+(?!\d))/g, ',');
 
-  return sign + (decPartRaw !== undefined && decPartRaw !== '' ? `${withCommas}.${decPartRaw}` : withCommas);
+  return (
+    sign +
+    (decPartRaw !== undefined && decPartRaw !== '' ? `${withCommas}.${decPartRaw}` : withCommas)
+  );
 }
 
 function resolvePricePaddingLeft(hasLeftIcon: boolean, showCurrencySymbol: boolean): string {
@@ -224,15 +320,24 @@ export function createInputPresentation(deps: InputPresentationDeps) {
   });
   const hasValue = computed(() => (deps.isTagInput() ? deps.tags().length > 0 : !!deps.value()));
   const hasLeftIcon = computed(() => deps.hasIcon() && deps.iconPosition() === 'left');
-  const showCurrencySymbol = computed(() => deps.type() === 'price' && (deps.isInputFocused() || !!deps.value()));
+  const showCurrencySymbol = computed(
+    () => deps.type() === 'price' && (deps.isInputFocused() || !!deps.value()),
+  );
   // `isFocused` es el foco del modo tag (ver onFocus/onBlur en el input de texto de un tag);
   // `isInputFocused` es el foco del resto de modos — sin el OR, el label de un tag-input no
   // flotaba mientras se escribía el primer tag (sin tags aún, sin `isInputFocused` seteado).
-  const shouldFloat = computed(() => hasValue() || deps.isInputFocused() || deps.isFocused() || hasErrors());
+  const shouldFloat = computed(
+    () => hasValue() || deps.isInputFocused() || deps.isFocused() || hasErrors(),
+  );
   // Sin label, o con variant="over" (el label ya no se superpone al campo — vive afuera, arriba,
   // siempre visible), el placeholder se muestra siempre; si no, solo mientras está enfocado o en
   // error (para no pisar el label flotante de `in`/`on`).
-  const shouldShowPlaceholder = computed(() => !deps.isDisabled() && !deps.readonly() && (!deps.label() || deps.variant() === 'over' || deps.isInputFocused() || hasErrors()));
+  const shouldShowPlaceholder = computed(
+    () =>
+      !deps.isDisabled() &&
+      !deps.readonly() &&
+      (!deps.label() || deps.variant() === 'over' || deps.isInputFocused() || hasErrors()),
+  );
   const resolvedInputId = computed(() => deps.inputId().trim() || deps.generatedInputId);
 
   return {
@@ -243,44 +348,93 @@ export function createInputPresentation(deps: InputPresentationDeps) {
     shouldFloat,
     resolvedInputId,
     errorId: computed(() => `${resolvedInputId()}-error`),
-    errorMessage: computed(() => (hasErrors() ? resolveInputErrorMessage(deps.control()?.errors, deps.label() || deps.placeholder() || 'Este campo') : '')),
+    errorMessage: computed(() =>
+      hasErrors()
+        ? resolveInputErrorMessage(
+            deps.control()?.errors,
+            deps.label() || deps.placeholder() || 'Este campo',
+          )
+        : '',
+    ),
     displayValue: computed(() => {
       if (deps.isTagInput()) return '';
-      if (deps.phoneCountryPicker?.()) return groupNationalDigits(deps.value(), deps.phoneCountryIso2?.());
-      return deps.type() === 'price' && !deps.isInputFocused() ? formatPrice(deps.value()) : deps.value();
+      if (deps.phoneCountryPicker?.())
+        return groupNationalDigits(deps.value(), deps.phoneCountryIso2?.());
+      return deps.type() === 'price' && !deps.isInputFocused()
+        ? formatPrice(deps.value())
+        : deps.value();
     }),
     inputType: computed(() => resolveInputType(deps.type())),
-    describedBy: computed(() => (hasErrors() && deps.showErrorMessage() ? `${resolvedInputId()}-error` : null)),
+    describedBy: computed(() =>
+      hasErrors() && deps.showErrorMessage() ? `${resolvedInputId()}-error` : null,
+    ),
     placeholderAttr: computed(() => {
       const placeholder = deps.placeholder();
       if (!placeholder) return ' ';
       return !deps.label() || shouldShowPlaceholder() ? placeholder : ' ';
     }),
-    inputFieldStyles: computed(() => resolveInputFieldStyles(deps.type(), hasLeftIcon(), showCurrencySymbol(), deps.hasIcon() && deps.iconPosition() === 'right', deps.variant(), deps.type() === 'number' && !!deps.showStepper?.())),
+    inputFieldStyles: computed(() =>
+      resolveInputFieldStyles(
+        deps.type(),
+        hasLeftIcon(),
+        showCurrencySymbol(),
+        deps.hasIcon() && deps.iconPosition() === 'right',
+        deps.variant(),
+        deps.type() === 'number' && !!deps.showStepper?.(),
+      ),
+    ),
     inputFieldNgClass: computed(() => ({
       'sa-input-field--disabled': deps.isDisabled() || deps.readonly(),
       'sa-input-field--placeholder-hidden': !shouldShowPlaceholder(),
     })),
     inputBackground: computed(() => resolveControlBackground(deps.isDisabled(), deps.readonly())),
     inputTextColor: computed(() => resolveInputTextColor(deps.isDisabled(), deps.readonly())),
-    inputBorderColor: computed(() => resolveInputBorderColor(hasErrors(), deps.isDisabled(), deps.readonly())),
+    inputBorderColor: computed(() =>
+      resolveInputBorderColor(hasErrors(), deps.isDisabled(), deps.readonly()),
+    ),
     inputBoxShadow: computed(() => resolveFocusBoxShadow(hasErrors(), deps.isInputFocused())),
-    tagContainerBackground: computed(() => resolveControlBackground(deps.isDisabled(), deps.readonly())),
+    tagContainerBackground: computed(() =>
+      resolveControlBackground(deps.isDisabled(), deps.readonly()),
+    ),
     // Igual que `fieldsetBoxShadow` (el borde SIEMPRE es un box-shadow inset visible, nunca
     // `resolveFocusBoxShadow` que devuelve 'none' en reposo) — acá con `isFocused` (el foco del
     // sub-input de texto en modo tag) en vez de `isInputFocused`. Sin esto, el fieldset del modo
     // tag quedaba sin borde en reposo y el <legend> no tenía nada que "recortar" para el label.
-    tagContainerBoxShadow: computed(() => resolveFieldsetBoxShadow(hasErrors(), deps.isFocused(), deps.isDisabled(), deps.readonly())),
+    tagContainerBoxShadow: computed(() =>
+      resolveFieldsetBoxShadow(hasErrors(), deps.isFocused(), deps.isDisabled(), deps.readonly()),
+    ),
     legendOffset: computed(() => (hasLeftIcon() || showCurrencySymbol() ? '2rem' : '0.75rem')),
     legendMaxWidth: computed(() => (shouldFloat() ? '999px' : '0px')),
-    legendTransition: computed(() => (shouldFloat() ? 'max-width 180ms ease' : 'max-width 80ms ease')),
+    legendTransition: computed(() =>
+      shouldFloat() ? 'max-width 180ms ease' : 'max-width 80ms ease',
+    ),
     fieldsetClasses: computed(() => ({
       'bg-(--app-control-surface-bg)': !deps.isDisabled() && !deps.readonly(),
       'cursor-not-allowed bg-(--app-control-disabled-bg)': deps.isDisabled() || deps.readonly(),
     })),
-    fieldsetBoxShadow: computed(() => resolveFieldsetBoxShadow(hasErrors(), deps.isInputFocused(), deps.isDisabled(), deps.readonly())),
-    labelBackground: computed(() => (deps.variant() === 'on' ? resolveControlBackground(deps.isDisabled(), deps.readonly()) : 'transparent')),
-    labelColor: computed(() => resolveLabelColor(hasErrors(), deps.isDisabled(), deps.isInputFocused() || deps.isFocused(), hasValue())),
-    labelClass: computed(() => resolveInputLabelClass(deps.variant(), shouldFloat(), hasLeftIcon() || showCurrencySymbol())),
+    fieldsetBoxShadow: computed(() =>
+      resolveFieldsetBoxShadow(
+        hasErrors(),
+        deps.isInputFocused(),
+        deps.isDisabled(),
+        deps.readonly(),
+      ),
+    ),
+    labelBackground: computed(() =>
+      deps.variant() === 'on'
+        ? resolveControlBackground(deps.isDisabled(), deps.readonly())
+        : 'transparent',
+    ),
+    labelColor: computed(() =>
+      resolveLabelColor(
+        hasErrors(),
+        deps.isDisabled(),
+        deps.isInputFocused() || deps.isFocused(),
+        hasValue(),
+      ),
+    ),
+    labelClass: computed(() =>
+      resolveInputLabelClass(deps.variant(), shouldFloat(), hasLeftIcon() || showCurrencySymbol()),
+    ),
   };
 }

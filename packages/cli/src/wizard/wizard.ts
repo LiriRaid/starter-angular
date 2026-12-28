@@ -346,7 +346,6 @@ async function runFlow(
   // A backoffice gets the UI System when it has components, but the developer chooses the collection.
   const kind = (await ask('backofficeKind')) ?? known.backofficeKind;
   await ask('layout');
-  await ask('presence');
 
   const collection = answers.components === undefined ? await ask('components') : undefined;
   if (collection !== undefined && collection !== 'none') await askComponentList(collection);

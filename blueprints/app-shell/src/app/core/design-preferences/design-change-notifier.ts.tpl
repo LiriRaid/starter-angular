@@ -6,7 +6,7 @@ export interface DesignChange {
 }
 
 /**
- * How the users who are using the application find out that the administrator saved another design (ADR-0029). It
+ * How the users who are using the application find out that the administrator saved another design. It
  * only reports the new `version`: the shell compares it with the one it applied and, when it differs, offers to reload
  * the page. Nothing is applied by itself. Implement it with whatever your platform has (a WebSocket fed by a Redis
  * channel, a polling of the document, server-sent events); `docs/design-preferences.md` shows two.

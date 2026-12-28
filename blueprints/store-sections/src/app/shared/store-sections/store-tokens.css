@@ -1,0 +1,76 @@
+/* Los componentes toman sus colores de estas variables. Se ponen todas, con hover, presionado y tonos claros, para que
+   en la vista previa no se cuele la paleta del backoffice ni fuera de las secciones (ficha, marca, cuenta y carrito). */
+.store-section,
+__PREFIX__-store-page-frame,
+__PREFIX__-store-chat > .chat,
+.store-cart-drawer-content {
+  --sa-primary-50: color-mix(in srgb, var(--store-control-accent) 8%, transparent);
+  --sa-primary-100: color-mix(in srgb, var(--store-control-accent) 16%, transparent);
+  --sa-primary-200: color-mix(in srgb, var(--store-control-accent) 40%, transparent);
+  --sa-primary-300: color-mix(in srgb, var(--store-control-accent) 70%, white);
+  --sa-primary-400: color-mix(in srgb, var(--store-control-accent) 85%, white);
+  --sa-primary-500: var(--store-control-accent);
+  --sa-primary-600: color-mix(in srgb, var(--store-control-accent) 88%, black);
+  --sa-primary-700: color-mix(in srgb, var(--store-control-accent) 76%, black);
+  --sa-primary-800: color-mix(in srgb, var(--store-control-accent) 64%, black);
+  --sa-primary-900: color-mix(in srgb, var(--store-control-accent) 52%, black);
+  --sa-primary-950: color-mix(in srgb, var(--store-control-accent) 40%, black);
+  --sa-primary-hover-color: color-mix(in srgb, var(--store-control-accent) 88%, black);
+  --sa-primary-active-color: color-mix(in srgb, var(--store-control-accent) 76%, black);
+  /* El texto y los iconos de los botones, blancos en claro y en oscuro. */
+  --sa-primary-contrast-color: var(--store-on-accent-text, #fff);
+  --app-control-surface-bg: var(--store-card);
+  --app-control-surface-text: var(--store-text);
+  --app-accent-soft-bg: color-mix(in srgb, var(--store-control-accent) 12%, transparent);
+  --app-badge-soft-bg: color-mix(in srgb, var(--store-control-accent) 12%, var(--store-card));
+  --app-badge-soft-text: var(--store-control-accent);
+  --app-checkbox-accent: var(--store-control-accent);
+  --app-checkbox-hover-border: var(--store-control-accent);
+  --app-header-focus-ring: var(--store-control-accent);
+  --app-icon-primary: var(--store-control-accent);
+  --app-text-primary-hover: var(--store-primary);
+  --app-outline-button-hover-bg: var(--store-control-accent);
+  --app-scrollbar-thumb: var(--store-scrollbar-thumb);
+  --sa-primary-color: var(--store-control-accent);
+  --app-primary-button-bg: var(--store-control-accent);
+  --app-primary-button-disabled-text: var(--store-on-accent-text, #fff);
+  --app-caret-color: var(--store-control-accent);
+  --app-panel-bg: var(--store-card);
+  --app-panel-muted-bg: var(--store-card);
+  /* Las listas desplegables y los menús. */
+  --app-overlay-bg: var(--store-card);
+  --app-surface-bg: var(--store-card);
+  --app-border-color: var(--store-border);
+  --app-text-color: var(--store-text);
+  --app-text-muted: var(--store-muted);
+  --app-text-subtle: var(--store-subtle);
+  --app-placeholder-color: var(--store-subtle);
+  --app-text-primary: var(--store-primary);
+  --app-action-hover-color: var(--store-primary);
+  --app-control-surface-border: var(--store-border);
+  --app-control-focus-ring: color-mix(in srgb, var(--store-control-accent) 60%, transparent);
+  --app-textarea-border: var(--store-border);
+  --app-textarea-focus-outline: solid 3px
+    color-mix(in srgb, var(--store-control-accent) 30%, transparent);
+}
+
+/* Los botones llenos de la aplicación, con el acento oscurecido lo justo para que su texto blanco se lea. */
+:is(
+    .store-section,
+    __PREFIX__-store-page-frame,
+    __PREFIX__-store-chat > .chat,
+    .store-cart-drawer-content
+  )
+  .sa-btn:not(.sa-btn-outlined, .sa-btn-text) {
+  --sa-primary-color: var(--store-accent-bg, var(--store-control-accent));
+  --sa-primary-hover-color: color-mix(
+    in srgb,
+    var(--store-accent-bg, var(--store-control-accent)) 88%,
+    black
+  );
+  --sa-primary-active-color: color-mix(
+    in srgb,
+    var(--store-accent-bg, var(--store-control-accent)) 76%,
+    black
+  );
+}

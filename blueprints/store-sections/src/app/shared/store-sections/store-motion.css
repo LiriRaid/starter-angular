@@ -1,0 +1,48 @@
+/* Mientras alguna sección de la página sigue en camino, el footer no se ve: no sube a media pantalla para bajar después. */
+.store-page:has(> .store-section:not(.is-header):not(.is-footer):empty) > .store-section.is-footer {
+  visibility: hidden;
+}
+
+.store-section-failed {
+  padding: 2rem 1rem;
+  text-align: center;
+  color: var(--store-muted);
+}
+
+/* Las fotos, mientras llegan y al aparecer (`StorePhoto`). */
+.store-photo {
+  transition: opacity 0.35s ease-out;
+}
+
+.is-photo-loading {
+  position: relative;
+}
+
+.is-photo-loading::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--store-soft, var(--app-panel-muted-bg));
+}
+
+.is-photo-loading > .store-photo {
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .is-photo-loading::before {
+    animation: store-photo-pulse 0.9s ease-in-out infinite alternate;
+  }
+
+  /* La cuenta y el pedido entran como las secciones de la portada; la ficha y la marca ya traen su entrada. */
+  .store-page-body:not([data-wide]) > * {
+    animation: store-enter 0.6s ease-out backwards;
+  }
+}
+
+@keyframes store-photo-pulse {
+  to {
+    opacity: 0.45;
+  }
+}

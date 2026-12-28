@@ -27,7 +27,9 @@ export class SaSectionNav {
   readonly active = model.required<string>();
 
   /** La sección elegida; si `active` no coincide con ninguna cae a la primera, y sin secciones (datos que aún no llegan) no hay ninguna. */
-  readonly current = computed<SaSectionNavItem | undefined>(() => this.items().find((item) => item.id === this.active()) ?? this.items()[0]);
+  readonly current = computed<SaSectionNavItem | undefined>(
+    () => this.items().find((item) => item.id === this.active()) ?? this.items()[0],
+  );
 
   protected readonly titleId = `sa-section-nav-title-${nextSectionNavId++}`;
 }

@@ -1,12 +1,12 @@
 /*
- * Layout modes (ADR-0029). The design preferences put the traits of the layout on <html>:
+ * Layout modes. The design preferences put the traits of the layout on <html>:
  * data-layout="compact-joined" and data-layout-traits="compact" (any of compact, floating, transparent).
  * The components of the shell draw the floating, wide look; what is below changes it for the other modes.
  * It is outside any @layer on purpose: it has to win over the styles of the components.
  */
 
 /* Joined: the sidebar, the header and the content touch each other, with no gap and no floating panels. */
-html:not([data-layout-traits~='floating']) __PREFIX__-main .__PREFIX__-layout {
+html:not([data-layout-traits~='floating']) __PREFIX__-main .app-layout {
   padding: 0;
   gap: 0;
 }

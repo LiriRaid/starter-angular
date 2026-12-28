@@ -40,13 +40,34 @@ export class HttpDesignPreferencesStore implements DesignPreferencesStore {
   }
 
   async save(preferences: DesignPreferences): Promise<DesignPreferencesDocument> {
-    const response = await this.request({ method: 'PUT', body: JSON.stringify({ preferences }), contentType: 'application/json' });
+    const response = await this.request({
+      method: 'PUT',
+      body: JSON.stringify({ preferences }),
+      contentType: 'application/json',
+    });
     if (!response.ok) throw new Error(`The design could not be saved (${response.status}).`);
     return toDocument(await response.json());
   }
 
-  private request({ method, body, contentType }: { method: string; body?: string; contentType?: string }): Promise<Response> {
-    const headers: Record<string, string> = { accept: 'application/json', ...(contentType ? { 'content-type': contentType } : {}), ...this.options.headers?.() };
-    return (this.options.fetch ?? fetch)(this.options.url, { method, headers, body, credentials: 'include' });
+  private request({
+    method,
+    body,
+    contentType,
+  }: {
+    method: string;
+    body?: string;
+    contentType?: string;
+  }): Promise<Response> {
+    const headers: Record<string, string> = {
+      accept: 'application/json',
+      ...(contentType ? { 'content-type': contentType } : {}),
+      ...this.options.headers?.(),
+    };
+    return (this.options.fetch ?? fetch)(this.options.url, {
+      method,
+      headers,
+      body,
+      credentials: 'include',
+    });
   }
 }

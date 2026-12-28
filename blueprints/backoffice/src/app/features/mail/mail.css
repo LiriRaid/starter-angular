@@ -1,0 +1,196 @@
+/* Lo propio del Buzón; el armazón está en `shared/inbox/inbox-screen.css`. */
+.mail-rows {
+  display: flex;
+  min-height: 0;
+  flex: 1;
+  flex-direction: column;
+  overflow-y: auto;
+}
+
+/* Las filas no se encogen: la lista se desplaza. */
+.mail-rows > li {
+  flex: none;
+}
+
+.mail-rows > .mail-empty {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  padding: 2rem 1rem;
+  text-align: center;
+  color: var(--app-text-subtle);
+}
+
+.mail-rows > li:not(.mail-empty) {
+  padding: 0 0.5rem;
+}
+
+.mail-rows > li:first-child {
+  padding-top: 0.5rem;
+}
+
+.mail-channel sa-icon {
+  color: var(--channel-mail);
+}
+
+.mail-channel {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Con el panel a la vista, los pedidos están allí y no en el encabezado. */
+@container (min-width: 70.001rem) {
+  .mail-orders {
+    display: none;
+  }
+}
+
+/* Sin ancho para tres columnas. */
+@container (max-width: 70rem) {
+  .mail {
+    position: relative;
+    grid-template-columns: clamp(15rem, 34cqi, 20rem) minmax(0, 1fr);
+  }
+}
+
+.mail-view {
+  min-width: 0;
+}
+
+.mail-blank {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  padding: 2rem;
+  text-align: center;
+}
+
+.mail-blank-icon {
+  display: inline-flex;
+  width: 4.25rem;
+  height: 4.25rem;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 0.5rem;
+  border-radius: 1.25rem;
+  background: color-mix(in srgb, var(--color-cyan-500) 14%, transparent);
+  color: var(--color-cyan-500);
+}
+
+.mail-head {
+  flex-wrap: wrap;
+  /* El botón de más opciones va pegado a la esquina. */
+  padding: 0.75rem 0.5rem 0.75rem 1rem;
+}
+
+.mail-orders {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.mail-order {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.25rem 0.6rem;
+  border: 1px solid var(--app-border-color);
+  border-radius: 999px;
+  color: var(--app-text-color);
+}
+
+.mail-order:hover {
+  background: var(--app-panel-muted-bg);
+}
+
+/* El día, entre dos líneas. */
+.mail-day {
+  display: flex;
+  justify-content: center;
+}
+
+.mail-row-message {
+  max-width: min(36rem, 85%);
+}
+
+.mail-message {
+  gap: 0.35rem;
+  padding: 0.65rem 0.85rem;
+}
+
+.mail-author {
+  opacity: 0.8;
+}
+
+.mail-subject {
+  font-weight: 700;
+}
+
+.mail-body {
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.mail-note {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  opacity: 0.85;
+}
+
+.mail-note--error {
+  color: var(--color-amber-500);
+}
+
+/* En escritorio la página no se desplaza: el correo ocupa lo que queda bajo el encabezado. `contain: size` evita que
+   una lista larga lo estire. */
+@media (min-width: 1024px) {
+  :host {
+    display: flex;
+    height: 100%;
+    flex-direction: column;
+  }
+
+  .mail-page {
+    min-height: 0;
+    flex: 1;
+  }
+
+  .mail {
+    position: relative;
+    height: auto;
+    /* El hilo y el composer de correo necesitan alto: en una pantalla baja, se desplaza la página. */
+    min-height: 40rem;
+    flex: 1 1 0;
+    grid-template-rows: minmax(0, 1fr);
+    contain: size;
+  }
+}
+
+@container (max-width: 44rem) {
+  .mail {
+    height: calc(100dvh - 8rem);
+    min-height: 32rem;
+  }
+
+  .mail-head {
+    gap: 0.5rem;
+    padding: 0.5rem;
+  }
+
+  .mail-orders {
+    display: none;
+  }
+}
+
+.mail-orders:empty {
+  display: none;
+}

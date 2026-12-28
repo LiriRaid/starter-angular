@@ -4,16 +4,18 @@ import { FormsModule } from '@angular/forms';
 
 import { SaCheckbox } from '../sa-checkbox/sa-checkbox';
 import { SaIcon } from '../sa-icon/sa-icon';
-import { SaSelect } from '../sa-select/sa-select';
+import { SaPaginator } from '../sa-paginator/sa-paginator';
 import { SaSkeleton } from '../sa-skeleton/sa-skeleton';
-import { buildPageItems, cellClass as buildCellClass, headerClass as buildHeaderClass, type SaTableAlign, type SaTableColumn, type SaTablePageEvent } from './sa-table.config';
+import { SaSkeletonRegion } from '../sa-skeleton-region/sa-skeleton-region';
+import { cellClass as buildCellClass, headerClass as buildHeaderClass, type SaTableAlign, type SaTableColumn, type SaTablePageEvent } from './sa-table.config';
+import { SaTooltip } from '../sa-tooltip/sa-tooltip.directive';
 
 export type { SaTableAlign, SaTableColumn, SaTablePageEvent };
 
 @Component({
   selector: 'sa-table',
   standalone: true,
-  imports: [NgClass, NgTemplateOutlet, FormsModule, SaCheckbox, SaSelect, SaSkeleton, SaIcon],
+  imports: [NgClass, NgTemplateOutlet, FormsModule, SaCheckbox, SaIcon, SaPaginator, SaSkeleton, SaSkeletonRegion, SaTooltip],
   templateUrl: './sa-table.html',
   styleUrl: './sa-table.css',
   encapsulation: ViewEncapsulation.None,
@@ -30,6 +32,9 @@ export class SaTable<T = Record<string, unknown>> {
   /** Override manual. Si no se define, la cantidad de filas skeleton se adapta al total real conocido (ver effectiveSkeletonRows). */
   readonly skeletonRows = input<number | null>(null);
   readonly skeletonCellTemplates = input<Record<string, TemplateRef<unknown>>>({});
+  /** Skeleton sobre la vista real: mientras carga se dibujan estas filas con las plantillas de siempre, y lo marcado `data-sk-dynamic` en ellas es barra. Con `null`, las barras genéricas. */
+  readonly skeletonPendingRows = input<readonly T[] | null>(null);
+  readonly inPlace = computed(() => this.skeletonPendingRows() !== null);
 
   readonly paginator = input<boolean>(true);
   readonly rows = input<number>(10);
@@ -56,6 +61,7 @@ export class SaTable<T = Record<string, unknown>> {
   readonly expandTrigger = input<'column' | 'external'>('column');
   readonly showExpandColumn = computed(() => this.expandable() && this.expandTrigger() === 'column');
   readonly rowExpansionTemplate = input<TemplateRef<unknown> | null>(null);
+  readonly expandButtonLabel = input<string>('Mostrar detalles de la fila');
   /** Pie de la tabla (ej. una fila "Agregar"): se pinta en un `<tfoot>` con una celda que abarca todas las columnas y recibe `colspan` en su contexto. */
   readonly footerTemplate = input<TemplateRef<{ colspan: number }> | null>(null);
   /** Columnas reales de la tabla: las de datos más la de selección y la de expandir cuando existen. */
@@ -121,7 +127,7 @@ export class SaTable<T = Record<string, unknown>> {
     });
   }
 
-  readonly safeDataKey = computed(() => (this.loading() ? '__sk' : (this.dataKey() ?? undefined)));
+  readonly safeDataKey = computed(() => (this.loading() ? (this.inPlace() ? 'id' : '__sk') : (this.dataKey() ?? undefined)));
 
   readonly pageReset = input<number>(0);
 
@@ -136,7 +142,12 @@ export class SaTable<T = Record<string, unknown>> {
     return 0;
   });
 
-  readonly totalRecords = computed(() => (this.lazy() && this.lazyTotalRecords() !== null ? this.lazyTotalRecords()! : this.value().length));
+  readonly totalRecords = computed(() => {
+    // Cargando en su sitio, las filas que vienen dicen cuántas son: el paginador ya guarda su lugar.
+    const waiting = this.loading() ? this.skeletonPendingRows() : null;
+    if (waiting) return waiting.length;
+    return this.lazy() && this.lazyTotalRecords() !== null ? this.lazyTotalRecords()! : this.value().length;
+  });
   readonly totalPages = computed(() => Math.max(1, Math.ceil(this.totalRecords() / this.pageSize())));
   readonly safePage = computed(() => Math.min(this.currentPage(), this.totalPages() - 1));
   readonly first = computed(() => this.safePage() * this.pageSize());
@@ -154,11 +165,16 @@ export class SaTable<T = Record<string, unknown>> {
     return remaining > 0 ? Math.min(size, remaining) : size;
   });
 
-  readonly skeletonItems = computed(() => Array.from({ length: Math.max(1, this.effectiveSkeletonRows()) }, (_, index) => ({ __sk: index })));
+  readonly skeletonItems = computed(() =>
+    Array.from({ length: Math.max(1, this.effectiveSkeletonRows()) }, (_, index) => ({
+      __sk: index,
+    })),
+  );
 
   readonly rangeStart = computed(() => (this.totalRecords() === 0 ? 0 : this.first() + 1));
   readonly rangeEnd = computed(() => {
-    if (this.lazy()) return this.first() + this.value().length;
+    // Cargando en su sitio, las filas que vienen dicen hasta dónde llega la página.
+    if (this.lazy() && !(this.loading() && this.skeletonPendingRows())) return this.first() + this.value().length;
     return Math.min(this.first() + this.pageSize(), this.totalRecords());
   });
 
@@ -167,11 +183,14 @@ export class SaTable<T = Record<string, unknown>> {
     return this.paginator() ? this.value().slice(this.first(), this.first() + this.pageSize()) : this.value();
   });
 
-  readonly displayValue = computed<T[]>(() => (this.loading() ? (this.skeletonItems() as unknown as T[]) : this.pagedValue()));
+  readonly displayValue = computed<T[]>(() => (this.loading() ? this.loadingValue() : this.pagedValue()));
+  /** Mientras carga, solo las filas que caben en una página. */
+  private readonly loadingValue = computed<T[]>(() => {
+    const rows = (this.skeletonPendingRows() as T[] | null) ?? (this.skeletonItems() as unknown as T[]);
+    return this.paginator() ? rows.slice(0, this.pageSize()) : rows;
+  });
 
-  readonly showPaginator = computed(() => this.paginator() && !this.loading() && this.totalRecords() > 0);
-
-  readonly pageItems = computed<(number | 'ellipsis')[]>(() => buildPageItems(this.safePage() + 1, this.totalPages()));
+  readonly showPaginator = computed(() => this.paginator() && (!this.loading() || this.inPlace()) && this.totalRecords() > 0);
 
   goToPage(page: number): void {
     const next = Math.min(Math.max(page - 1, 0), this.totalPages() - 1);

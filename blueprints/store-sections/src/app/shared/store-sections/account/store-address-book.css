@@ -1,0 +1,167 @@
+.my-profile,
+.my-profile-form,
+.address-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.my-profile {
+  gap: 0.75rem;
+  padding: clamp(1rem, 4vw, 1.5rem);
+  border: 1px solid var(--store-border);
+  border-radius: 1rem;
+  background: var(--store-card);
+}
+
+.address-card {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 0.75rem;
+  padding: 0.875rem 1rem;
+  border: 1px solid var(--store-border);
+  border-radius: 0.75rem;
+}
+
+.address-card.is-picked {
+  border-color: var(--store-primary);
+  background: color-mix(in srgb, var(--store-primary) 8%, transparent);
+}
+
+.address-radio {
+  width: 1.1rem;
+  height: 1.1rem;
+  margin-top: 0.2rem;
+  accent-color: var(--store-primary);
+}
+
+.address-body {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
+  gap: 0.25rem;
+  overflow-wrap: anywhere;
+}
+
+.address-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.address-lines {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+label.address-name[for],
+label.address-lines[for] {
+  cursor: pointer;
+}
+
+.address-name {
+  display: flex;
+  min-width: 0;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.5rem;
+}
+
+.address-chip {
+  padding: 0.05rem 0.6rem;
+  border-radius: 999px;
+  color: color-mix(in srgb, var(--store-primary) 62%, var(--store-text));
+  background: color-mix(in srgb, var(--store-primary) 18%, transparent);
+}
+
+.address-phone {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.address-phone svg {
+  width: 1.25rem;
+  height: 0.9rem;
+  border-radius: 0.125rem;
+}
+
+.address-street,
+.my-profile-muted {
+  color: var(--store-muted);
+}
+
+.address-tools {
+  display: flex;
+  flex-shrink: 0;
+  gap: 0.125rem;
+}
+
+.address-confirm {
+  display: flex;
+  width: 100%;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.5rem;
+}
+
+.address-add {
+  display: flex;
+  cursor: pointer;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.875rem;
+  border: 1px dashed var(--store-control-border);
+  border-radius: 0.75rem;
+  color: var(--store-text);
+  font-weight: 600;
+}
+
+.address-add:hover {
+  border-color: var(--store-primary);
+  background: color-mix(in srgb, var(--store-primary) 8%, transparent);
+}
+
+.address-add:focus-visible,
+.address-radio:focus-visible {
+  outline: 2px solid var(--store-control-border);
+  outline-offset: 2px;
+}
+
+.address-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.my-profile-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.75rem;
+}
+
+.my-profile-error {
+  font-weight: 600;
+}
+
+:host ::ng-deep .address-tool.sa-btn,
+:host ::ng-deep .address-star.sa-btn {
+  color: var(--store-muted);
+}
+
+:host ::ng-deep .address-star.is-default.sa-btn {
+  color: var(--store-primary);
+}
+
+:host ::ng-deep .address-star.is-default.sa-btn svg {
+  fill: currentColor;
+}

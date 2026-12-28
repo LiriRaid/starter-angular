@@ -1,5 +1,11 @@
 import { NgTemplateOutlet } from '@angular/common';
-import { ChangeDetectionStrategy, Component, TemplateRef, ViewEncapsulation, input } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  TemplateRef,
+  ViewEncapsulation,
+  input,
+} from '@angular/core';
 
 export type SaTimelineLayout = 'stacked' | 'alternating';
 
@@ -34,5 +40,7 @@ export class SaTimeline {
   readonly layout = input<SaTimelineLayout>('stacked');
   readonly ariaLabel = input<string | undefined>(undefined);
   /** Plantilla opcional para personalizar la imagen de cada hito. */
-  readonly imageTemplate = input<TemplateRef<{ $implicit: SaTimelineItem; index: number }> | null>(null);
+  readonly imageTemplate = input<TemplateRef<{ $implicit: SaTimelineItem; index: number }> | null>(
+    null,
+  );
 }

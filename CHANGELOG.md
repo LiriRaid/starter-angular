@@ -4,7 +4,45 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project intends to adhere to [Semantic Versioning](https://semver.org/spec/v2.0.0.html) once released.
 
-## [Unreleased]
+## [0.2.4] - 2026-12-28
+
+The last published version.
+
+### Added
+
+- A generated backoffice is a finished application on sample data: login with a guard, metrics with PDF and Excel, notifications, users, roles, permissions, orders, customers, products with the sale in the shop, conversations, mail, design preferences and the documentation of the project with its bulletin. Every domain is a port with an in-memory version and an HTTP adapter ([ADR-0035](docs/adr/0035-complete-backoffice-and-storefront.md)).
+- The backoffice for ecommerce adds the appearance editor and an image library.
+- The storefront adds product, brand, cart, checkout, account, orders, chat, newsletter and SEO to its home.
+- Eight components: `paginator`, `skeleton-region`, `page-hero`, `kpi-grid`, `donut`, `thread-find`, `conversation-card` and `chip` (38 in total), and the `sa-button` attribute for a native button ([ADR-0036](docs/adr/0036-inbox-pieces-buttons-and-project-bulletin.md)).
+- A guide to connect your own API or any provider, domain by domain ([Connect a backend](docs/connect-a-backend.md)).
+- One constant chooses the currency of the prices and of the structured data, from a list in `shared/utils/format-price.ts`.
+
+### Changed
+
+- Every generated text is in Spanish.
+- Presence comes with the application shell and is no longer asked.
+- The login scene is lighter and the login downloads only the components it uses; the sections of the store below the fold wait until they come near.
+
+### Fixed
+
+- Connected to a server, a backoffice with nobody signed in asked for the session without end: the 401 of that question announced a lost session, which asked again.
+- `format:check` starts green in a new project, and the build budgets match the complete applications.
+- `sa add components theme-color-picker` brings the button it uses.
+- `sa add app-shell` keeps the routes and the home of a project of its own, and brings a home to one that has none.
+
+### Removed
+
+- The sample pages (Dashboard, Users, Reports and Settings) and the welcome home of 0.2.x.
+
+### Security
+
+- The chat sends the key of a conversation in a header, never in the address, and outgoing mails are framed with a content policy of their own.
+
+### Upgrading a project made with 0.2.0 to 0.2.3
+
+- `sa add` does not copy again a component the project already has. If `sa add app-shell` or `sa add ui-system` leaves an import of `sa-button/sa-native-button` that does not exist, copy `sa-native-button.ts` from a new project.
+
+## [0.2.3] - 2026-12-20
 
 ### Changed
 

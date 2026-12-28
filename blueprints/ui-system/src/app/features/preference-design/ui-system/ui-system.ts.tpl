@@ -34,12 +34,21 @@ import {
   SaTooltip, // uis(tooltip)
   SaWeeklySchedule, // uis(weekly-schedule)
   type SaTab, // uis(tabs)
+  SaConversationCard, // uis(conversation-card)
+  SaChip, // uis(chip)
+  SaDonut, // uis(donut)
+  SaKpiGrid, // uis(kpi-grid)
+  SaPageHero, // uis(page-hero)
+  SaPaginator, // uis(paginator)
+  SaSkeletonRegion, // uis(skeleton-region)
+  SaThreadFind, // uis(thread-find)
 } from '@shared/components';
 import { AlertService } from '@shared/services'; // uis(toast)
 import { SA_COMPONENT_DEFAULTS, type ComponentDefaults } from '@core/component-defaults/component-defaults';
 import type { ToastPosition } from '@shared/components/sa-toast/sa-toast.types'; // uis(toast)
 import { ACTIONS, UI_COMPONENTS, codeOfVariant, groupsOf, type UiComponentEntry, type UiOption, type UiVariant } from './ui-system.catalog';
 import { inputsOf, type UiProps } from './ui-system.code';
+import { SaNativeButton } from '@shared/components/sa-button/sa-native-button';
 
 // uis:begin(modal)
 /** Lo que recibe el modal de la vista previa: las propiedades de la variante elegida y de los interruptores. */
@@ -50,6 +59,7 @@ interface ModalInputs {
   readonly closable?: boolean;
   readonly dismissableMask?: boolean;
   readonly draggable?: boolean;
+  readonly resizable?: boolean;
   readonly titleIcon?: string;
   readonly titleDotColor?: string;
   readonly flush?: boolean;
@@ -80,14 +90,14 @@ const entryOf = (id: string): UiComponentEntry => {
 };
 
 /**
- * El UI System (ADR-0010, ADR-0012): el catálogo de los componentes `sa-` instalados, cada uno con todas
+ * El UI System: el catálogo de los componentes `sa-` instalados, cada uno con todas
  * sus variantes a la vista, el código de la que se elige y los tokens de la pestaña UI que lo cambian.
  * Las variantes son solo de este catálogo: los tokens (radio, tamaño de botones, densidad, tamaño de
  * fuente) siguen cambiando por variables CSS y todas las vistas previas los siguen.
  */
 @Component({
   selector: '__PREFIX__-ui-system',
-  imports: [
+  imports: [SaNativeButton, 
     NgComponentOutlet,
     ReactiveFormsModule,
     SaButton,
@@ -105,6 +115,7 @@ const entryOf = (id: string): UiComponentEntry => {
     SaTabs, // uis(tabs)
     SaToggle,
     SaTooltip, // uis(tooltip)
+    SaSkeletonRegion, // uis(skeleton-region)
   ],
   templateUrl: './ui-system.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -136,6 +147,13 @@ export class UiSystem {
     'weekly-schedule': SaWeeklySchedule, // uis(weekly-schedule)
     carousel: SaCarousel, // uis(carousel)
     timeline: SaTimeline, // uis(timeline)
+    'conversation-card': SaConversationCard, // uis(conversation-card)
+    'chip': SaChip, // uis(chip)
+    'donut': SaDonut, // uis(donut)
+    'kpi-grid': SaKpiGrid, // uis(kpi-grid)
+    'page-hero': SaPageHero, // uis(page-hero)
+    'paginator': SaPaginator, // uis(paginator)
+    'thread-find': SaThreadFind, // uis(thread-find)
   };
 
   private readonly injector = inject(Injector);

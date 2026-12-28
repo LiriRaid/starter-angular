@@ -2,7 +2,7 @@
 
 ## Supported versions
 
-There are no released versions yet. This policy will list supported versions once the first release is published.
+0.2.4 is the last published version and the only one that would get a security fix.
 
 ## Reporting a vulnerability
 
@@ -10,7 +10,7 @@ Please **do not** report security vulnerabilities through public issues.
 
 Use GitHub's private vulnerability reporting: open the repository's **Security** tab and choose **Report a vulnerability**. Include a description, reproduction steps, the affected version or commit, and the potential impact.
 
-You can expect an acknowledgement of your report; fix timelines will be shared once the project has releases.
+You can expect an acknowledgement of your report. The project has no planned releases, so there is no fixed timeline for a fix.
 
 ## Scope notes
 

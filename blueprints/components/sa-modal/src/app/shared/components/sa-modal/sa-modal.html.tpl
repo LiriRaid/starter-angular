@@ -1,8 +1,21 @@
 <ng-template #modalTemplate>
-  <div class="sa-modal-backdrop" [class.sa-modal-backdrop--visible]="visible()" (click)="onBackdropClick()"></div>
+  <div
+    class="sa-modal-backdrop"
+    [class.sa-modal-backdrop--visible]="visible()"
+    (click)="onBackdropClick()"
+  ></div>
 
-  <div #panelRef [class]="hostClasses()" [class.sa-modal--visible]="visible()" [style.width]="variant() === 'default' ? width() : null" role="dialog" aria-modal="true">
-    <div class="sa-modal-resize-handle" (mousedown)="onResizeMouseDown($event)"></div>
+  <div
+    #panelRef
+    [class]="hostClasses()"
+    [class.sa-modal--visible]="visible()"
+    [style.width]="variant() === 'default' ? width() : null"
+    role="dialog"
+    aria-modal="true"
+  >
+    @if (resizable()) {
+      <div class="sa-modal-resize-handle" (mousedown)="onResizeMouseDown($event)"></div>
+    }
 
     @if (variant() === 'default') {
       <div class="sa-modal-header" (mousedown)="onHeaderMouseDown($event)">
@@ -21,7 +34,15 @@
           <ng-content select="[modal-header-actions]" />
 
           @if (closable()) {
-            <sa-button icon="X" iconSize="18" variant="text" size="small" styleClass="!text-(--app-text-color) hover:!text-(--sa-primary-color) sa-btn-r-full" ariaLabel="Cerrar" (onClick)="close()" />
+            <sa-button
+              icon="X"
+              iconSize="18"
+              variant="text"
+              size="small"
+              styleClass="!text-(--app-text-color) hover:!text-(--sa-primary-color) sa-btn-r-full"
+              ariaLabel="Cerrar"
+              (onClick)="close()"
+            />
           }
         </div>
       </div>
@@ -32,7 +53,14 @@
     </div>
 
     @if (variant() === 'preview') {
-      <sa-button icon="X" iconSize="18" size="small" styleClass="sa-modal-preview-close sa-icon-overlay-btn" ariaLabel="Cerrar" (onClick)="close()" />
+      <sa-button
+        icon="X"
+        iconSize="18"
+        size="small"
+        styleClass="sa-modal-preview-close sa-icon-overlay-btn"
+        ariaLabel="Cerrar"
+        (onClick)="close()"
+      />
     }
 
     @if (showFooter()) {

@@ -10,7 +10,7 @@
 `ng new` (Angular CLI 22.3) already leaves a project with the tools that make it Angular today: zoneless change
 detection (no `zone.js`), the unit test runner of the CLI (`ng test`, Vitest 5 with jsdom and a `test-setup.ts`),
 Prettier with its `.prettierrc`, `.editorconfig` and TypeScript 6. What it does not leave is a linter, and it has no
-`lint` or `format` scripts. The reference application (OmniInbox, a private repository of the author) and its version over PrimeNG both ship ESLint 10 with
+`lint` or `format` scripts. The two earlier applications both ship ESLint 10 with
 `typescript-eslint` and `@angular-eslint`, a flat `eslint.config.js`, and the `lint`, `lint:fix`, `format` and
 `format:check` scripts, so a project that starts from Starter Angular was missing the first thing a team asks for.
 
@@ -60,9 +60,9 @@ Two more facts shaped the decision.
 - **`ng add angular-eslint`**: less code of ours, but it generates its own configuration, depends on the network and
   on its prompts, and is harder to test on projects that already exist. Writing the file keeps one result for every
   architecture and for `sa add`.
-- **The test setup of OmniInbox** (`vitest.config.ts` with `@analogjs/vitest-angular`): it would replace the runner
+- **The test setup of one of them** (`vitest.config.ts` with `@analogjs/vitest-angular`): it would replace the runner
   of Angular and change how every spec of the starter runs; `ng test` already is Vitest 5, zoneless.
-- **The Prettier width of OmniInbox (700)**: it leaves 53 files that still differ and overwrites a file `ng new`
+- **A Prettier width of 700, as one of them has**: it leaves 53 files that still differ and overwrites a file `ng new`
   wrote. Formatting once keeps the configuration of Angular.
 - **Leave `format:check` red until the developer runs `format`**: no risk of rewriting files, but a CI with lint and
   format would fail on the first day.
@@ -75,4 +75,4 @@ Two more facts shaped the decision.
 - Negative: a new project installs four more packages (about a dozen seconds with a warm store), and `sa new` runs
   Prettier over `src` once, which adds a few seconds.
 - Follow-up: `sa lint` and `sa format` as the same kind of pass-through as `sa test` (done in [ADR-0028](0028-sa-lint-sa-format-and-test-watch.md)); a CI workflow like the one
-  of OmniInbox is not generated (it only makes sense for a project that goes to a given host).
+  of those applications is not generated (it only makes sense for a project that goes to a given host).

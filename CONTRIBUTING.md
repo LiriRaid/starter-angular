@@ -1,11 +1,11 @@
 # Contributing to Starter Angular
 
-Thanks for your interest. The project is in a **pre-alpha planning phase**, so the contribution process is intentionally light and will grow with the project.
+Thanks for your interest. Version 0.2.4 is the **last published version**: no later releases are planned, so the contribution process is intentionally light.
 
 ## Current status
 
-- Code contributions are not being accepted yet while the scope, architecture and licensing review are settled.
-- Ideas, questions and feedback are welcome as GitHub issues once the repository is public.
+- The code is MIT: fork it and take it where you need.
+- Questions and problem reports are welcome as GitHub issues, with no promise of a new release.
 
 ## Conventions (draft)
 

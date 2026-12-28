@@ -1,4 +1,15 @@
-<button type="button" class="sa-image-upload" [class.has-image]="imageUrl()" [attr.data-size]="size()" [disabled]="disabled()" [attr.aria-disabled]="loading() || null" [attr.aria-label]="name()" [attr.aria-busy]="loading()" [title]="name()" (click)="choose()">
+<button
+  type="button"
+  class="sa-image-upload"
+  [class.has-image]="imageUrl()"
+  [attr.data-size]="size()"
+  [disabled]="disabled()"
+  [attr.aria-disabled]="loading() || null"
+  [attr.aria-label]="name()"
+  [attr.aria-busy]="loading()"
+  [title]="name()"
+  (click)="choose()"
+>
   @if (imageUrl(); as url) {
     <img class="sa-image-upload-image" [src]="url" alt="" />
   }

@@ -35,6 +35,9 @@ function filesBelow(folder: string): string[] {
 }
 
 /** What ships or is read today; the history (ADR, plans, CHANGELOG) keeps the names of its time. */
+/** Fonts, images and sounds are not text: their bytes may spell anything. */
+const BINARY = /\.(?:woff2?|ttf|otf|png|jpe?g|webp|gif|ico|mp3)$/i;
+
 function currentFiles(): string[] {
   return [
     'README.md',
@@ -42,7 +45,7 @@ function currentFiles(): string[] {
     'SECURITY.md',
     'package.json',
     'packages/cli/package.json',
-    ...filesBelow('blueprints'),
+    ...filesBelow('blueprints').filter((file) => !BINARY.test(file)),
     ...filesBelow('packages/cli/src'),
     ...filesBelow('packages/cli/tests').filter((file) => !file.endsWith('naming.spec.ts')),
   ];
@@ -56,7 +59,7 @@ describe('the name of the project', () => {
   });
 
   it('is still 0.x: 1.0 waits for the author', () => {
-    expect(manifest.version).toBe('0.2.3');
+    expect(manifest.version).toBe('0.2.4');
   });
 
   it('installs `sa` and the full name `starter-angular`, and no other binary', () => {

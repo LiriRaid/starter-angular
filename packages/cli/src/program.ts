@@ -373,8 +373,8 @@ function registerAddCommand(program: Command, io: CliIo, deps: ProgramDeps): voi
         examples([
           ['sa add icons lucide', 'Install Lucide Icons'],
           ['sa add routing starter', 'Navigation tree, titles and breadcrumbs'],
-          ['sa add app-shell', 'Floating sidebar, header and example pages'],
-          ['sa add presence', 'User status in the shell, in memory or over a WebSocket'],
+          ['sa add app-shell', 'Sidebar, header and the screens of a backoffice'],
+          ['sa add presence', 'User status in the shell (it comes with app-shell)'],
           ['sa add ui-system', 'Components catalog in the UI tab of the design preferences'],
           ['sa add rendering starter-ssr', 'Angular SSR with incremental hydration'],
           ['sa add tooling', 'ESLint with Angular rules and the lint and format scripts'],

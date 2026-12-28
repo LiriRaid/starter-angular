@@ -25,7 +25,10 @@ export function saveExpansionState(groups: readonly NavigationGroup[]): Map<stri
   return state;
 }
 
-export function restoreExpansionState(groups: readonly NavigationGroup[], state: Map<string, boolean>): void {
+export function restoreExpansionState(
+  groups: readonly NavigationGroup[],
+  state: Map<string, boolean>,
+): void {
   const restoreRecursively = (items: readonly NavigationItem[], prefix = ''): void => {
     items.forEach((item, index) => {
       const itemKey = buildItemKey(prefix, item, index);
@@ -46,7 +49,11 @@ export function restoreExpansionState(groups: readonly NavigationGroup[], state:
   });
 }
 
-export function expandParentsOfActiveItem(groups: readonly NavigationGroup[], currentUrl: string, initialExpansionState: Map<string, boolean>): void {
+export function expandParentsOfActiveItem(
+  groups: readonly NavigationGroup[],
+  currentUrl: string,
+  initialExpansionState: Map<string, boolean>,
+): void {
   const expandRecursively = (items: readonly NavigationItem[], prefix = ''): boolean => {
     for (let index = 0; index < items.length; index++) {
       const item = items[index];
@@ -76,15 +83,23 @@ export function expandParentsOfActiveItem(groups: readonly NavigationGroup[], cu
   });
 }
 
-export function hasAnyManualExpansion(groups: readonly NavigationGroup[], currentUrl: string, initialExpansionState: Map<string, boolean>): boolean {
+export function hasAnyManualExpansion(
+  groups: readonly NavigationGroup[],
+  currentUrl: string,
+  initialExpansionState: Map<string, boolean>,
+): boolean {
   const checkItems = (items: readonly NavigationItem[], prefix = ''): boolean => {
     for (let index = 0; index < items.length; index++) {
       const item = items[index];
       const itemKey = buildItemKey(prefix, item, index);
 
       if (item.unfolded) {
-        const isActiveRoute = !!item.link && (currentUrl === item.link || currentUrl.startsWith(`${item.link}/`));
-        const hasActiveChild = item.children?.some((child) => !!child.link && (currentUrl === child.link || currentUrl.startsWith(`${child.link}/`)));
+        const isActiveRoute =
+          !!item.link && (currentUrl === item.link || currentUrl.startsWith(`${item.link}/`));
+        const hasActiveChild = item.children?.some(
+          (child) =>
+            !!child.link && (currentUrl === child.link || currentUrl.startsWith(`${child.link}/`)),
+        );
         const wasInitiallyExpanded = initialExpansionState.get(itemKey) || false;
 
         if (!isActiveRoute && !hasActiveChild && !wasInitiallyExpanded) {
@@ -103,7 +118,10 @@ export function hasAnyManualExpansion(groups: readonly NavigationGroup[], curren
   return groups.some((group, groupIndex) => checkItems(group.items, `group_${groupIndex}_`));
 }
 
-export function collapseItemsNotContainingRoute(groups: readonly NavigationGroup[], currentUrl: string): void {
+export function collapseItemsNotContainingRoute(
+  groups: readonly NavigationGroup[],
+  currentUrl: string,
+): void {
   const collapseRecursively = (items: readonly NavigationItem[]): void => {
     items.forEach((item) => {
       if (!item.children?.length) {

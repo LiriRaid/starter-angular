@@ -102,8 +102,17 @@ describe('SaSelect · opciones con ícono (template)', () => {
 
   const setup = (inputs: Record<string, unknown> = {}) => {
     fixture = TestBed.createComponent(SaSelect);
-    const defaults = { options: ICON_OPTIONS, optionLabel: 'label', optionValue: 'value', optionIcon: 'icon', optionColor: 'color', searchable: false, ...inputs };
-    for (const [name, value] of Object.entries(defaults)) fixture.componentRef.setInput(name, value);
+    const defaults = {
+      options: ICON_OPTIONS,
+      optionLabel: 'label',
+      optionValue: 'value',
+      optionIcon: 'icon',
+      optionColor: 'color',
+      searchable: false,
+      ...inputs,
+    };
+    for (const [name, value] of Object.entries(defaults))
+      fixture.componentRef.setInput(name, value);
     fixture.detectChanges();
   };
   const el = () => fixture.nativeElement as HTMLElement;
@@ -126,7 +135,10 @@ describe('SaSelect · opciones con ícono (template)', () => {
     fixture.componentInstance.writeValue('home');
     fixture.detectChanges();
     for (const place of ['.sa-select-option', '.sa-select-field-label']) {
-      expect(el().querySelector<HTMLElement>(`${place} .sa-mselect-swatch`)?.style.background, place).toBe('rgb(59, 130, 246)');
+      expect(
+        el().querySelector<HTMLElement>(`${place} .sa-mselect-swatch`)?.style.background,
+        place,
+      ).toBe('rgb(59, 130, 246)');
       expect(el().querySelector<HTMLElement>(`${place} .truncate`)?.style.color, place).toBe('');
     }
   });
@@ -171,9 +183,20 @@ describe('SaSelect · seguimiento del scroll', () => {
   let trigger: HTMLElement;
   let panel: HTMLElement;
   const setRect = (el: HTMLElement, top: number, height: number): void => {
-    vi.spyOn(el, 'getBoundingClientRect').mockReturnValue({ top, bottom: top + height, left: 400, right: 640, width: 240, height, x: 400, y: top, toJSON: () => ({}) } as DOMRect);
+    vi.spyOn(el, 'getBoundingClientRect').mockReturnValue({
+      top,
+      bottom: top + height,
+      left: 400,
+      right: 640,
+      width: 240,
+      height,
+      x: 400,
+      y: top,
+      toJSON: () => ({}),
+    } as DOMRect);
   };
-  const reposition = (): void => (component as unknown as { positionPanel: () => void }).positionPanel();
+  const reposition = (): void =>
+    (component as unknown as { positionPanel: () => void }).positionPanel();
 
   beforeEach(async () => {
     TestBed.overrideComponent(SaSelect, { set: { imports: [], template: '' } });
@@ -196,7 +219,17 @@ describe('SaSelect · seguimiento del scroll', () => {
     const target = component as unknown as { triggerRef: () => unknown; panelRef: () => unknown };
     vi.spyOn(target, 'triggerRef').mockReturnValue({ nativeElement: trigger });
     vi.spyOn(target, 'panelRef').mockReturnValue({ nativeElement: panel });
-    vi.spyOn(panel, 'getBoundingClientRect').mockReturnValue({ top: 0, bottom: 200, left: 0, right: 240, width: 240, height: 200, x: 0, y: 0, toJSON: () => ({}) } as DOMRect);
+    vi.spyOn(panel, 'getBoundingClientRect').mockReturnValue({
+      top: 0,
+      bottom: 200,
+      left: 0,
+      right: 240,
+      width: 240,
+      height: 200,
+      x: 0,
+      y: 0,
+      toJSON: () => ({}),
+    } as DOMRect);
   });
 
   afterEach(() => {
@@ -224,6 +257,14 @@ describe('SaSelect · seguimiento del scroll', () => {
     reposition();
 
     expect(hideSpy).toHaveBeenCalled();
+  });
+
+  it('preferBelow usa el viewport para que el menú quede debajo y se superponga al contenido del modal', () => {
+    setRect(trigger, 500, 40);
+    fixture.componentRef.setInput('preferBelow', true);
+    reposition();
+
+    expect(panel.style.top).toBe('542px');
   });
 
   it('con el panel abierto un scroll lo reposiciona y al cerrarlo deja de escuchar', () => {
@@ -282,5 +323,18 @@ describe('SaSelect default of the application', () => {
     expect(component.isCompactSingleSelect()).toBe(true);
     defaults.set({});
     expect(component.isCompactSingleSelect()).toBe(false);
+  });
+});
+
+describe('SaSelect · the name of the field', () => {
+  // El combobox no toma el nombre del rótulo de al lado: un lector de pantalla necesita que lo lleve él.
+  it('names its combobox with the label', async () => {
+    const fixture = TestBed.createComponent(SaSelect);
+    fixture.componentRef.setInput('options', OPTIONS);
+    fixture.componentRef.setInput('optionLabel', 'label');
+    fixture.componentRef.setInput('optionValue', 'value');
+    fixture.componentRef.setInput('label', 'Categoría');
+    await fixture.whenStable();
+    expect((fixture.nativeElement as HTMLElement).querySelector('[role="combobox"]')!.getAttribute('aria-label')).toBe('Categoría');
   });
 });

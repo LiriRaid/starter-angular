@@ -6,7 +6,8 @@ describe('SaModal · arrastre', () => {
   let fixture: ComponentFixture<SaModal>;
   const panel = () => document.querySelector('.cdk-overlay-container .sa-modal') as HTMLElement;
   const header = () => panel().querySelector('.sa-modal-header') as HTMLElement;
-  const press = (target: HTMLElement) => target.dispatchEvent(new MouseEvent('mousedown', { bubbles: true, clientX: 10, clientY: 10 }));
+  const press = (target: HTMLElement) =>
+    target.dispatchEvent(new MouseEvent('mousedown', { bubbles: true, clientX: 10, clientY: 10 }));
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({ imports: [SaModal] }).compileComponents();
@@ -46,5 +47,20 @@ describe('SaModal · arrastre', () => {
 
     expect(panel().querySelector('.sa-modal-resize-handle')).not.toBeNull();
     expect(header().querySelector('sa-button')).not.toBeNull();
+  });
+
+  it('con resizable apagado no hay tirador de tamaño y el panel no se despega del centro', () => {
+    fixture.componentRef.setInput('draggable', false);
+    fixture.componentRef.setInput('resizable', false);
+    fixture.detectChanges();
+
+    expect(panel().querySelector('.sa-modal-resize-handle')).toBeNull();
+    expect(header().querySelector('sa-button')).not.toBeNull();
+    fixture.componentInstance.onResizeMouseDown(new MouseEvent('mousedown'));
+    expect(panel().style.position).toBe('');
+  });
+
+  it('con draggable encendido el panel conserva su tirador de tamaño', () => {
+    expect(panel().querySelector('.sa-modal-resize-handle')).not.toBeNull();
   });
 });

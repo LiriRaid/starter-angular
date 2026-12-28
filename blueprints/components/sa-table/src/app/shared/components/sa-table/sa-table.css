@@ -69,79 +69,193 @@ sa-table .sa-table-checkbox-td sa-checkbox {
   display: inline-flex;
 }
 
-/* ── Paginador propio ─────────────────────────────────────────────────────── */
+/* ── En el ancho de un teléfono cada fila es una tarjeta: sin desplazamiento de lado ─────────────────────────────
+   Lo primero es su título; debajo, un dato por fila con el rótulo a la izquierda y el valor a la derecha; las
+   acciones (y el desplegar), arriba a la derecha. */
+@container (max-width: 40rem) {
+  sa-table .sa-table-container {
+    overflow: visible;
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+  }
 
-.sa-paginator {
-  padding: 0.5rem 0.25rem;
-}
+  sa-table .sa-table {
+    display: block;
+    min-width: 0 !important;
+  }
 
-.sa-paginator-current {
-  color: var(--app-text-subtle);
-  font-size: var(--font-size-caption-1);
-  line-height: var(--line-height-caption-1);
-  font-weight: 300;
-}
+  sa-table .sa-table-head {
+    display: none;
+  }
 
-.sa-paginator-nav,
-.sa-paginator-page {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 1.75rem;
-  height: 1.75rem;
-  padding: 0 0.25rem;
-  border-radius: 0.5rem;
-  border: 1px solid transparent;
-  background: transparent;
-  color: var(--app-text-muted);
-  font-size: var(--font-size-caption-1);
-  line-height: var(--line-height-caption-1);
-  cursor: pointer;
-  transition:
-    background 0.15s ease,
-    color 0.15s ease,
-    border-color 0.15s ease;
-}
+  sa-table .sa-table-body,
+  sa-table .sa-table-foot,
+  sa-table .sa-table-foot > tr,
+  sa-table .sa-table-foot > tr > td {
+    display: block;
+  }
 
-.sa-paginator-nav:hover:not(:disabled),
-.sa-paginator-page:hover:not(.is-active) {
-  background: color-mix(in srgb, var(--app-border-color) 60%, transparent);
-  color: var(--app-text-color);
-}
+  sa-table .sa-table-body {
+    display: flex;
+    flex-direction: column;
+    gap: 0.625rem;
+  }
 
-.sa-paginator-nav:disabled {
-  opacity: 0.35;
-  cursor: not-allowed;
-}
+  sa-table .sa-table-body > tr {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 0.375rem;
+    padding: 0.75rem 0.875rem;
+    border: 1px solid var(--app-border-color);
+    border-radius: 1rem;
+    background: var(--app-panel-bg);
+  }
 
-.sa-paginator-page.is-active {
-  background: var(--sa-primary-color);
-  color: white;
-  border-color: var(--sa-primary-color);
-  font-weight: 600;
-}
+  sa-table .sa-table-body > tr > td {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 0.5rem;
+    width: auto !important;
+    min-width: 0;
+    overflow: visible;
+    padding: 0;
+    border: 0;
+    text-align: right;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
 
-.sa-paginator-ellipsis {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 1.5rem;
-  height: 1.75rem;
-  color: var(--app-text-subtle);
-  font-size: var(--font-size-caption-1);
-}
+  sa-table .sa-table-body > tr > td > * {
+    min-width: 0;
+  }
 
-.sa-paginator-rpp-dropdown {
-  font-size: var(--font-size-caption-1);
-  line-height: var(--line-height-caption-1);
-}
-
-@container (max-width: 640px) {
-  .sa-paginator-current,
-  .sa-paginator-nav,
-  .sa-paginator-page,
-  .sa-paginator-rpp-dropdown {
+  sa-table .sa-table-body > tr > td[data-label]::before {
+    flex-shrink: 0;
+    margin-right: auto;
+    padding-right: 0.25rem;
+    text-align: left;
+    color: var(--app-text-subtle);
+    content: attr(data-label);
     font-size: var(--font-size-caption-2);
-    line-height: var(--line-height-caption-2);
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+
+  sa-table .sa-table-body > tr > td {
+    font-size: var(--font-size-caption-2);
+  }
+
+  /* El primer dato es el título de la tarjeta: entero, dejando sitio justo a las acciones que tenga. */
+  sa-table .sa-table-body > tr > td[data-label]:first-of-type {
+    justify-content: flex-start;
+    min-height: 2.25rem;
+    margin-bottom: 0.25rem;
+    padding-right: 3rem;
+    font-weight: 600;
+    text-align: left;
+  }
+
+  sa-table
+    .sa-table-body
+    > tr:has(
+      > td[data-field='actions'] sa-button ~ sa-button,
+      > td[data-field='actions'] span ~ span,
+      > td.sa-table-expand-cell
+    )
+    > td[data-label]:first-of-type {
+    padding-right: 6rem;
+  }
+
+  sa-table
+    .sa-table-body
+    > tr:has(> td[data-field='actions'] sa-button ~ sa-button ~ sa-button)
+    > td[data-label]:first-of-type {
+    padding-right: 8.75rem;
+  }
+
+  sa-table .sa-table-body > tr > td[data-label]:first-of-type .truncate {
+    overflow: visible;
+    text-overflow: clip;
+    white-space: normal;
+  }
+
+  sa-table .sa-table-body > tr > td[data-label]:first-of-type::before,
+  sa-table .sa-table-body > tr > td[data-field='actions']::before {
+    content: none;
+  }
+
+  sa-table .sa-table-body > tr > td[data-field='actions'] {
+    position: absolute;
+    top: 0.625rem;
+    right: 0.625rem;
+    display: flex;
+    justify-content: flex-end;
+  }
+
+  /* Separados del de desplegar, que va en la esquina. */
+  sa-table .sa-table-body > tr:has(> td.sa-table-expand-cell) > td[data-field='actions'] {
+    right: 3.625rem;
+  }
+
+  sa-table
+    .sa-table-body
+    > tr:has(> td.sa-table-expand-cell):has(> td[data-field='actions'] sa-button ~ sa-button)
+    > td[data-label]:first-of-type {
+    padding-right: 9rem;
+  }
+
+  /* Solo los iconos; el texto queda para quien usa lector de pantalla. */
+  sa-table .sa-table-body > tr > td[data-field='actions'] .sa-btn__label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  /* Desplegar, a la par de las acciones y con su mismo tamaño. */
+  sa-table .sa-table-body > tr > td .sa-table-chevron {
+    width: 2.375rem;
+    height: 2.375rem;
+    border-color: var(--app-outline-button-border);
+    background: transparent;
+  }
+
+  sa-table .sa-table-body > tr > td.sa-table-expand-cell {
+    position: absolute;
+    top: 0.625rem;
+    right: 0.625rem;
+  }
+
+  sa-table .sa-table-body > tr.sa-table-empty-row,
+  sa-table .sa-table-body > tr.sa-table-empty-row > td {
+    display: block;
+    text-align: center;
+  }
+
+  /* El detalle cuelga de su tarjeta. */
+  sa-table .sa-table-body > tr.sa-table-expansion {
+    display: block;
+    margin-top: -0.625rem;
+    padding: 0;
+    border: 0;
+    background: transparent;
+  }
+
+  sa-table .sa-table-body > tr.sa-table-expansion > td {
+    display: block;
+    padding-right: 0;
+    text-align: left;
+  }
+
+  sa-table .sa-table-body > tr.sa-table-expansion.is-open {
+    margin-top: -0.25rem;
+    border: 1px solid var(--app-border-color);
+    border-radius: 1rem;
   }
 }

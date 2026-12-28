@@ -135,3 +135,19 @@ describe('SaTextarea default of the application', () => {
     expect(fixture.nativeElement.querySelector('.sa-textarea-over')).toBeNull();
   });
 });
+
+describe('SaTextarea · valor que llega después', () => {
+  it('pinta lo que se le pasa después de creado, sin pisar lo que pone un formulario', async () => {
+    await TestBed.configureTestingModule({ imports: [SaTextarea] }).compileComponents();
+    const fixture = TestBed.createComponent(SaTextarea);
+    const field = () => fixture.nativeElement.querySelector('textarea') as HTMLTextAreaElement;
+    await fixture.whenStable();
+    fixture.componentRef.setInput('value', 'Barrio de prueba, casa 1');
+    await fixture.whenStable();
+    expect(field().value).toBe('Barrio de prueba, casa 1');
+
+    fixture.componentInstance.writeValue('Puesto por el formulario');
+    await fixture.whenStable();
+    expect(field().value).toBe('Puesto por el formulario');
+  });
+});

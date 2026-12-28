@@ -32,14 +32,20 @@ export function removeNativeOverlayRepositionListeners(reposition: () => void): 
   window.visualViewport?.removeEventListener('scroll', reposition);
 }
 
-export function addNativeOverlayListeners(document: Document, handlers: NativeOverlayListenerHandlers): void {
+export function addNativeOverlayListeners(
+  document: Document,
+  handlers: NativeOverlayListenerHandlers,
+): void {
   addNativeOverlayRepositionListeners(handlers.reposition);
 
   document.addEventListener('pointerdown', handlers.onOutsidePointerDown, true);
   document.addEventListener('keydown', handlers.onEscapeKeyDown, true);
 }
 
-export function removeNativeOverlayListeners(document: Document, handlers: NativeOverlayListenerHandlers): void {
+export function removeNativeOverlayListeners(
+  document: Document,
+  handlers: NativeOverlayListenerHandlers,
+): void {
   removeNativeOverlayRepositionListeners(handlers.reposition);
 
   document.removeEventListener('pointerdown', handlers.onOutsidePointerDown, true);
@@ -72,10 +78,16 @@ export function resolveOverlayTriggerElement(event: MouseEvent): HTMLElement | n
 
   if (!element) return null;
 
-  return element.classList.contains('sa-btn') ? element : (element.querySelector<HTMLElement>('.sa-btn') ?? element);
+  return element.classList.contains('sa-btn')
+    ? element
+    : (element.querySelector<HTMLElement>('.sa-btn') ?? element);
 }
 
-export function isEventInsideOverlay(event: Event, panel: HTMLElement | null | undefined, trigger: HTMLElement | null): boolean {
+export function isEventInsideOverlay(
+  event: Event,
+  panel: HTMLElement | null | undefined,
+  trigger: HTMLElement | null,
+): boolean {
   const target = event.target as Node | null;
 
   if (!target) return false;

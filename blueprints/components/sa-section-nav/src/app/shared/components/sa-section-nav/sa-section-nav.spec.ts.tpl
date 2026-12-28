@@ -6,14 +6,24 @@ import { SaSectionNav, type SaSectionNavItem } from './sa-section-nav';
 
 const ITEMS: readonly SaSectionNavItem[] = [
   { id: 'metas', icon: 'Globe', title: 'Metas', summary: 'se dibujan como meta' },
-  { id: 'cobertura', icon: 'Clock', title: 'Horario de cobertura', summary: 'fuera del horario se excluye' },
+  {
+    id: 'cobertura',
+    icon: 'Clock',
+    title: 'Horario de cobertura',
+    summary: 'fuera del horario se excluye',
+  },
   { id: 'privacidad', icon: 'Lock', title: 'Privacidad' },
 ];
 
 @Component({
   imports: [SaSectionNav],
   template: `
-    <sa-section-nav title="Métricas y Papers" description="Metas y alertas." [items]="items()" [(active)]="active">
+    <sa-section-nav
+      title="Métricas y Papers"
+      description="Metas y alertas."
+      [items]="items()"
+      [(active)]="active"
+    >
       <a sectionNavAction href="/metrics">Ir al módulo</a>
       <p class="body">cuerpo de {{ active() }}</p>
       <button sectionNavFooter type="button">Guardar</button>
@@ -37,8 +47,12 @@ describe('SaSectionNav', () => {
   });
 
   it('lista un botón por sección con su ícono, su nombre y su número en el orden dado', () => {
-    expect(buttons().map((button) => button.querySelector('.truncate')?.textContent?.trim())).toEqual(['Metas', 'Horario de cobertura', 'Privacidad']);
-    expect(buttons().map((button) => button.querySelector('[data-section-number]')?.textContent?.trim())).toEqual(['1', '2', '3']);
+    expect(
+      buttons().map((button) => button.querySelector('.truncate')?.textContent?.trim()),
+    ).toEqual(['Metas', 'Horario de cobertura', 'Privacidad']);
+    expect(
+      buttons().map((button) => button.querySelector('[data-section-number]')?.textContent?.trim()),
+    ).toEqual(['1', '2', '3']);
     expect(buttons().every((button) => button.querySelector('sa-icon') !== null)).toBe(true);
     expect(root().querySelector('nav')?.getAttribute('aria-label')).toBe('Métricas y Papers');
     expect(root().textContent).toContain('Metas y alertas.');
@@ -46,7 +60,11 @@ describe('SaSectionNav', () => {
   });
 
   it('marca solo la sección activa y muestra su título y resumen sobre el contenido', () => {
-    expect(buttons().map((button) => button.getAttribute('aria-current'))).toEqual(['true', null, null]);
+    expect(buttons().map((button) => button.getAttribute('aria-current'))).toEqual([
+      'true',
+      null,
+      null,
+    ]);
     expect(root().querySelector('h2')?.textContent).toContain('Metas');
     expect(root().textContent).toContain('se dibujan como meta');
     expect(root().querySelector('.body')?.textContent).toBe('cuerpo de metas');
@@ -57,7 +75,11 @@ describe('SaSectionNav', () => {
     fixture.detectChanges();
 
     expect(fixture.componentInstance.active()).toBe('cobertura');
-    expect(buttons().map((button) => button.getAttribute('aria-current'))).toEqual([null, 'true', null]);
+    expect(buttons().map((button) => button.getAttribute('aria-current'))).toEqual([
+      null,
+      'true',
+      null,
+    ]);
     expect(root().querySelector('h2')?.textContent).toContain('Horario de cobertura');
     expect(root().querySelector('.body')?.textContent).toBe('cuerpo de cobertura');
   });
@@ -85,6 +107,10 @@ describe('SaSectionNav', () => {
     fixture.detectChanges();
 
     expect(root().querySelector('h2')?.textContent).toContain('Metas');
-    expect(buttons().map((button) => button.getAttribute('aria-current'))).toEqual(['true', null, null]);
+    expect(buttons().map((button) => button.getAttribute('aria-current'))).toEqual([
+      'true',
+      null,
+      null,
+    ]);
   });
 });

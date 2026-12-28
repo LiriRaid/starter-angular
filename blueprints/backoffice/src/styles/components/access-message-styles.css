@@ -1,0 +1,11 @@
+/* El aviso de error con su botón, igual en las pantallas de administración, el buzón y las cuentas bancarias. */
+.access-message {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 1rem;
+  border: 1px solid var(--app-border-color);
+  border-radius: 0.75rem;
+  background: var(--app-panel-muted-bg);
+  color: var(--app-text-color);
+}

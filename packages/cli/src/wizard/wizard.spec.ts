@@ -21,7 +21,6 @@ describe('runWizard', () => {
       'starter',
       'backoffice',
       'floating-wide',
-      'none',
       'recommended',
       [...ESSENTIAL_COMPONENT_IDS],
       'npm',
@@ -38,17 +37,16 @@ describe('runWizard', () => {
       'appShell',
       'backofficeKind',
       'layout',
-      'presence',
       'components',
       'componentList',
       'packageManager',
       'git',
       'install',
     ]);
-    // The architecture, the routing, the shell and presence are the user's call: nothing is
+    // The architecture, the routing and the shell are the user's call: nothing is
     // preselected. The layout starts on the one that exists. The recommended components start
     // selected, and the backoffice gets the UI System when the selection is not empty.
-    expect(asked.slice(0, 8).map((question) => question.default)).toEqual([
+    expect(asked.slice(0, 7).map((question) => question.default)).toEqual([
       undefined,
       undefined,
       'tailwind',
@@ -56,7 +54,6 @@ describe('runWizard', () => {
       undefined,
       'backoffice',
       'floating-wide',
-      undefined,
     ]);
     expect(asked.find((question) => question.name === 'components')?.default).toBe('recommended');
     expect(asked.find((question) => question.name === 'components')?.choices).toEqual([
@@ -73,7 +70,6 @@ describe('runWizard', () => {
       appShell: 'starter',
       backofficeKind: 'backoffice',
       layout: 'floating-wide',
-      presence: 'none',
       components: 'recommended',
       uiSystem: 'starter',
       icons: 'lucide',
@@ -88,7 +84,6 @@ describe('runWizard', () => {
       'starter',
       'ecommerce',
       'floating-wide',
-      'none',
       'recommended',
       [...ESSENTIAL_COMPONENT_IDS],
     ]);
@@ -258,7 +253,6 @@ describe('runWizard', () => {
       'backoffice',
       'floating-wide',
       'none',
-      'none',
     ]);
     const answers = await runWizard(
       {
@@ -277,7 +271,6 @@ describe('runWizard', () => {
       'appShell',
       'backofficeKind',
       'layout',
-      'presence',
       'components',
     ]);
     expect(asked[0]?.choices).toEqual(['none', 'starter']);
@@ -288,42 +281,9 @@ describe('runWizard', () => {
       appShell: 'starter',
       backofficeKind: 'backoffice',
       layout: 'floating-wide',
-      presence: 'none',
       components: 'none',
       icons: 'lucide',
     });
-  });
-
-  it('asks for presence right after the shell, with the link to its decision', async () => {
-    const { prompter, asked } = createFakePrompter([
-      'starter',
-      'backoffice',
-      'floating-wide',
-      'starter',
-      'none',
-    ]);
-    const answers = await runWizard(
-      {
-        ...SETTLED,
-        architecture: 'screaming',
-        routing: 'starter',
-        style: 'css',
-        tailwind: true,
-        rendering: 'csr',
-      },
-      prompter,
-      NO_ENV,
-      FULL,
-    );
-    const presence = asked[3];
-    expect(presence?.name).toBe('presence');
-    expect(presence?.message).toBe('Which real-time presence would you like to use?');
-    expect(presence?.choices).toEqual(['none', 'starter']);
-    expect(presence?.default).toBeUndefined();
-    expect(presence?.names?.[1]).toMatch(
-      /^Starter Angular Presence +\[ https:\/\/github\.com\/LiriRaid\/\S+0009-\S+\.md +\]$/,
-    );
-    expect(answers).toMatchObject({ appShell: 'starter', presence: 'starter' });
   });
 
   it('does not ask for presence without the application shell', async () => {
@@ -434,7 +394,6 @@ describe('runWizard', () => {
       'starter',
       'backoffice',
       'floating-wide',
-      'none',
       'none',
       'npm',
       true,
@@ -657,7 +616,6 @@ describe('runWizard', () => {
       'backoffice',
       'floating-wide',
       'none',
-      'none',
     ]);
     await runWizard(
       {
@@ -701,7 +659,6 @@ describe('runWizard', () => {
       'backoffice',
       'floating-wide',
       'none',
-      'none',
     ]);
     await runWizard(
       {
@@ -728,7 +685,6 @@ describe('runWizard', () => {
       'starter',
       'ecommerce',
       'floating-wide',
-      'none',
       'all',
       [...ALL_COMPONENT_IDS],
     ]);
@@ -749,7 +705,6 @@ describe('runWizard', () => {
       'appShell',
       'backofficeKind',
       'layout',
-      'presence',
       'components',
       'componentList',
     ]);
@@ -929,7 +884,7 @@ describe('runWizard', () => {
 
     it('says which components the app shell brings anyway', () => {
       expect(describeComponent('tabs', true)).toContain('The app shell brings it anyway.');
-      expect(describeComponent('textarea', true)).not.toContain('app shell');
+      expect(describeComponent('timeline', true)).not.toContain('app shell');
       expect(describeComponent('tabs', false)).not.toContain('app shell');
     });
 

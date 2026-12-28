@@ -79,7 +79,8 @@ describe('sa generate feature', () => {
     expect(result.code, result.err).toBe(0);
     const routes = await readFile(join(withShell, 'src/app/app.routes.ts'), 'utf8');
     expect(routes.indexOf("path: 'billing'")).toBeGreaterThan(routes.indexOf('children: ['));
-    expect(routes.match(/loadComponent/g)).toHaveLength(1);
+    // The login and the layout load their components; the feature loads its routes inside the layout.
+    expect(routes.match(/loadComponent/g)).toHaveLength(2);
     expect(
       await readFile(
         join(withShell, 'src/app/features/app-shell/navigation/navigation.data.ts'),

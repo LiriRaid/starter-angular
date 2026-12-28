@@ -12,7 +12,7 @@
       </div>
       <div class="flex flex-wrap gap-1 rounded-xl border border-(--app-border-color) p-1" role="group" [attr.aria-label]="group.label">
         @for (option of group.options; track option.value) {
-          <button type="button" class="rounded-lg px-3 py-1.5 text-caption-2-semibold" [class.bg-(--sa-primary-color)]="group.current() === option.value" [class.text-(--sa-primary-contrast-color)]="group.current() === option.value" [class.text-(--app-text-color)]="group.current() !== option.value" [attr.aria-pressed]="group.current() === option.value" (click)="group.choose(option.value)">{{ option.label }}</button>
+          <button sa-button type="button" class="rounded-lg px-3 py-1.5 text-caption-2-semibold" [class.bg-(--sa-primary-color)]="group.current() === option.value" [class.text-(--sa-primary-contrast-color)]="group.current() === option.value" [class.text-(--app-text-color)]="group.current() !== option.value" [attr.aria-pressed]="group.current() === option.value" (click)="group.choose(option.value)">{{ option.label }}</button>
         }
       </div>
     </section>

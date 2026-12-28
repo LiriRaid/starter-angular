@@ -11,11 +11,21 @@ sa-media-preview {
   z-index: 10;
 }
 
-.sa-media-preview-image {
+/* Mientras no se sabe su forma, a su tamaño; después, tan grande como quepa sin recortar. */
+.sa-modal--preview .sa-modal-content > img.sa-media-preview-image {
   display: block;
-  max-width: min(900px, calc(100vw - 4rem));
-  max-height: calc(100dvh - 4rem);
+  width: auto;
+  height: auto;
+  max-width: calc(100vw - 2rem);
+  max-height: calc(100dvh - 2rem);
   object-fit: contain;
+}
+
+.sa-modal--preview .sa-modal-content > img.sa-media-preview-image.is-measured {
+  width: min(100vw - 2rem, (100dvh - 2rem) * var(--media-ratio));
+  max-width: none;
+  max-height: none;
+  aspect-ratio: var(--media-ratio);
 }
 
 .sa-media-preview-frame {

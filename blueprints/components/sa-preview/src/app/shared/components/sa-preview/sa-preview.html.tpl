@@ -1,4 +1,9 @@
-<div class="sa-preview-box flex min-h-32 flex-col items-center justify-center gap-2 rounded-2xl border border-dashed border-(--app-border-color) p-4 text-center" [class.sa-preview-box--filled]="imageUrl()" [class.sa-preview-box--readonly]="disabled()" (click)="onBoxClick()">
+<div
+  class="sa-preview-box flex min-h-32 flex-col items-center justify-center gap-2 rounded-2xl border border-dashed border-(--app-border-color) p-4 text-center"
+  [class.sa-preview-box--filled]="imageUrl()"
+  [class.sa-preview-box--readonly]="disabled()"
+  (click)="onBoxClick()"
+>
   @if (imageUrl(); as url) {
     <div class="sa-preview-media">
       <img [src]="url" [alt]="label()" class="sa-preview-image" />
@@ -8,7 +13,14 @@
       </div>
 
       @if (!disabled()) {
-        <sa-button icon="Cancel" iconSize="18" size="small" styleClass="sa-preview-remove sa-icon-overlay-btn" [ariaLabel]="'Quitar ' + label()" (onClick)="onRemoveClick($event)" />
+        <sa-button
+          icon="Cancel"
+          iconSize="18"
+          size="small"
+          styleClass="sa-preview-remove sa-icon-overlay-btn"
+          [ariaLabel]="'Quitar ' + label()"
+          (onClick)="onRemoveClick($event)"
+        />
       }
     </div>
   } @else if (disabled()) {
@@ -22,10 +34,22 @@
     }
   }
 
-  <input #fileInput type="file" accept="image/*" class="hidden" (click)="$event.stopPropagation()" (change)="onFileInputChange($event)" />
+  <input
+    #fileInput
+    type="file"
+    accept="image/*"
+    class="hidden"
+    (click)="$event.stopPropagation()"
+    (change)="onFileInputChange($event)"
+  />
 </div>
 
-<sa-modal [(visible)]="isPreviewOpen" variant="preview" [dismissableMask]="true" (hide)="closePreview()">
+<sa-modal
+  [(visible)]="isPreviewOpen"
+  variant="preview"
+  [dismissableMask]="true"
+  (hide)="closePreview()"
+>
   @if (imageUrl(); as url) {
     <img [src]="url" [alt]="label()" />
   }

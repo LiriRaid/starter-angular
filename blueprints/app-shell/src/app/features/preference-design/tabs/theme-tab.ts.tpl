@@ -3,7 +3,7 @@ import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/cor
 import type { PaletteGroup } from '@core/theme/theme-palette';
 import { ThemeService } from '@core/theme/theme.service';
 import { SaButton, SaDivider } from '@shared/components';
-import { PaletteEditor } from './palette-editor';
+import { PaletteEditor } from '@shared/components/palette-editor/palette-editor';
 import { ColorSwatches, ModeSwitch } from './theme-controls';
 
 /**

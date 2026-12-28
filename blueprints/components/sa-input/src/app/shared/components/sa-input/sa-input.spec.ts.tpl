@@ -175,7 +175,9 @@ describe('SaInput', () => {
     });
 
     it('con showStepper se renderizan los botones Aumentar y Disminuir', () => {
-      const labels = Array.from(fixture.nativeElement.querySelectorAll('.sa-input-stepper-btn')).map((button) => (button as HTMLElement).getAttribute('aria-label'));
+      const labels = Array.from(
+        fixture.nativeElement.querySelectorAll('.sa-input-stepper-btn'),
+      ).map((button) => (button as HTMLElement).getAttribute('aria-label'));
 
       expect(labels).toEqual(['Aumentar', 'Disminuir']);
     });

@@ -51,3 +51,44 @@
     line-height: 0;
   }
 }
+
+/* Los estados van pintados por dentro: la luna llena; ocupado, el círculo de color con su raya oscura; invisible, gris
+   con el punto oscuro. Vale para el punto de la foto y para el menú de estado. Por radio, no por orden: cada dibujo los
+   escribe a su manera. */
+:is(.um-status-badge, .um-status-icon) sa-icon {
+  display: inline-flex;
+  line-height: 0;
+}
+
+:is(.presence-dot, .um-status-badge, .um-status-icon)[data-status='away'] svg,
+:is(.presence-dot, .um-status-badge, .um-status-icon):is(
+    [data-status='busy'],
+    [data-status='invisible']
+  )
+  svg
+  circle[r='10'] {
+  fill: currentColor;
+}
+
+:is(.presence-dot, .um-status-badge, .um-status-icon)[data-status='busy'] svg :is(path, line) {
+  stroke: #0b0b0b;
+  stroke-width: 4;
+}
+
+/* El dibujo pone su punto debajo del círculo: el relleno lo taparía, así que el punto oscuro va encima. */
+:is(.presence-dot, .um-status-badge, .um-status-icon)[data-status='invisible']::after {
+  position: absolute;
+  width: 0.375rem;
+  height: 0.375rem;
+  margin: auto;
+  inset: 0;
+  border-radius: 50%;
+  background: #0b0b0b;
+  content: '';
+}
+
+/* En el punto de la foto, el centro oscuro es un puntito: 4 px cae centrado sin medios píxeles. */
+.presence-dot[data-status='invisible']::after {
+  width: 0.25rem;
+  height: 0.25rem;
+}

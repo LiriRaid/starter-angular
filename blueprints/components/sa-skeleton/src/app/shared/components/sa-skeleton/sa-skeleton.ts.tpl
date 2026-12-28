@@ -50,7 +50,9 @@ export class SaSkeleton {
   /** Atajo semántico (usa tokens del design system):
    * input=form field con label flotante (~52px) · select=select compacto sin label (~40px)
    * · button/button-sm · chip. */
-  readonly variant = input<'input' | 'select' | 'button' | 'button-sm' | 'chip' | undefined>(undefined);
+  readonly variant = input<'input' | 'select' | 'button' | 'button-sm' | 'chip' | undefined>(
+    undefined,
+  );
   readonly loading = input(true);
 
   // ── modo 'stat' (par valor + meta) ────────────────────────────────────
@@ -76,11 +78,21 @@ export class SaSkeleton {
   readonly itemRadius = input('9999px');
   readonly itemGap = input('0.25rem');
 
-  protected readonly resolvedAvatarRadius = computed(() => (this.avatarShape() === 'circle' ? '9999px' : this.avatarRadius()));
-  protected readonly resolvedRadius = computed(() => (this.shape() === 'circle' ? '50%' : this.radius()));
-  protected readonly lineClass = computed(() => `sa-skeleton-line ${this.textClass()} ${this.alignClass()}`);
-  protected readonly paragraphLines = computed(() => Array.from({ length: this.lines() }, (_, i) => i));
-  protected readonly circlesRange = computed(() => Array.from({ length: this.count() }, (_, i) => i));
+  protected readonly resolvedAvatarRadius = computed(() =>
+    this.avatarShape() === 'circle' ? '9999px' : this.avatarRadius(),
+  );
+  protected readonly resolvedRadius = computed(() =>
+    this.shape() === 'circle' ? '50%' : this.radius(),
+  );
+  protected readonly lineClass = computed(
+    () => `sa-skeleton-line ${this.textClass()} ${this.alignClass()}`,
+  );
+  protected readonly paragraphLines = computed(() =>
+    Array.from({ length: this.lines() }, (_, i) => i),
+  );
+  protected readonly circlesRange = computed(() =>
+    Array.from({ length: this.count() }, (_, i) => i),
+  );
   protected readonly alignClass = computed(() => {
     if (this.align() === 'center') return 'sa-align-center';
     if (this.align() === 'right') return 'sa-align-right';

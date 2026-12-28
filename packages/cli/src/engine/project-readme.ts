@@ -96,7 +96,7 @@ async function projectBlock(
     `- **Rendering**: ${labelOf('rendering', options.rendering)}.`,
     ...(options.ssrPurpose === 'ecommerce'
       ? [
-          '- **Storefront**: the home draws the sections of the published design with the pieces of `src/app/shared/store-sections`, the same a Backoffice for Ecommerce previews. Every route is prerendered (`outputMode: "static"`) with incremental hydration. The design comes from `STORE_DOCUMENT_SOURCE` (`src/app/core/storefront/store-document.ts`), a sample until you give it the one your API publishes.',
+          '- **Storefront**: the home draws the sections of the published design with the pieces of `src/app/shared/store-sections`, the same a Backoffice for Ecommerce previews. Every route is prerendered (`outputMode: "static"`) with incremental hydration. The design, the catalogue, the account, the orders, the chat and the newsletter come from ports with sample data that reacts to what the visitor does; switch `provideSampleData()` for `provideHttpData()` in `src/app/app.config.ts` (`src/app/data.providers.ts`) once your API answers the endpoints each `http-*.ts` adapter names.',
         ]
       : []),
     ...(options.appShell === 'starter'

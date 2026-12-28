@@ -625,11 +625,15 @@ export const appConfig: ApplicationConfig = {
     expect(config.options.appShell).toBe('starter');
   });
 
-  it('adds presence with --presence starter and leaves it out of the defaults', async () => {
+  it('brings presence with the application shell, and leaves it out without it', async () => {
     const plain = createFakeIo({ cwd });
-    await run(['new', 'plain-app', '--defaults', '--no-install', '--no-git'], plain.io, {
-      run: createFakeRunner().run,
-    });
+    await run(
+      ['new', 'plain-app', '--defaults', '--app-shell', 'none', '--no-install', '--no-git'],
+      plain.io,
+      {
+        run: createFakeRunner().run,
+      },
+    );
     expect(await readFile(join(cwd, 'plain-app', 'starter-angular.config.json'), 'utf8')).toContain(
       '"presence": "none"',
     );
@@ -639,23 +643,26 @@ export const appConfig: ApplicationConfig = {
 
     const fake = createFakeIo({ cwd });
     const code = await run(
-      ['new', 'my-app', '--defaults', '--presence', 'starter', '--no-install', '--no-git'],
+      [
+        'new',
+        'my-app',
+        '--defaults',
+        '--app-shell',
+        'starter',
+        '--backoffice-kind',
+        'backoffice',
+        '--no-install',
+        '--no-git',
+      ],
       fake.io,
       { run: createFakeRunner().run },
     );
     expect(code, fake.err()).toBe(0);
-    const out = fake.out();
-    expect(out).toContain('Presence');
-    expect(out.indexOf('✓ Adding the application shell')).toBeLessThan(
-      out.indexOf('✓ Adding presence'),
-    );
+    expect(fake.out()).not.toContain('✓ Adding presence');
     const target = join(cwd, 'my-app');
     expect(
       await readFile(join(target, 'src/app/core/presence/presence.service.ts'), 'utf8'),
     ).toContain('class PresenceService');
-    expect(await readFile(join(target, 'src/app/app.config.ts'), 'utf8')).toContain(
-      'providePresence()',
-    );
     const config = JSON.parse(await readFile(join(target, 'starter-angular.config.json'), 'utf8'));
     expect(config.options.presence).toBe('starter');
   });

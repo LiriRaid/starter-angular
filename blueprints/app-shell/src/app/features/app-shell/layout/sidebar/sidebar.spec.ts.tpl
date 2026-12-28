@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideSampleData } from '../../../../data.providers';
 import { signal } from '@angular/core';
 import { provideRouter, Router } from '@angular/router';
 import { NAV_APP_NAME_TOKEN } from '@core/navigation/navigation.tokens';
@@ -24,6 +25,8 @@ class LayoutServiceMock {
 }
 
 describe('Sidebar', () => {
+  // Las cifras del menú salen de los avisos: los datos de ejemplo los dan.
+  beforeEach(() => TestBed.configureTestingModule({ providers: [provideSampleData()] }));
   let fixture: ComponentFixture<Sidebar>;
   let component: Sidebar;
   let layoutService: LayoutServiceMock;
@@ -39,7 +42,12 @@ describe('Sidebar', () => {
 
     await TestBed.configureTestingModule({
       imports: [Sidebar],
-      providers: [provideRouter([]), { provide: LayoutService, useClass: LayoutServiceMock }, { provide: NAV_APP_NAME_TOKEN, useValue: 'inventory' }, provideAppSearch()],
+      providers: [
+        provideRouter([]),
+        { provide: LayoutService, useClass: LayoutServiceMock },
+        { provide: NAV_APP_NAME_TOKEN, useValue: 'inventory' },
+        provideAppSearch(),
+      ],
     }).compileComponents();
 
     fixture = TestBed.createComponent(Sidebar);
@@ -55,7 +63,7 @@ describe('Sidebar', () => {
 
   it('isHidden oculta solo los items que lo piden con `hidden`', () => {
     expect(component.isHidden({ id: 'secret', title: 'Secret', hidden: () => true })).toBe(true);
-    expect(component.isHidden({ id: 'home', title: 'Home', hidden: () => false })).toBe(false);
+    expect(component.isHidden({ id: 'metrics', title: 'Metrics', hidden: () => false })).toBe(false);
     expect(component.isHidden({ id: 'plain', title: 'Plain' })).toBe(false);
   });
 
@@ -92,7 +100,12 @@ describe('Sidebar', () => {
   });
 
   it('un item con hijos y sin link abre y cierra sus hijos', () => {
-    const folder = { id: 'settings', title: 'Settings', children: [{ id: 'general', title: 'General', link: '/settings/general' }], unfolded: false };
+    const folder = {
+      id: 'reports',
+      title: 'Settings',
+      children: [{ id: 'summary', title: 'Resumen', link: '/reports/summary' }],
+      unfolded: false,
+    };
 
     component.unfolItem(folder);
     expect(folder.unfolded).toBe(true);
@@ -117,7 +130,15 @@ describe('Sidebar', () => {
   });
 
   describe('search', () => {
-    const TREE = [{ label: 'General', items: [{ id: 'users', title: 'Usuarios', link: '/users' }, { id: 'reports', title: 'Reportes', link: '/reports' }] }];
+    const TREE = [
+      {
+        label: 'General',
+        items: [
+          { id: 'users', title: 'Usuarios', link: '/users' },
+          { id: 'reports', title: 'Reportes', link: '/reports' },
+        ],
+      },
+    ];
 
     it('leaves the tree whole while searching: the results are in the popover of the search', () => {
       layoutService.getNavigationGroups.mockReturnValue(TREE as never);
@@ -128,7 +149,9 @@ describe('Sidebar', () => {
     it('lists the pages of the navigation by default', async () => {
       layoutService.getNavigationGroups.mockReturnValue(TREE as never);
       const results = await component.searchSource('rep');
-      expect(results).toEqual([expect.objectContaining({ id: 'reports', title: 'Reportes', link: '/reports' })]);
+      expect(results).toEqual([
+        expect.objectContaining({ id: 'reports', title: 'Reportes', link: '/reports' }),
+      ]);
     });
 
     it('goes to the chosen result', () => {

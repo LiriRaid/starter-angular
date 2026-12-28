@@ -3,13 +3,14 @@ import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@a
 import { DesignPreferencesService } from '@core/design-preferences/design-preferences.service';
 import { ThemePaletteService } from '@core/design-preferences/theme-palette.service';
 import { SaButton, SaModal, SaTabs, type SaTab } from '@shared/components';
+import { AlertService } from '@shared/services/alert.service';
 import { AppearanceTab } from './tabs/appearance-tab';
 import { OtherTab } from './tabs/other-tab';
 import { ThemeTab } from './tabs/theme-tab';
 import { UiTab } from './tabs/ui-tab';
 
 /**
- * Preferencias de diseño (ADR-0010): una página, no un drawer. Cada pestaña cambia el diseño en
+ * Preferencias de diseño: una página, no un drawer. Cada pestaña cambia el diseño en
  * tiempo real; "Guardar cambios" lo conserva al recargar y "Restablecer" devuelve a fábrica, y guarda, solo lo de la
  * pestaña abierta. La página llena el alto que deja el layout: la pestaña hace scroll y los botones quedan abajo.
  */
@@ -22,6 +23,7 @@ import { UiTab } from './tabs/ui-tab';
 })
 export class PreferenceDesign {
   readonly designPreferences = inject(DesignPreferencesService);
+  private readonly alerts = inject(AlertService);
   private readonly palette = inject(ThemePaletteService);
 
   readonly tabs: readonly SaTab[] = [
@@ -34,8 +36,10 @@ export class PreferenceDesign {
   readonly activeTab = signal('appearance');
   readonly activeLabel = computed(() => this.tabs.find((tab) => tab.id === this.activeTab())?.label ?? '');
 
-  save(): Promise<void> {
-    return this.designPreferences.save();
+  async save(): Promise<void> {
+    const saved = await this.designPreferences.save();
+    if (saved) this.alerts.showSuccess('Cambios guardados', 'El diseño de la plataforma se actualizó.');
+    else if (saved === false) this.alerts.showError('No se guardaron los cambios', 'No se pudo guardar el diseño. Inténtalo de nuevo.');
   }
 
   /** Los colores agregados que se borrarían; con alguno, "Restablecer" de Tema pregunta antes. */
@@ -47,8 +51,10 @@ export class PreferenceDesign {
     else await this.reset();
   }
 
-  reset(): Promise<void> {
+  async reset(): Promise<void> {
     this.confirmingReset.set(false);
-    return this.designPreferences.reset(this.activeTab());
+    const saved = await this.designPreferences.reset(this.activeTab());
+    if (saved) this.alerts.showSuccess('Diseño restablecido', 'Se guardaron los valores predeterminados.');
+    else if (saved === false) this.alerts.showError('No se guardaron los cambios', 'No se pudo restablecer el diseño. Inténtalo de nuevo.');
   }
 }

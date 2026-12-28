@@ -1,0 +1,391 @@
+/* El armazón de Conversaciones y Buzón: la lista, el hilo y quién es. Cada pantalla escribe aquí lo suyo con su nombre y
+   en su hoja solo lo que la distingue. */
+:host {
+  display: block;
+  container-type: inline-size;
+}
+
+.conversations,
+.mail {
+  display: grid;
+  height: calc(100dvh - 8rem);
+  min-height: 32rem;
+  grid-template-columns: clamp(19.5rem, 23cqi, 24rem) minmax(0, 1fr) clamp(17rem, 24cqi, 22rem);
+  overflow: hidden;
+  border: 1px solid var(--app-border-color);
+  border-radius: 1.25rem;
+}
+
+.conversation-list,
+.thread,
+.mail-list,
+.mail-view {
+  background: var(--app-panel-bg);
+}
+
+.conversation-list,
+.thread,
+.client,
+.mail-list,
+.mail-view,
+.mail-contact {
+  display: flex;
+  min-height: 0;
+  flex-direction: column;
+}
+
+.conversation-list,
+.mail-list {
+  border-right: 1px solid var(--app-border-color);
+}
+
+.client,
+.mail-contact {
+  overflow-y: auto;
+  padding: 0.75rem;
+  border-left: 1px solid var(--app-border-color);
+  /* Más oscuro que las tarjetas: así cada una se distingue. */
+  background: var(--app-shell-bg);
+}
+
+.list-head {
+  display: flex;
+  flex-direction: column;
+  padding: 0.75rem;
+  border-bottom: 1px solid var(--app-border-color);
+}
+
+.list-title {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.list-title h1 {
+  color: var(--app-text-color);
+  font-size: var(--font-size-body-2);
+  font-weight: 600;
+}
+
+.list-count {
+  display: inline-flex;
+  min-width: 1.5rem;
+  height: 1.5rem;
+  align-items: center;
+  justify-content: center;
+  padding: 0 0.35rem;
+  border-radius: 999px;
+  color: var(--app-text-subtle);
+  background: color-mix(in srgb, var(--app-text-color) 8%, transparent);
+}
+
+.list-search-toggle {
+  display: inline-flex;
+  width: 2.375rem;
+  height: 2.375rem;
+  cursor: pointer;
+  align-items: center;
+  justify-content: center;
+  margin-left: auto;
+  border-radius: 0.8rem;
+  color: var(--app-text-subtle);
+  background: var(--app-panel-muted-bg);
+}
+
+.list-search-toggle:hover {
+  color: var(--app-text-color);
+}
+
+.list-search-toggle.is-active {
+  color: var(--sa-primary-color);
+  background: var(--app-accent-soft-bg);
+}
+
+.list-search {
+  display: grid;
+  grid-template-rows: 1fr;
+}
+
+.list-search.is-animated {
+  transition:
+    grid-template-rows 320ms cubic-bezier(0.4, 0, 0.2, 1),
+    opacity 320ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.list-search.is-collapsed {
+  grid-template-rows: 0fr;
+  opacity: 0;
+}
+
+/* El hijo recorta; el espacio va más adentro para que también se encoja. */
+.list-search > div {
+  overflow: hidden;
+  min-height: 0;
+}
+
+.list-search > div > div {
+  padding-top: 0.625rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .list-search {
+    transition: none;
+  }
+}
+
+.client-close,
+.mail-contact-close,
+.conversation-back,
+.mail-back {
+  display: none;
+}
+
+.thread-head,
+.mail-head {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  border-bottom: 1px solid var(--app-border-color);
+}
+
+.thread-channel,
+.mail-channel {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.32rem;
+  color: var(--app-text-subtle);
+}
+
+/* La lista de mensajes, y mientras llegan. */
+.thread-messages,
+.mail-messages {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 0.75rem;
+  overflow-y: auto;
+  padding: 1rem;
+}
+
+.thread-loading,
+.mail-loading {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+/* El rótulo del día y de los sucesos. */
+.thread-divider span,
+.mail-day span {
+  padding: 0.2rem 0.75rem;
+  border-radius: 999px;
+  color: var(--app-text-color);
+  background: var(--app-panel-muted-bg);
+  font-size: var(--font-size-caption-2);
+  font-weight: 600;
+}
+
+/* Lo del otro lado a la izquierda; lo nuestro a la derecha. */
+.bubble-row,
+.mail-row-message {
+  display: flex;
+  align-items: flex-end;
+  gap: 0.4rem;
+  align-self: flex-start;
+}
+
+.bubble-row.is-ours,
+.mail-row-message.is-ours {
+  flex-direction: row-reverse;
+  align-self: flex-end;
+}
+
+.brand-face {
+  display: flex;
+  width: 30px;
+  height: 30px;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  border-radius: 0.6rem;
+  background: #f7e7dc;
+}
+
+.brand-face img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Lo que llegó, en gris; lo que salió de tu equipo, del color primario. */
+.bubble,
+.mail-message {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  border: 1px solid color-mix(in srgb, var(--app-border-color) 80%, transparent);
+  border-radius: 1rem 1rem 1rem 0.25rem;
+  background: var(--app-panel-muted-bg);
+  color: var(--app-text-color);
+}
+
+.is-ours .bubble,
+.mail-message--out {
+  border-color: transparent;
+  border-radius: 1rem 1rem 0.25rem 1rem;
+  color: #fff;
+  background: linear-gradient(
+    135deg,
+    var(--sa-primary-color),
+    color-mix(in srgb, var(--sa-primary-color) 82%, #000)
+  );
+}
+
+/* La coincidencia a la vista de la búsqueda. */
+.bubble-row.is-found .bubble,
+.mail-row-message.is-found .mail-message {
+  outline: 2px solid var(--sa-primary-color);
+  outline-offset: 2px;
+}
+
+.bubble-body,
+.bubble-rich,
+.mail-rich {
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+/* El formato llega como HTML: no lleva los atributos del componente. */
+.bubble-rich ::ng-deep ul,
+.mail-rich ::ng-deep ul {
+  list-style: disc;
+  padding-left: 1.25rem;
+}
+
+.bubble-rich ::ng-deep ol,
+.mail-rich ::ng-deep ol {
+  list-style: decimal;
+  padding-left: 1.25rem;
+}
+
+.bubble-line,
+.mail-line {
+  display: block;
+  overflow: hidden;
+  max-width: 100%;
+  white-space: nowrap;
+}
+
+.bubble-time,
+.mail-time {
+  align-self: flex-end;
+  opacity: 0.75;
+}
+
+/* Sin ancho para tres columnas, los datos del cliente entran deslizando sobre el hilo. */
+@container (max-width: 70rem) {
+  .client,
+  .mail-contact {
+    position: absolute;
+    z-index: 3;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: min(22rem, 100%);
+    visibility: hidden;
+    transform: translateX(100%);
+    transition:
+      transform 0.28s cubic-bezier(0.4, 0, 0.2, 1),
+      visibility 0s linear 0.28s;
+  }
+
+  .show-client .client,
+  .show-client .mail-contact {
+    visibility: visible;
+    transform: translateX(0);
+    transition: transform 0.28s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  .client-close,
+  .mail-contact-close {
+    display: flex;
+    padding-bottom: 0.5rem;
+  }
+}
+
+/* En el teléfono se ve una cosa a la vez y se pasa deslizando. */
+@container (max-width: 44rem) {
+  .conversations,
+  .mail {
+    display: block;
+  }
+
+  .conversation-list,
+  .thread,
+  .mail-list,
+  .mail-view {
+    position: absolute;
+    inset: 0;
+    transition:
+      transform 0.28s cubic-bezier(0.4, 0, 0.2, 1),
+      visibility 0s linear 0.28s;
+  }
+
+  .thread,
+  .mail-view {
+    visibility: hidden;
+    transform: translateX(100%);
+  }
+
+  .has-open .conversation-list,
+  .mail--open .mail-list {
+    visibility: hidden;
+    transform: translateX(-100%);
+  }
+
+  .has-open .thread,
+  .mail--open .mail-view {
+    visibility: visible;
+    transform: translateX(0);
+    transition: transform 0.28s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  .conversations:not(.has-open) .conversation-list,
+  .mail:not(.mail--open) .mail-list {
+    visibility: visible;
+    transition: transform 0.28s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  .client,
+  .mail-contact {
+    width: 100%;
+  }
+
+  .conversation-back,
+  .mail-back {
+    display: inline-flex;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .conversation-list,
+  .thread,
+  .client,
+  .mail-list,
+  .mail-view,
+  .mail-contact {
+    transition: none !important;
+  }
+}
+
+/* Buscando, la flecha que se ve es la del buscador. */
+.thread-head:has(sa-thread-find) .conversation-back,
+.mail-head:has(sa-thread-find) .mail-back {
+  display: none;
+}
+
+.thread-head .thread-menu,
+.mail-head .thread-menu {
+  margin-left: auto;
+}

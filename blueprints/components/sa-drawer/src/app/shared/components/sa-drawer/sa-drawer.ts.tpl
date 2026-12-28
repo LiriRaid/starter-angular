@@ -1,4 +1,20 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, TemplateRef, ViewContainerRef, ViewEncapsulation, computed, effect, inject, input, model, output, signal, viewChild } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  ElementRef,
+  TemplateRef,
+  ViewContainerRef,
+  ViewEncapsulation,
+  computed,
+  effect,
+  inject,
+  input,
+  model,
+  output,
+  signal,
+  viewChild,
+} from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
 import { injectComponentDefaults } from '@core/component-defaults/component-defaults';
 import { Overlay, type OverlayRef } from '@angular/cdk/overlay';
@@ -25,6 +41,7 @@ const CLOSE_TRANSITION_MS = 320;
  *
  * El panel se monta en el contenedor de overlays (hijo de `<body>`), así que se pinta sobre toda la página
  * aunque el `<sa-drawer>` viva dentro de un área de contenido con `transform`, `overflow` o su propio z-index.
+ * Con `contained` se pinta donde está escrito y llena su contenedor posicionado, con la misma animación.
  */
 @Component({
   selector: 'sa-drawer',
@@ -37,7 +54,7 @@ const CLOSE_TRANSITION_MS = 320;
 })
 export class SaDrawer {
   readonly visible = model(false);
-  /** Sin valor, el del default de la aplicación (ADR-0030) y, sin default, `left`: lo que se aplica es `resolvedPosition`. */
+  /** Sin valor, el del default de la aplicación y, sin default, `left`: lo que se aplica es `resolvedPosition`. */
   readonly position = input<SaDrawerPosition | undefined>(undefined);
   readonly dismissible = input(true);
   readonly closeOnEscape = input(true);
@@ -51,9 +68,16 @@ export class SaDrawer {
   /** Aire de las tres zonas. */
   /** Sin valor, el del default de la aplicación y, sin default, `comfortable`: lo que se aplica es `resolvedDensity`. */
   readonly density = input<SaDrawerDensity | undefined>(undefined);
-  private readonly defaults = injectComponentDefaults<{ position: SaDrawerPosition; density: SaDrawerDensity }>('drawer');
-  readonly resolvedPosition = computed<SaDrawerPosition>(() => this.position() ?? this.defaults().position ?? 'left');
-  readonly resolvedDensity = computed<SaDrawerDensity>(() => this.density() ?? this.defaults().density ?? 'comfortable');
+  private readonly defaults = injectComponentDefaults<{
+    position: SaDrawerPosition;
+    density: SaDrawerDensity;
+  }>('drawer');
+  readonly resolvedPosition = computed<SaDrawerPosition>(
+    () => this.position() ?? this.defaults().position ?? 'left',
+  );
+  readonly resolvedDensity = computed<SaDrawerDensity>(
+    () => this.density() ?? this.defaults().density ?? 'comfortable',
+  );
   /** El contenido maneja su propio espaciado (y su propio desplazamiento): el cuerpo no le pone padding. */
   readonly flush = input(false);
   /** Ícono del botón de cerrar (un `X` normal, o el que corresponda a lo que hace cerrar este panel). */
@@ -61,6 +85,10 @@ export class SaDrawer {
   readonly closeLabel = input<string>('Cerrar');
   /** Clase del consumidor sobre el panel, para sus estilos propios. */
   readonly styleClass = input<string>('');
+  /** El panel y su fondo se quedan dentro del contenedor posicionado donde está `<sa-drawer>`, no sobre la ventana. */
+  readonly contained = input(false);
+  /** Anuncia a los lectores de pantalla que el resto de la página no está al alcance mientras está abierto. */
+  readonly ariaModal = input(false);
 
   readonly onShow = output<void>();
   readonly onHide = output<void>();
@@ -70,7 +98,18 @@ export class SaDrawer {
    *  no algo que cada feature (call-widget, user-preferences, etc.) deba reimplementar. */
   protected readonly mounted = signal(false);
 
-  protected readonly panelClass = computed(() => ['sa-drawer', `sa-drawer-${this.resolvedPosition()}`, this.resolvedDensity() === 'compact' ? 'sa-drawer--compact' : '', this.flush() ? 'sa-drawer--flush' : '', this.styleClass().trim()].filter(Boolean).join(' '));
+  protected readonly panelClass = computed(() =>
+    [
+      'sa-drawer',
+      `sa-drawer-${this.resolvedPosition()}`,
+      this.resolvedDensity() === 'compact' ? 'sa-drawer--compact' : '',
+      this.flush() ? 'sa-drawer--flush' : '',
+      this.contained() ? 'sa-drawer--contained' : '',
+      this.styleClass().trim(),
+    ]
+      .filter(Boolean)
+      .join(' '),
+  );
 
   private readonly drawerTemplate = viewChild<TemplateRef<unknown>>('drawerTemplate');
   private readonly dialogRef = viewChild<ElementRef<HTMLDialogElement>>('dialogRef');
@@ -95,10 +134,12 @@ export class SaDrawer {
      *  de <body>, por encima de cualquier área de contenido, y Angular lo desmonta con la app aunque
      *  el host ya no exista. */
     effect(() => {
-      if (this.mounted()) {
+      if (this.mounted() && !this.contained()) {
         const template = this.drawerTemplate();
         if (!this.overlayRef && template) {
-          this.overlayRef = this.overlay.create({ scrollStrategy: this.overlay.scrollStrategies.noop() });
+          this.overlayRef = this.overlay.create({
+            scrollStrategy: this.overlay.scrollStrategies.noop(),
+          });
           this.overlayRef.attach(new TemplatePortal(template, this.viewContainerRef));
         }
       } else {

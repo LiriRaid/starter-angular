@@ -1,0 +1,95 @@
+.profile-view {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  width: min(52rem, 100%);
+  margin-inline: auto;
+}
+
+.profile-card {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1.25rem;
+  padding: 1.5rem;
+  border: 1px solid var(--store-border);
+  border-radius: 1rem;
+  background: var(--store-card);
+}
+
+.profile-photo {
+  display: flex;
+  width: 6rem;
+  height: 6rem;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  border: 1px solid var(--store-border);
+  border-radius: 999px;
+  background: var(--store-soft);
+  font-size: 2rem;
+  font-weight: 700;
+}
+
+.profile-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.profile-who {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.25rem;
+}
+
+.profile-who p {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+/* De dónde sale la foto que se ve. */
+.profile-note {
+  color: var(--store-muted, inherit);
+}
+
+.profile-upload {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 0.25rem;
+}
+
+/* La caja del botón de verdad, para que la barra del skeleton mida lo mismo. */
+.profile-shape {
+  display: inline-flex;
+  border-radius: 0.75rem;
+}
+
+.profile-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.profile-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.profile-rest {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}

@@ -76,7 +76,7 @@ describe('refreshProjectReadme', () => {
     );
     const text = await README();
     expect(text).toContain('- **Storefront**: the home draws the sections of the published design');
-    expect(text).toContain('STORE_DOCUMENT_SOURCE');
+    expect(text).toContain('provideHttpData()');
   });
 
   it('leaves out what the project does not have', async () => {

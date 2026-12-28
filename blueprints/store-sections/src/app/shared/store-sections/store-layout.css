@@ -1,0 +1,334 @@
+/* Una sección de ancho completo llega a los bordes de la página; lo que se lee dentro guarda el margen. */
+.store-section.is-full:not(.is-header) {
+  margin-inline: calc(var(--store-edge) * -1);
+  padding-inline: 0;
+}
+
+/* Ancho completo quita los márgenes de los lados; arriba y abajo, cada sección guarda la separación o la quita. */
+.store-sections .store-section.is-full:not(.is-header) {
+  margin-block: 0;
+}
+
+.store-sections .store-section.is-full.is-flush-top:not(.is-header) {
+  margin-top: calc(var(--store-gap) * -1);
+}
+
+.store-sections .store-section.is-full.is-flush-top:first-child {
+  margin-top: calc(var(--store-edge) * -1);
+}
+
+.store-sections .store-section.is-full.is-flush-bottom:not(.is-header) {
+  margin-bottom: calc(var(--store-gap) * -1);
+}
+
+.store-sections .store-section.is-full.is-flush-bottom:last-child {
+  margin-bottom: calc(var(--store-edge) * -1);
+}
+
+/* Si las dos quieren ir pegadas, la separación se quita una sola vez. */
+.store-sections .store-section.is-flush-bottom + .store-section.is-full.is-flush-top {
+  margin-top: 0;
+}
+
+/* Lo que se lee guarda el margen. Las secciones de texto, todas enteras; en las de fotos, sus títulos y lo que va
+   bajo cada foto, mientras las imágenes llegan al borde. */
+.store-section.is-full
+  > :is(
+    __PREFIX__-store-text-section,
+    __PREFIX__-store-contact-section,
+    __PREFIX__-store-faq-section,
+    __PREFIX__-store-benefits-section,
+    __PREFIX__-store-multicolumn-section,
+    __PREFIX__-store-timeline-section,
+    __PREFIX__-store-shop-section
+  ) {
+  padding-inline: var(--store-edge);
+}
+
+.store-section.is-full
+  > :not(
+    __PREFIX__-store-text-section,
+    __PREFIX__-store-contact-section,
+    __PREFIX__-store-faq-section,
+    __PREFIX__-store-benefits-section,
+    __PREFIX__-store-multicolumn-section,
+    __PREFIX__-store-timeline-section,
+    __PREFIX__-store-shop-section
+  )
+  :is(.store-row, .store-title, .store-text) {
+  padding-inline: var(--store-edge);
+}
+
+/* El título dentro de una fila ya tiene el margen de la fila. */
+.store-section.is-full > :not(__PREFIX__-store-text-section) .store-row .store-title {
+  padding-inline: 0;
+}
+
+.store-section.is-full :is(.store-product-name, .store-product-price, .store-tile figcaption) {
+  padding-inline: 0.5rem;
+}
+
+/* Lo que llega al borde de la página no lleva esquinas redondeadas. */
+.store-section.is-full
+  > :not(
+    __PREFIX__-store-text-section,
+    __PREFIX__-store-contact-section,
+    __PREFIX__-store-faq-section,
+    __PREFIX__-store-benefits-section,
+    __PREFIX__-store-multicolumn-section,
+    __PREFIX__-store-timeline-section,
+    __PREFIX__-store-shop-section
+  )
+  :is(
+    .store-carousel,
+    .store-banner,
+    .store-image-banner,
+    .store-split,
+    .store-split-banner,
+    .store-newsletter,
+    .store-announcement,
+    .store-tile,
+    sa-carousel,
+    .carousel-root,
+    .carousel-slide,
+    img,
+    .store-carousel-overlay
+  ) {
+  --carousel-radius: 0;
+  border-radius: 0;
+}
+
+/* El boletín dentro del footer no es una caja aparte: va a la izquierda, con su etiqueta chica. */
+.store-footer __PREFIX__-store-newsletter-section .store-newsletter {
+  align-items: flex-start;
+  gap: 0.5rem;
+  padding: 0;
+  border-radius: 0;
+  text-align: left;
+  background: none;
+}
+
+.store-footer __PREFIX__-store-newsletter-section .store-newsletter .store-heading {
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.store-footer __PREFIX__-store-newsletter-section .store-newsletter-form {
+  width: min(100%, 34rem);
+  margin-top: 0.25rem;
+}
+
+@container store-section (width < 36rem) {
+  .store-footer __PREFIX__-store-newsletter-section .store-newsletter {
+    align-items: center;
+    text-align: center;
+  }
+
+  .store-footer __PREFIX__-store-newsletter-section .store-newsletter-form {
+    width: 100%;
+    gap: 0.875rem;
+  }
+}
+
+/* El footer va de borde a borde y abajo del todo, aunque la página tenga poco contenido. */
+.store-sections .store-section.is-footer {
+  margin: auto calc(var(--store-edge) * -1) calc(var(--store-edge) * -1);
+  padding: 0;
+}
+
+/* El paginador lleva el color de la tienda: sobre el principal va el texto que se lee en él, sea claro u oscuro. */
+.store-section .sa-paginator-page.is-active {
+  color: var(--store-button-text, #fff);
+}
+
+.store-section .sa-paginator {
+  justify-content: center;
+}
+
+/* El carrusel no crece más que su tope, por ancha que sea la pantalla. */
+.store-carousel .carousel-root--screenshot {
+  max-height: var(--store-carousel-max);
+}
+
+/* En un ancho de móvil los textos bajan de tamaño respecto al elegido para escritorio. */
+@container store-section (width < 36rem) {
+  .store-section .store-heading {
+    font-size: var(
+      --store-heading-size-mobile,
+      calc(var(--store-heading-size, var(--font-size-subtitle-2)) * 0.75)
+    );
+  }
+
+  .store-section .store-title {
+    font-size: var(
+      --store-title-size-mobile,
+      calc(var(--store-title-size, var(--font-size-body-1)) * 0.9)
+    );
+  }
+
+  .store-section .store-body {
+    font-size: var(
+      --store-text-size-mobile,
+      calc(var(--store-text-size, var(--font-size-caption-1)) * 0.93)
+    );
+  }
+}
+
+/* El tamaño elegido para móvil manda sobre el de escritorio: la sección lo marca en `data-mobile-sizes` y aquí cambia la
+   variable que todo lo demás ya lee. Sin elegir, es automático. */
+@container store-section (width < 36rem) {
+  .store-section[data-mobile-sizes~='heading'] > * {
+    --store-heading-size: var(--store-heading-size-mobile);
+  }
+
+  .store-section[data-mobile-sizes~='title'] > * {
+    --store-title-size: var(--store-title-size-mobile);
+  }
+
+  .store-section[data-mobile-sizes~='text'] > * {
+    --store-text-size: var(--store-text-size-mobile);
+    font-size: var(--store-text-size);
+  }
+
+  .store-section[data-mobile-sizes~='brand'] > * {
+    --store-brand-size: var(--store-brand-size-mobile);
+  }
+
+  .store-section[data-mobile-sizes~='logo'] > * {
+    --store-logo-height: var(--store-logo-height-mobile);
+  }
+
+  .store-section[data-mobile-sizes~='buttons'] > * {
+    --store-button-height: var(--store-button-height-mobile);
+  }
+}
+
+/* El header no es un contenedor (su menú se abre sobre la página): cambia con la ventana o en la vista previa de móvil. */
+@media (width < 40rem) {
+  .store-section.is-header[data-mobile-sizes~='brand'] > * {
+    --store-brand-size: var(--store-brand-size-mobile);
+  }
+
+  .store-section.is-header[data-mobile-sizes~='logo'] > * {
+    --store-logo-height: var(--store-logo-height-mobile);
+  }
+
+  .store-section.is-header[data-mobile-sizes~='links'] > * {
+    --store-links-size: var(--store-links-size-mobile);
+  }
+
+  .store-section.is-header[data-mobile-sizes~='buttons'] > * {
+    --store-button-height: var(--store-button-height-mobile);
+  }
+}
+
+.store-sections[data-preview-device='mobile']
+  .store-section.is-header[data-mobile-sizes~='brand']
+  > * {
+  --store-brand-size: var(--store-brand-size-mobile);
+}
+
+.store-sections[data-preview-device='mobile']
+  .store-section.is-header[data-mobile-sizes~='logo']
+  > * {
+  --store-logo-height: var(--store-logo-height-mobile);
+}
+
+.store-sections[data-preview-device='mobile']
+  .store-section.is-header[data-mobile-sizes~='links']
+  > * {
+  --store-links-size: var(--store-links-size-mobile);
+}
+
+.store-sections[data-preview-device='mobile']
+  .store-section.is-header[data-mobile-sizes~='buttons']
+  > * {
+  --store-button-height: var(--store-button-height-mobile);
+}
+
+/* La imagen propia del móvil ocupa el lugar de la ancha cuando la sección es angosta. */
+.store-section img.is-narrow {
+  display: none;
+}
+
+@container store-section (width < 36rem) {
+  .store-section img.is-wide {
+    display: none;
+  }
+
+  .store-section img.is-narrow {
+    display: block;
+  }
+
+  .store-section .store-banner img.is-narrow,
+  .store-section .store-frame > img.is-narrow {
+    width: 100%;
+    aspect-ratio: 4 / 5;
+    border-radius: 0.75rem;
+    object-fit: cover;
+  }
+}
+
+/* Lo que ya está a la vista al cargar entra subiendo; lo de más abajo lo anima GSAP al llegar a ello. */
+@media (prefers-reduced-motion: no-preference) {
+  .store-enter {
+    animation: store-enter 0.55s cubic-bezier(0.22, 1, 0.36, 1) var(--enter-delay, 0ms) backwards;
+  }
+
+  /* En una sección entra lo que trae, cuando llega: la caja aparece vacía y animarla a ella lo hacía salir de golpe. */
+  .store-section.store-enter {
+    animation: none;
+  }
+
+  .store-section.store-enter > * {
+    animation: store-enter 0.55s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  }
+
+  /* Lo que se ve al cargar entra como se eligió en el panel, igual que lo que llega al bajar. */
+  .store-section.store-enter[data-enter='fade'] > * {
+    animation-name: store-enter-fade;
+  }
+
+  .store-section.store-enter[data-enter='zoom'] > * {
+    animation-name: store-enter-zoom;
+  }
+}
+
+@keyframes store-enter-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes store-enter-zoom {
+  from {
+    opacity: 0;
+    transform: scale(0.97);
+  }
+}
+
+@keyframes store-enter {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+
+.store-section :is(.store-carousel, .store-image-banner, .store-banner, .store-frame) img {
+  scale: var(--frame-zoom, 1);
+}
+
+.store-section :is(.store-image-banner, .store-banner, .store-frame) img {
+  transform-origin: var(--frame-desktop, 50% 50%);
+}
+
+.store-section figure.store-banner {
+  overflow: hidden;
+  border-radius: 0.75rem;
+}
+
+@container store-section (width < 36rem) {
+  .store-section :is(.store-image-banner, .store-banner, .store-frame) img {
+    transform-origin: var(--frame-mobile, 50% 50%);
+  }
+}

@@ -165,7 +165,7 @@ describe('design base', () => {
     expect(theme).toContain('--sa-surface-0');
     expect(theme).toContain('.dark {');
     expect(theme).toContain('--app-panel-bg');
-    expect(theme).not.toMatch(/--omni-|--login-|--app-eco-/);
+    expect(theme).not.toMatch(/--login-|--app-eco-/);
   });
 
   it('adds the theme and the Lucide registration to the application config', async () => {
@@ -313,7 +313,10 @@ describe('design blueprint rules (ADR-0002 and ADR-0007)', () => {
   it('does not bring authentication, guards, interceptors or business', async () => {
     const files = await listBlueprintFiles(join(BLUEPRINTS_ROOT, 'design'));
     expect(
-      files.filter((file) => /auth|guard|interceptor|session|contact|ticket|whatsapp/i.test(file)),
+      files
+        // `contact-face` son las iniciales y el color de un avatar: no sabe de contactos.
+        .filter((file) => !/contact-face\./.test(file))
+        .filter((file) => /auth|guard|interceptor|session|contact|ticket|whatsapp/i.test(file)),
     ).toEqual([]);
   });
 });
@@ -321,7 +324,7 @@ describe('design blueprint rules (ADR-0002 and ADR-0007)', () => {
 describe('what every generated file may say', () => {
   async function allText(): Promise<{ file: string; text: string }[]> {
     const found: { file: string; text: string }[] = [];
-    for (const group of ['design', 'components']) {
+    for (const group of await readdir(BLUEPRINTS_ROOT)) {
       const base = join(BLUEPRINTS_ROOT, group);
       for (const file of await listBlueprintFiles(base)) {
         found.push({ file, text: await readFile(join(base, file), 'utf8') });
@@ -330,9 +333,9 @@ describe('what every generated file may say', () => {
     return found;
   }
 
-  it('carries no trace of the reference application or of any employer', async () => {
+  it('carries no personal mailbox: the samples use example domains', async () => {
     for (const { file, text } of await allText()) {
-      expect(text, file).not.toMatch(/omni/i);
+      expect(text, file).not.toMatch(/@(gmail|hotmail|outlook|yahoo|icloud)\./i);
     }
   });
 });

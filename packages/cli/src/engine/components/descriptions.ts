@@ -32,4 +32,14 @@ export const COMPONENT_DESCRIPTIONS: Readonly<Record<string, string>> = {
   timeline: 'Milestones in order on a line, stacked or alternating on both sides of it.',
   'site-header':
     'Header of a public site: brand, links and actions, fixed or turning into a pill on scroll.',
+  paginator: 'Page numbers with previous and next, the range shown and the rows per page.',
+  'skeleton-region':
+    'Directive that draws the loading skeleton of a region from its own markup, rows included.',
+  'page-hero': 'Title, description and actions at the top of a page.',
+  'kpi-grid': 'Grid of figures with an icon, a label and a change, with its loading state.',
+  donut: 'Donut chart of segments with their legend.',
+  'thread-find': 'Find in a conversation: highlights the matches and steps through them.',
+  'conversation-card':
+    'Row of a conversation list: contact, preview, time, state and unread count.',
+  chip: 'Short value in a pill of its colour, with an optional icon: a state, a tag.',
 };

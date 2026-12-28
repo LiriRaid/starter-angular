@@ -1,0 +1,56 @@
+import { TestBed } from '@angular/core/testing';
+
+import { SaThreadFind, matchRanges, shownText } from './sa-thread-find';
+
+describe('SaThreadFind', () => {
+  it('marks the letters found inside each message, whatever their accents or case', () => {
+    const list = document.createElement('ol');
+    list.innerHTML = '<li data-message="1"><p>No fuiste tú, FUÍSTE yo</p></li><li><p>fuiste fuera</p></li>';
+    expect(matchRanges(list, 'fuiste').map((range) => range.toString())).toEqual(['fuiste', 'FUÍSTE']);
+    expect(matchRanges(list, '  ')).toEqual([]);
+  });
+
+  it('marks what is inside the frame of a designed mail too', () => {
+    const list = document.createElement('ol');
+    list.innerHTML = '<li data-message="1"><iframe></iframe></li>';
+    document.body.append(list);
+    const inside = list.querySelector('iframe')!.contentDocument!;
+    inside.body.innerHTML = '<p>La transferencia ya salió</p>';
+    expect(matchRanges(list, 'transferencia').map((range) => [range.toString(), range.startContainer.ownerDocument === inside])).toEqual([['transferencia', true]]);
+    list.remove();
+  });
+
+  it('takes the whole header, up to the arrows', async () => {
+    const fixture = TestBed.createComponent(SaThreadFind);
+    fixture.componentRef.setInput('messages', []);
+    await fixture.whenStable();
+    expect((fixture.nativeElement as HTMLElement).querySelector('sa-search')!.classList).toContain('w-full');
+  });
+
+  it('finds without accents or tags, starts at the latest and walks the matches', async () => {
+    const fixture = TestBed.createComponent(SaThreadFind);
+    fixture.componentRef.setInput('messages', [
+      { id: 1, text: '¿Hay blusá en talla M?' },
+      { id: 2, text: shownText('<p>Sí, la <strong>blu</strong>sa mostaza</p>') },
+      { id: 3, text: 'Gracias' },
+    ]);
+    const found: (number | null)[] = [];
+    fixture.componentInstance.found.subscribe((id) => found.push(id));
+    await fixture.whenStable();
+    const element: HTMLElement = fixture.nativeElement;
+    const input = element.querySelector('input')!;
+    input.value = 'BLUSA';
+    input.dispatchEvent(new Event('input'));
+    await fixture.whenStable();
+    expect(found.at(-1)).toBe(2);
+    expect(element.querySelector('[role="status"]')!.textContent).toContain('2 de 2');
+    element.querySelector<HTMLButtonElement>('button[aria-label="Coincidencia anterior"]')!.click();
+    await fixture.whenStable();
+    expect(found.at(-1)).toBe(1);
+    input.value = 'nada de esto';
+    input.dispatchEvent(new Event('input'));
+    await fixture.whenStable();
+    expect(found.at(-1)).toBeNull();
+    expect(element.querySelector('[role="status"]')!.textContent).toContain('Sin resultados');
+  });
+});

@@ -51,14 +51,8 @@
     transition:
       transform 0.2s ease,
       box-shadow 0.2s ease,
-      filter 0.2s ease !important;
-  }
-
-  __PREFIX__-sidebar .sidebar-menu-item.sa-btn .sa-btn__content {
-    display: flex !important;
-    align-items: center !important;
-    flex: 1;
-    min-width: 0;
+      filter 0.2s ease,
+      padding 0.4s ease !important;
   }
 
   __PREFIX__-sidebar .chevron {
@@ -74,9 +68,10 @@
     text-align: left !important;
   }
 
-  __PREFIX__-sidebar .sidebar-menu-item--collapsed.sa-btn .sa-btn__content {
-    justify-content: center !important;
-    gap: 0 !important;
+  /* Recogido queda solo el icono: el relleno lo deja en el centro del botón de 40px sin saltar de alineación. El hueco con el
+     texto se conserva: quitado de golpe, el texto se iba encima del icono mientras se desvanecía. */
+  __PREFIX__-sidebar .sidebar-menu-item.sidebar-menu-item--collapsed.sa-btn {
+    padding-inline: 0.6875rem;
   }
 
   __PREFIX__-sidebar .sidebar-menu-item--parent.sa-btn:hover {
@@ -156,6 +151,11 @@
 
   __PREFIX__-sidebar .sidebar-wrapper.collapsed {
     box-shadow: var(--app-sidebar-shadow);
+  }
+
+  /* El logo queda en el eje de los iconos. */
+  __PREFIX__-sidebar .sidebar-wrapper.collapsed:not(.mobile) .sidebar-brand-logo {
+    translate: 1px 0;
   }
 
   __PREFIX__-sidebar .sidebar-wrapper.mobile {

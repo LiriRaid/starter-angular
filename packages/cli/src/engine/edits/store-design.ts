@@ -75,7 +75,7 @@ export function initializeStorePaletteOnPreferencesPage(source: string): string 
   }
   addNamedImports(file, { module: '@angular/core', names: ['inject'] });
   addNamedImports(file, {
-    module: '@core/store-design/store-palette.service',
+    module: '@shared/store-design/store-palette.service',
     names: ['StorePaletteService'],
   });
   return file.getFullText();

@@ -3,6 +3,31 @@
   display: flex;
   flex: 1 0 auto;
   flex-direction: column;
+  position: relative;
+}
+
+/* La cuenta se ve como en la tienda, dentro del marco. */
+.store-preview-account {
+  flex: 1 0 auto;
+}
+
+/* El carrito se abre sobre lo que se ve del marco: pegado arriba aunque la página de debajo sea larga, sin ocupar sitio. */
+.store-preview-overlay {
+  position: sticky;
+  top: 0;
+  /* Por encima del header de la página, que se pega arriba con su propio z-index. */
+  z-index: 100;
+  height: 0;
+}
+
+.store-preview-window {
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  height: 40rem;
+  overflow: clip;
+  pointer-events: none;
 }
 
 .store-preview-empty {

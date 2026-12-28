@@ -30,7 +30,7 @@ sa-tabs {
   );
 
   /* The layout of the list, the scroller and the buttons is in the classes of the template, and the
-     rules below are nested under the host: the stylesheet of a component has a budget (ADR-0024). */
+     rules below are nested under the host: the stylesheet of a component has a budget. */
   .sa-tablist:has(.sa-tablist-prev-button) .sa-tablist-content {
     mask-image: var(--sa-tabs-mask-left);
   }

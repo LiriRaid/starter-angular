@@ -4,6 +4,17 @@ import { Component, ComponentRef, signal } from '@angular/core';
 import { ComponentDefaultsService } from '@core/component-defaults/component-defaults';
 import { SaDrawer } from './sa-drawer';
 
+// jsdom no trae `show` ni `close` del `<dialog>`; el `sa-drawer` los usa.
+beforeAll(() => {
+  HTMLDialogElement.prototype.show ??= function (this: HTMLDialogElement) {
+    this.setAttribute('open', '');
+  };
+  HTMLDialogElement.prototype.close ??= function (this: HTMLDialogElement) {
+    this.removeAttribute('open');
+    this.dispatchEvent(new Event('close'));
+  };
+});
+
 describe('SaDrawer', () => {
   let fixture: ComponentFixture<SaDrawer>;
   let component: SaDrawer;
@@ -44,7 +55,9 @@ describe('SaDrawer', () => {
 
   it('closes on Escape when closeOnEscape is true', () => {
     const spy = vi.spyOn(component, 'close');
-    (component as unknown as { onDocumentKeydown: (event: KeyboardEvent) => void }).onDocumentKeydown(new KeyboardEvent('keydown', { key: 'Escape' }));
+    (
+      component as unknown as { onDocumentKeydown: (event: KeyboardEvent) => void }
+    ).onDocumentKeydown(new KeyboardEvent('keydown', { key: 'Escape' }));
 
     expect(spy).toHaveBeenCalled();
   });
@@ -54,9 +67,35 @@ describe('SaDrawer', () => {
     fixture.detectChanges();
 
     const spy = vi.spyOn(component, 'close');
-    (component as unknown as { onDocumentKeydown: (event: KeyboardEvent) => void }).onDocumentKeydown(new KeyboardEvent('keydown', { key: 'Escape' }));
+    (
+      component as unknown as { onDocumentKeydown: (event: KeyboardEvent) => void }
+    ).onDocumentKeydown(new KeyboardEvent('keydown', { key: 'Escape' }));
 
     expect(spy).not.toHaveBeenCalled();
+  });
+});
+
+describe('SaDrawer contained', () => {
+  it('draws the panel where it is written instead of over the whole page', async () => {
+    await TestBed.configureTestingModule({ imports: [SaDrawer] }).compileComponents();
+    const fixture = TestBed.createComponent(SaDrawer);
+    fixture.componentRef.setInput('contained', true);
+    fixture.componentRef.setInput('visible', true);
+    await fixture.whenStable();
+    const element: HTMLElement = fixture.nativeElement;
+    expect(element.querySelector('dialog')?.classList).toContain('sa-drawer--contained');
+    expect(element.querySelector('.sa-drawer-backdrop')?.classList).toContain('is-contained');
+    expect(element.querySelector('dialog')?.hasAttribute('aria-modal')).toBe(false);
+  });
+
+  it('tells screen readers that the rest of the page is out of reach, when asked to', async () => {
+    await TestBed.configureTestingModule({ imports: [SaDrawer] }).compileComponents();
+    const fixture = TestBed.createComponent(SaDrawer);
+    fixture.componentRef.setInput('contained', true);
+    fixture.componentRef.setInput('ariaModal', true);
+    fixture.componentRef.setInput('visible', true);
+    await fixture.whenStable();
+    expect((fixture.nativeElement as HTMLElement).querySelector('dialog')?.getAttribute('aria-modal')).toBe('true');
   });
 });
 
@@ -64,7 +103,17 @@ describe('SaDrawer', () => {
   selector: 'sa-drawer-spec-host',
   imports: [SaDrawer],
   template: `
-    <sa-drawer [visible]="true" position="right" [ariaLabel]="label()" [width]="width()" [density]="density()" [flush]="flush()" [closeIcon]="closeIcon()" [closeLabel]="closeLabel()" styleClass="host-class">
+    <sa-drawer
+      [visible]="true"
+      position="right"
+      [ariaLabel]="label()"
+      [width]="width()"
+      [density]="density()"
+      [flush]="flush()"
+      [closeIcon]="closeIcon()"
+      [closeLabel]="closeLabel()"
+      styleClass="host-class"
+    >
       <h2 drawer-header class="header-title">Título</h2>
       <p class="body">Contenido</p>
       @if (withFooter()) {
@@ -146,12 +195,16 @@ describe('SaDrawer · template', () => {
   it('cabecera, contenido y pie van en ese orden, cada uno en su zona', () => {
     const zones = Array.from(dialog().children).map((el) => el.className);
     expect(zones).toEqual(['sa-drawer-header', 'sa-drawer-content', 'sa-drawer-footer']);
-    expect(dialog().querySelector('.sa-drawer-header .header-title')?.textContent).toContain('Título');
+    expect(dialog().querySelector('.sa-drawer-header .header-title')?.textContent).toContain(
+      'Título',
+    );
     expect(dialog().querySelector('.sa-drawer-content .body')?.textContent).toContain('Contenido');
   });
 
   it('el botón de cerrar va en la cabecera con el nombre accesible y el ícono pedidos', () => {
-    const button = dialog().querySelector('.sa-drawer-header .sa-drawer-close-button') as HTMLButtonElement;
+    const button = dialog().querySelector(
+      '.sa-drawer-header .sa-drawer-close-button',
+    ) as HTMLButtonElement;
     expect(button.getAttribute('aria-label')).toBe('Cerrar');
     expect(button.querySelector('svg.lucide-x')).toBeTruthy();
 

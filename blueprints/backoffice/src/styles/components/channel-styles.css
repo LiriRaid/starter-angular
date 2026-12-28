@@ -1,0 +1,5 @@
+/* Cada canal de atención tiene su color; WhatsApp sumaría el verde. */
+:root {
+  --channel-chat: #f97316;
+  --channel-mail: #0284c7;
+}

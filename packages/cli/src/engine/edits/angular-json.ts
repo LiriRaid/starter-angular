@@ -103,3 +103,117 @@ export function raiseInitialBudget(text: string): string {
     }),
   );
 }
+
+export interface AssetEntry {
+  readonly glob: string;
+  readonly input: string;
+  readonly output?: string;
+}
+
+interface BuildOptions {
+  assets?: unknown[];
+  allowedCommonJsDependencies?: unknown[];
+}
+
+/**
+ * Adds assets and CommonJS packages to the build target of the application: what a feature needs that is not in
+ * `public/` (the worker of pdf.js, copied from `node_modules`) and the packages whose CommonJS build is expected (the
+ * ones jsPDF loads), so the build does not warn about them. Entries already there are not added twice, and the rest
+ * of angular.json keeps its formatting.
+ */
+export function addBuildOptions(
+  text: string,
+  add: { assets?: readonly AssetEntry[]; allowedCommonJsDependencies?: readonly string[] },
+): string {
+  const errors: ParseError[] = [];
+  const config = parse(text, errors, { allowTrailingComma: true }) as {
+    projects?: Record<string, { architect?: { build?: { options?: BuildOptions } } }>;
+  };
+  if (errors.length > 0) throw new Error('The angular.json file is not valid JSON.');
+  const [project, definition] = Object.entries(config.projects ?? {})[0] ?? [];
+  const options = definition?.architect?.build?.options;
+  if (project === undefined || !options)
+    throw new Error('Could not find the "build" target of the application in angular.json.');
+
+  const base = ['projects', project, 'architect', 'build', 'options'];
+  let next = text;
+  const append = (
+    key: keyof BuildOptions,
+    values: readonly unknown[],
+    same: (a: unknown, b: unknown) => boolean,
+  ): void => {
+    const current = (parse(next, [], { allowTrailingComma: true }) as typeof config).projects?.[
+      project
+    ]?.architect?.build?.options?.[key];
+    const list = Array.isArray(current) ? current : [];
+    for (const value of values) {
+      if (list.some((existing) => same(existing, value))) continue;
+      const path = list.length > 0 || Array.isArray(current) ? [...base, key, -1] : [...base, key];
+      next = applyEdits(
+        next,
+        modify(next, path, list.length > 0 || Array.isArray(current) ? value : [value], {
+          formattingOptions: FORMATTING,
+          isArrayInsertion: path.at(-1) === -1,
+        }),
+      );
+      list.push(value);
+    }
+  };
+  append('assets', add.assets ?? [], (a, b) => JSON.stringify(a) === JSON.stringify(b));
+  append('allowedCommonJsDependencies', add.allowedCommonJsDependencies ?? [], (a, b) => a === b);
+  return next;
+}
+
+/** The budgets of a backoffice or a store, over the ones of the design base or of `ng new`. */
+const APPLICATION_BUDGETS: Readonly<
+  Record<string, { from: readonly string[]; warning: string; error: string }>
+> = {
+  initial: { from: ['1MB/2MB', '500kB/1MB'], warning: '1.3MB', error: '2MB' },
+  anyComponentStyle: { from: ['4kB/8kB'], warning: '7kB', error: '8kB' },
+};
+
+/**
+ * Gives the production build the budgets the complete applications were measured with. A budget the developer
+ * already changed is left as it is.
+ */
+export function setApplicationBudgets(text: string): string {
+  const errors: ParseError[] = [];
+  const config = parse(text, errors, { allowTrailingComma: true }) as {
+    projects?: Record<
+      string,
+      { architect?: { build?: { configurations?: { production?: { budgets?: Budget[] } } } } }
+    >;
+  };
+  if (errors.length > 0) throw new Error('The angular.json file is not valid JSON.');
+  const [project, definition] = Object.entries(config.projects ?? {})[0] ?? [];
+  const budgets = definition?.architect?.build?.configurations?.production?.budgets ?? [];
+  let result = text;
+  for (const [index, budget] of budgets.entries()) {
+    const wanted = APPLICATION_BUDGETS[budget.type ?? ''];
+    if (
+      project === undefined ||
+      !wanted?.from.includes(`${budget.maximumWarning}/${budget.maximumError}`)
+    )
+      continue;
+    const path = [
+      'projects',
+      project,
+      'architect',
+      'build',
+      'configurations',
+      'production',
+      'budgets',
+      index,
+    ];
+    for (const [key, value] of [
+      ['maximumWarning', wanted.warning],
+      ['maximumError', wanted.error],
+    ] as const) {
+      result = applyEdits(
+        result,
+        modify(result, [...path, key], value, { formattingOptions: FORMATTING }),
+      );
+    }
+  }
+  return result;
+}

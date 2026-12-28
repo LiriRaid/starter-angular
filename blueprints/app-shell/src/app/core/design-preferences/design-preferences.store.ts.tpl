@@ -9,7 +9,7 @@ export interface DesignPreferencesDocument {
 }
 
 /**
- * Where the design of the platform lives (ADR-0029): one document for every user, kept by your backend. The
+ * Where the design of the platform lives: one document for every user, kept by your backend. The
  * administrator saves it, the others load it when the application starts. It is never the storage of the browser,
  * which would be seen by one person only.
  */
@@ -41,7 +41,10 @@ export class MemoryDesignPreferencesStore implements DesignPreferencesStore {
   }
 }
 
-export const DESIGN_PREFERENCES_STORE = new InjectionToken<DesignPreferencesStore>('DESIGN_PREFERENCES_STORE', {
-  providedIn: 'root',
-  factory: () => new MemoryDesignPreferencesStore(),
-});
+export const DESIGN_PREFERENCES_STORE = new InjectionToken<DesignPreferencesStore>(
+  'DESIGN_PREFERENCES_STORE',
+  {
+    providedIn: 'root',
+    factory: () => new MemoryDesignPreferencesStore(),
+  },
+);

@@ -1,0 +1,168 @@
+/* Lo propio de Conversaciones; el armazón está en `shared/inbox/inbox-screen.css`. */
+.conversation-list,
+.thread,
+.client {
+  min-width: 0;
+}
+
+.list-filters {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding-top: 0.625rem;
+}
+
+.list-channels {
+  display: flex;
+  gap: 4px;
+}
+
+.list-filters ::ng-deep .list-filtered {
+  color: var(--channel-chat);
+}
+
+.list-statuses {
+  display: flex;
+  min-width: 10rem;
+  flex-direction: column;
+  gap: 0.25rem;
+  padding: 0.5rem;
+}
+
+.list-statuses p {
+  color: var(--app-text-subtle);
+  font-size: var(--font-size-caption-2);
+  font-weight: 700;
+}
+
+.list-statuses button {
+  cursor: pointer;
+  font-size: var(--font-size-caption-1);
+  padding: 0.35rem 0.5rem;
+  border-radius: 0.5rem;
+  color: var(--app-text-color);
+  text-align: left;
+}
+
+.list-statuses button:hover,
+.list-statuses button.is-active {
+  background: var(--app-accent-soft-bg);
+}
+
+/* Píldoras pequeñas, una por canal: el activo se tiñe de su color. */
+.channel {
+  display: inline-flex;
+  width: 28px;
+  height: 28px;
+  cursor: pointer;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid color-mix(in srgb, var(--app-text-subtle) 40%, transparent);
+  border-radius: 999px;
+  color: var(--app-text-subtle);
+}
+
+.channel--all {
+  width: auto;
+  padding: 0 0.625rem;
+}
+
+/* Cada píldora toma el color de su canal; «Todos», el de la aplicación. */
+.channel {
+  --channel: var(--channel-chat);
+}
+
+.channel--all {
+  --channel: var(--sa-primary-color);
+}
+
+/* El icono lleva siempre el color de su canal. */
+.channel sa-icon {
+  color: var(--channel);
+}
+
+.channel:hover,
+.channel.is-active {
+  border-color: color-mix(in srgb, var(--channel) 55%, transparent);
+  color: var(--channel);
+  background: color-mix(in srgb, var(--channel) 12%, transparent);
+}
+
+.list-search-toggle:focus-visible,
+.channel:focus-visible {
+  outline: 2px solid var(--sa-primary-color);
+  outline-offset: 2px;
+}
+
+.conversation-rows {
+  flex: 1;
+  overflow-y: auto;
+  padding: 0.5rem;
+}
+
+.list-empty,
+.thread-empty {
+  display: flex;
+  height: 100%;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  padding: 1.5rem;
+  color: var(--app-text-subtle);
+  text-align: center;
+}
+
+.thread-empty {
+  margin: auto;
+}
+
+.thread-head {
+  /* El botón de más opciones va pegado a la esquina. */
+  padding: 0.75rem 0.5rem 0.75rem 0.75rem;
+}
+
+.thread-head h2 {
+  overflow: hidden;
+  color: var(--app-text-color);
+  font-size: var(--font-size-body-2);
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.thread-channel sa-icon {
+  color: var(--channel-chat);
+}
+
+/* Sin ancho para tres columnas. */
+@container (max-width: 70rem) {
+  .conversations {
+    position: relative;
+    grid-template-columns: clamp(17rem, 34cqi, 22rem) minmax(0, 1fr);
+  }
+}
+
+@container (max-width: 44rem) {
+  .thread-head {
+    gap: 0.5rem;
+    padding: 0.5rem;
+  }
+
+  .thread-head ::ng-deep .thread-status {
+    width: 4.5rem;
+  }
+
+  /* El nombre necesita el sitio: la foto ya se vio en la lista. */
+  .thread-head sa-avatar {
+    display: none;
+  }
+
+  .thread-head h2,
+  .thread-head .thread-channel {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}

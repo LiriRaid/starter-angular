@@ -1,0 +1,51 @@
+/* Lo propio del hilo de correo: el diseño enviado, las notas y la forma mientras llega. */
+.mail-row-message.has-design {
+  width: min(40rem, 92%);
+  max-width: 92%;
+}
+
+.mail-row-message.has-design .mail-message {
+  flex: 1;
+}
+
+.mail-message--note {
+  border-color: color-mix(in srgb, var(--color-amber-500) 45%, transparent);
+  color: var(--app-text-color);
+  background: color-mix(in srgb, var(--color-amber-500) 12%, var(--app-panel-muted-bg));
+}
+
+.mail-message--note .mail-author {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.mail-file {
+  display: inline-flex;
+  width: fit-content;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.3rem 0.6rem;
+  border-radius: 0.6rem;
+  background: color-mix(in srgb, currentcolor 12%, transparent);
+}
+
+/* Mientras llega, todo en gris: los colores son de lo que ya se sabe. */
+.mail-loading .mail-message {
+  border-color: var(--app-border-color);
+  border-radius: 1rem;
+  color: var(--app-text-color);
+  background: var(--app-panel-muted-bg);
+}
+
+.mail-design-loading {
+  display: block;
+  width: min(34rem, 100%);
+  height: 14rem;
+  border-radius: 0.75rem;
+}
+
+/* Un renglón en blanco del correo: ocupa su alto sin barra. */
+.mail-line--blank {
+  visibility: hidden;
+}

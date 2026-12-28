@@ -1,7 +1,28 @@
 import { DOCUMENT, NgTemplateOutlet } from '@angular/common';
-import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, Injector, ViewEncapsulation, afterNextRender, computed, forwardRef, inject, input, signal, viewChild } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  ElementRef,
+  Injector,
+  ViewEncapsulation,
+  afterNextRender,
+  computed,
+  forwardRef,
+  inject,
+  input,
+  signal,
+  viewChild,
+} from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { AbstractControl, ControlValueAccessor, FormControl, NG_VALUE_ACCESSOR, NgControl, ReactiveFormsModule } from '@angular/forms';
+import {
+  AbstractControl,
+  ControlValueAccessor,
+  FormControl,
+  NG_VALUE_ACCESSOR,
+  NgControl,
+  ReactiveFormsModule,
+} from '@angular/forms';
 
 import { injectComponentDefaults } from '@core/component-defaults/component-defaults';
 import { isAnchorOutOfView, visibleBounds } from '@shared/utils/panel-placement';
@@ -9,7 +30,23 @@ import { NativeOverlayRuntime } from '../../utils/native-overlay-dismiss';
 import { SaButton } from '../sa-button/sa-button';
 import { SaIcon } from '../sa-icon/sa-icon';
 import { SaSelect } from '../sa-select/sa-select';
-import { buildCalendarDays, buildDatepickerPanelLayout, buildYearOptions, convertTo24Hour, createDatepickerPresentation, formatDateTimeValue, formatDateValue, formatDisplayDate, formatHourMaskInput, formatTime12Hour, getMonthNames, getWeekdayNames, isDateEnabled, parseDateValue, parseInputDateTime } from './sa-datepicker.config';
+import {
+  buildCalendarDays,
+  buildDatepickerPanelLayout,
+  buildYearOptions,
+  convertTo24Hour,
+  createDatepickerPresentation,
+  formatDateTimeValue,
+  formatDateValue,
+  formatDisplayDate,
+  formatHourMaskInput,
+  formatTime12Hour,
+  getMonthNames,
+  getWeekdayNames,
+  isDateEnabled,
+  parseDateValue,
+  parseInputDateTime,
+} from './sa-datepicker.config';
 import type { SaAmPm, SaCalendarDay, SaDatepickerVariant } from './sa-datepicker.entity';
 
 @Component({
@@ -20,7 +57,9 @@ import type { SaAmPm, SaCalendarDay, SaDatepickerVariant } from './sa-datepicker
   styleUrl: './sa-datepicker.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
-  providers: [{ provide: NG_VALUE_ACCESSOR, useExisting: forwardRef(() => SaDatepicker), multi: true }],
+  providers: [
+    { provide: NG_VALUE_ACCESSOR, useExisting: forwardRef(() => SaDatepicker), multi: true },
+  ],
 })
 export class SaDatepicker implements ControlValueAccessor {
   private static nextId = 0;
@@ -35,10 +74,14 @@ export class SaDatepicker implements ControlValueAccessor {
   readonly label = input<string | undefined>('Fecha');
   readonly placeholder = input<string>('Escriba o seleccione una fecha');
   readonly required = input(false);
-  /** Sin valor, el del default de la aplicación (ADR-0030) y, sin default, `over`: lo que se aplica es `resolvedVariant`. */
+  /** Sin valor, el del default de la aplicación y, sin default, `over`: lo que se aplica es `resolvedVariant`. */
   readonly variant = input<SaDatepickerVariant | undefined>(undefined);
-  private readonly defaults = injectComponentDefaults<{ variant: SaDatepickerVariant }>('datepicker');
-  readonly resolvedVariant = computed<SaDatepickerVariant>(() => this.variant() ?? this.defaults().variant ?? 'over');
+  private readonly defaults = injectComponentDefaults<{ variant: SaDatepickerVariant }>(
+    'datepicker',
+  );
+  readonly resolvedVariant = computed<SaDatepickerVariant>(
+    () => this.variant() ?? this.defaults().variant ?? 'over',
+  );
   readonly minDate = input<Date | undefined>(undefined);
   readonly maxDate = input<Date | undefined>(undefined);
   /** Habilita hora manual (input HH:MM + AM/PM) — sin consumidor todavía, se deja construido
@@ -67,7 +110,12 @@ export class SaDatepicker implements ControlValueAccessor {
     { label: 'PM', value: 'PM' },
   ];
 
-  readonly yearOptions = computed(() => buildYearOptions(new Date().getFullYear()).map((year) => ({ label: String(year), value: year })));
+  readonly yearOptions = computed(() =>
+    buildYearOptions(new Date().getFullYear()).map((year) => ({
+      label: String(year),
+      value: year,
+    })),
+  );
 
   private readonly selectedDate = signal<Date | null>(null);
   private readonly currentMonth = signal(new Date().getMonth());
@@ -87,7 +135,15 @@ export class SaDatepicker implements ControlValueAccessor {
     return date ? formatDisplayDate(date, true) : '';
   });
 
-  readonly calendarDays = computed<SaCalendarDay[]>(() => buildCalendarDays(this.currentMonth(), this.currentYear(), this.selectedDate(), this.minDate(), this.maxDate()));
+  readonly calendarDays = computed<SaCalendarDay[]>(() =>
+    buildCalendarDays(
+      this.currentMonth(),
+      this.currentYear(),
+      this.selectedDate(),
+      this.minDate(),
+      this.maxDate(),
+    ),
+  );
 
   private readonly presentation = createDatepickerPresentation({
     control: () => this.control,
@@ -113,7 +169,9 @@ export class SaDatepicker implements ControlValueAccessor {
   readonly describedBy = this.presentation.describedBy;
   readonly placeholderAttr = this.presentation.placeholderAttr;
   /** Lo que se lee en el campo cuando es un botón: la fecha o el placeholder. Con la etiqueta encima va un espacio duro, que le conserva el alto. */
-  readonly buttonText = computed(() => this.inputValue() || this.placeholderAttr().trim() || '\u00a0');
+  readonly buttonText = computed(
+    () => this.inputValue() || this.placeholderAttr().trim() || '\u00a0',
+  );
   readonly inputFieldStyles = this.presentation.inputFieldStyles;
   readonly fieldsetClasses = this.presentation.fieldsetClasses;
   readonly fieldsetBoxShadow = this.presentation.fieldsetBoxShadow;
@@ -138,8 +196,12 @@ export class SaDatepicker implements ControlValueAccessor {
       this.ngControl = this.injector.get(NgControl, null) || undefined;
     });
 
-    this.monthCtrl.valueChanges.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((month) => this.currentMonth.set(month));
-    this.yearCtrl.valueChanges.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((year) => this.currentYear.set(year));
+    this.monthCtrl.valueChanges
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((month) => this.currentMonth.set(month));
+    this.yearCtrl.valueChanges
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((year) => this.currentYear.set(year));
     this.amPmCtrl.valueChanges.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
       if (this.allowManualTime()) this.applyManualTime();
     });
@@ -247,7 +309,9 @@ export class SaDatepicker implements ControlValueAccessor {
     const newDate = new Date(day.date);
 
     if (this.allowManualTime()) {
-      const [hour24, minute]: [number, number] = base ? [base.getHours(), base.getMinutes()] : this.manualHourParts();
+      const [hour24, minute]: [number, number] = base
+        ? [base.getHours(), base.getMinutes()]
+        : this.manualHourParts();
       newDate.setHours(hour24, minute, 0, 0);
     } else {
       newDate.setHours(0, 0, 0, 0);
@@ -261,7 +325,9 @@ export class SaDatepicker implements ControlValueAccessor {
     const today = new Date();
     if (!isDateEnabled(today, this.minDate(), this.maxDate())) return;
 
-    const base = this.allowManualTime() ? today : new Date(today.getFullYear(), today.getMonth(), today.getDate());
+    const base = this.allowManualTime()
+      ? today
+      : new Date(today.getFullYear(), today.getMonth(), today.getDate());
     this.applyDate(base, { closeCalendar: !this.allowManualTime(), reformatText: true });
     this.onTouched();
   }
@@ -388,7 +454,11 @@ export class SaDatepicker implements ControlValueAccessor {
   }
 
   private emitValue(date: Date | null): void {
-    const value = date ? (this.allowManualTime() ? formatDateTimeValue(date) : formatDateValue(date)) : null;
+    const value = date
+      ? this.allowManualTime()
+        ? formatDateTimeValue(date)
+        : formatDateValue(date)
+      : null;
     this.onChange(value);
     this.refreshValidation();
   }
@@ -437,7 +507,16 @@ export class SaDatepicker implements ControlValueAccessor {
     const viewportWidth = this.document.documentElement.clientWidth;
     const viewportHeight = this.document.documentElement.clientHeight;
 
-    const layout = buildDatepickerPanelLayout(triggerRect, panelWidth, panelHeight, viewportWidth, viewportHeight, undefined, undefined, bounds);
+    const layout = buildDatepickerPanelLayout(
+      triggerRect,
+      panelWidth,
+      panelHeight,
+      viewportWidth,
+      viewportHeight,
+      undefined,
+      undefined,
+      bounds,
+    );
 
     panel.style.setProperty('position', 'fixed', 'important');
     panel.style.setProperty('top', `${layout.top}px`, 'important');

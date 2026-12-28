@@ -5,7 +5,7 @@ gate; tests come first.
 
 | #   | Step                                                                                                                                                                                      | Gate                                                     |
 | --- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------- |
-| 1   | Compare the components of OmniInbox (a private repository of the author) and its version over PrimeNG, decide what is ported, and port it to Omni (drawer, select, modal, button) with its specs, one commit per group                     | Omni: `tsc`, `eslint`, `vitest`, specs red then green    |
+| 1   | Compare the components of the two earlier applications, decide what is ported, and port it to the native one (drawer, select, modal, button) with its specs, one commit per group         | There: `tsc`, `eslint`, `vitest`, specs red then green   |
 | 2   | Port the same commits to the blueprints (`drawer`, `select`, `modal`, `button`), renamed to `as-`, with their specs                                                                       | `pnpm test` in `packages/cli`                            |
 | 3   | Specs of the catalog first, shown red against the old catalog: variants per component, the code that follows the chosen variant, the overlays over the page, the toast, `ui-system.code`  | `ng test` of a generated project fails for the new specs |
 | 4   | `ui-system.code` (the snippet generator), the catalog with `variants`, `options` and `content`, the component and its template (previews by group, chips, switches, overlays, code block) | the catalog specs green                                  |
@@ -16,5 +16,5 @@ gate; tests come first.
 ## Out of scope
 
 The wizard (components picker), the other layout modes, previews for components outside the essential
-collection, changing the PrimeNG version, the date inputs and pill tabs of the PrimeNG version, and any change to the
+collection, changing the PrimeNG application, its date inputs and pill tabs, and any change to the
 tokens of the UI tab.

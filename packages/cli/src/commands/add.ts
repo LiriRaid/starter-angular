@@ -26,7 +26,6 @@ import {
   applyArchitectureToProject,
   applyComponents,
   applyDesign,
-  applyPresence,
   applyRendering,
   applyRouting,
   applySharedFolders,
@@ -729,7 +728,10 @@ function stagesFor(
         installDependencies,
       ];
     case 'presence':
-      return [applyPresence, writeStarterConfig];
+      // Presence comes with the application shell (ADR-0035).
+      return options.appShell === 'starter'
+        ? [writeStarterConfig]
+        : [applyAppShell, writeStarterConfig, installDependencies];
     case 'uiSystem':
       return [applyUiSystem, writeStarterConfig];
     default:

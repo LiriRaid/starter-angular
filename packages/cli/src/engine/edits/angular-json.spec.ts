@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { addTestSetupFile, raiseInitialBudget } from './angular-json.js';
+import {
+  addBuildOptions,
+  addTestSetupFile,
+  raiseInitialBudget,
+  setApplicationBudgets,
+} from './angular-json.js';
 
 /** The part of angular.json that `ng new` (Angular CLI 22.3) writes and the edit reads. */
 const ANGULAR_JSON = `{
@@ -136,5 +141,80 @@ describe('raiseInitialBudget', () => {
 
   it('rejects text that is not JSON', () => {
     expect(() => raiseInitialBudget('{ nope')).toThrow(/not valid JSON/);
+  });
+});
+
+describe('addBuildOptions', () => {
+  const ANGULAR_JSON = JSON.stringify(
+    {
+      projects: {
+        shop: {
+          architect: {
+            build: {
+              options: { assets: [{ glob: '**/*', input: 'public' }], styles: ['src/styles.css'] },
+            },
+          },
+        },
+      },
+    },
+    null,
+    2,
+  );
+
+  it('adds the assets and the CommonJS packages a feature needs, once', () => {
+    const worker = {
+      glob: 'pdf.worker.min.mjs',
+      input: 'node_modules/pdfjs-dist/build',
+      output: 'assets/pdfjs',
+    };
+    const once = addBuildOptions(ANGULAR_JSON, {
+      assets: [worker],
+      allowedCommonJsDependencies: ['canvg', 'raf'],
+    });
+    const twice = addBuildOptions(once, {
+      assets: [worker],
+      allowedCommonJsDependencies: ['canvg', 'raf'],
+    });
+    expect(twice).toBe(once);
+    const options = JSON.parse(once).projects.shop.architect.build.options;
+    expect(options.assets).toEqual([{ glob: '**/*', input: 'public' }, worker]);
+    expect(options.allowedCommonJsDependencies).toEqual(['canvg', 'raf']);
+    expect(options.styles).toEqual(['src/styles.css']);
+  });
+});
+
+describe('setApplicationBudgets', () => {
+  const json = (initial: string, style: string) =>
+    JSON.stringify({
+      projects: {
+        demo: {
+          architect: {
+            build: {
+              configurations: {
+                production: {
+                  budgets: [
+                    { type: 'initial', maximumWarning: initial, maximumError: '2MB' },
+                    { type: 'anyComponentStyle', maximumWarning: style, maximumError: '8kB' },
+                  ],
+                },
+              },
+            },
+          },
+        },
+      },
+    });
+  const budgets = (text: string) =>
+    JSON.parse(text).projects.demo.architect.build.configurations.production.budgets;
+
+  it('takes the budgets of the complete applications', () => {
+    expect(budgets(setApplicationBudgets(json('1MB', '4kB')))).toEqual([
+      { type: 'initial', maximumWarning: '1.3MB', maximumError: '2MB' },
+      { type: 'anyComponentStyle', maximumWarning: '7kB', maximumError: '8kB' },
+    ]);
+  });
+
+  it('leaves a budget the developer changed', () => {
+    const custom = json('3MB', '6kB');
+    expect(setApplicationBudgets(custom)).toBe(custom);
   });
 });

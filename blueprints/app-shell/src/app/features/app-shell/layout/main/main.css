@@ -1,5 +1,5 @@
 /* Layout raíz. */
-.__PREFIX__-layout {
+.app-layout {
   display: flex;
   height: 100vh;
   min-height: 100vh;
@@ -15,7 +15,7 @@
 
 /* Usa dvh si existe. */
 @supports (height: 100dvh) {
-  .__PREFIX__-layout {
+  .app-layout {
     height: 100dvh;
     min-height: 100dvh;
   }
@@ -76,7 +76,7 @@
 }
 
 @media (max-width: 1023px) {
-  .__PREFIX__-layout {
+  .app-layout {
     gap: 0;
     /* padding: calc(0.625rem + env(safe-area-inset-top, 0px)) calc(0.625rem + env(safe-area-inset-right, 0px)) calc(0.625rem + env(safe-area-inset-bottom, 0px)) calc(0.625rem + env(safe-area-inset-left, 0px)); */
   }
@@ -97,7 +97,7 @@
 
 /* Mantiene el gap mientras el sidebar sigue en transición. */
 @media (max-width: 1023px) {
-  .__PREFIX__-layout:has(__PREFIX__-sidebar .sidebar-wrapper:not(.mobile)) {
+  .app-layout:has(__PREFIX__-sidebar .sidebar-wrapper:not(.mobile)) {
     gap: 0.625rem;
   }
 }

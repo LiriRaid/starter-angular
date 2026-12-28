@@ -27,7 +27,17 @@
         [style]="inputFieldStyles()"
       />
 
-      <button type="button" class="absolute inset-y-0 right-0 flex items-center px-3 transition-colors duration-150" [class]="isDisabled() ? 'text-(--app-control-disabled-text)' : 'text-(--app-action-icon-color) hover:text-(--app-text-primary)'" [disabled]="isDisabled()" (click)="toggleCalendar($event)">
+      <button
+        type="button"
+        class="absolute inset-y-0 right-0 flex items-center px-3 transition-colors duration-150"
+        [class]="
+          isDisabled()
+            ? 'text-(--app-control-disabled-text)'
+            : 'text-(--app-action-icon-color) hover:text-(--app-text-primary)'
+        "
+        [disabled]="isDisabled()"
+        (click)="toggleCalendar($event)"
+      >
         <sa-icon name="Calendar" size="18" />
       </button>
     } @else {
@@ -50,9 +60,18 @@
         (focus)="onFocusInput()"
         (blur)="onBlurInput()"
       >
-        <span class="truncate" [class]="{ 'text-(--app-placeholder-color)': !inputValue() }">{{ buttonText() }}</span>
+        <span class="truncate" [class]="{ 'text-(--app-placeholder-color)': !inputValue() }">{{
+          buttonText()
+        }}</span>
 
-        <span class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-3 transition-colors duration-150" [class]="isDisabled() ? 'text-(--app-control-disabled-text)' : 'text-(--app-action-icon-color) group-hover:text-(--app-text-primary)'">
+        <span
+          class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-3 transition-colors duration-150"
+          [class]="
+            isDisabled()
+              ? 'text-(--app-control-disabled-text)'
+              : 'text-(--app-action-icon-color) group-hover:text-(--app-text-primary)'
+          "
+        >
           <sa-icon name="Calendar" size="18" />
         </span>
       </button>
@@ -61,14 +80,32 @@
 
   <div class="relative w-full">
     @if (label() && resolvedVariant() === 'on') {
-      <fieldset #triggerRef class="relative w-full rounded-lg border-0 text-caption-1-medium transition-all duration-180" style="padding: 0; margin: 0; min-inline-size: 0" [class]="fieldsetClasses()" [style.box-shadow]="fieldsetBoxShadow()">
-        <legend class="h-0 invisible overflow-hidden whitespace-nowrap block leading-none" style="padding: 0" [style.margin-left]="legendOffset()" [style.max-width]="legendMaxWidth()" [style.transition]="legendTransition()">
+      <fieldset
+        #triggerRef
+        class="relative w-full rounded-lg border-0 text-caption-1-medium transition-all duration-180"
+        style="padding: 0; margin: 0; min-inline-size: 0"
+        [class]="fieldsetClasses()"
+        [style.box-shadow]="fieldsetBoxShadow()"
+      >
+        <legend
+          class="h-0 invisible overflow-hidden whitespace-nowrap block leading-none"
+          style="padding: 0"
+          [style.margin-left]="legendOffset()"
+          [style.max-width]="legendMaxWidth()"
+          [style.transition]="legendTransition()"
+        >
           <span class="px-2 text-caption-2-bold">{{ label() }}</span>
         </legend>
 
         <ng-container *ngTemplateOutlet="fieldContent" />
 
-        <label [attr.for]="resolvedInputId()" class="absolute z-10 px-2 py-px leading-none select-none pointer-events-none transition-all duration-180 rounded-tl-md rounded-tr-md" [class]="labelClass()" [style.background]="labelBackground()" [style.color]="labelColor()">
+        <label
+          [attr.for]="resolvedInputId()"
+          class="absolute z-10 px-2 py-px leading-none select-none pointer-events-none transition-all duration-180 rounded-tl-md rounded-tr-md"
+          [class]="labelClass()"
+          [style.background]="labelBackground()"
+          [style.color]="labelColor()"
+        >
           {{ label() }}
           @if (required()) {
             <span class="text-(--app-error-color)">*</span>
@@ -76,12 +113,23 @@
         </label>
       </fieldset>
     } @else {
-      <div #triggerRef class="relative flex w-full items-stretch rounded-lg text-caption-1-medium transition-all duration-180" [class]="fieldsetClasses()" [style.box-shadow]="fieldsetBoxShadow()">
+      <div
+        #triggerRef
+        class="relative flex w-full items-stretch rounded-lg text-caption-1-medium transition-all duration-180"
+        [class]="fieldsetClasses()"
+        [style.box-shadow]="fieldsetBoxShadow()"
+      >
         <ng-container *ngTemplateOutlet="fieldContent" />
       </div>
 
       @if (label()) {
-        <label [attr.for]="resolvedInputId()" class="absolute z-10 px-2 py-px leading-none select-none pointer-events-none transition-all duration-150 rounded-tl-md rounded-tr-md" [class]="labelClass()" [style.background]="labelBackground()" [style.color]="labelColor()">
+        <label
+          [attr.for]="resolvedInputId()"
+          class="absolute z-10 px-2 py-px leading-none select-none pointer-events-none transition-all duration-150 rounded-tl-md rounded-tr-md"
+          [class]="labelClass()"
+          [style.background]="labelBackground()"
+          [style.color]="labelColor()"
+        >
           {{ label() }}
           @if (required()) {
             <span class="text-(--app-error-color)">*</span>
@@ -92,40 +140,88 @@
   </div>
 
   @if (hasErrors() && showErrorMessage()) {
-    <small [id]="errorId()" class="sa-datepicker-error">{{ errorMessage() }}</small>
+    <small [id]="errorId()" class="sa-datepicker-error text-caption-2-regular">{{ errorMessage() }}</small>
   }
 
-  <div #panelRef popover="manual" [id]="resolvedInputId() + '-panel'" class="sa-datepicker-panel" (toggle)="onPanelToggle($event)">
+  <div
+    #panelRef
+    popover="manual"
+    [id]="resolvedInputId() + '-panel'"
+    class="sa-datepicker-panel"
+    (toggle)="onPanelToggle($event)"
+  >
     <div class="flex flex-col gap-2 p-3">
       <div class="flex items-center justify-between gap-1.5">
-        <sa-button icon="ChevronLeft" variant="text" size="small" ariaLabel="Mes anterior" (onClick)="previousMonth()" />
+        <sa-button
+          icon="ChevronLeft"
+          variant="text"
+          size="small"
+          ariaLabel="Mes anterior"
+          (onClick)="previousMonth()"
+        />
 
         <div class="flex min-w-0 flex-1 items-center justify-center gap-2">
-          <sa-select class="w-[9.5rem]" [formControl]="monthCtrl" [options]="monthOptions" optionLabel="label" optionValue="value" [searchable]="false" [showErrorMessage]="false" variant="compact" />
-          <sa-select class="w-28" [formControl]="yearCtrl" [options]="yearOptions()" optionLabel="label" optionValue="value" [searchable]="false" [showErrorMessage]="false" variant="compact" />
+          <sa-select
+            class="w-[9.5rem]"
+            [formControl]="monthCtrl"
+            [options]="monthOptions"
+            optionLabel="label"
+            optionValue="value"
+            [searchable]="false"
+            [showErrorMessage]="false"
+            variant="compact"
+          />
+          <sa-select
+            class="w-28"
+            [formControl]="yearCtrl"
+            [options]="yearOptions()"
+            optionLabel="label"
+            optionValue="value"
+            [searchable]="false"
+            [showErrorMessage]="false"
+            variant="compact"
+          />
         </div>
 
-        <sa-button icon="ChevronRight" variant="text" size="small" ariaLabel="Mes siguiente" (onClick)="nextMonth()" />
+        <sa-button
+          icon="ChevronRight"
+          variant="text"
+          size="small"
+          ariaLabel="Mes siguiente"
+          (onClick)="nextMonth()"
+        />
       </div>
 
       <div class="grid grid-cols-7 gap-1">
         @for (day of weekdayNames; track day) {
-          <span class="py-1 text-center text-caption-2-medium text-(--app-text-subtle)">{{ day }}</span>
+          <span class="py-1 text-center text-caption-2-medium text-(--app-text-subtle)">{{
+            day
+          }}</span>
         }
       </div>
 
       <div class="grid grid-cols-7 gap-1 justify-items-center">
         @for (day of calendarDays(); track day.date.getTime()) {
-          <button type="button" class="sa-datepicker-day flex h-8 w-8 items-center justify-center rounded-full text-caption-2-medium transition-colors duration-150" [disabled]="!day.enabled" [class]="dayClass(day)" (click)="selectDate(day)">
+          <button
+            type="button"
+            class="sa-datepicker-day flex h-8 w-8 items-center justify-center rounded-full text-caption-2-medium transition-colors duration-150"
+            [disabled]="!day.enabled"
+            [class]="dayClass(day)"
+            (click)="selectDate(day)"
+          >
             {{ day.date.getDate() }}
           </button>
         }
       </div>
 
       @if (allowManualTime() && hasSelectedDate()) {
-        <div class="flex items-center gap-2 rounded-lg border border-(--color-blue-200) bg-(--color-blue-50) px-3 py-2">
+        <div
+          class="flex items-center gap-2 rounded-lg border border-(--color-blue-200) bg-(--color-blue-50) px-3 py-2"
+        >
           <sa-icon name="Info" size="14" color="var(--color-blue-600)" />
-          <span class="text-caption-2-regular text-(--app-text-muted)">Fecha seleccionada: {{ formattedSelectedDate() }}</span>
+          <span class="text-caption-2-regular text-(--app-text-muted)"
+            >Fecha seleccionada: {{ formattedSelectedDate() }}</span
+          >
         </div>
       }
 
@@ -137,8 +233,25 @@
 
           @if (allowManualTime()) {
             <div class="flex items-center gap-1.5">
-              <input type="text" class="sa-datepicker-hour-input" maxlength="5" placeholder="HH:MM" [value]="manualHour()" (input)="onHourInputChange($event)" (keydown)="onHourKeyDown($event)" />
-              <sa-select class="w-24" [formControl]="amPmCtrl" [options]="amPmOptions" optionLabel="label" optionValue="value" [searchable]="false" [showErrorMessage]="false" variant="compact" />
+              <input
+                type="text"
+                class="sa-datepicker-hour-input"
+                maxlength="5"
+                placeholder="HH:MM"
+                [value]="manualHour()"
+                (input)="onHourInputChange($event)"
+                (keydown)="onHourKeyDown($event)"
+              />
+              <sa-select
+                class="w-24"
+                [formControl]="amPmCtrl"
+                [options]="amPmOptions"
+                optionLabel="label"
+                optionValue="value"
+                [searchable]="false"
+                [showErrorMessage]="false"
+                variant="compact"
+              />
             </div>
           } @else if (showCurrentTime()) {
             <span class="text-caption-1-regular text-(--app-text-subtle)">{{ currentTime() }}</span>

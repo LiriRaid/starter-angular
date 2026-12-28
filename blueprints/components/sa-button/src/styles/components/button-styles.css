@@ -3,7 +3,7 @@
    ver styles.css) para que pierdan contra cualquier CSS sin capa (los overrides
    de abajo, admin-styles, etc.), como corresponde a una base reemplazable.
 
-   Severidades (ADR-0025): las ocho de PrimeNG — primary, secondary, success, info, warn, help,
+   Severidades: las ocho de PrimeNG — primary, secondary, success, info, warn, help,
    danger, contrast. Cada una es solo un bloque de variables (`--sa-sev*`); lo que pinta el
    botón se escribe una vez y lee esas variables, así el color de una severidad manda siempre
    y nunca se mezcla con el de otra. Sin severidad el botón usa el color primary del tema, que

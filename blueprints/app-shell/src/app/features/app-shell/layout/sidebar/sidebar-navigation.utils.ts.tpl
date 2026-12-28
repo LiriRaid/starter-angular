@@ -12,40 +12,11 @@ export function isNavigationItemActive(item: NavigationItem, currentUrl: string)
   return !!item.children?.some((child) => isNavigationItemActive(child, currentUrl));
 }
 
-export function hasActiveDescendant(items: readonly NavigationItem[] | undefined, currentUrl: string): boolean {
+export function hasActiveDescendant(
+  items: readonly NavigationItem[] | undefined,
+  currentUrl: string,
+): boolean {
   return !!items?.some((item) => isNavigationItemActive(item, currentUrl));
-}
-
-export function filterNavigationGroups(groups: readonly NavigationGroup[], query: string, isHidden: (item: NavigationItem) => boolean): readonly NavigationGroup[] {
-  if (!query) return groups;
-
-  return groups
-    .map((group) => ({
-      ...group,
-      items: group.items.map((item) => filterNavigationItem(item, query, isHidden)).filter((item): item is NavigationItem => !!item),
-    }))
-    .filter((group) => group.items.length > 0);
-}
-
-export function filterNavigationItem(item: NavigationItem, query: string, isHidden: (item: NavigationItem) => boolean): NavigationItem | null {
-  if (isHidden(item)) return null;
-
-  const title = (item.title ?? '').toLowerCase();
-  const matchesSelf = title.includes(query);
-
-  if (!item.children?.length) return matchesSelf ? item : null;
-
-  const filteredChildren = item.children.map((child) => filterNavigationItem(child, query, isHidden)).filter((child): child is NavigationItem => !!child);
-
-  if (matchesSelf || filteredChildren.length) {
-    return {
-      ...item,
-      unfolded: true,
-      children: filteredChildren.length ? filteredChildren : item.children,
-    };
-  }
-
-  return null;
 }
 
 export function getFolderRootLink(folder: NavigationItem): string | null {
@@ -95,10 +66,17 @@ export interface NavigationEntry {
 }
 
 /** Every item with a link, in the order of the tree; hidden items and what they hold are left out. */
-export function flattenNavigation(groups: readonly NavigationGroup[], isHidden: (item: NavigationItem) => boolean): readonly NavigationEntry[] {
+export function flattenNavigation(
+  groups: readonly NavigationGroup[],
+  isHidden: (item: NavigationItem) => boolean,
+): readonly NavigationEntry[] {
   const entries: NavigationEntry[] = [];
 
-  const visit = (item: NavigationItem, trail: readonly string[], inheritedIcon: string | undefined): void => {
+  const visit = (
+    item: NavigationItem,
+    trail: readonly string[],
+    inheritedIcon: string | undefined,
+  ): void => {
     if (isHidden(item)) return;
     const icon = item.icon ?? inheritedIcon;
     if (item.link) entries.push({ id: item.id, title: item.title, link: item.link, icon, trail });
@@ -109,11 +87,20 @@ export function flattenNavigation(groups: readonly NavigationGroup[], isHidden: 
   return entries;
 }
 
-const plain = (text: string): string => text.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+const plain = (text: string): string =>
+  text
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase();
 
 /** The entries whose title, or the title of a folder that holds them, contains `query` (case and accents do not matter). */
-export function searchNavigation(entries: readonly NavigationEntry[], query: string): readonly NavigationEntry[] {
+export function searchNavigation(
+  entries: readonly NavigationEntry[],
+  query: string,
+): readonly NavigationEntry[] {
   const needle = plain(query.trim());
   if (!needle) return [];
-  return entries.filter((entry) => [entry.title, ...entry.trail].some((title) => plain(title).includes(needle)));
+  return entries.filter((entry) =>
+    [entry.title, ...entry.trail].some((title) => plain(title).includes(needle)),
+  );
 }

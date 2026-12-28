@@ -1,4 +1,21 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, TemplateRef, ViewContainerRef, ViewEncapsulation, booleanAttribute, computed, effect, inject, input, model, output, signal, viewChild } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  ElementRef,
+  TemplateRef,
+  ViewContainerRef,
+  ViewEncapsulation,
+  booleanAttribute,
+  computed,
+  effect,
+  inject,
+  input,
+  model,
+  output,
+  signal,
+  viewChild,
+} from '@angular/core';
 import { Overlay, type OverlayRef } from '@angular/cdk/overlay';
 import { TemplatePortal } from '@angular/cdk/portal';
 
@@ -18,6 +35,8 @@ const CLOSE_TRANSITION_MS = 320;
   templateUrl: './sa-modal.html',
   styleUrl: './sa-modal.css',
   encapsulation: ViewEncapsulation.None,
+  // Cerrado no muestra nada: tampoco ocupa sitio (ni separación) en la página.
+  host: { class: 'contents' },
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class SaModal {
@@ -37,6 +56,8 @@ export class SaModal {
 
   /** Con `false` el panel no se mueve al arrastrar su encabezado: se queda centrado (el cierre y el resize no cambian). */
   readonly draggable = input(true, { transform: booleanAttribute });
+  /** Con `false` no hay tirador de tamaño: redimensionar despega el panel del centro igual que moverlo. */
+  readonly resizable = input(true, { transform: booleanAttribute });
 
   readonly closable = input(true, { transform: booleanAttribute });
   readonly dismissableMask = input(true, { transform: booleanAttribute });
@@ -72,11 +93,8 @@ export class SaModal {
     return parts.join(' ');
   });
 
-  /** En variant="preview" no hay header (sin lugar para el botón de cerrar propio del panel,
-   * se usa el botón flotante aparte) — igual que en PrimeNG, donde `closable` internamente
-   * quedaba forzado a `false` para ese caso, apagando como efecto colateral tanto el cierre por
-   * click en el fondo como por Escape (solo quedaba el botón flotante para cerrar). */
-  private readonly effectiveClosable = () => this.variant() === 'default' && this.closable();
+  /** Los modales abiertos, en el orden en que se abrieron: Escape cierra solo el de arriba. */
+  private static readonly open: SaModal[] = [];
 
   private lastPageX = 0;
   private lastPageY = 0;
@@ -86,7 +104,10 @@ export class SaModal {
   private readonly onDocumentResize = (event: MouseEvent): void => this.handleResize(event);
   private readonly onDocumentResizeEnd = (): void => this.endResize();
   private readonly onDocumentKeydown = (event: KeyboardEvent): void => {
-    if (event.key === 'Escape' && this.effectiveClosable()) this.close();
+    if (event.key !== 'Escape' || event.defaultPrevented || !this.closable()) return;
+    if (SaModal.open.filter((modal) => modal.visible()).at(-1) !== this) return;
+    event.preventDefault();
+    this.close();
   };
 
   constructor() {
@@ -116,11 +137,15 @@ export class SaModal {
       if (this.mounted()) {
         const template = this.modalTemplate();
         if (!this.overlayRef && template) {
-          this.overlayRef = this.overlay.create({ scrollStrategy: this.overlay.scrollStrategies.noop() });
+          this.overlayRef = this.overlay.create({
+            scrollStrategy: this.overlay.scrollStrategies.noop(),
+          });
           this.overlayRef.attach(new TemplatePortal(template, this.viewContainerRef));
         }
+        if (!SaModal.open.includes(this)) SaModal.open.push(this);
         document.addEventListener('keydown', this.onDocumentKeydown);
       } else {
+        this.leave();
         this.overlayRef?.dispose();
         this.overlayRef = undefined;
         document.removeEventListener('keydown', this.onDocumentKeydown);
@@ -128,6 +153,7 @@ export class SaModal {
     });
 
     this.destroyRef.onDestroy(() => {
+      this.leave();
       clearTimeout(this.closeTimer);
       document.removeEventListener('keydown', this.onDocumentKeydown);
       this.overlayRef?.dispose();
@@ -135,7 +161,12 @@ export class SaModal {
   }
 
   onBackdropClick(): void {
-    if (this.effectiveClosable() && this.dismissableMask()) this.close();
+    if (this.closable() && this.dismissableMask()) this.close();
+  }
+
+  private leave(): void {
+    const at = SaModal.open.indexOf(this);
+    if (at >= 0) SaModal.open.splice(at, 1);
   }
 
   close(): void {
@@ -189,7 +220,13 @@ export class SaModal {
     const deltaX = event.pageX - this.lastPageX;
     const deltaY = event.pageY - this.lastPageY;
     const rect = panel.getBoundingClientRect();
-    const { left, top } = computeDragPosition(rect, deltaX, deltaY, document.documentElement.clientWidth, document.documentElement.clientHeight);
+    const { left, top } = computeDragPosition(
+      rect,
+      deltaX,
+      deltaY,
+      document.documentElement.clientWidth,
+      document.documentElement.clientHeight,
+    );
 
     panel.style.position = 'fixed';
     if (left !== null) {
@@ -203,6 +240,7 @@ export class SaModal {
   }
 
   onResizeMouseDown(event: MouseEvent): void {
+    if (!this.resizable()) return;
     event.preventDefault();
 
     const panel = this.panelRef()?.nativeElement;
@@ -240,7 +278,13 @@ export class SaModal {
     const deltaX = event.pageX - this.lastPageX;
     const deltaY = event.pageY - this.lastPageY;
     const rect = panel.getBoundingClientRect();
-    const { width, height } = computeResizeSize(rect, deltaX, deltaY, document.documentElement.clientWidth, document.documentElement.clientHeight);
+    const { width, height } = computeResizeSize(
+      rect,
+      deltaX,
+      deltaY,
+      document.documentElement.clientWidth,
+      document.documentElement.clientHeight,
+    );
 
     if (width !== null) {
       panel.style.width = `${width}px`;

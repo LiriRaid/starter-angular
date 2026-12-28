@@ -5,7 +5,7 @@ navigation tree, an app shell, design preferences and native `sa-` components) a
 a project that already exists. It runs the official `ng new` and never replaces the Angular CLI. The code it generates
 is yours: Starter Angular is not a runtime dependency of the applications it creates.
 
-> **Status: pre-alpha.** Names, scope and commands are provisional.
+> **Version 0.2.4 is the last published version.** The CLI is finished: it stays on npm and here, under the MIT license, for the community to use and fork. No later releases are planned.
 
 ## Install
 
@@ -35,7 +35,7 @@ sa new my-app --dry-run   # draws the files it would create as a tree and writes
 | ---------------------------------- | -------------------------------------------------------------------------------------------------------- |
 | `new`                              | Creates a project (wizard, flags, `--defaults`, `--config`, `--dry-run`)                                 |
 | `init`                             | Prepares an Angular project that `sa new` did not make                                                   |
-| `add <capability> [value]`         | Adds architecture, routing, app shell, presence, components, UI System, icons, rendering or tooling      |
+| `add <capability> [value]`         | Adds architecture, routing, app shell, components, UI System, icons, rendering or tooling                |
 | `generate` (`g`) `<kind> <name>`   | Generates a `feature` or a `component` that follows the architecture of the project                      |
 | `test`, `lint`, `format`           | Run the tests, the lint and the format of the project through its package manager, from any folder of it |
 | `list`, `info`, `config`, `doctor` | See what each option is, the options of the project, its configuration and the state of your environment |
@@ -43,16 +43,21 @@ sa new my-app --dry-run   # draws the files it would create as a tree and writes
 
 `sa --help` lists every command and `sa <command> --help` shows the flags and examples of each one.
 
-## Ecommerce projects
+## What it generates, and what it does not
 
-Version 0.2.3 can generate two separate applications: a CSR backoffice for ecommerce, with an appearance editor and live preview, and a Starter SSR ecommerce storefront that starts with a sample design. Starter SSR is for the storefront; choose CSR for a regular or ecommerce backoffice. In the interactive wizard, both backoffice kinds offer the same three component choices: recommended, all, or none, followed by a customizable checklist for non-empty choices. `--defaults` keeps each kind's existing default collection. Choosing none in the Ecommerce backoffice still includes components required by its editor. The generated projects do not automatically share a backend or persistence; connect your own services before using them as a production system.
+Each command creates an independent Angular application that opens with sample data, so every screen can be tried before there is a backend:
 
-```sh
-sa new my-backoffice --defaults --backoffice-kind ecommerce
-sa new my-storefront --defaults --rendering starter-ssr --ssr-purpose ecommerce
-```
+| Application              | Command                                                                     | What it brings                                                                                                                                                                                                                          |
+| ------------------------ | --------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Backoffice               | `sa new my-app --defaults`                                                  | Login, home, metrics (PDF and Excel), notifications, users, roles, permissions, orders, customers, products with the sale in the shop, conversations, mail, design preferences with the UI System, and the documentation of the project |
+| Backoffice for ecommerce | `sa new my-app --defaults --backoffice-kind ecommerce`                      | The same, plus the appearance editor of the store (sections, palette, live preview) and the image library                                                                                                                               |
+| Storefront               | `sa new my-shop --defaults --rendering starter-ssr --ssr-purpose ecommerce` | Home and pages drawn from the design, product, brand, cart, checkout, account, orders, chat, newsletter and SEO, prerendered with incremental hydration                                                                                 |
 
-Preview either command with `--dry-run`. See the [ecommerce guide](https://github.com/LiriRaid/starter-angular/blob/main/docs/ecommerce.md) for setup and integration boundaries.
+The texts of the generated applications are in Spanish.
+
+**What it does not bring:** a backend, a database, real authentication, payments, delivery, file storage or deployment. The login enters with a sample session, and what you change lives in memory until you reload. Each domain (orders, products, users, chat, mail...) is a port with two versions: the in-memory sample and an HTTP adapter whose comments name the endpoints it expects. Connect them one by one in `src/app/app.config.ts`; the [guide](https://github.com/LiriRaid/starter-angular/blob/main/docs/connect-a-backend.md) shows how, with your own API or with any provider. The applications are separate projects and do not share data until you connect both to your API; permissions must always be checked on your server.
+
+Preview any command with `--dry-run`. See the [ecommerce guide](https://github.com/LiriRaid/starter-angular/blob/main/docs/ecommerce.md) for setup and integration boundaries.
 
 ## More
 

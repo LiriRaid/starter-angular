@@ -158,22 +158,10 @@
     background: var(--app-breadcrumb-hover-bg);
   }
 
-  .breadcrumb-dropdown {
-    position: absolute;
-    top: calc(100% + 0.75rem);
-    right: 0.5rem;
-    left: auto;
-    width: max-content;
+  .breadcrumb-menu {
     min-width: 12rem;
     max-width: min(18rem, calc(100vw - 1.5rem));
-    padding: 0;
-    border: 1px solid var(--app-overlay-border);
-    border-radius: 0.5rem 0 0.5rem 0.5rem;
-    background: var(--app-overlay-bg);
-    box-shadow: var(--app-overlay-shadow);
-    z-index: 20;
-    overflow: visible;
-    will-change: transform, opacity;
+    text-align: left;
   }
 
   .breadcrumb-dropdown-item-wrapper {

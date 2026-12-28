@@ -38,7 +38,9 @@ function createDeps(overrides: Partial<Record<string, unknown>> = {}) {
     emitValue: vi.fn(),
     refreshValidation: vi.fn(),
     touch: vi.fn(),
-    multiSearchInput: vi.fn(() => ({ nativeElement: { focus: vi.fn() } }) as unknown as ElementRef<HTMLInputElement>),
+    multiSearchInput: vi.fn(
+      () => ({ nativeElement: { focus: vi.fn() } }) as unknown as ElementRef<HTMLInputElement>,
+    ),
     preservePanelOpen: Object.assign(
       (() => preservePanelOpen) as { (): boolean; set(value: boolean): void },
       { set: (value: boolean) => (preservePanelOpen = value) },
@@ -47,9 +49,12 @@ function createDeps(overrides: Partial<Record<string, unknown>> = {}) {
     showPanel: vi.fn(() => (isOpen = true)),
     hidePanel: vi.fn(() => (isOpen = false)),
     activeOptions: vi.fn(() => OPTIONS),
-    activeIndex: Object.assign((() => activeIndex) as { (): number | null; set(value: number | null): void }, {
-      set: (value: number | null) => (activeIndex = value),
-    }),
+    activeIndex: Object.assign(
+      (() => activeIndex) as { (): number | null; set(value: number | null): void },
+      {
+        set: (value: number | null) => (activeIndex = value),
+      },
+    ),
     isSelectAllOption: vi.fn((option: unknown) => (option as Option).value === SELECT_ALL_VALUE),
     ...overrides,
   };
@@ -110,7 +115,10 @@ describe('createSelectInteractions', () => {
     });
 
     it('selectOption agrega el value si no estaba seleccionado', () => {
-      const deps = createDeps({ isAnyMultiSelect: vi.fn(() => true), currentValues: vi.fn(() => ['a']) });
+      const deps = createDeps({
+        isAnyMultiSelect: vi.fn(() => true),
+        currentValues: vi.fn(() => ['a']),
+      });
       const interactions = createSelectInteractions(deps);
 
       interactions.selectOption(OPTIONS[1]);
@@ -119,7 +127,10 @@ describe('createSelectInteractions', () => {
     });
 
     it('selectOption quita el value si ya estaba seleccionado', () => {
-      const deps = createDeps({ isAnyMultiSelect: vi.fn(() => true), currentValues: vi.fn(() => ['a', 'b']) });
+      const deps = createDeps({
+        isAnyMultiSelect: vi.fn(() => true),
+        currentValues: vi.fn(() => ['a', 'b']),
+      });
       const interactions = createSelectInteractions(deps);
 
       interactions.selectOption(OPTIONS[1]);
@@ -141,7 +152,10 @@ describe('createSelectInteractions', () => {
     });
 
     it('removeSelectedOption quita el value indicado del array actual', () => {
-      const deps = createDeps({ isMultiSelect: vi.fn(() => true), currentValues: vi.fn(() => ['a', 'b']) });
+      const deps = createDeps({
+        isMultiSelect: vi.fn(() => true),
+        currentValues: vi.fn(() => ['a', 'b']),
+      });
       const interactions = createSelectInteractions(deps);
 
       interactions.removeSelectedOption(OPTIONS[0]);

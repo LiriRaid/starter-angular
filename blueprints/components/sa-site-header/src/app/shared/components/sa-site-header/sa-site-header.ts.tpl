@@ -1,6 +1,18 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, ViewEncapsulation, afterNextRender, inject, input, output, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  ElementRef,
+  ViewEncapsulation,
+  afterNextRender,
+  inject,
+  input,
+  output,
+  signal,
+} from '@angular/core';
 
 import { SaButton } from '../sa-button/sa-button';
+import { SaTooltip } from '../sa-tooltip/sa-tooltip.directive';
 
 /** `pill`: al bajar se separa de los bordes y se convierte en una pastilla, siempre a lo ancho. `fixed`: se queda arriba, de borde a borde. */
 export type SaSiteHeaderMode = 'pill' | 'fixed';
@@ -18,7 +30,9 @@ export interface SaSiteHeaderAction {
   readonly icon: string;
   readonly label: string;
   /** Un número sobre el icono (los productos del carrito); sin él, o en cero, no se dibuja. */
-  readonly count?: number;
+  readonly count?: number | string;
+  /** Solo se ve en ese modo de `<html>`: quien dibuja en el servidor no sabe cuál está puesto y manda los dos. */
+  readonly only?: 'light' | 'dark';
 }
 
 export interface SaSiteHeaderNavigation {
@@ -51,7 +65,7 @@ let nextSiteHeaderId = 0;
 @Component({
   selector: 'sa-site-header',
   standalone: true,
-  imports: [SaButton],
+  imports: [SaButton, SaTooltip],
   templateUrl: './sa-site-header.html',
   styleUrls: ['./sa-site-header.css', './sa-site-header-menu.css'],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -71,6 +85,9 @@ export class SaSiteHeader {
   readonly homeHref = input('/');
   readonly links = input<readonly SaSiteHeaderLink[]>([]);
   readonly actions = input<readonly SaSiteHeaderAction[]>([]);
+  readonly actionsInMenu = input(false);
+  /** Acciones que se mantienen en la barra de escritorio y pasan al menú en contenedores móviles. */
+  readonly mobileMenuActionIds = input<readonly string[]>([]);
   readonly mode = input<SaSiteHeaderMode>('pill');
   /** El nombre accesible de la navegación. */
   readonly ariaLabel = input('Navegación principal');
@@ -93,10 +110,15 @@ export class SaSiteHeader {
     this.closeMenu();
   }
 
+  onMenuAction(action: SaSiteHeaderAction): void {
+    this.actionClick.emit(action);
+    this.closeMenu();
+  }
   closeMenu(refocus = false): void {
     if (!this.menuOpen()) return;
     this.menuOpen.set(false);
-    if (refocus) this.host.nativeElement.querySelector<HTMLElement>('.sa-site-header-menu-button')?.focus();
+    if (refocus)
+      this.host.nativeElement.querySelector<HTMLElement>('.sa-site-header-menu-button')?.focus();
   }
 
   protected onOutsidePointer(event: Event): void {
@@ -135,7 +157,11 @@ export class SaSiteHeader {
 
 function scrollContainer(element: HTMLElement): HTMLElement | null {
   const { body, documentElement } = element.ownerDocument;
-  for (let parent = element.parentElement; parent && parent !== body && parent !== documentElement; parent = parent.parentElement) {
+  for (
+    let parent = element.parentElement;
+    parent && parent !== body && parent !== documentElement;
+    parent = parent.parentElement
+  ) {
     if (/(auto|scroll)/.test(getComputedStyle(parent).overflowY)) return parent;
   }
   return null;

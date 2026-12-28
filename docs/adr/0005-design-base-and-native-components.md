@@ -66,7 +66,7 @@ configuration that a starter must not impose.
   and keeps the developer's file untouched.
 - A published component package: rejected, the developer owns the code and may change the design
   (no runtime dependency on this CLI, ADR-0001).
-- Bring Omni's business `shared` services/models: rejected, ADR-0002.
+- Bring The business `shared` services/models: rejected, ADR-0002.
 
 ## Consequences
 

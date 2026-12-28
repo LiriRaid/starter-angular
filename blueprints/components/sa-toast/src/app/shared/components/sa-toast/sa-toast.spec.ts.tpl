@@ -58,7 +58,9 @@ describe('SaToast', () => {
   });
 
   it('escapa el HTML del mensaje y del dato entre llaves: solo {{…}} sale en negrita', () => {
-    expect(internals.formattedMessage('<img src=x onerror=alert(1)> {{<b>Ana</b>}}')).toBe('&lt;img src=x onerror=alert(1)&gt; <strong>&lt;b&gt;Ana&lt;/b&gt;</strong>');
+    expect(internals.formattedMessage('<img src=x onerror=alert(1)> {{<b>Ana</b>}}')).toBe(
+      '&lt;img src=x onerror=alert(1)&gt; <strong>&lt;b&gt;Ana&lt;/b&gt;</strong>',
+    );
   });
 
   it('muestra un ícono para todos los tipos que expone el AlertService', () => {
@@ -85,19 +87,27 @@ describe('SaToast', () => {
     });
 
     it('retorna el ícono básico según el context para otros tipos', () => {
-      expect(internals.toastIcon(makeItem({ type: EAsToastType.Secondary, context: 'edit' }))).toBe('Edit');
-      expect(internals.toastIcon(makeItem({ type: EAsToastType.Secondary, context: 'create' }))).toBe('Add');
+      expect(internals.toastIcon(makeItem({ type: EAsToastType.Secondary, context: 'edit' }))).toBe(
+        'Edit',
+      );
+      expect(
+        internals.toastIcon(makeItem({ type: EAsToastType.Secondary, context: 'create' })),
+      ).toBe('Add');
       expect(internals.toastIcon(makeItem({ type: EAsToastType.Secondary }))).toBe('Info');
     });
   });
 
   describe('actionSeverity', () => {
     it('retorna danger cuando el variant es danger', () => {
-      expect(internals.actionSeverity({ label: 'Continuar', variant: 'danger', execute: () => {} })).toBe('danger');
+      expect(
+        internals.actionSeverity({ label: 'Continuar', variant: 'danger', execute: () => {} }),
+      ).toBe('danger');
     });
 
     it('retorna danger cuando el label sugiere una acción destructiva', () => {
-      expect(internals.actionSeverity({ label: 'Eliminar cuenta', execute: () => {} })).toBe('danger');
+      expect(internals.actionSeverity({ label: 'Eliminar cuenta', execute: () => {} })).toBe(
+        'danger',
+      );
     });
 
     it('retorna undefined para acciones normales', () => {
@@ -162,7 +172,11 @@ describe('SaToast', () => {
 
   describe('layouts', () => {
     it('sin hover, apila con offset fijo (GAP) y opacidad decreciente', () => {
-      alertService.messages.set([makeItem({ id: 'a1' }), makeItem({ id: 'a2' }), makeItem({ id: 'a3' })]);
+      alertService.messages.set([
+        makeItem({ id: 'a1' }),
+        makeItem({ id: 'a2' }),
+        makeItem({ id: 'a3' }),
+      ]);
 
       const layouts = internals.layouts();
 

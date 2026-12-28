@@ -1,7 +1,7 @@
 import { asRef, inputsOf, snippet, type UiProps } from './ui-system.code';
 
 /** Qué token de la pestaña UI cambia a un componente (ver `core/design-preferences/README.md`). */
-export type UiToken = 'Tamaño de botones' | 'Radio de bordes' | 'Densidad' | 'Tamaño de fuente';
+type UiToken = 'Tamaño de botones' | 'Radio de bordes' | 'Densidad' | 'Tamaño de fuente';
 
 /**
  * Una forma de usar un componente: las propiedades con las que se pinta su vista previa y de las que
@@ -151,6 +151,27 @@ const TIMELINE_ITEMS = [
 ];
 // uis:end
 
+// uis:begin(kpi-grid)
+const KPIS = [
+  { id: 'sales', label: 'Ventas', value: '$ 12,480.00', meta: '+12 % frente al mes pasado', live: true, icon: 'TrendingUp' },
+  { id: 'orders', label: 'Pedidos', value: 86, meta: '4 por revisar', live: true, icon: 'Receipt' },
+  { id: 'customers', label: 'Clientes', value: 312, meta: 'Registrados', icon: 'Users' },
+] as const;
+// uis:end
+// uis:begin(donut)
+const SEGMENTS = [
+  { value: 48, color: 'var(--sa-primary-color)' },
+  { value: 32, color: 'var(--color-amber-500)' },
+  { value: 20, color: 'var(--color-cyan-500)' },
+] as const;
+// uis:end
+// uis:begin(thread-find)
+const THREAD = [
+  { id: 1, text: 'Hola, ¿tienen envío a domicilio?' },
+  { id: 2, text: 'Sí, enviamos a todo el país en 2 o 3 días.' },
+  { id: 3, text: '¿Y el envío a domicilio cuánto cuesta?' },
+] as const;
+// uis:end
 // uis:begin(site-header)
 const SITE_LINKS = [
   { label: 'Novedades', href: '/novedades', active: true },
@@ -238,7 +259,7 @@ export const UI_COMPONENTS: readonly UiComponentEntry[] = [
     affects: ['Tamaño de botones', 'Radio de bordes', 'Tamaño de fuente'],
     // `outlined` y `text` son la forma corta de `variant`; el resto son clases, nombres accesibles o atributos del enlace.
     bySection: true,
-    notShown: ['outlined', 'text', 'type', 'target', 'rel', 'ariaControls', 'ariaExpanded', 'ariaPressed', 'styleClass', 'labelClass', 'badgeClass', 'iconExtraClass', 'trailingIconExtraClass', 'loadingIcon'],
+    notShown: ['outlined', 'text', 'type', 'form', 'target', 'rel', 'ariaControls', 'ariaExpanded', 'ariaPressed', 'ariaKeyShortcuts', 'ariaCurrent', 'styleClass', 'labelClass', 'badgeClass', 'iconExtraClass', 'trailingIconExtraClass', 'loadingIcon'],
     code: `<sa-button label="Guardar" icon="CheckCircle" size="medium" (onClick)="save()" />
 <sa-button label="Cancelar" variant="outlined" />`,
     variants: [
@@ -300,6 +321,8 @@ export const UI_COMPONENTS: readonly UiComponentEntry[] = [
       named('placeholder', 'placeholder', 'Otras propiedades', { label: 'Nombre', placeholder: 'Escribe tu nombre' }),
       named('value', 'value', 'Otras propiedades', { label: 'Nombre', value: 'Ana Pérez' }),
       named('autocomplete', 'autocomplete', 'Otras propiedades', { label: 'Correo', type: 'email', autocomplete: 'email' }),
+      named('maxlength', 'maxlength', 'Otras propiedades', { label: 'Código', maxlength: 6 }),
+      named('inputmode', 'inputmode', 'Otras propiedades', { label: 'Código', inputmode: 'numeric' }),
       named('currency', 'currencySymbol', 'Otras propiedades', { label: 'Precio', type: 'price', currencySymbol: '€' }),
       named('step', 'step, min y max', 'Otras propiedades', { label: 'Cantidad', type: 'number', showStepper: true, step: 5, min: 0, max: 50 }),
       named('tag-placeholder', 'tagPlaceholder', 'Otras propiedades', { label: 'Etiquetas', isTagInput: true, tagPlaceholder: 'Agrega una etiqueta' }),
@@ -332,6 +355,7 @@ export const UI_COMPONENTS: readonly UiComponentEntry[] = [
       named('placeholder', 'placeholder', 'Otras propiedades', { label: 'Comentario', rows: 2, placeholder: 'Escribe un comentario' }),
       named('value', 'value', 'Otras propiedades', { label: 'Comentario', rows: 2, value: 'Un texto ya escrito' }),
       named('autocomplete', 'autocomplete', 'Otras propiedades', { label: 'Dirección', rows: 2, autocomplete: 'street-address' }),
+      named('maxlength', 'maxlength', 'Otras propiedades', { label: 'Comentario', rows: 2, maxlength: 40 }),
       named('icon-size', 'iconSize', 'Otras propiedades', { label: 'Comentario', rows: 2, lucideIcon: 'Edit', iconSize: 22 }),
     ],
   },
@@ -383,7 +407,7 @@ export const UI_COMPONENTS: readonly UiComponentEntry[] = [
     bySection: true,
     boxMinHeight: 'min-h-64',
     // El `id`, el mensaje de error y la clase del panel dependen de quien lo usa.
-    notShown: ['inputId', 'showErrorMessage', 'panelStyleClass'],
+    notShown: ['inputId', 'showErrorMessage', 'panelStyleClass', 'preferBelow'],
     code: `<sa-select label="Plan" [options]="plans" optionLabel="label" optionValue="value" [formControl]="plan" />`,
     previewClass: 'w-64',
     variants: (() => {
@@ -542,6 +566,7 @@ export const UI_COMPONENTS: readonly UiComponentEntry[] = [
       { id: 'closable', label: 'Botón de cerrar', prop: 'closable', on: true, off: false, startsOn: true, section: 'Variante' },
       { id: 'dismissableMask', label: 'Cierra al hacer clic fuera', prop: 'dismissableMask', on: true, off: false, startsOn: true, section: 'Variante' },
       { id: 'draggable', label: 'Se puede mover', prop: 'draggable', on: true, off: false, startsOn: true, section: 'Variante' },
+      { id: 'resizable', label: 'Se puede redimensionar', prop: 'resizable', on: true, off: false, startsOn: true, section: 'Variante' },
       // El título solo lo tiene la variante `default`: con `preview` no hay dónde ponerles icono ni punto.
       { id: 'icon', label: 'Icono en el título', prop: 'titleIcon', on: 'User', section: 'Variante', appliesTo: ['variant-default'] },
       { id: 'dot', label: 'Punto de color en el título', prop: 'titleDotColor', on: '#10b981', section: 'Variante', appliesTo: ['variant-default'] },
@@ -557,8 +582,8 @@ export const UI_COMPONENTS: readonly UiComponentEntry[] = [
     description: 'Un panel que entra por un lado y se pinta sobre toda la página, con cabecera, contenido y pie. El contenido pone su propio relleno, así la barra de desplazamiento queda en el borde.',
     affects: ['Tamaño de fuente'],
     bySection: true,
-    // Las plantillas de la cabecera y del ícono de cierre, y la clase del consumidor.
-    notShown: ['headerTemplate', 'closeIconTemplate', 'styleClass'],
+    // Las plantillas de la cabecera y del ícono de cierre, y la clase del consumidor. `contained` pide un contenedor propio.
+    notShown: ['headerTemplate', 'closeIconTemplate', 'styleClass', 'contained', 'ariaModal'],
     code: `<sa-drawer [(visible)]="open" position="right" flush>\n  <div class="p-5">Contenido</div>\n</sa-drawer>`,
     baseProps: { '[(visible)]': 'open', ariaLabel: 'Panel de ejemplo', flush: true },
     variants: [
@@ -750,11 +775,11 @@ this.alerts.showSuccess('Guardado', 'Los cambios se guardaron.');`,
     bySection: true,
     boxMinHeight: 'min-h-64',
     previewClass: 'w-[40rem] max-w-full',
-    code: `<sa-section-nav title="Ajustes" [items]="sections" [(active)]="section" />`,
+    code: `<sa-section-nav title="Reportes" [items]="sections" [(active)]="section" />`,
     variants: [
-      named('basic', 'title', 'Navegación', { title: 'Ajustes', items: asRef('sections', NAV_SECTIONS), active: 'profile' }),
-      named('description', 'description', 'Navegación', { title: 'Ajustes', description: 'Tu cuenta', items: asRef('sections', NAV_SECTIONS), active: 'profile' }),
-      named('summary', 'summary', 'Resumen', { title: 'Ajustes', items: asRef('sections', NAV_SECTIONS), active: 'security' }),
+      named('basic', 'title', 'Navegación', { title: 'Reportes', items: asRef('sections', NAV_SECTIONS), active: 'profile' }),
+      named('description', 'description', 'Navegación', { title: 'Reportes', description: 'Tu cuenta', items: asRef('sections', NAV_SECTIONS), active: 'profile' }),
+      named('summary', 'summary', 'Resumen', { title: 'Reportes', items: asRef('sections', NAV_SECTIONS), active: 'security' }),
     ],
   },
   // uis:end
@@ -933,6 +958,137 @@ this.alerts.showSuccess('Guardado', 'Los cambios se guardaron.');`,
     ],
   },
   // uis:end
+  // uis:begin(page-hero)
+  {
+    id: 'page-hero',
+    label: 'Cabecera de página',
+    selector: 'sa-page-hero',
+    description: 'La cabecera de una pantalla del panel: de qué sección es, su título, su descripción y, a la derecha, su acción.',
+    affects: [],
+    bySection: true,
+    previewClass: 'w-[40rem] max-w-full',
+    code: `<sa-page-hero eyebrow="Administración" heading="Órdenes" description="Revisa y aprueba los pedidos.">\n  <sa-button hero-actions label="Nueva" icon="Plus" />\n</sa-page-hero>`,
+    variants: [
+      named('basic', 'con descripción', 'Cabecera', { eyebrow: 'Administración', heading: 'Órdenes', description: 'Revisa y aprueba los pedidos.' }),
+      named('short', 'solo título', 'Cabecera', { eyebrow: 'General', heading: 'Métricas' }),
+    ],
+  },
+  // uis:end
+  // uis:begin(kpi-grid)
+  {
+    id: 'kpi-grid',
+    label: 'Indicadores',
+    selector: 'sa-kpi-grid',
+    description: 'Una tarjeta por cifra con su icono, su nombre y su detalle; mientras carga, las cifras son barras.',
+    affects: [],
+    bySection: true,
+    previewClass: 'w-[48rem] max-w-full',
+    code: `<sa-kpi-grid [items]="kpis" [loading]="loading()" />`,
+    variants: [
+      named('figures', 'cifras', 'Estado', { items: asRef('kpis', KPIS) }),
+      named('loading', 'cargando', 'Estado', { items: asRef('kpis', KPIS), loading: true }),
+    ],
+  },
+  // uis:end
+  // uis:begin(chip)
+  {
+    id: 'chip',
+    label: 'Chip',
+    selector: 'sa-chip',
+    description: 'Un dato corto en una píldora de su color, con un icono si lo lleva: un estado, una etiqueta.',
+    affects: [],
+    bySection: true,
+    code: `<sa-chip icon="CircleCheck" color="var(--app-status-online)">Activo</sa-chip>`,
+    variants: [
+      named('active', 'activo', 'Estados', { color: 'var(--app-status-online)', icon: 'CircleCheck' }, { text: 'Activo' }),
+      named('inactive', 'inactivo', 'Estados', { color: 'var(--app-status-away)', icon: 'Clock' }, { text: 'Inactivo' }),
+      named('blocked', 'bloqueado', 'Estados', { color: 'var(--app-status-busy)', icon: 'Lock' }, { text: 'Bloqueado' }),
+      named('plain', 'sin icono', 'Estados', { color: 'var(--app-text-subtle)' }, { text: 'Apagado' }),
+    ],
+  },
+  // uis:end
+  // uis:begin(donut)
+  {
+    id: 'donut',
+    label: 'Gráfico de dona',
+    selector: 'sa-donut',
+    description: 'El reparto de un total en segmentos de color; al cambiar los valores, el anillo crece hasta el nuevo reparto.',
+    affects: [],
+    bySection: true,
+    code: `<sa-donut [segments]="segments" />`,
+    variants: [
+      named('segments', 'tres segmentos', 'Reparto', { segments: asRef('segments', SEGMENTS) }, { boxClass: 'w-40' }),
+      named('half', 'dos segmentos', 'Reparto', { segments: asRef('half', SEGMENTS.slice(0, 2)) }, { boxClass: 'w-40' }),
+    ],
+  },
+  // uis:end
+  // uis:begin(paginator)
+  {
+    id: 'paginator',
+    label: 'Paginador',
+    selector: 'sa-paginator',
+    description: 'Las páginas de una lista con anterior y siguiente, el tramo que se ve y, si se piden, las filas por página.',
+    affects: [],
+    bySection: true,
+    previewClass: 'w-[40rem] max-w-full',
+    notShown: ['end'],
+    code: `<sa-paginator [page]="page()" [pageSize]="20" [total]="total()" (pageSelect)="page.set($event)" />`,
+    variants: [
+      named('basic', 'páginas', 'Paginador', { page: 0, pageSize: 20, total: 134 }),
+      named('label', 'con nombre', 'Paginador', { page: 2, pageSize: 20, total: 134, itemLabel: 'pedidos' }),
+      named('sizes', 'filas por página', 'Paginador', { page: 0, pageSize: 20, total: 134, pageSizeOptions: asRef('sizes', [10, 20, 50]) }),
+    ],
+  },
+  // uis:end
+  // uis:begin(skeleton-region)
+  {
+    id: 'skeleton-region',
+    label: 'Región de carga',
+    selector: '[saSkeletonRegion]',
+    tag: 'div',
+    description: 'Dibuja el skeleton de una región desde su propio marcado: cada texto marcado con data-sk-dynamic se vuelve una barra mientras carga.',
+    affects: [],
+    bySection: true,
+    code: `<div [saSkeletonRegion]="loading()">\n  <p data-sk-dynamic>Ana López</p>\n  <p data-sk-dynamic>ana@ejemplo.com</p>\n</div>`,
+    variants: [named('loading', 'cargando', 'Estado', { saSkeletonRegion: true }), named('ready', 'listo', 'Estado', { saSkeletonRegion: false })],
+  },
+  // uis:end
+  // uis:begin(thread-find)
+  {
+    id: 'thread-find',
+    label: 'Buscar en la conversación',
+    selector: 'sa-thread-find',
+    description: 'Busca dentro de un hilo: marca las coincidencias y las recorre con las flechas o con Enter.',
+    affects: [],
+    bySection: true,
+    previewClass: 'w-[28rem] max-w-full',
+    notShown: ['within'],
+    code: `<sa-thread-find [messages]="messages" [within]="thread" (found)="go($event)" (closed)="finding.set(false)" />`,
+    variants: [
+      named('basic', 'buscador', 'Buscar', { messages: asRef('messages', THREAD) }),
+      named('short', 'un mensaje', 'Buscar', { messages: asRef('message', THREAD.slice(0, 1)) }),
+    ],
+  },
+  // uis:end
+  // uis:begin(conversation-card)
+  {
+    id: 'conversation-card',
+    label: 'Tarjeta de conversación',
+    selector: 'sa-conversation-card',
+    description: 'Una fila de la lista de conversaciones: el contacto, el canal, la vista previa, la hora, el estado y lo que no se ha leído.',
+    affects: [],
+    bySection: true,
+    previewClass: 'w-[24rem] max-w-full',
+    notShown: ['photo', 'tone', 'waiting'],
+    code: `<sa-conversation-card name="Ana López" preview="¿Tienen envío?" [unread]="2" [at]="lastAt" (choose)="open(chat)" />`,
+    variants: [
+      named('unread', 'sin leer', 'Chat', { name: 'Ana López', preview: '¿Tienen envío a domicilio?', unread: 2, at: '2026-12-24T10:00:00Z', meta: 'Chat web', status: 'Abierta' }),
+      named('active', 'abierta', 'Chat', { name: 'Carlos Méndez', preview: 'Gracias, ya envié el comprobante.', prefix: 'Tú', active: true, at: '2026-12-24T09:00:00Z', meta: 'Chat web', status: 'En espera' }),
+      named('mail', 'correo', 'Correo', { name: 'Lucía Herrera', preview: 'Factura de mi pedido', channel: 'mail', at: '2026-12-23T18:00:00Z', meta: 'Factura de mi pedido' }),
+      named('loading', 'cargando', 'Estado', { name: 'Nombre y apellido', preview: 'El último mensaje', loading: true }),
+    ],
+  },
+  // uis:end
 ];
 
 /** Las variantes de una tarjeta, juntas por grupo y en el orden en que aparecen. */
@@ -950,4 +1106,4 @@ export function codeOfVariant(entry: UiComponentEntry, item: UiVariant, extra: U
   return snippet(entry.tag ?? entry.selector, props, content);
 }
 
-export { PLANS, STATUSES, AGENTS, ACTIONS };
+export { ACTIONS };

@@ -115,7 +115,13 @@ export class AlertService {
   }
 
   private commit(item: ToastItem): void {
-    this.messages.update((msgs) => [item, ...msgs]);
+    // El mismo aviso otra vez (varios clics seguidos) no se apila: el nuevo toma el lugar del anterior.
+    const repeats = (other: ToastItem): boolean => other.type === item.type && other.title === item.title && other.message === item.message;
+    for (const old of this.messages().filter(repeats)) {
+      clearTimeout(this.timers.get(old.id));
+      this.timers.delete(old.id);
+    }
+    this.messages.update((msgs) => [item, ...msgs.filter((other) => !repeats(other))]);
 
     if (!item.persistent) {
       const t = setTimeout(() => this.removeMessage(item.id), item.duration);

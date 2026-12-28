@@ -1,0 +1,194 @@
+/* El hilo: días, sucesos y burbujas. */
+.thread-messages {
+  overflow-x: hidden;
+}
+
+/* Mientras llega, todas las burbujas en gris: los colores son de lo que ya se sabe. */
+.thread-loading .is-ours .bubble {
+  border-color: var(--app-border-color);
+  color: var(--app-text-color);
+  background: var(--app-panel-muted-bg);
+}
+
+.thread-head-loading {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.thread-status {
+  width: 10rem;
+  flex-shrink: 0;
+  margin-left: auto;
+}
+
+.thread-error {
+  padding: 0 1rem 0.5rem;
+  color: var(--app-error-color);
+}
+
+/* El día y los sucesos, entre dos líneas. */
+.thread-divider {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding-block: 0.25rem;
+}
+
+.thread-divider::before,
+.thread-divider::after {
+  height: 1px;
+  flex: 1 1 auto;
+  background: var(--app-border-color);
+  content: '';
+}
+
+.thread-day::before,
+.thread-day::after {
+  visibility: hidden;
+}
+
+.bubble-row {
+  max-width: min(34rem, 80%);
+}
+
+/* La nota, ámbar. */
+.bubble {
+  gap: 0.25rem;
+  padding: 0.6rem 0.75rem;
+  touch-action: pan-y;
+  transition: transform 0.15s ease;
+}
+
+.is-ours .bubble.is-note {
+  border-color: color-mix(in srgb, var(--color-amber-500) 45%, transparent);
+  color: var(--app-text-color);
+  background: color-mix(in srgb, var(--color-amber-500) 12%, var(--app-panel-muted-bg));
+}
+
+.bubble-head {
+  display: flex;
+  min-height: 1.125rem;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.bubble-author {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  opacity: 0.8;
+}
+
+/* Blanco con el icono del color primario, igual en claro y en oscuro. */
+.bubble-reply {
+  display: inline-flex;
+  width: 1.25rem;
+  height: 1.25rem;
+  flex-shrink: 0;
+  cursor: pointer;
+  align-items: center;
+  justify-content: center;
+  border-radius: 0.375rem;
+  color: var(--sa-primary-color);
+  background: #fff;
+  opacity: 0;
+  transition: opacity 120ms ease;
+}
+
+.bubble-row:hover .bubble-reply,
+.bubble-reply:focus-visible {
+  opacity: 1;
+}
+
+@media (hover: none) {
+  .bubble-reply {
+    opacity: 1;
+  }
+}
+
+.bubble-quote {
+  display: flex;
+  min-width: 0;
+  cursor: pointer;
+  flex-direction: column;
+  padding: 0.35rem 0.6rem;
+  border-left: 3px solid var(--sa-primary-color);
+  border-radius: 0.5rem;
+  background: color-mix(in srgb, var(--sa-primary-color) 10%, transparent);
+  text-align: left;
+}
+
+.is-ours .bubble:not(.is-note) .bubble-quote {
+  border-left-color: color-mix(in srgb, #fff 70%, transparent);
+  background: color-mix(in srgb, #fff 14%, transparent);
+}
+
+.bubble-quote span {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  opacity: 0.85;
+}
+
+.bubble-body {
+  white-space: pre-wrap;
+}
+
+.bubble-rich ::ng-deep blockquote {
+  padding-left: 0.75rem;
+  border-left: 3px solid currentcolor;
+}
+
+.bubble-rich ::ng-deep a {
+  text-decoration: underline;
+}
+
+.bubble-photo {
+  display: block;
+  cursor: zoom-in;
+}
+
+.bubble-image--loading {
+  width: 16rem;
+  height: 16rem;
+}
+
+/* Gris claro mientras no lo ha leído; azul cuando sí. */
+.bubble-check {
+  display: inline-flex;
+  opacity: 0.75;
+}
+
+.bubble-check.is-read {
+  color: #53bdeb;
+  opacity: 1;
+}
+
+.bubble-image {
+  display: block;
+  width: 16rem;
+  max-width: 100%;
+  max-height: 16rem;
+  border-radius: 0.75rem;
+  object-fit: cover;
+}
+
+.bubble-file {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 0.625rem;
+  border-radius: 0.6rem;
+  background: color-mix(in srgb, currentcolor 12%, transparent);
+}
+
+.bubble-time {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+}

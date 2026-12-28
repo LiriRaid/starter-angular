@@ -1,4 +1,11 @@
-import { ChangeDetectionStrategy, Component, computed, DestroyRef, inject, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  DestroyRef,
+  inject,
+  signal,
+} from '@angular/core';
 import { NavigationEnd, Router } from '@angular/router';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
@@ -10,15 +17,23 @@ import { NavigationGroup, NavigationItem } from '@core/navigation/navigation.typ
 import { NAV_APP_NAME_TOKEN } from '@core/navigation/navigation.tokens';
 import { SidebarStatus } from '../enums/sidebar-status.enum';
 import { LayoutService } from '../../services/layout.service';
-import { getFolderRootLink, hasActiveDescendant, isNavigationItemActive, normalizeSidebarUrl } from './sidebar-navigation.utils';
+import {
+  getFolderRootLink,
+  hasActiveDescendant,
+  isNavigationItemActive,
+  normalizeSidebarUrl,
+} from './sidebar-navigation.utils';
+import { BUSINESS } from '@core/common/business';
+import { PendingService } from '@shared/inbox/pending.service';
 import { SaIcon, SaRipple, SaSearch, SaTooltip, type SaSearchResult } from '@shared/components';
 import { APP_SEARCH_SOURCE } from '../../providers/app-search.providers';
 import { SidebarRail } from './sidebar-rail/sidebar-rail';
 import { UserMenu } from './user-menu/user-menu';
+import { SaNativeButton } from '@shared/components/sa-button/sa-native-button';
 
 @Component({
   selector: '__PREFIX__-sidebar',
-  imports: [ReactiveFormsModule, SaIcon, SaRipple, SaSearch, SaTooltip, SidebarRail, UserMenu],
+  imports: [SaNativeButton, ReactiveFormsModule, SaIcon, SaRipple, SaSearch, SaTooltip, SidebarRail, UserMenu],
   templateUrl: './sidebar.html',
   styleUrl: './sidebar.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -31,6 +46,7 @@ import { UserMenu } from './user-menu/user-menu';
 export class Sidebar {
   /** Nombre del proyecto: el mismo que `provideNavigation` agrega a los títulos de página. */
   readonly brandTitle = inject(NAV_APP_NAME_TOKEN);
+  readonly brandLogo = BUSINESS.logo;
   readonly brandInitial = (Array.from(this.brandTitle.trim())[0] ?? '').toUpperCase();
   readonly searchInput = new FormControl<string>('');
   /** Lo que lista el popover del buscador: las páginas de la navegación o lo que el proyecto provea. */
@@ -41,6 +57,7 @@ export class Sidebar {
   readonly layoutService = inject(LayoutService);
   private readonly designPreferences = inject(DesignPreferencesService);
   private readonly router = inject(Router);
+  protected readonly pending = inject(PendingService);
   private readonly destroyRef = inject(DestroyRef);
 
   private readonly currentUrl = signal(normalizeSidebarUrl(this.router.url));
@@ -49,10 +66,14 @@ export class Sidebar {
   private readonly collapseFoldersAfterExpandedSearchNav = signal(false);
 
   /** Los layouts compactos dibujan un rail en lugar de este sidebar; en pantallas chicas todos usan el mismo drawer. */
-  readonly compact = computed(() => this.designPreferences.layoutTraits().compact && !this.layoutService.isMobile());
+  readonly compact = computed(
+    () => this.designPreferences.layoutTraits().compact && !this.layoutService.isMobile(),
+  );
 
   /** El árbol completo: lo que se busca sale en el popover del buscador, el árbol no se filtra. */
-  readonly navigationGroups = computed<readonly NavigationGroup[]>(() => this.layoutService.getNavigationGroups());
+  readonly navigationGroups = computed<readonly NavigationGroup[]>(() =>
+    this.layoutService.getNavigationGroups(),
+  );
 
   constructor() {
     this.checkScreenSize();
@@ -94,8 +115,7 @@ export class Sidebar {
     return this.layoutService.state() === SidebarStatus.EXPANDED;
   }
 
-  /** Un item oculto no se lista aquí (sí conserva título y breadcrumb). El permiso del item lo
-   *  evalúa `filterNavigation` del árbol cuando el proyecto tenga autenticación. */
+  /** Un item oculto no se lista aquí (sí conserva título y breadcrumb). */
   isHidden(item: NavigationItem): boolean {
     return !!item.hidden?.(item);
   }
@@ -115,7 +135,8 @@ export class Sidebar {
     const isMobile = this.layoutService.isMobile();
     const isCollapsed = this.layoutService.state() === SidebarStatus.COLLAPSED;
 
-    const canExpand = (isMobile && this.layoutService.isOpen()) || (!isMobile && this.isSidebarVisible());
+    const canExpand =
+      (isMobile && this.layoutService.isOpen()) || (!isMobile && this.isSidebarVisible());
     const isFolder = !!item.children?.length && !item.link;
 
     if (!isMobile && isCollapsed && isFolder) {
@@ -165,7 +186,8 @@ export class Sidebar {
   }
 
   onCollapsedSearchClick() {
-    const isDesktopCollapsed = !this.layoutService.isMobile() && this.layoutService.state() === SidebarStatus.COLLAPSED;
+    const isDesktopCollapsed =
+      !this.layoutService.isMobile() && this.layoutService.state() === SidebarStatus.COLLAPSED;
 
     this.restoreCollapsedAfterSearch.set(isDesktopCollapsed);
 
@@ -221,7 +243,9 @@ export class Sidebar {
   }
 
   private focusSearchInput(attempt = 0) {
-    const el = document.querySelector('__PREFIX__-sidebar input[placeholder="Buscar módulos"]') as HTMLInputElement | null;
+    const el = document.querySelector(
+      'app-sidebar input[placeholder="Buscar módulos"]',
+    ) as HTMLInputElement | null;
     if (el) {
       // Sin scroll: mientras el sidebar se ensancha el campo todavía no cabe, y el navegador correría el contenido para mostrarlo.
       el.focus({ preventScroll: true });

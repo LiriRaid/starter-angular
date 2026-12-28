@@ -105,7 +105,9 @@ describe('SaThemeColorPicker', () => {
 
   describe('cierre por click afuera / Escape', () => {
     it('onOutsidePointerDown no hace nada si el panel está cerrado', () => {
-      expect(() => internals.onOutsidePointerDown({ target: document.body } as unknown as PointerEvent)).not.toThrow();
+      expect(() =>
+        internals.onOutsidePointerDown({ target: document.body } as unknown as PointerEvent),
+      ).not.toThrow();
       expect(internals.isPanelOpen()).toBe(false);
     });
 
@@ -134,19 +136,25 @@ describe('SaThemeColorPicker', () => {
     });
 
     it('retorna false cuando no hay panel ni trigger registrados', () => {
-      expect(internals.isEventInsidePicker({ target: document.body } as unknown as Event)).toBe(false);
+      expect(internals.isEventInsidePicker({ target: document.body } as unknown as Event)).toBe(
+        false,
+      );
     });
   });
 
   describe('resolveTriggerElement', () => {
     it('retorna null sin currentTarget', () => {
-      expect(internals.resolveTriggerElement({ currentTarget: null } as unknown as MouseEvent)).toBeNull();
+      expect(
+        internals.resolveTriggerElement({ currentTarget: null } as unknown as MouseEvent),
+      ).toBeNull();
     });
 
     it('retorna el propio elemento si ya tiene la clase sa-btn', () => {
       const el = document.createElement('button');
       el.classList.add('sa-btn');
-      expect(internals.resolveTriggerElement({ currentTarget: el } as unknown as MouseEvent)).toBe(el);
+      expect(internals.resolveTriggerElement({ currentTarget: el } as unknown as MouseEvent)).toBe(
+        el,
+      );
     });
 
     it('busca un descendiente .sa-btn si el elemento no lo es', () => {
@@ -154,7 +162,9 @@ describe('SaThemeColorPicker', () => {
       const inner = document.createElement('button');
       inner.classList.add('sa-btn');
       wrapper.appendChild(inner);
-      expect(internals.resolveTriggerElement({ currentTarget: wrapper } as unknown as MouseEvent)).toBe(inner);
+      expect(
+        internals.resolveTriggerElement({ currentTarget: wrapper } as unknown as MouseEvent),
+      ).toBe(inner);
     });
   });
 
@@ -162,10 +172,21 @@ describe('SaThemeColorPicker', () => {
     let scroller: HTMLElement;
     let trigger: HTMLElement;
     let panel: HTMLElement;
-    const setRect = (el: HTMLElement, rect: { top: number; left: number; width: number; height: number }): void => {
-      vi.spyOn(el, 'getBoundingClientRect').mockReturnValue({ ...rect, bottom: rect.top + rect.height, right: rect.left + rect.width, x: rect.left, y: rect.top, toJSON: () => ({}) } as DOMRect);
+    const setRect = (
+      el: HTMLElement,
+      rect: { top: number; left: number; width: number; height: number },
+    ): void => {
+      vi.spyOn(el, 'getBoundingClientRect').mockReturnValue({
+        ...rect,
+        bottom: rect.top + rect.height,
+        right: rect.left + rect.width,
+        x: rect.left,
+        y: rect.top,
+        toJSON: () => ({}),
+      } as DOMRect);
     };
-    const reposition = (): void => (component as unknown as { positionPanel: () => void }).positionPanel();
+    const reposition = (): void =>
+      (component as unknown as { positionPanel: () => void }).positionPanel();
     const arrowX = (): number => parseFloat(panel.style.getPropertyValue('--color-picker-arrow-x'));
     const viewport = (width: number, height = 800): void => {
       vi.spyOn(document.documentElement, 'clientWidth', 'get').mockReturnValue(width);
@@ -182,7 +203,10 @@ describe('SaThemeColorPicker', () => {
       Object.defineProperty(panel, 'offsetHeight', { value: 200, configurable: true });
       document.body.append(scroller, panel);
 
-      const target = component as unknown as { triggerElement: HTMLElement | null; getPanelElement: () => HTMLElement };
+      const target = component as unknown as {
+        triggerElement: HTMLElement | null;
+        getPanelElement: () => HTMLElement;
+      };
       target.triggerElement = trigger;
       vi.spyOn(target, 'getPanelElement').mockReturnValue(panel);
     });
@@ -193,18 +217,21 @@ describe('SaThemeColorPicker', () => {
       vi.restoreAllMocks();
     });
 
-    it.each([1200, 1600])('centra el panel bajo el disparador sin correrlo a mano en un viewport de %ipx', (width) => {
-      viewport(width);
-      setRect(scroller, { top: 0, left: 0, width, height: 800 });
-      setRect(trigger, { top: 100, left: 580, width: 40, height: 40 });
+    it.each([1200, 1600])(
+      'centra el panel bajo el disparador sin correrlo a mano en un viewport de %ipx',
+      (width) => {
+        viewport(width);
+        setRect(scroller, { top: 0, left: 0, width, height: 800 });
+        setRect(trigger, { top: 100, left: 580, width: 40, height: 40 });
 
-      reposition();
+        reposition();
 
-      expect(parseFloat(panel.style.left)).toBe(480); // 600 (centro del disparador) - 120 (mitad del panel)
-      expect(parseFloat(panel.style.top)).toBe(148); // bottom (140) + gap (8)
-      expect(arrowX()).toBe(120);
-      expect(panel.dataset['placement']).toBe('bottom');
-    });
+        expect(parseFloat(panel.style.left)).toBe(480); // 600 (centro del disparador) - 120 (mitad del panel)
+        expect(parseFloat(panel.style.top)).toBe(148); // bottom (140) + gap (8)
+        expect(arrowX()).toBe(120);
+        expect(panel.dataset['placement']).toBe('bottom');
+      },
+    );
 
     it('cerca del borde derecho se corre lo justo para verse y la flecha sigue apuntando al centro del disparador', () => {
       viewport(1000);
@@ -236,7 +263,8 @@ describe('SaThemeColorPicker', () => {
         setRect(trigger, { top: 300, left: triggerLeft, width: 40, height: 40 });
         reposition();
       };
-      const arrowY = (): number => parseFloat(panel.style.getPropertyValue('--color-picker-arrow-y'));
+      const arrowY = (): number =>
+        parseFloat(panel.style.getPropertyValue('--color-picker-arrow-y'));
 
       it('abre debajo del disparador mientras nadie diga otra cosa', () => {
         expect(component.panelPosition()).toBe('bottom');

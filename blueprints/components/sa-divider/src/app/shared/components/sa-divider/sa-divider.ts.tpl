@@ -1,4 +1,10 @@
-import { ChangeDetectionStrategy, Component, computed, input, ViewEncapsulation } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  input,
+  ViewEncapsulation,
+} from '@angular/core';
 import { injectComponentDefaults } from '@core/component-defaults/component-defaults';
 
 export type SaDividerLayout = 'horizontal' | 'vertical';
@@ -20,7 +26,7 @@ export type SaDividerAlign = 'left' | 'center' | 'right' | 'top' | 'bottom';
 })
 export class SaDivider {
   readonly layout = input<SaDividerLayout>('horizontal');
-  /** Sin valor, el del default de la aplicación (ADR-0030) y, sin default, `solid`. */
+  /** Sin valor, el del default de la aplicación y, sin default, `solid`. */
   readonly type = input<SaDividerType | undefined>(undefined);
   private readonly defaults = injectComponentDefaults<{ type: SaDividerType }>('divider');
   readonly align = input<SaDividerAlign | undefined>(undefined);

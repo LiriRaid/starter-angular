@@ -198,12 +198,12 @@ describe('UI System catalog by installed components', () => {
     await appShellProfile.apply(base);
   }
 
-  it('shows every component the project has, the two of the shell included', async () => {
+  it('shows every component the project has, the ones of the backoffice included', async () => {
     await apply();
     const ids = await catalogIds();
     expect([...ids].sort()).toEqual(await installedComponentIds(project));
     expect(ids).toEqual(expect.arrayContaining(['search', 'theme-color-picker']));
-    expect(ids).toHaveLength(18);
+    expect(ids).toHaveLength(BACKOFFICE_COMPONENT_IDS.length);
   });
 
   it('shows only the components the project has when it chose a few', async () => {
@@ -211,23 +211,23 @@ describe('UI System catalog by installed components', () => {
     await apply();
     const installed = await installedComponentIds(project);
     expect([...(await catalogIds())].sort()).toEqual(installed);
-    expect(installed).not.toContain('table');
+    expect(installed).not.toContain('timeline');
     const code = await read(`${SYSTEM}/ui-system.ts`);
     expect(code).toContain('SaModal');
-    expect(code).not.toContain('SaTable');
-    expect(await read(`${SYSTEM}/ui-system.catalog.ts`)).not.toContain("id: 'datepicker'");
+    expect(code).not.toContain('SaSiteHeader');
+    expect(await read(`${SYSTEM}/ui-system.catalog.ts`)).not.toContain("id: 'timeline'");
   });
 
-  it('shows the 30 components of the collection "all", every one with its preview', async () => {
+  it('shows the 38 components of the collection "all", every one with its preview', async () => {
     await build('all');
     await apply();
     const ids = await catalogIds();
-    expect(ids).toHaveLength(30);
+    expect(ids).toHaveLength(38);
     const catalog = await read(`${SYSTEM}/ui-system.catalog.ts`);
     expect(catalog).not.toMatch(/noPreview: true/);
   });
 
-  it('shows the 28 components of a backoffice, without the ones of a store', async () => {
+  it('shows the 36 components of a backoffice, without the ones of a store', async () => {
     await build(BACKOFFICE_COMPONENT_IDS);
     await apply();
     const ids = await catalogIds();
@@ -262,11 +262,10 @@ describe('UI System catalog by installed components', () => {
         targetDir: project,
         name: 'demo',
         prefix: 'app',
-        set: ['table', 'datepicker'],
+        set: ['timeline', 'site-header'],
       });
-      // What they import comes with them, so more than the two asked for is missing.
       expect(await uiSystemProfile.missingEntries(project)).toEqual(
-        expect.arrayContaining(['datepicker', 'table']),
+        expect.arrayContaining(['site-header', 'timeline']),
       );
     });
 
@@ -277,23 +276,26 @@ describe('UI System catalog by installed components', () => {
         targetDir: project,
         name: 'demo',
         prefix: 'app',
-        set: ['table'],
+        set: ['timeline'],
       });
       const report = await uiSystemProfile.update({
         targetDir: project,
         name: 'demo',
         prefix: 'app',
       });
-      expect(report).toMatchObject({ status: 'updated', added: expect.arrayContaining(['table']) });
+      expect(report).toMatchObject({
+        status: 'updated',
+        added: expect.arrayContaining(['timeline']),
+      });
       const updated = await catalog();
-      expect(updated).toContain("id: 'table'");
+      expect(updated).toContain("id: 'timeline'");
 
       const files = await listBlueprintFiles(UI_SYSTEM_BLUEPRINT);
       const afterUpdate = await Promise.all(
         files.map((file) => read(`${SYSTEM}/${file.replace(/^.*\//, '').replace(/\.tpl$/, '')}`)),
       );
       // A fresh application of the UI System to a project that has the same components gives the same files.
-      await build(['modal', 'table']);
+      await build(['modal', 'timeline']);
       await apply();
       const fresh = await Promise.all(
         files.map((file) => read(`${SYSTEM}/${file.replace(/^.*\//, '').replace(/\.tpl$/, '')}`)),
@@ -311,7 +313,7 @@ describe('UI System catalog by installed components', () => {
         targetDir: project,
         name: 'demo',
         prefix: 'app',
-        set: ['table'],
+        set: ['timeline'],
       });
       const report = await uiSystemProfile.update({
         targetDir: project,
@@ -320,7 +322,7 @@ describe('UI System catalog by installed components', () => {
       });
       expect(report).toMatchObject({
         status: 'edited',
-        missing: expect.arrayContaining(['table']),
+        missing: expect.arrayContaining(['timeline']),
         edited: [`${SYSTEM}/ui-system.catalog.ts`],
       });
       expect(await catalog()).toBe(edited);

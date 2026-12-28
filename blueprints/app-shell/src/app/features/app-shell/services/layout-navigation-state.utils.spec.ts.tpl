@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { collapseAllItems, collapseItemsNotContainingRoute, expandParentsOfActiveItem, hasAnyManualExpansion, restoreExpansionState, saveExpansionState } from './layout-navigation-state.utils';
+import {
+  collapseAllItems,
+  collapseItemsNotContainingRoute,
+  expandParentsOfActiveItem,
+  hasAnyManualExpansion,
+  restoreExpansionState,
+  saveExpansionState,
+} from './layout-navigation-state.utils';
 import type { NavigationGroup } from '@core/navigation/navigation.types';
 
 function makeGroups(): readonly NavigationGroup[] {
@@ -11,7 +18,7 @@ function makeGroups(): readonly NavigationGroup[] {
           id: 'parent',
           title: 'Parent',
           unfolded: true,
-          children: [{ id: 'child', title: 'Child', link: '/settings/general' }],
+          children: [{ id: 'child', title: 'Child', link: '/reports/summary' }],
         },
         { id: 'leaf', title: 'Leaf', link: '/dashboard/overview' },
       ],
@@ -57,7 +64,7 @@ describe('expandParentsOfActiveItem', () => {
     groups[0].items[0].unfolded = false;
     const initial = saveExpansionState(groups);
 
-    expandParentsOfActiveItem(groups, '/settings/general', initial);
+    expandParentsOfActiveItem(groups, '/reports/summary', initial);
 
     expect(groups[0].items[0].unfolded).toBe(true);
   });
@@ -79,7 +86,7 @@ describe('hasAnyManualExpansion', () => {
     groups[0].items[0].unfolded = false;
     const initial = saveExpansionState(groups);
 
-    expect(hasAnyManualExpansion(groups, '/settings/general', initial)).toBe(false);
+    expect(hasAnyManualExpansion(groups, '/reports/summary', initial)).toBe(false);
   });
 
   it('returns true when an item is unfolded that does not belong to the current route', () => {
@@ -104,7 +111,7 @@ describe('collapseItemsNotContainingRoute', () => {
     const groups = makeGroups();
     groups[0].items[0].unfolded = true;
 
-    collapseItemsNotContainingRoute(groups, '/settings/general');
+    collapseItemsNotContainingRoute(groups, '/reports/summary');
 
     expect(groups[0].items[0].unfolded).toBe(true);
   });

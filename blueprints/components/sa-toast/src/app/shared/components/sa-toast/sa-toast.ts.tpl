@@ -1,4 +1,18 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, Injector, ViewEncapsulation, afterNextRender, computed, effect, inject, signal, viewChild, viewChildren } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  ElementRef,
+  Injector,
+  ViewEncapsulation,
+  afterNextRender,
+  computed,
+  effect,
+  inject,
+  signal,
+  viewChild,
+  viewChildren,
+} from '@angular/core';
 import { NgStyle } from '@angular/common';
 import { type ButtonSeverity } from '../sa-button/sa-button';
 
@@ -58,13 +72,19 @@ export class SaToast {
     const msgs = this.messages();
     if (heights.length === 0) return null;
     if (!this.hovered() || msgs.length <= 1) return heights[0] ?? 85;
-    return heights.slice(0, msgs.length).reduce((s, h) => s + h, 0) + GAP * Math.max(0, msgs.length - 1);
+    return (
+      heights.slice(0, msgs.length).reduce((s, h) => s + h, 0) + GAP * Math.max(0, msgs.length - 1)
+    );
   });
 
   protected itemStyle(i: number, id: string): Record<string, string> {
     if (this.alertService.leavingIds().has(id)) {
       const dir = this.isBottom() ? 1 : -1;
-      return { transform: `translateY(${dir * 20}px) scaleX(0.93)`, opacity: '0', 'pointer-events': 'none' };
+      return {
+        transform: `translateY(${dir * 20}px) scaleX(0.93)`,
+        opacity: '0',
+        'pointer-events': 'none',
+      };
     }
     const l = this.layouts()[i];
     if (!l) return {};
@@ -165,14 +185,20 @@ export class SaToast {
   }
 
   protected actionSeverity(action: IAsToastAction): ButtonSeverity | undefined {
-    return action.variant === 'danger' || /eliminar|borrar|delete/i.test(action.label) ? 'danger' : undefined;
+    return action.variant === 'danger' || /eliminar|borrar|delete/i.test(action.label)
+      ? 'danger'
+      : undefined;
   }
 
   /** Todo el texto se escapa y solo `{{…}}` sale en negrita: un dato de usuario (nombre de marca, canal o contacto) no puede meter etiquetas, imágenes ni enlaces en el toast. */
   protected formattedMessage(raw: string): string {
     return raw
       .split(/(\{\{.*?\}\})/g)
-      .map((part) => (part.startsWith('{{') && part.endsWith('}}') ? `<strong>${escapeHtml(part.slice(2, -2).trim())}</strong>` : escapeHtml(part)))
+      .map((part) =>
+        part.startsWith('{{') && part.endsWith('}}')
+          ? `<strong>${escapeHtml(part.slice(2, -2).trim())}</strong>`
+          : escapeHtml(part),
+      )
       .join('');
   }
 
