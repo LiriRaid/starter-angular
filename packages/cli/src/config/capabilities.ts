@@ -260,7 +260,7 @@ export const CAPABILITIES: Registry = {
       id: 'starter',
       label: 'Starter Angular App Shell',
       description:
-        'A wide sidebar that floats, with the header and the content floating too, reading the navigation tree, with five example pages to try it. Needs the starter routing, Tailwind CSS and client-side rendering (server rendering is not supported yet).',
+        'A wide sidebar that floats, with the header and the content floating too, reading the navigation tree, with the screens of a backoffice (login, metrics, orders, customers, products, conversations, mail, users and roles) on sample data. Needs the starter routing, Tailwind CSS and client-side rendering (server rendering is not supported yet).',
       docs: `${STARTER_DOCS}/0008-app-shell.md`,
       available: true,
       default: true,
@@ -333,8 +333,7 @@ export const CAPABILITIES: Registry = {
     {
       id: 'floating-wide',
       label: 'Floating (wide)',
-      description:
-        'A wide sidebar that floats, with the header and the content floating too: the layout of the reference application.',
+      description: 'A wide sidebar that floats, with the header and the content floating too.',
       docs: STARTER_ROUTED_DOCS,
       available: true,
       recommended: true,
@@ -422,7 +421,7 @@ export const CAPABILITIES: Registry = {
       id: 'all',
       label: 'All available components',
       description:
-        'All 30 sa- components: the 16 of the essential collection plus fourteen more (table, search, datepicker, section-nav, selectable-item, reorder-list, preview, image-upload, media-preview, theme-color-picker, weekly-schedule, carousel, timeline and site-header), with the design base. Needs Tailwind CSS.',
+        'All 38 sa- components: the 16 of the essential collection plus twenty-two more (table, search, datepicker, section-nav, selectable-item, reorder-list, preview, image-upload, media-preview, theme-color-picker, weekly-schedule, carousel, timeline, site-header, paginator, skeleton-region, page-hero, kpi-grid, donut, thread-find, conversation-card and chip), with the design base. Needs Tailwind CSS.',
       docs: `${STARTER_DOCS}/0007-structure-design-and-components.md`,
       available: true,
       requires: { tailwind: true, icons: ['lucide'] },

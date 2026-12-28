@@ -116,7 +116,7 @@ const GETTING_STARTED: DocPage = {
       items: [
         'src/app/core: what the whole application needs once (theme, icons, design preferences).',
         'src/app/shared: what several features reuse (the sa- components, services, utilities).',
-        'src/app/features: one folder per business capability, each with its own routes. The app shell, the home and the example pages live here.',
+        'src/app/features: one folder per business capability, each with its own routes. The app shell, the home and the screens live here.',
       ],
     },
     {
