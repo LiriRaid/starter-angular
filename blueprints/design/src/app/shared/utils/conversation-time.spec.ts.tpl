@@ -15,7 +15,7 @@ describe('conversation time', () => {
     expect(timeAgo(back(86_400_000), now.getTime())).toBe('Hace 1 día');
     expect(elapsedLabel(back(16_000), now.getTime())).toBe('16 s');
     expect(elapsedLabel(back((86_400 + 3600 + 60 + 1) * 1000), now.getTime())).toBe('1 d 1 h 1 min 1 s');
-    expect(slugOf('Gonzalo Luis Castro Fuentes')).toBe('gabriel-leonardo-cruz-flores');
+    expect(slugOf('Gonzalo Luis Castro Fuentes')).toBe('gonzalo-luis-castro-fuentes');
     expect(slugOf('  Ána  Ñ. ')).toBe('ana-n');
   });
 });

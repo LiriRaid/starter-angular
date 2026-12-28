@@ -26,7 +26,7 @@ describe('ChatWidget', () => {
   };
   const customer = signal<Customer | null | undefined>(null);
   const account = { customer, start: vi.fn(async () => undefined) };
-  const orders = { profile: vi.fn(async () => ({ name: 'Gabriel Cruz' })) };
+  const orders = { profile: vi.fn(async () => ({ name: 'Gonzalo Castro' })) };
   const captcha = { token: vi.fn(async () => 'persona') };
   const published = { sections: [{ id: 'h', type: 'header', visible: true, settings: { brand: 'MI TIENDA' } }] };
   const design = vi.fn((): { sections: readonly unknown[] } => published);
@@ -123,15 +123,15 @@ describe('ChatWidget', () => {
   });
 
   it('does not ask who is writing to someone signed in', async () => {
-    customer.set({ id: 'u1', email: 'gabriel@example.test', name: '' });
+    customer.set({ id: 'u1', email: 'gonzalo@example.test', name: '' });
     await create();
     button('Abrir el chat').click();
-    await vi.waitFor(() => expect(element.querySelector('.chat-identity')?.textContent).toContain('Gabriel Cruz'));
+    await vi.waitFor(() => expect(element.querySelector('.chat-identity')?.textContent).toContain('Gonzalo Castro'));
     expect(element.querySelector('#chat-name')).toBeNull();
     expect(element.querySelector('#chat-email')).toBeNull();
     write('#chat-message', 'Hola');
     await submit();
-    expect(chat.start).toHaveBeenCalledWith('Gabriel Cruz', 'gabriel@example.test', 'Hola', undefined);
+    expect(chat.start).toHaveBeenCalledWith('Gonzalo Castro', 'gonzalo@example.test', 'Hola', undefined);
     expect(captcha.token).not.toHaveBeenCalled();
     customer.set(null);
     await fixture.whenStable();
@@ -161,7 +161,7 @@ describe('ChatWidget', () => {
   });
 
   it('follows the conversation of the account, shows it ended today and starts a clean one on demand', async () => {
-    customer.set({ id: 'u1', email: 'gabriel@example.test', name: 'Gabriel' });
+    customer.set({ id: 'u1', email: 'gonzalo@example.test', name: 'Gonzalo' });
     chat.mine.mockResolvedValueOnce({ id: 'c1' });
     chat.history.mockResolvedValueOnce({ ...thread([{ id: 2, from: 'event', body: 'resolved', at: new Date().toISOString() }]), status: 'resolved' });
     await create();
@@ -197,7 +197,7 @@ describe('ChatWidget', () => {
     button('Abrir el chat').click();
     await fixture.whenStable();
     expect(chat.history).not.toHaveBeenCalled();
-    customer.set({ id: 'u1', email: 'gabriel@example.test', name: 'Gabriel' });
+    customer.set({ id: 'u1', email: 'gonzalo@example.test', name: 'Gonzalo' });
     finish();
     await vi.waitFor(() => expect(chat.history).toHaveBeenCalledWith({ id: 'c1', token: '' }));
     expect(localStorage.getItem(CHAT_KEY)).not.toBeNull();
@@ -205,7 +205,7 @@ describe('ChatWidget', () => {
 
   it('drops a live channel that arrives after the conversation was forgotten', async () => {
     localStorage.setItem(CHAT_KEY, JSON.stringify({ id: 'c1', token: 'llave' }));
-    customer.set({ id: 'u1', email: 'gabriel@example.test', name: 'Gabriel' });
+    customer.set({ id: 'u1', email: 'gonzalo@example.test', name: 'Gonzalo' });
     const leave = vi.fn();
     let joined!: () => void;
     chat.watch.mockImplementationOnce(() => new Promise((resolve) => (joined = () => resolve(leave))));

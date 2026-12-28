@@ -3,7 +3,7 @@ import { Injectable } from '@angular/core';
 import { ago, clone, sampleDelay } from '@shared/data/sample-delay';
 import { CUSTOMERS_PAGE_SIZE, CustomersService, type Customer, type CustomerPage, type Subscriber, type SubscriberPage } from './customers.service';
 
-const NAMES = ['Ana López', 'Carlos Méndez', 'Lucía Herrera', 'Mateo Ríos', 'Valeria Torres', 'Diego Castillo', 'Camila Ruiz', 'Tomás Navarro', 'Isabela Paredes', 'Sebastián Flores', 'Mariana Ortiz', 'Gabriel Suárez'];
+const NAMES = ['Ana López', 'Carlos Méndez', 'Lucía Herrera', 'Mateo Ríos', 'Valeria Torres', 'Diego Castillo', 'Camila Ruiz', 'Tomás Navarro', 'Isabela Paredes', 'Sebastián Flores', 'Mariana Ortiz', 'Gonzalo Suárez'];
 
 const CUSTOMERS: readonly Customer[] = NAMES.map((name, index) => {
   const email = `${name.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(' ', '.')}@ejemplo.com`;

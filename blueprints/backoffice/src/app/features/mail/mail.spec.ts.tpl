@@ -39,7 +39,7 @@ describe('Mail', () => {
     list: vi.fn(async (_search: string, _page?: number) => inbox),
     thread: vi.fn(async () => thread),
     markRead: vi.fn(async () => undefined),
-    reply: vi.fn(async (_email: string, draft: MailDraft) => ({ ...thread, messages: [...thread.messages, { ...message, id: 2, direction: draft.kind === 'note' ? ('note' as const) : ('out' as const), subject: draft.subject, body: draft.body, html: draft.html, attachments: 0, author: 'Gabriel' }] })),
+    reply: vi.fn(async (_email: string, draft: MailDraft) => ({ ...thread, messages: [...thread.messages, { ...message, id: 2, direction: draft.kind === 'note' ? ('note' as const) : ('out' as const), subject: draft.subject, body: draft.body, html: draft.html, attachments: 0, author: 'Gonzalo' }] })),
     upload: vi.fn(async (file: File) => ({ name: file.name, path: 'u/g.pdf', type: file.type, size: file.size, url: 'https://files.test/g' })),
     watch: vi.fn((listener: () => void) => ((ping = listener), () => undefined)),
   };

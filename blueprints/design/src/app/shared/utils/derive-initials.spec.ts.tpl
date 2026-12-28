@@ -9,11 +9,11 @@ describe('deriveInitials', () => {
   });
 
   it('usa las primeras dos letras cuando es una sola palabra', () => {
-    expect(deriveInitials('Gabriel')).toBe('GA');
+    expect(deriveInitials('Gonzalo')).toBe('GO');
   });
 
   it('siempre retorna en mayúsculas y nada sin nombre', () => {
-    expect(deriveInitials('gabriel cruz')).toBe('GC');
+    expect(deriveInitials('gonzalo castro')).toBe('GC');
     expect(deriveInitials('   ')).toBe('');
   });
 });

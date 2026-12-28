@@ -250,7 +250,7 @@ describe('PendingService', () => {
     answer = { orders: 0, messages: 0, items: [] };
     const pending = create();
     pending.reading.set('c1');
-    pending.open({ kind: 'mention', key: 'c1', title: 'Julia te mencionó', detail: '@Gabriel mira', at: '2026-12-24T10:00:00Z' });
+    pending.open({ kind: 'mention', key: 'c1', title: 'Julia te mencionó', detail: '@Gonzalo mira', at: '2026-12-24T10:00:00Z' });
     expect(router.navigate).toHaveBeenLastCalledWith(['/conversations'], { queryParams: { chat: 'c1' } });
   });
 

@@ -1,4 +1,4 @@
-/** El mismo nombre como dirección: «Gabriel Cruz» → «gabriel-cruz». */
+/** El mismo nombre como dirección: «Gonzalo Castro» → «gonzalo-castro». */
 export const slugOf = (name: string): string =>
   name.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60);
 

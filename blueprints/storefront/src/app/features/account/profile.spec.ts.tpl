@@ -87,12 +87,12 @@ describe('Profile', () => {
   });
 
   it('offers to add an address to whoever has none, with the name of the account', async () => {
-    await signIn([], 'Gabriel Cruz');
+    await signIn([], 'Gonzalo Castro');
     expect(element().querySelector('#profile-name')).toBeNull();
-    expect(replace).toHaveBeenCalledWith('/profile/gabriel-cruz');
+    expect(replace).toHaveBeenCalledWith('/profile/gonzalo-castro');
     button('Agregar dirección').click();
     await fixture.whenStable();
-    expect(element().querySelector<HTMLInputElement>('#profile-name')!.value).toBe('Gabriel Cruz');
+    expect(element().querySelector<HTMLInputElement>('#profile-name')!.value).toBe('Gonzalo Castro');
     expect(button('Cancelar')).toBeUndefined();
   });
 
