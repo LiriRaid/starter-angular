@@ -46,7 +46,7 @@ const component = (
   packages: options.packages ?? {},
 });
 
-/** The generic components of OmniInbox, a private repository of the author, renamed from `omniinbox-*` to `sa-*`. */
+/** The generic components of the catalogue. */
 export const COMPONENTS: readonly ComponentDefinition[] = [
   component('icon', [], ['SaIcon']),
   component('button', ['icon', 'tooltip'], ['SaButton', 'type ButtonSeverity'], {

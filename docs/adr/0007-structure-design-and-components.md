@@ -20,8 +20,8 @@ as "Recommended", while those are decisions about what the person wants to work 
 ## Decision
 
 1. **The structure is the one of the reference, OmniInbox, a private repository of the author.** Same folders, same file names, same wiring. What is not
-   business is ported file by file, renamed (`omniinbox-*` to `as-*`, `OmniInbox*` to `As*`,
-   `--omni-*` to `--as-*`) and nothing else; it is not rewritten. Comments and texts of the ported
+   business is ported file by file, renamed (its prefix becomes `as-*`, `As*` and
+   `--as-*`) and nothing else; it is not rewritten. Comments and texts of the ported
    components are kept as they are in the reference. Code that named an employer or another product
    as its origin (a handful of comments) is rewritten neutrally, and utilities whose reference
    implementation says it mirrors another company's code (`slugify`, the date and time formatters)
@@ -48,7 +48,7 @@ as "Recommended", while those are decisions about what the person wants to work 
 
    The component stylesheets are imported only when their component is generated, which keeps the
    bundle to what the project uses. The `--app-*` semantic variables keep the reference name (they
-   carry no brand); only the branded `--omni-*` ones become `--as-*`. The login, ecosystem and
+   carry no brand); only the branded ones become `--as-*`. The login, ecosystem and
    theme-button blocks of the reference are business and are not ported.
 
 4. **Core.** `core/theme` (theme service, palettes, storage, initializer), `core/common/icons`

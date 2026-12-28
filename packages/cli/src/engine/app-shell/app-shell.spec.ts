@@ -285,7 +285,7 @@ describe('App Shell profile', () => {
     });
   });
 
-  it('does not port the call widget or the business of the reference', async () => {
+  it('does not port a call widget or any business', async () => {
     await apply();
     await expect(read(`${SHELL}/layout/call-widget/call-widget.ts`)).rejects.toThrow();
     for (const file of await listBlueprintFiles(SHELL_BLUEPRINT)) {

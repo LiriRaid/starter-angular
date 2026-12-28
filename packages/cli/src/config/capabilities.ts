@@ -393,7 +393,7 @@ export const CAPABILITIES: Registry = {
       label: 'None',
       description:
         'No optional native components. The Ecommerce editor still gets the components it requires.',
-      docs: `${STARTER_DOCS}/0007-omni-structure-design-and-components.md`,
+      docs: `${STARTER_DOCS}/0007-structure-design-and-components.md`,
       available: true,
     },
     {
@@ -401,7 +401,7 @@ export const CAPABILITIES: Registry = {
       label: 'Essential component collection',
       description:
         'The essential 16 sa- components (icon, button, input, textarea, checkbox, toggle, select, avatar, divider, skeleton, tooltip, modal, drawer, toast, tabs and popover) with the design base: tokens, light and dark theme, typography and animations. Needs Tailwind CSS.',
-      docs: `${STARTER_DOCS}/0007-omni-structure-design-and-components.md`,
+      docs: `${STARTER_DOCS}/0007-structure-design-and-components.md`,
       available: true,
       default: true,
       recommended: true,
@@ -423,7 +423,7 @@ export const CAPABILITIES: Registry = {
       label: 'All available components',
       description:
         'All 30 sa- components: the 16 of the essential collection plus fourteen more (table, search, datepicker, section-nav, selectable-item, reorder-list, preview, image-upload, media-preview, theme-color-picker, weekly-schedule, carousel, timeline and site-header), with the design base. Needs Tailwind CSS.',
-      docs: `${STARTER_DOCS}/0007-omni-structure-design-and-components.md`,
+      docs: `${STARTER_DOCS}/0007-structure-design-and-components.md`,
       available: true,
       requires: { tailwind: true, icons: ['lucide'] },
       offeredWith: { architecture: ['screaming'] },

@@ -34,7 +34,7 @@ the maintainer wants the same checks to be run from `sa` as from the package man
 
 - **Run ESLint and Prettier directly** (`eslint src`): it would work in a project without scripts, but it would repeat
   the globs in the CLI and ignore a project that changed them.
-- **`test:coverage` and `audit:safe`** (also in OmniInbox): left out. Coverage needs `@vitest/coverage-v8`, whose peer
+- **`test:coverage` and `audit:safe`**: left out. Coverage needs `@vitest/coverage-v8`, whose peer
   dependency is the exact version of Vitest that `ng new` installs, so any release of Vitest in the range would break
   the install; the audit scripts depend on the package manager.
 

@@ -1,6 +1,6 @@
 # Plan 0005: the structure of the reference application, without its business
 
-Decision: [ADR-0007](../adr/0007-omni-structure-design-and-components.md). It replaces the design
+Decision: [ADR-0007](../adr/0007-structure-design-and-components.md). It replaces the design
 base and the components of plan 0004 (steps 6 and 7), which were written from scratch.
 
 ## Steps
@@ -12,8 +12,8 @@ base and the components of plan 0004 (steps 6 and 7), which were written from sc
 2. **Edits.** `edits/styles.ts` (`addDesignStyles`, `addComponentStyles`), `addTestSetupFile` in
    `edits/angular-json.ts`, `edits/planned.ts` (one place for "plan every edit, then write") used by
    every profile.
-3. **Port.** Every generic file of the reference (OmniInbox, a private repository of the author) is copied with a rename (`omniinbox-` to `as-`,
-   `OmniInbox` to `As`, `omni-` to `as-`) into `blueprints/design` and `blueprints/components/as-*`;
+3. **Port.** Every generic file of the reference (OmniInbox, a private repository of the author) is copied with a rename (its prefix becomes `as-`
+   and `As`) into `blueprints/design` and `blueprints/components/as-*`;
    the few spots that depended on business (avatar presence icons, the avatar accent, comments that
    named an employer) are patched, and the utilities that mirrored another product are written again.
 4. **Profiles.** `designProfile` imports the design from `styles.css`, adds the theme initializer, the
