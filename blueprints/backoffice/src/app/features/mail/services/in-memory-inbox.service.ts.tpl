@@ -1,6 +1,7 @@
 import { Injectable } from '@angular/core';
 
 import { ago, clone, sampleDelay, sampleId } from '@shared/data/sample-delay';
+import { mailShapes } from '../mail-shape';
 import { InboxService, type MailDraft, type MailFile, type MailInbox, type MailMessage, type MailThread, type MailThreadSummary } from './inbox.service';
 
 const PAGE_SIZE = 20;
@@ -69,7 +70,7 @@ export class InMemoryInboxService extends InboxService {
       .filter(({ thread }) => !query || `${thread.name} ${thread.email} ${thread.messages.map((message) => message.subject).join(' ')}`.toLowerCase().includes(query))
       .map(({ thread, unread }) => {
         const last = thread.messages.filter((message) => message.direction !== 'note').at(-1)!;
-        return { email: thread.email, name: thread.name, subject: last.subject, snippet: last.body.slice(0, 140), direction: last.direction === 'out' ? 'out' : 'in', at: last.at, unread, photo: thread.photo } satisfies MailThreadSummary;
+        return { email: thread.email, name: thread.name, subject: last.subject, snippet: last.body.slice(0, 140), direction: last.direction === 'out' ? 'out' : 'in', at: last.at, unread, photo: thread.photo, orders: thread.orders.length, shape: mailShapes(thread.messages) } satisfies MailThreadSummary;
       })
       .sort((a, b) => Date.parse(b.at) - Date.parse(a.at));
     const messages = this.threads.flatMap(({ thread }) => thread.messages);

@@ -49,6 +49,7 @@ const BULLETIN: DocPage = {
     { kind: 'text', text: 'Cada dominio está detrás de una puerta: una clase abstracta que la pantalla pide por inyección. Por defecto responde con datos de ejemplo que reaccionan a cada acción; al lado está el adaptador HTTP con los endpoints que espera.' },
     { kind: 'code', language: 'ts', code: "// app.config.ts: cambia los datos de ejemplo por tu API.\nprovideSampleData(), // en desarrollo\nprovideHttpData(),   // contra tu backend" },
     { kind: 'text', text: 'Para conectar tu backend completa los http-*.service.ts y escribe tu lógica en las features. La autenticación es el puerto SessionSource, en core/session.' },
+    { kind: 'text', text: 'Para que cada carga mida lo que va a llegar, tu sesión puede mandar skeletonHints (la referencia es sample-skeleton-hints.ts) y cada fila de Conversaciones y Buzón la forma de su hilo en shape (chatShapes y mailShapes la calculan de los datos de ejemplo).' },
     { kind: 'heading', text: 'Tecnologías' },
     {
       kind: 'list',
@@ -71,7 +72,7 @@ const BULLETIN: DocPage = {
         'Para un botón de acción, <sa-button>; para uno con diseño propio (chips, miniaturas, acordeones, asas), <button sa-button>.',
         'Los componentes reutilizables viven en shared/components y reciben sus datos por inputs, no de un servicio de negocio.',
         'Los colores salen de los tokens del tema, así el modo claro, el oscuro y la paleta funcionan solos.',
-        'Las pantallas que cargan datos dibujan su skeleton sobre la vista real.',
+        'Las pantallas que cargan datos dibujan su skeleton sobre la vista real (saSkeletonRegion): cada dato marcado es una barra del largo que anuncia tu API.',
         'Cada pieza nueva lleva su prueba (*.spec.ts) al lado.',
       ],
     },
@@ -80,13 +81,14 @@ const BULLETIN: DocPage = {
       kind: 'list',
       items: [
         'La sesión de ejemplo acepta cualquier contraseña: cambia provideSampleData() por tus adaptadores y tu autenticación.',
+        'Tu negocio (nombre, logo, foto del chat, sitio y zona horaria) está en src/app/core/common/business.ts.',
         'Tu hosting debe enviar Content-Security-Policy: frame-ancestors \'none\' (nadie puede meter el panel en un marco), X-Content-Type-Options: nosniff y Referrer-Policy: strict-origin-when-cross-origin.',
         'La cookie de la sesión va HttpOnly, Secure y SameSite=Lax; lo que cambia datos comprueba el Origin.',
         'El servidor comprueba cada permiso: lo que el panel oculta es comodidad, no seguridad.',
       ],
     },
     { kind: 'heading', text: 'Comandos' },
-    { kind: 'code', language: 'bash', code: 'ng serve       # desarrollo, con recarga\nng test        # pruebas\nng build       # build de producción\nsa generate feature <nombre>   # una feature nueva, en el menú' },
+    { kind: 'code', language: 'bash', code: 'ng serve       # desarrollo, con recarga, en http://localhost:4200\nng test        # pruebas\nng build       # build de producción\nsa generate feature <nombre>   # una feature nueva, en el menú' },
   ],
 };
 
@@ -104,7 +106,7 @@ const GETTING_STARTED: DocPage = {
     {
       kind: 'code',
       language: 'bash',
-      code: 'ng serve   # el servidor de desarrollo, con recarga en vivo\nng test    # las pruebas unitarias\nng build   # el build de producción',
+      code: 'ng serve   # el servidor de desarrollo, con recarga en vivo, en http://localhost:4200\nng test    # las pruebas unitarias\nng build   # el build de producción',
     },
     { kind: 'heading', text: 'La estructura' },
     {

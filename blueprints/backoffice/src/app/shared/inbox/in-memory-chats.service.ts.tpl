@@ -1,6 +1,7 @@
 import { Injectable } from '@angular/core';
 
 import { ago, clone, sampleDelay, sampleId } from '@shared/data/sample-delay';
+import { chatShapes } from './thread-shape';
 import { ChatsService, type ChatFile, type ChatMessage, type ChatStatus, type ChatSummary, type ChatThread, type SavedReply, type TeamMember } from './chats.service';
 
 const TEAM: readonly TeamMember[] = [
@@ -94,6 +95,8 @@ export class InMemoryChatsService extends ChatsService {
           photo: thread.photo,
           unread,
           count: thread.messages.length,
+          orders: thread.orders?.length ?? 0,
+          shape: chatShapes(thread.messages),
         } satisfies ChatSummary;
       })
       .sort((a, b) => Date.parse(b.lastAt) - Date.parse(a.lastAt));

@@ -65,13 +65,16 @@ async function renderFiles(
   return files;
 }
 
+/** Installed for other components to draw with, and not shown: the catalog shows the skeleton engine instead (ADR-0038). */
+export const NOT_IN_CATALOG: readonly string[] = ['skeleton'];
+
 /** The components the project has that the catalog of the UI System does not describe yet. */
 async function missingEntries(targetDir: string): Promise<string[]> {
   const catalog = await readFile(join(targetDir, CATALOG), 'utf8').catch(() => undefined);
   if (catalog === undefined) return [];
   const have = new Set(catalogIdsOf(catalog));
   return (await installedComponentIds(targetDir)).filter(
-    (id) => ALL_COMPONENT_IDS.includes(id) && !have.has(id),
+    (id) => ALL_COMPONENT_IDS.includes(id) && !NOT_IN_CATALOG.includes(id) && !have.has(id),
   );
 }
 

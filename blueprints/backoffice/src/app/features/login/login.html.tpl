@@ -136,10 +136,6 @@
 
       <div class="access-support text-caption-2-regular">
         <div class="access-security"><sa-icon name="Lock" size="14" /><span>Acceso seguro. Solo para tu equipo.</span></div>
-        <sa-button variant="text" size="small" icon="Trash2" [label]="'Borrar datos de ' + business.name" styleClass="w-full justify-center gap-2" labelClass="text-caption-1-bold text-(--app-text-primary)" iconColor="var(--app-text-primary)" iconSize="15" [loading]="clearing()" (onClick)="clearData()" />
-        @if (cleared()) {
-          <p class="text-caption-2-regular text-(--app-text-color)" role="status">{{ cleared() }}</p>
-        }
       </div>
     </section>
   </div>

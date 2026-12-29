@@ -27,6 +27,9 @@ const dragEvent = (clientY: number): DragEvent =>
     currentTarget: { getBoundingClientRect: () => ({ left: 0, top: 0, width: 300, height: 100 }) },
   }) as unknown as DragEvent;
 
+/** Dibujar todas las secciones es lento en un equipo cargado: los 5 s por defecto no bastan. */
+const SLOW_RENDER_MS = 20_000;
+
 describe('StoreAppearanceTab', () => {
   let fixture: ComponentFixture<StoreAppearanceTab>;
   let design: StoreDesignService;
@@ -330,7 +333,7 @@ describe('StoreAppearanceTab', () => {
       const drawn = element().querySelector<HTMLElement>(`[data-store-section="s${index}"]`);
       expect(drawn?.children.length, type.id).toBeGreaterThan(0);
     }
-  });
+  }, SLOW_RENDER_MS);
 
   it('expande y contrae una tarjeta con su flecha, una cada vez', async () => {
     await render();

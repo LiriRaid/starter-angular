@@ -112,6 +112,7 @@
   "/** Debajo de esto las columnas ya no se encogen: la página hace scroll. */": "/** Below this the columns no longer shrink: the page scrolls. */",
   "/** Deshace la última acción y devuelve su nombre; sin acciones, `null`. Solo toca el borrador: nada se guarda. */": "/** Undoes the last action and returns its name; without actions, `null`. It only touches the draft: nothing is saved. */",
   "/** Destinos publicados desde las páginas configuradas para la tienda. */": "/** Destinations published from the pages configured for the store. */",
+  "/** Dibujar todas las secciones es lento en un equipo cargado: los 5 s por defecto no bastan. */": "/** Drawing every section is slow on a loaded machine: the default 5 s are not enough. */",
   "/** Dos selects por rol con tamaño de su tipo: el de escritorio, con el elegido o el de fábrica, y el de móvil, automático si no se elige. */": "/** Two selects per role with a size of its type: the desktop one, with the chosen or factory one, and the mobile one, automatic if not chosen. */",
   "/** Editor independiente de la portada del ecommerce. */": "/** Independent editor of the ecommerce home page. */",
   "/** El alto que les queda a las columnas para que la página quepa entera, sin scroll de más. */": "/** The height left for the columns so that the page fits whole, without extra scrolling. */",

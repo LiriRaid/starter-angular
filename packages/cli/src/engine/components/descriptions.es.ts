@@ -13,7 +13,8 @@ export const COMPONENT_DESCRIPTIONS_ES: Readonly<Record<string, string>> = {
   avatar:
     'Imagen o iniciales, con el punto de presencia (en línea, ausente, ocupado, invisible) cuando se pide.',
   divider: 'Separador horizontal o vertical, con contenido opcional.',
-  skeleton: 'Marcadores de carga para textos, avatares y listas.',
+  skeleton:
+    'Marcadores de carga sueltos; la tabla los usa cuando nadie anuncia sus filas. En una pantalla, usa `saSkeletonRegion`.',
   tooltip: 'Directiva de globo de ayuda para cualquier elemento.',
   modal: 'Diálogo modal con cabecera, pie y variantes.',
   drawer: 'Panel que entra deslizándose desde un borde de la pantalla.',

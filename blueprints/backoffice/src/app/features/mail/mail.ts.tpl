@@ -3,7 +3,10 @@ import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { debounceTime, map } from 'rxjs/operators';
 
-import { InboxService, type MailInbox, type MailMessage, type MailThread } from './services/inbox.service';
+import { InboxService, type MailInbox, type MailMessage, type MailShape, type MailThread } from './services/inbox.service';
+import { mailShapes } from './mail-shape';
+import { paragraphFillers } from '@shared/inbox/thread-shape';
+import { fillerShape, shapeOf } from '@shared/utils/skeleton-rows';
 import { InboxScreen } from '@shared/inbox/inbox-screen';
 import { PendingService } from '@shared/inbox/pending.service';
 import { ORDER_STATUS } from '@shared/orders/orders.service';
@@ -16,7 +19,7 @@ import { SaMediaPreview } from '@shared/components/sa-media-preview/sa-media-pre
 import { SaComposer, type ComposedMessage } from '@shared/inbox/sa-composer/sa-composer';
 import { SaContactPanel, type ContactWaiting } from '@shared/inbox/sa-contact-panel/sa-contact-panel';
 import { SaConversationCard } from '@shared/components/sa-conversation-card/sa-conversation-card';
-import { avatarColor, initials } from '@shared/utils/contact-face';
+import { avatarColor, brandInitials, initials } from '@shared/utils/contact-face';
 import { isNoReply } from './no-reply';
 import { dayLabel, fullTimestamp, slugsByKey, timeAgo } from '@shared/utils/conversation-time';
 import { SaSearch } from '@shared/components/sa-search/sa-search';
@@ -32,6 +35,9 @@ function replySubject(thread: MailThread): string {
   const last = thread.messages.filter((message) => message.direction !== 'note').at(-1)?.subject ?? '';
   return (!last ? '' : /^re:/i.test(last) ? last : `Re: ${last}`).slice(0, 300);
 }
+
+/** Quién firma una nota interna; las antiguas no lo guardaban. */
+const noteAuthor = (author?: string | null): string => (author ? `${author} · Nota interna, solo la ve el equipo` : 'Nota interna · solo la ve el equipo');
 
 /** El buzón de correo del negocio: lo que escriben los clientes y lo que se les envía, por persona. */
 @Component({
@@ -57,6 +63,7 @@ export class Mail extends InboxScreen {
   protected readonly statusNames = ORDER_STATUS;
   protected readonly isNoReply = isNoReply;
   protected readonly ago = timeAgo;
+  protected readonly noteAuthor = noteAuthor;
   protected readonly full = fullTimestamp;
   private readonly slug = toSignal(this.route.paramMap.pipe(map((params) => params.get('slug'))), { initialValue: null });
   private readonly slugs = computed(() => slugsByKey((this.inbox()?.items ?? []).map((item) => ({ key: item.email, name: item.name || item.email.split('@')[0]! }))));
@@ -79,16 +86,39 @@ export class Mail extends InboxScreen {
   protected readonly photo = computed(() => this.thread()?.photo ?? this.row()?.photo ?? null);
   protected readonly subject = computed(() => (this.thread() ? replySubject(this.thread()!) : ''));
 
-  /** Mientras llega el hilo, su forma: la que anunció la lista (de qué lado, con diseño o texto y cuántas líneas). */
+  /** La forma de los hilos ya abiertos, por si la lista no la manda. */
+  private readonly seenShapes = signal<Readonly<Record<string, readonly MailShape[]>>>({});
+  /** La forma del hilo elegido: la que anunció la lista, la de la última vez que se abrió o, al menos, su último correo. */
+  private readonly shape = computed<readonly MailShape[]>(() => {
+    const row = this.row();
+    if (!row) return [];
+    return row.shape ?? this.seenShapes()[row.email] ?? [{ from: row.direction, kind: 'text', lines: 1, text: [shapeOf(row.snippet)], subject: shapeOf(row.subject || '(sin asunto)'), files: 0, at: row.at }];
+  });
+  /** Los correos y los pedidos que se dibujan mientras llegan. */
+  protected readonly pendingCount = computed(() => this.shape().filter((item) => item.from !== 'note').length);
+  protected readonly pendingSince = computed(() => this.shape().find((item) => item.from !== 'note')?.at ?? null);
+  protected readonly pendingReply = computed(() => this.shape().find((item) => item.from === 'out' && !item.automatic)?.at ?? null);
+  protected readonly pendingOrders = computed(() => Array.from({ length: this.row()?.orders ?? 0 }, (_, index) => index));
+  /** Mientras llega el hilo, sus mismos correos con relleno en lugar de cada texto. */
   protected readonly shapes = computed(() => {
     let day = '';
-    return (this.row()?.shape ?? []).map((item, index) => {
+    const person = fillerShape(shapeOf(this.name() || 'Nombre y apellido'));
+    return this.shape().map((item, index) => {
       const label = dayLabel(item.at);
       const first = label !== day;
       day = label;
-      // El API dice cuántas letras tiene cada renglón (cada una, unos 0,45rem); sin eso, renglones parejos.
-      const widths = item.widths?.map((letters) => Math.round(letters * 45) / 100) ?? Array.from({ length: item.lines }, (_, line) => (line === item.lines - 1 ? 9 + (index % 3) * 3 : 24));
-      return { ...item, id: index, day: first ? label : '', widths, attached: Array.from({ length: item.files }, (_, file) => file) };
+      const by = item.author && fillerShape(item.author);
+      return {
+        ...item,
+        id: index,
+        day: first ? label : '',
+        author: item.from === 'in' ? person : item.from === 'out' ? BUSINESS.name : noteAuthor(by),
+        subject: fillerShape(item.subject ?? shapeOf('Asunto del correo')),
+        paragraphs: paragraphFillers(item),
+        // Lo que se envió dice en qué quedó.
+        state: item.from !== 'out' ? '' : item.automatic ? 'Enviado automáticamente' : by ? `Respondió ${by}` : 'Enviado',
+        attached: Array.from({ length: item.files }, (_, file) => file),
+      };
     });
   });
 
@@ -133,6 +163,7 @@ export class Mail extends InboxScreen {
 
   /** Las iniciales y el color de quien escribe. */
   protected readonly initials = initials;
+  protected readonly businessInitials = brandInitials(BUSINESS.name);
   protected readonly color = avatarColor;
   protected readonly face = computed(() => initials(this.name()));
   protected readonly tint = computed(() => avatarColor(this.name()));
@@ -230,6 +261,7 @@ export class Mail extends InboxScreen {
       const thread = await this.api.thread(email);
       if (request !== this.latestThread) return;
       this.thread.set(thread);
+      this.seenShapes.update((seen) => ({ ...seen, [email]: mailShapes(thread.messages) }));
       // Siempre: puede traer una mención en una nota aunque no haya correos sin leer. La base solo avisa si algo cambió.
       await this.api.markRead(email);
       this.inbox.update((inbox) => inbox && { ...inbox, items: inbox.items.map((item) => (item.email === email ? { ...item, unread: 0 } : item)) });

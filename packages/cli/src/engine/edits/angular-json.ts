@@ -164,6 +164,36 @@ export function addBuildOptions(
   return next;
 }
 
+/** The port each kind of application is served on, so a backoffice and its store run side by side. */
+export const SERVE_PORTS = { backoffice: 4200, storefront: 4201 } as const;
+
+/** The port `ng serve` uses: the one in angular.json, or the 4200 of the Angular CLI. */
+export function servePortOf(text: string): number {
+  const config = parse(text, [], { allowTrailingComma: true }) as
+    | { projects?: Record<string, { architect?: { serve?: { options?: { port?: unknown } } } }> }
+    | undefined;
+  const port = Object.values(config?.projects ?? {})[0]?.architect?.serve?.options?.port;
+  return typeof port === 'number' ? port : SERVE_PORTS.backoffice;
+}
+
+/** Sets the port of `ng serve` in the options of the serve target; one the developer already chose is left as it is. */
+export function setServePort(text: string, port: number): string {
+  const errors: ParseError[] = [];
+  const config = parse(text, errors, { allowTrailingComma: true }) as {
+    projects?: Record<string, { architect?: { serve?: { options?: { port?: number } } } }>;
+  };
+  if (errors.length > 0) throw new Error('The angular.json file is not valid JSON.');
+  const [project, definition] = Object.entries(config.projects ?? {})[0] ?? [];
+  const serve = definition?.architect?.serve;
+  if (project === undefined || !serve || serve.options?.port !== undefined) return text;
+  return applyEdits(
+    text,
+    modify(text, ['projects', project, 'architect', 'serve', 'options', 'port'], port, {
+      formattingOptions: FORMATTING,
+    }),
+  );
+}
+
 /** The budgets of a backoffice or a store, over the ones of the design base or of `ng new`. */
 const APPLICATION_BUDGETS: Readonly<
   Record<string, { from: readonly string[]; warning: string; error: string }>

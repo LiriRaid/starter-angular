@@ -12,7 +12,7 @@ import { installedComponentIds } from '../components/installed.js';
 import { COMPONENTS, RECOMMENDED_COMPONENTS, componentsOfIds } from '../components/manifest.js';
 import { designProfile } from '../design/design.js';
 import { starterRoutingProfile } from '../routing/starter.js';
-import { UI_SYSTEM_MARKER, uiSystemProfile } from './ui-system.js';
+import { NOT_IN_CATALOG, UI_SYSTEM_MARKER, uiSystemProfile } from './ui-system.js';
 
 const UI_SYSTEM_BLUEPRINT = join(BLUEPRINTS_ROOT, 'ui-system');
 const PAGE = 'src/app/features/preference-design';
@@ -39,6 +39,10 @@ const read = (file: string): Promise<string> => readFile(join(project, file), 'u
 const apply = (prefix = 'app') =>
   uiSystemProfile.apply({ targetDir: project, name: 'demo', prefix, language: 'es' });
 
+/** The components with a card in the catalog, of the ones in `ids`. */
+const shown = (ids: readonly string[]): string[] =>
+  ids.filter((id) => !NOT_IN_CATALOG.includes(id));
+
 describe('UI System profile (ADR-0010)', () => {
   it('creates the catalog, its page section and the spec', async () => {
     await apply();
@@ -59,6 +63,7 @@ describe('UI System profile (ADR-0010)', () => {
     await apply();
     const catalog = await read(`${SYSTEM}/ui-system.catalog.ts`);
     for (const component of componentsOfIds(RECOMMENDED_COMPONENTS)) {
+      if (NOT_IN_CATALOG.includes(component.id)) continue;
       expect(catalog, component.id).toContain(`id: '${component.id}'`);
     }
     expect(catalog).toContain('affects:');
@@ -201,16 +206,19 @@ describe('UI System catalog by installed components', () => {
   it('shows every component the project has, the ones of the backoffice included', async () => {
     await apply();
     const ids = await catalogIds();
-    expect([...ids].sort()).toEqual(await installedComponentIds(project));
+    expect([...ids].sort()).toEqual(shown(await installedComponentIds(project)));
     expect(ids).toEqual(expect.arrayContaining(['search', 'theme-color-picker']));
-    expect(ids).toHaveLength(BACKOFFICE_COMPONENT_IDS.length);
+    expect(ids).toHaveLength(shown(BACKOFFICE_COMPONENT_IDS).length);
+    // The skeleton that is shown is the engine, not the placeholder the table draws with.
+    expect(ids).toContain('skeleton-region');
+    expect(ids).not.toContain('skeleton');
   });
 
   it('shows only the components the project has when it chose a few', async () => {
     await build(['modal']);
     await apply();
     const installed = await installedComponentIds(project);
-    expect([...(await catalogIds())].sort()).toEqual(installed);
+    expect([...(await catalogIds())].sort()).toEqual(shown(installed));
     expect(installed).not.toContain('timeline');
     const code = await read(`${SYSTEM}/ui-system.ts`);
     expect(code).toContain('SaModal');
@@ -218,20 +226,20 @@ describe('UI System catalog by installed components', () => {
     expect(await read(`${SYSTEM}/ui-system.catalog.ts`)).not.toContain("id: 'timeline'");
   });
 
-  it('shows the 38 components of the collection "all", every one with its preview', async () => {
+  it('shows the 37 components with a card of the collection "all", every one with its preview', async () => {
     await build('all');
     await apply();
     const ids = await catalogIds();
-    expect(ids).toHaveLength(38);
+    expect(ids).toHaveLength(37);
     const catalog = await read(`${SYSTEM}/ui-system.catalog.ts`);
     expect(catalog).not.toMatch(/noPreview: true/);
   });
 
-  it('shows the 36 components of a backoffice, without the ones of a store', async () => {
+  it('shows the 35 components with a card of a backoffice, without the ones of a store', async () => {
     await build(BACKOFFICE_COMPONENT_IDS);
     await apply();
     const ids = await catalogIds();
-    expect([...ids].sort()).toEqual([...BACKOFFICE_COMPONENT_IDS].sort());
+    expect([...ids].sort()).toEqual(shown([...BACKOFFICE_COMPONENT_IDS].sort()));
     const files = ['ui-system.ts', 'ui-system.html', 'ui-system.catalog.ts'];
     for (const file of files) {
       expect(await read(`${SYSTEM}/${file}`), file).not.toMatch(

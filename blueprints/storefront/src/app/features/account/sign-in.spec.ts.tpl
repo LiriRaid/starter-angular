@@ -54,10 +54,6 @@ describe('SignIn', () => {
     expect(element().querySelector('.store-page-body')?.hasAttribute('data-centered')).toBe(true);
   });
 
-  it('da al botón que borra los datos todo el ancho', () => {
-    expect(element().querySelector('.account-clear .account-clear__button')?.classList).toContain('w-full');
-  });
-
   // Con el código por correo la cuenta no trae nombre, y en el panel quedaba «Sin nombre».
   it('pide el nombre a una cuenta que no lo tiene, lo guarda y solo entonces sigue', async () => {
     customer.set({ id: 'u1', email: 'ana@example.test', name: '' });
@@ -115,16 +111,5 @@ describe('SignIn', () => {
     customer.set({ id: 'u1', email: 'ana@example.test', name: 'Ana' });
     await fixture.whenStable();
     expect(go).toHaveBeenLastCalledWith('/profile', { replaceUrl: true });
-  });
-
-  it('ofrece a un visitante sin sesión borrar los datos de la tienda, conservando el carrito', async () => {
-    vi.stubGlobal('fetch', vi.fn(async () => new Response(null, { status: 204 })));
-    expect(element().textContent).toContain('tu carrito se queda');
-    Array.from(element().querySelectorAll('button')).find((button) => button.textContent?.includes('Borrar datos de '))!.click();
-    await vi.waitFor(async () => {
-      await fixture.whenStable();
-      expect(element().querySelector('[data-cleared]')?.textContent).toContain('Listo');
-    });
-    vi.unstubAllGlobals();
   });
 });

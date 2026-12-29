@@ -14,12 +14,12 @@
       <sa-tabs
         [tabs]="tabs"
         [active]="activeTab()"
-        (activeChange)="activeTab.set($event)"
+        (activeChange)="openTab($event, content)"
         ariaLabel="Preferencias de diseño"
       />
     </div>
 
-    <div class="min-h-0 flex-1 overflow-y-auto p-5" data-tab-content>
+    <div #content class="min-h-0 flex-1 overflow-y-auto p-5" data-tab-content>
       @switch (activeTab()) {
         @case ('appearance') {
           <__PREFIX__-appearance-tab />

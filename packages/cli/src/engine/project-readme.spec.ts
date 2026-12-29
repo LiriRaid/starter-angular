@@ -34,6 +34,20 @@ describe('refreshProjectReadme', () => {
     expect(readme).not.toContain('## Commands');
   });
 
+  it('says the port `ng serve` uses: the one in angular.json, or 4200 without one', async () => {
+    await writeFile(join(project, 'README.md'), ANGULAR_README);
+    await refresh();
+    expect(await README()).toContain('http://localhost:4200');
+    const serve = { options: { port: 4201 } };
+    await writeFile(
+      join(project, 'angular.json'),
+      JSON.stringify({ projects: { shop: { architect: { serve } } } }),
+    );
+    await refresh();
+    expect(await README()).toContain('http://localhost:4201');
+    expect(await README()).not.toContain('http://localhost:4200');
+  });
+
   it('replaces the README that ng new writes with one that describes the project', async () => {
     await writeFile(join(project, 'README.md'), ANGULAR_README);
     await refresh();

@@ -13,7 +13,7 @@ export interface BuildStep {
 export const BUILD_STEPS: readonly BuildStep[] = [
   { icon: 'KeyRound', title: 'Autenticación', text: 'Conecta tu inicio de sesión (Google, correo, Supabase, Auth0…) en el puerto de sesión.', file: 'src/app/core/session' },
   { icon: 'Database', title: 'Datos', text: 'Cada módulo tiene su adaptador HTTP comentado: cambia los datos de ejemplo por tu API.', file: 'src/app/data.providers.ts' },
-  { icon: 'Building2', title: 'Tu negocio', text: 'Nombre, logo, sitio y zona horaria que el panel usa en correos y reportes.', file: 'src/app/core/common/business.ts' },
+  { icon: 'Company', title: 'Tu negocio', text: 'Nombre, logo, sitio y zona horaria que el panel usa en correos y reportes.', file: 'src/app/core/common/business.ts' },
   { icon: 'Coins', title: 'Moneda y país', text: 'El símbolo de los precios y el país de los teléfonos guardados sin código.', file: 'src/app/shared/utils' },
   { icon: 'Radio', title: 'Tiempo real', text: 'Los métodos `watch` de cada servicio esperan tu canal (WebSocket, SSE, Realtime…).', file: 'src/app/shared/inbox' },
 ];

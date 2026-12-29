@@ -820,13 +820,13 @@ const BASE_SECTION_TYPES: readonly SectionType[] = [
       zoom: 100,
       slides: [
         {
-          imageUrl: sampleImage(210, 'Diapositiva 1'),
+          imageUrl: sampleImage(210, 'Diapositiva 1', 1600, 900),
           mobileImageUrl: '',
           heading: 'Temporada nueva',
           body: 'Lo último ya está en la tienda.',
         },
         {
-          imageUrl: sampleImage(330, 'Diapositiva 2'),
+          imageUrl: sampleImage(330, 'Diapositiva 2', 900, 1200),
           mobileImageUrl: '',
           heading: 'Elige tu estilo',
           body: 'Productos escogidos una por una.',

@@ -42,6 +42,24 @@ While a backoffice screen loads, its skeleton is the real view with invisible fi
 
 Send the first 30 rows of each list. The exact lists and fields are in `src/app/sample-skeleton-hints.ts` of the generated project, which builds this answer from the sample data. A screen without hints draws its sample rows. What a screen has already loaded is remembered in memory, as shapes, until sign-out.
 
+### The thread of a conversation or an email
+
+The session cannot know which thread will be opened, but the list can, and it arrives first. So each row of the chat list (`ChatSummary`) and of the inbox (`MailThreadSummary`) may carry `shape`: its last 20 messages, oldest first, with measures and never the text. The screen draws the same bubbles that will arrive, on their side and with their height.
+
+| Field    | Chat                                       | Mail                                                               |
+| -------- | ------------------------------------------ | ------------------------------------------------------------------ |
+| `from`   | `visitor`, `support`, `note` or `event`    | `in`, `out` or `note`                                              |
+| `kind`   | `text`, `image`, `file` or `event`         | `text`, or `design` for an email with its own design               |
+| `text`   | the shape of each paragraph: `["310 420"]` | the same; `""` is a blank line                                     |
+| `lines`  | how many paragraphs, used without `text`   | the same                                                           |
+| `author` | in a note, the shape of who wrote it       | the shape of who replied or wrote the note                         |
+| `at`     | when it was sent                           | when it was sent                                                   |
+| the rest | `quote`: whether it answers another one    | `subject` (a shape), `automatic` and `files` (how many it carries) |
+
+A shape is the one of the table above: the length of each word in hundredths of an em, here with the regular weight (400) of the font. `orders`, how many orders the person has, draws their card. All of it is optional: without `shape` the screen uses the one from the last time that thread was opened, or its last message from the list.
+
+`chatShapes` (`src/app/shared/inbox/thread-shape.ts`) and `mailShapes` (`src/app/features/mail/mail-shape.ts`) build it for the sample data: they are the reference for your API.
+
 ## With a hosted service and its SDK
 
 Write a class that fulfils the contract and call the SDK inside. Nothing else changes, because the screens only know the contract. For example, the newsletter of the storefront:

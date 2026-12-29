@@ -5,7 +5,13 @@ import { BACKOFFICE_COMPONENT_IDS } from '../../config/components.js';
 import { BLUEPRINTS_ROOT, copyBlueprint, renderTemplate } from '../blueprint.js';
 import { catalogFor, localized, translate } from '../translate.js';
 import { componentsProfile } from '../components/components.js';
-import { addBuildOptions, setApplicationBudgets, type AssetEntry } from '../edits/angular-json.js';
+import {
+  SERVE_PORTS,
+  addBuildOptions,
+  setApplicationBudgets,
+  setServePort,
+  type AssetEntry,
+} from '../edits/angular-json.js';
 import {
   addComponentProvider,
   addNavigationGroups,
@@ -408,8 +414,11 @@ async function planEdits(
     ),
     await planEdit(targetDir, PACKAGE_JSON, (text) => addDependencies(text, BACKOFFICE_PACKAGES)),
     await planEdit(targetDir, ANGULAR_JSON, (text) =>
-      setApplicationBudgets(
-        addBuildOptions(text, { assets: [PDF_WORKER], allowedCommonJsDependencies: COMMONJS }),
+      setServePort(
+        setApplicationBudgets(
+          addBuildOptions(text, { assets: [PDF_WORKER], allowedCommonJsDependencies: COMMONJS }),
+        ),
+        SERVE_PORTS.backoffice,
       ),
     ),
     // With pnpm, the install script of core-js (from jsPDF) is acknowledged so `pnpm install` does not stop on it.

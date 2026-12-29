@@ -5,8 +5,10 @@
 export const BUSINESS = {
   /** El nombre como lo leen los clientes («Soporte <nombre>», el remitente de los correos). */
   name: '__PROJECT_NAME__',
-  /** El logo que acompaña lo que escribe el negocio (en `public/`). */
+  /** El logo del negocio en el inicio de sesión y en los correos (en `public/`). */
   logo: '/favicon.ico',
+  /** La foto con la que el negocio escribe en el chat y en el buzón (en `public/` o una dirección); vacía, salen sus iniciales. */
+  photo: '',
   /** El sitio público, para los enlaces de los correos. */
   site: 'https://ejemplo.com',
   /**

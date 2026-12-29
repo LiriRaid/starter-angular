@@ -83,6 +83,8 @@ export class SaThreadFind {
   readonly messages = input.required<readonly ThreadText[]>();
   /** La lista pintada, donde se subraya lo encontrado. */
   readonly within = input<HTMLElement | undefined>(undefined);
+  /** Enfoca el campo al aparecer: se abre para escribir. Apágalo donde solo se muestra. */
+  readonly focusOnOpen = input(true);
   /** El mensaje de la coincidencia a la vista; `null` si no hay. */
   readonly found = output<number | null>();
   readonly closed = output<void>();
@@ -102,7 +104,7 @@ export class SaThreadFind {
 
   constructor() {
     const host = inject<ElementRef<HTMLElement>>(ElementRef);
-    afterNextRender(() => host.nativeElement.querySelector('input')?.focus());
+    afterNextRender(() => this.focusOnOpen() && host.nativeElement.querySelector('input')?.focus());
     effect(() => {
       const id = this.matches()[this.index()] ?? null;
       untracked(() => this.found.emit(id));

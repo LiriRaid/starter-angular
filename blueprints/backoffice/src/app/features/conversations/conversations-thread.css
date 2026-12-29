@@ -24,6 +24,12 @@
   margin-left: auto;
 }
 
+.thread-status--loading {
+  display: block;
+  height: 2.5rem;
+  border-radius: 0.5rem;
+}
+
 .thread-error {
   padding: 0 1rem 0.5rem;
   color: var(--app-error-color);
