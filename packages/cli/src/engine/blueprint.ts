@@ -1,8 +1,10 @@
 import { mkdir, readFile, readdir, writeFile } from 'node:fs/promises';
 import { dirname, join, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import type { Language } from '../config/schema.js';
 import { RuntimeError } from '../errors.js';
 import { pathExists } from './fs.js';
+import { catalogFor, translate } from './translate.js';
 
 /**
  * Template files shipped with the CLI. `pnpm build` and the test run copy the repository's
@@ -23,6 +25,8 @@ export interface CopyBlueprintOptions {
   /** The generated project. */
   target: string;
   variables: BlueprintVariables;
+  /** The language of the project; the templates are written in Spanish. */
+  language: Language;
   /** Project files (forward slashes) that may be replaced; any other collision is an error. */
   overwrite?: readonly string[];
   /** Rewrites the text of each template before its placeholders are filled, for a blueprint that is generated for a subset of its parts. */
@@ -85,6 +89,7 @@ export async function copyBlueprint(options: CopyBlueprintOptions): Promise<stri
     );
   }
 
+  const catalog = await catalogFor(BLUEPRINTS_ROOT, source, options.language);
   for (const { from, to } of files) {
     await mkdir(dirname(join(target, to)), { recursive: true });
     // Fonts and pictures are copied byte for byte: only text goes through the placeholders.
@@ -92,7 +97,7 @@ export async function copyBlueprint(options: CopyBlueprintOptions): Promise<stri
       await writeFile(join(target, to), await readFile(join(source, from)));
       continue;
     }
-    const text = await readFile(join(source, from), 'utf8');
+    const text = translate(await readFile(join(source, from), 'utf8'), catalog);
     await writeFile(
       join(target, to),
       renderTemplate(transform ? transform(text, to) : text, variables),

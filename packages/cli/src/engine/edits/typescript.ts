@@ -297,12 +297,12 @@ export function addRoutes(source: string, routes: readonly RouteSpec[]): string 
 }
 
 /** Puts the login first and outside the layout, unless the project has a `login` of its own. */
-export function addLoginRoute(source: string): string {
+export function addLoginRoute(source: string, title: string): string {
   const file = parseSource(source);
   if (/\bpath:\s*['"`]login['"`]/.test(file.getText())) return source;
   routesArray(file).insertElement(
     0,
-    "{ path: 'login', title: 'Iniciar sesión', loadComponent: () => import('@features/login/login').then((m) => m.Login) }",
+    `{ path: 'login', title: ${quote(title)}, loadComponent: () => import('@features/login/login').then((m) => m.Login) }`,
     { useNewLines: true },
   );
   return file.getFullText();

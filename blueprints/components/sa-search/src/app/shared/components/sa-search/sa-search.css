@@ -26,7 +26,7 @@ sa-search.sa-search--resizing {
   overflow: hidden;
 }
 
-/* Collapsed button */
+/* Botón contraído */
 
 sa-search .sa-search-btn.sa-btn {
   border-radius: var(--sa-search-radius);
@@ -41,7 +41,7 @@ sa-search .sa-search-btn.sa-btn:not(.sa-disabled):hover {
 
 /* Default mode: sa-input con tokens del search */
 
-/* No override of --app-action-icon-color here: it keeps the usual faint gray (default
+/* Aquí no se cambia --app-action-icon-color: conserva el gris tenue habitual (por defecto
    --app-text-subtle, very close to --app-placeholder-color). It used to be overridden con --app-search-input-prefix (casi negro en claro / casi blanco en oscuro — ese token
    es para el prefijo "$"/dial-code de OTRO input legado, no para este ícono). Con ese salto de
    contraste tan grande, al desvanecer el buscador colapsable con opacity el placeholder (ya
@@ -59,7 +59,7 @@ sa-search sa-input .sa-input-wrapper > .relative > fieldset {
   border-radius: var(--sa-search-radius);
 }
 
-/* Chat mode: contenedor estilo input standalone */
+/* Modo chat: contenedor con estilo de input independiente */
 
 .sa-search-chat-input {
   padding: 6px 14px 6px 10px;

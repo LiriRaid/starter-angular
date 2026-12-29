@@ -81,7 +81,7 @@ export class SidebarRail {
       }
     };
     const folder = this.openItem();
-    // A folder that has a page of its own lists it first: pressing it only opens this panel.
+    // Una carpeta con página propia la lista primero: pulsarla solo abre este panel.
     if (folder?.link)
       entries.push({ id: folder.id + ':self', title: folder.title, link: folder.link, depth: 0 });
     visit(folder?.children ?? [], 0);

@@ -16,7 +16,7 @@ async function setup(): Promise<{ fixture: ComponentFixture<SaPreview>; componen
 }
 
 describe('SaPreview', () => {
-  it('creates the component', async () => {
+  it('crea el componente', async () => {
     const { component } = await setup();
     expect(component).toBeTruthy();
   });

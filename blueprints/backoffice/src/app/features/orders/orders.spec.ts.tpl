@@ -42,7 +42,7 @@ describe('Orders', () => {
     }).compileComponents();
     const fixture = TestBed.createComponent(Orders);
     await fixture.whenStable();
-    const find = (text: string) => Array.from(document.querySelectorAll('button')).find((button) => (button.getAttribute('aria-label') ?? button.textContent ?? '').trim().includes(text));
+    const find = (text: string) => Array.from(document.querySelectorAll('button')).find((button) => ` ${(button.getAttribute('aria-label') ?? button.textContent ?? '').trim()} `.includes(` ${text} `));
     const press = async (text: string) => {
       find(text)!.click();
       await fixture.whenStable();
@@ -56,7 +56,7 @@ describe('Orders', () => {
     query = {};
   });
 
-  it('lists the orders under their new name, and filters by status', async () => {
+  it('lista los pedidos con su nombre nuevo, y filtra por estado', async () => {
     const { element, press } = await create();
     expect(element.querySelector('h1')?.textContent).toContain('Órdenes');
     expect(element.textContent).toContain('1001');
@@ -65,7 +65,7 @@ describe('Orders', () => {
     expect(orders.list).toHaveBeenLastCalledWith('review', 0, 10);
   });
 
-  it('draws ten rows while the API has not said how many there are', async () => {
+  it('dibuja diez filas mientras la API no ha dicho cuántos hay', async () => {
     orders.list.mockReturnValueOnce(new Promise(() => {}));
     await TestBed.configureTestingModule({ imports: [Orders], providers: [{ provide: OrdersService, useValue: orders }, { provide: SessionService, useValue: session }, { provide: ActivatedRoute, useValue: { snapshot: { queryParamMap: convertToParamMap({}) } } }] }).compileComponents();
     const fixture = TestBed.createComponent(Orders);
@@ -73,7 +73,7 @@ describe('Orders', () => {
     expect((fixture.nativeElement as HTMLElement).querySelectorAll('tbody tr')).toHaveLength(10);
   });
 
-  it('draws the announced total, status and date of each loading row', async () => {
+  it('dibuja el total, el estado y la fecha anunciados de cada fila en carga', async () => {
     orders.list.mockReturnValueOnce(new Promise(() => {}));
     await TestBed.configureTestingModule({ imports: [Orders], providers: [{ provide: OrdersService, useValue: orders }, { provide: SessionService, useValue: session }, { provide: ActivatedRoute, useValue: { snapshot: { queryParamMap: convertToParamMap({}) } } }] }).compileComponents();
     TestBed.inject(SkeletonHintsStore).set({ orders: { rows: 1, 'rows:0:number': 100, 'rows:0:name': 500, 'rows:0:total': 450, 'rows:0:status': 3, 'rows:0:createdAt': Date.parse('2026-12-25T18:00:00Z'), 'rows:0:store': 1 } });
@@ -83,7 +83,7 @@ describe('Orders', () => {
     for (const shown of [`${CURRENCY_SYMBOL} 450.00`, 'Aprobado', '25/12/2026', 'Cobrada en persona']) expect(text).toContain(shown);
   });
 
-  it('starts with ten rows and asks for as many as chosen', async () => {
+  it('arranca con diez filas y pide tantas como se elijan', async () => {
     const { fixture } = await create();
     expect(orders.list).toHaveBeenLastCalledWith('', 0, 10);
     const table = fixture.debugElement.query(By.directive(SaTable)).componentInstance as SaTable;
@@ -93,7 +93,7 @@ describe('Orders', () => {
     expect(orders.list).toHaveBeenLastCalledWith('', 0, 50);
   });
 
-  it('asks the server for pages counted from zero', async () => {
+  it('pide al servidor páginas contadas desde cero', async () => {
     orders.list.mockResolvedValue({ items: [order()], total: 50, inReview: 1 });
     const { fixture } = await create();
     const table = fixture.debugElement.query(By.directive(SaTable)).componentInstance as SaTable;
@@ -105,7 +105,7 @@ describe('Orders', () => {
     expect(orders.list).toHaveBeenLastCalledWith('', 0, 10);
   });
 
-  it('keeps the list of the last filter pressed, even if an earlier answer arrives later', async () => {
+  it('conserva la lista del último filtro pulsado, aunque una respuesta anterior llegue después', async () => {
     const { element, press, fixture } = await create();
     let late!: (value: { items: AdminOrder[]; total: number; inReview: number }) => void;
     orders.list.mockImplementationOnce(() => new Promise((resolve) => (late = resolve)));
@@ -119,7 +119,7 @@ describe('Orders', () => {
     expect(element.textContent).not.toContain('3003');
   });
 
-  it('goes back a page when the last order of a page leaves it', async () => {
+  it('vuelve una página atrás cuando sale de ella su último pedido', async () => {
     orders.list.mockImplementation(async (_status: string, page: number) => ({ items: page === 0 ? [order()] : [], total: 20, inReview: 1 }));
     const { fixture } = await create();
     const table = fixture.debugElement.query(By.directive(SaTable)).componentInstance as SaTable;
@@ -132,7 +132,7 @@ describe('Orders', () => {
     orders.list.mockImplementation(async () => ({ items: [order()], total: 1, inReview: 1 }));
   });
 
-  it('says inside the order that the receipt did not open, lets it be tried again and does not approve blind', async () => {
+  it('dice dentro del pedido que el comprobante no se abrió, deja intentarlo de nuevo y no aprueba a ciegas', async () => {
     orders.receiptUrl.mockRejectedValueOnce(new Error('No se pudo abrir el comprobante.'));
     const { press, find } = await create();
     await press('Ver el pedido #1001');
@@ -144,7 +144,7 @@ describe('Orders', () => {
     expect((find('Aprobar') as HTMLButtonElement).disabled).toBe(false);
   });
 
-  it('shows the photo of every product of the order', async () => {
+  it('muestra la foto de cada producto del pedido', async () => {
     const photo = 'https://cdn.ejemplo.com/product-images/tops/a.webp';
     orders.list.mockResolvedValueOnce({ items: [order({ items: [{ name: 'Blusa', size: 'S', image: photo, unitPrice: 250, quantity: 1 }] })], total: 1, inReview: 1 });
     const { press } = await create();
@@ -152,7 +152,7 @@ describe('Orders', () => {
     expect(document.querySelector(`img[src="${photo}"]`)).not.toBeNull();
   });
 
-  it('saves what the shipping of an order costs, which tells the customer', async () => {
+  it('guarda lo que cuesta el envío de un pedido, y eso avisa al cliente', async () => {
     orders.list.mockResolvedValueOnce({ items: [order({ status: 'approved' })], total: 1, inReview: 0 });
     const { fixture, press } = await create();
     await press('Ver el pedido #1001');
@@ -164,14 +164,14 @@ describe('Orders', () => {
     expect(orders.setShipping).toHaveBeenCalledWith('o1', 80);
   });
 
-  it('shows each garment of an order with its photo', async () => {
+  it('muestra cada prenda de un pedido con su foto', async () => {
     orders.list.mockResolvedValueOnce({ items: [order({ items: [{ name: 'Blusa', size: 'S', image: 'https://cdn.test/blusa.webp', unitPrice: 250, quantity: 2 }] })], total: 1, inReview: 1 });
     const { press } = await create();
     await press('Ver el pedido #1001');
     expect(document.querySelector('img[src="https://cdn.test/blusa.webp"]')).not.toBeNull();
   });
 
-  it('paints each state with its color and the phone with the flag of its country', async () => {
+  it('pinta cada estado con su color y el teléfono con la bandera de su país', async () => {
     orders.list.mockResolvedValueOnce({ items: [order({ status: 'approved', phone: '+1 555 010 0123' })], total: 1, inReview: 0 });
     const { press, element } = await create();
     expect(element.querySelector('[data-status="approved"]')?.textContent).toContain('Aprobad');
@@ -182,7 +182,7 @@ describe('Orders', () => {
     expect(dialog.textContent).toContain('+1 555 010 0123');
   });
 
-  it('sets out the customer, the delivery and the garments apart, with the phone as it is dialed', async () => {
+  it('presenta por separado al cliente, la entrega y las prendas, con el teléfono como se marca', async () => {
     orders.list.mockResolvedValueOnce({ items: [order({ phone: '5550100123' })], total: 1, inReview: 1 });
     const { press } = await create();
     await press('Ver el pedido #1001');
@@ -192,7 +192,7 @@ describe('Orders', () => {
     expect(dialog.querySelector('use')!.getAttribute('href')).toBe(`assets/flags-sprite.svg#fi-${DEFAULT_PHONE_COUNTRY.iso2}`);
   });
 
-  it('opens an order with its receipt and approves it, then reads the list again', async () => {
+  it('abre un pedido con su comprobante y lo aprueba, después vuelve a leer la lista', async () => {
     const { press } = await create();
     await press('Ver el pedido #1001');
     expect(orders.receiptUrl).toHaveBeenCalledWith('u/o1/a.jpg');
@@ -204,7 +204,7 @@ describe('Orders', () => {
     expect(orders.list).toHaveBeenCalled();
   });
 
-  it('rejects with the reason written', async () => {
+  it('rechaza con el motivo escrito', async () => {
     const { press, fixture } = await create();
     await press('Ver el pedido #1001');
     const reason = document.querySelector<HTMLTextAreaElement>('#order-reason')!;
@@ -216,7 +216,7 @@ describe('Orders', () => {
     expect(orders.review).toHaveBeenCalledWith('o1', false, 'No se lee el monto');
   });
 
-  it('cancels only after confirming', async () => {
+  it('cancela solo tras confirmar', async () => {
     const { press } = await create();
     await press('Ver el pedido #1001');
     await press('Cancelar pedido');
@@ -225,7 +225,7 @@ describe('Orders', () => {
     expect(orders.cancel).toHaveBeenCalledWith('o1');
   });
 
-  it('says a sale in the store was voided, not an order cancelled', async () => {
+  it('dice que se anuló una venta en tienda, no que se canceló un pedido', async () => {
     orders.list.mockResolvedValueOnce({ items: [order({ channel: 'store', status: 'approved' })], total: 1, inReview: 0 });
     const { press } = await create();
     const said = vi.spyOn(TestBed.inject(AlertService), 'showSuccess');
@@ -235,7 +235,7 @@ describe('Orders', () => {
     expect(said).toHaveBeenCalledWith('Venta anulada', 'Pedido #1001');
   });
 
-  it('offers no changes to whoever can only read', async () => {
+  it('no ofrece cambios a quien solo puede leer', async () => {
     permissions.set(['orders.read']);
     const { press, find } = await create();
     await press('Ver el pedido #1001');
@@ -243,20 +243,20 @@ describe('Orders', () => {
     expect(find('Cancelar pedido')).toBeUndefined();
   });
 
-  it('shows the status of each order in a chip with its colour and icon', async () => {
+  it('muestra el estado de cada pedido en una etiqueta con su color e icono', async () => {
     const { element } = await create();
     const chip = element.querySelector<HTMLElement>('td[data-field="status"] sa-chip')!;
     expect([chip.getAttribute('data-status'), chip.style.getPropertyValue('--sa-chip-color'), !!chip.querySelector('sa-icon')]).toEqual(['review', '#0ea5e9', true]);
   });
 
-  it('opens straight away the order a notification points to', async () => {
+  it('abre directamente el pedido al que apunta una notificación', async () => {
     query = { order: 'o1', status: 'review' };
     await create();
     expect(orders.list).toHaveBeenCalledWith('review', 0, 10);
     expect(document.body.textContent).toContain('Barrio 1');
   });
 
-  it('opens the order of a notice even when it is on a later page of its filter', async () => {
+  it('abre el pedido de un aviso aunque esté en una página posterior de su filtro', async () => {
     query = { order: 'o9', status: 'approved' };
     const page = (patch: Partial<AdminOrder>) => ({ items: [order({ status: 'approved', ...patch })], total: 21, inReview: 0 });
     orders.list.mockResolvedValueOnce(page({})).mockResolvedValueOnce(page({ id: 'o9', number: 900, address: 'Barrio 9' }));
@@ -268,7 +268,7 @@ describe('Orders', () => {
     expect(document.body.textContent).toContain('Barrio 9');
   });
 
-  it('sums up the orders of every status above the list', async () => {
+  it('resume los pedidos de cada estado sobre la lista', async () => {
     orders.list.mockResolvedValueOnce({ items: [order()], total: 1, inReview: 1, summary: { review: 1, pending: 2, approved: 3, rejected: 1, cancelled: 4, reviewAmount: 500, approvedAmount: 900 } } as never);
     const { element } = await create();
     expect(Array.from(element.querySelectorAll('.admin-kpi-card')).map((card) => Array.from(card.querySelectorAll('span.truncate')).map((part) => part.textContent!.trim()).join(' | '))).toEqual([`Por revisar | 1 | ${CURRENCY_SYMBOL} 500.00 en espera`, 'Sin pagar | 2 | Con unidades apartadas', `Aprobadas | 3 | ${CURRENCY_SYMBOL} 900.00 vendidos`, 'Rechazadas y canceladas | 5 | 4 canceladas']);

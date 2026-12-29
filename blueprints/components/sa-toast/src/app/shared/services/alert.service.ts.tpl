@@ -31,8 +31,8 @@ export class AlertService {
       this.timers.delete(id);
     }
 
-    // Mark as leaving so the component plays the exit transition (transform + opacity).
-    // After the longest transition (transform 0.42s) we commit the removal.
+    // Marcado como saliendo para que el componente reproduzca la transición de salida (transform + opacity).
+    // Tras la transición más larga (transform 0.42s) se confirma la eliminación.
     this.leavingIds.update((s) => new Set([...s, id]));
 
     setTimeout(() => {

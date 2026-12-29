@@ -9,9 +9,29 @@ import {
 import { describeComponent, detectPackageManager, runWizard } from './wizard.js';
 
 const NO_ENV = {};
-const SETTLED = { packageManager: 'npm', git: true, install: true } as const;
+const SETTLED = { language: 'es', packageManager: 'npm', git: true, install: true } as const;
 
 describe('runWizard', () => {
+  it('asks the language of the project first, with Spanish preselected', async () => {
+    const { prompter, asked } = createFakePrompter(['en']);
+    const answers = await runWizard(
+      {
+        ...SETTLED,
+        language: undefined,
+        architecture: 'angular-default',
+        rendering: 'csr',
+        style: 'css',
+        tailwind: false,
+        components: 'none',
+        icons: 'none',
+      },
+      prompter,
+      NO_ENV,
+    );
+    expect(asked[0]).toMatchObject({ name: 'language', default: undefined, choices: ['es', 'en'] });
+    expect(answers.language).toBe('en');
+  });
+
   it('asks each question once and preselects only what has one best answer', async () => {
     const { prompter, asked } = createFakePrompter([
       'screaming',
@@ -27,7 +47,7 @@ describe('runWizard', () => {
       true,
       true,
     ]);
-    const answers = await runWizard({}, prompter, NO_ENV, FULL);
+    const answers = await runWizard({ language: 'es' }, prompter, NO_ENV, FULL);
 
     expect(asked.map((question) => question.name)).toEqual([
       'architecture',
@@ -399,7 +419,7 @@ describe('runWizard', () => {
       true,
       true,
     ]);
-    await runWizard({}, prompter, NO_ENV, FULL);
+    await runWizard({ language: 'es' }, prompter, NO_ENV, FULL);
     // The layouts under construction are listed, disabled: they cannot be chosen.
     const everyChoice = asked.flatMap((question) =>
       (question.choices ?? []).filter((choice) => !(choice in (question.disabled ?? {}))),
@@ -465,6 +485,7 @@ describe('runWizard', () => {
     const { prompter, asked } = createFakePrompter(['npm']);
     const answers = await runWizard(
       {
+        language: 'es',
         architecture: 'screaming',
         routing: 'angular',
         style: 'less',
@@ -501,6 +522,7 @@ describe('runWizard', () => {
     const { prompter, asked } = createFakePrompter(['pnpm']);
     await runWizard(
       {
+        language: 'es',
         architecture: 'angular-default',
         style: 'css',
         tailwind: true,

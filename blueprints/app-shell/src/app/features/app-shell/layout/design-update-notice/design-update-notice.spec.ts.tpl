@@ -42,12 +42,12 @@ describe('DesignUpdateNotice', () => {
     await service.initialize();
   });
 
-  it('shows nothing while the design is the one the platform has', async () => {
+  it('no muestra nada mientras el diseño es el de la plataforma', async () => {
     const fixture = await render();
     expect((fixture.nativeElement as HTMLElement).querySelector('[role="status"]')).toBeNull();
   });
 
-  it('tells the user that the design changed and offers to reload the page', async () => {
+  it('dice al usuario que el diseño cambió y ofrece recargar la página', async () => {
     const fixture = await render();
     await announceChange();
     await fixture.whenStable();
@@ -56,7 +56,7 @@ describe('DesignUpdateNotice', () => {
     expect(notice?.textContent).toContain('Recargar');
   });
 
-  it('reloads the page only when the user asks for it', async () => {
+  it('recarga la página solo cuando el usuario lo pide', async () => {
     const reload = vi.spyOn(service, 'reload').mockImplementation(() => undefined);
     const fixture = await render();
     await announceChange();
@@ -69,7 +69,7 @@ describe('DesignUpdateNotice', () => {
     expect(reload).toHaveBeenCalledTimes(1);
   });
 
-  it('can be dismissed, and comes back with the next change', async () => {
+  it('se puede descartar, y vuelve con el siguiente cambio', async () => {
     const fixture = await render();
     await announceChange();
     await fixture.whenStable();

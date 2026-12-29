@@ -16,7 +16,7 @@ describe('HttpPresenceTransport', () => {
     vi.unstubAllGlobals();
   });
 
-  it('resumes on connecting, beats while open and stops beating on leaving', async () => {
+  it('retoma al conectarse, late mientras está abierta y deja de latir al salir', async () => {
     vi.useFakeTimers();
     const fetcher = vi.fn(async () => snapshot('online'));
     vi.stubGlobal('fetch', fetcher);
@@ -33,7 +33,7 @@ describe('HttpPresenceTransport', () => {
     expect(fetcher).toHaveBeenCalledTimes(2);
   });
 
-  it('sends a change, and ignores an older answer that arrives after it', async () => {
+  it('envía un cambio e ignora una respuesta anterior que llega después', async () => {
     let release!: (response: Response) => void;
     const fetcher = vi.fn().mockReturnValueOnce(new Promise<Response>((resolve) => (release = resolve))).mockResolvedValueOnce(snapshot('busy'));
     vi.stubGlobal('fetch', fetcher);
@@ -49,7 +49,7 @@ describe('HttpPresenceTransport', () => {
     transport.disconnect();
   });
 
-  it('leaves the moment the page is closed, and takes its place back if the page is shown again', async () => {
+  it('sale en cuanto se cierra la página, y recupera su sitio si la página vuelve a mostrarse', async () => {
     const fetcher = vi.fn(async () => snapshot('online'));
     vi.stubGlobal('fetch', fetcher);
     const transport = create();
@@ -65,7 +65,7 @@ describe('HttpPresenceTransport', () => {
     expect(fetcher).toHaveBeenCalledTimes(calls);
   });
 
-  it('sends one change after the other, so they arrive in the order they were made', async () => {
+  it('envía un cambio tras otro, para que lleguen en el orden en que se hicieron', async () => {
     let release!: (response: Response) => void;
     const fetcher = vi.fn().mockResolvedValueOnce(snapshot('online')).mockReturnValueOnce(new Promise<Response>((resolve) => (release = resolve))).mockImplementation(async () => snapshot('away'));
     vi.stubGlobal('fetch', fetcher);
@@ -81,7 +81,7 @@ describe('HttpPresenceTransport', () => {
     transport.disconnect();
   });
 
-  it('passes along what the person chose', async () => {
+  it('transmite lo que la persona eligió', async () => {
     vi.stubGlobal('fetch', vi.fn(async () => new Response(JSON.stringify({ self: 'me', remainingSeconds: null, chosen: 'online', users: [{ userId: 'me', status: 'away' }] }))));
     const transport = create();
     const events: PresenceEvent[] = [];

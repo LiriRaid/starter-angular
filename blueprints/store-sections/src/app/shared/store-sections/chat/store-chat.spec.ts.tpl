@@ -14,8 +14,8 @@ const port = {
   keep: () => undefined,
 } as unknown as StoreChatPort;
 
-describe('StoreChat inside a preview frame', () => {
-  it('spans the height of the frame, so the panel is measured against it and not against its own messages', async () => {
+describe('StoreChat dentro del marco de una vista previa', () => {
+  it('ocupa el alto del marco, así el panel se mide contra él y no contra sus propios mensajes', async () => {
     TestBed.configureTestingModule({ imports: [StoreChat], providers: [{ provide: STORE_CHAT, useValue: port }] });
     const fixture = TestBed.createComponent(StoreChat);
     fixture.componentRef.setInput('contained', true);

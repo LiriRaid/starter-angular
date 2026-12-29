@@ -66,14 +66,14 @@ describe('Header', () => {
     fixture.detectChanges();
   });
 
-  it('collapses folders before toggling the desktop sidebar', () => {
+  it('contrae las carpetas antes de alternar la barra lateral de escritorio', () => {
     component.toggleSidebar();
 
     expect(layoutService.collapseAll).toHaveBeenCalled();
     expect(layoutService.toggle).toHaveBeenCalledWith(router.url);
   });
 
-  it('expands parents when opening the desktop sidebar', () => {
+  it('expande los padres al abrir la barra lateral de escritorio', () => {
     layoutService.isOpen.mockReturnValue(false);
 
     component.toggleSidebar();
@@ -81,7 +81,7 @@ describe('Header', () => {
     expect(layoutService.expandParentsOfActiveItem).toHaveBeenCalledWith(router.url);
   });
 
-  it('only toggles the mobile sidebar, without collapsing the folders', () => {
+  it('solo alterna la barra lateral móvil, sin contraer las carpetas', () => {
     layoutService.isMobile.mockReturnValue(true);
 
     component.toggleSidebar();
@@ -90,7 +90,7 @@ describe('Header', () => {
     expect(layoutService.collapseAll).not.toHaveBeenCalled();
   });
 
-  it('toggles the theme mode through ThemeService', () => {
+  it('cambia el modo del tema con ThemeService', () => {
     component.toggleTheme();
 
     expect(themeService.toggleMode).toHaveBeenCalled();
@@ -98,9 +98,9 @@ describe('Header', () => {
   });
 });
 
-describe('Header breadcrumb preference', () => {
+describe('preferencia de migas de la cabecera', () => {
   const render = async () => {
-    // The real template, with its children as plain elements: only the breadcrumb slot matters here.
+    // La plantilla real, con sus hijos como elementos simples: aquí solo importa el hueco de las migas.
     TestBed.overrideComponent(Header, { set: { imports: [], schemas: [NO_ERRORS_SCHEMA] } });
     await TestBed.configureTestingModule({
       imports: [Header],
@@ -116,7 +116,7 @@ describe('Header breadcrumb preference', () => {
     return fixture;
   };
 
-  it('shows the breadcrumb and hides it when "Mostrar breadcrumb" is turned off', async () => {
+  it('muestra las migas y las oculta cuando se apaga "Mostrar breadcrumb"', async () => {
     const fixture = await render();
     const element = fixture.nativeElement as HTMLElement;
     expect(element.querySelector('app-breadcrumb')).not.toBeNull();
@@ -126,7 +126,7 @@ describe('Header breadcrumb preference', () => {
     expect(element.querySelector('app-breadcrumb')).toBeNull();
   });
 
-  it('shows a search instead of the breadcrumb in a compact layout, whatever "Mostrar breadcrumb" says', async () => {
+  it('muestra un buscador en lugar de las migas en una disposición compacta, diga lo que diga "Mostrar breadcrumb"', async () => {
     const fixture = await render();
     const element = fixture.nativeElement as HTMLElement;
     expect(element.querySelector('app-header-search')).toBeNull();
@@ -142,7 +142,7 @@ describe('Header breadcrumb preference', () => {
     expect(element.querySelector('app-breadcrumb')).not.toBeNull();
   });
 
-  it('moves the user menu from the sidebar to the header in a compact layout', async () => {
+  it('mueve el menú del usuario de la barra lateral a la cabecera en una disposición compacta', async () => {
     const fixture = await render();
     const element = fixture.nativeElement as HTMLElement;
     expect(element.querySelector('app-user-menu')).toBeNull();
@@ -156,7 +156,7 @@ describe('Header breadcrumb preference', () => {
     expect(element.querySelector('app-user-menu')).toBeNull();
   });
 
-  it('goes back to the breadcrumb on a small screen, where every layout uses the same drawer', async () => {
+  it('vuelve a las migas en una pantalla pequeña, donde todas las disposiciones usan el mismo cajón', async () => {
     const fixture = await render();
     const element = fixture.nativeElement as HTMLElement;
     TestBed.inject(DesignPreferencesService).set('layout', 'compact-joined');

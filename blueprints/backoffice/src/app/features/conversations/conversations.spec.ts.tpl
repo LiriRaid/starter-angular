@@ -81,7 +81,7 @@ describe('Conversations', () => {
     await fixture.whenStable();
   };
 
-  it('lists the web chats as cards, with the channel, the state and no email filter', async () => {
+  it('lista los chats web como tarjetas, con el canal, el estado y sin filtro de correo', async () => {
     await create();
     expect(cards()).toHaveLength(2);
     expect(cards()[0]!.textContent).toContain('ChatWeb-1');
@@ -91,7 +91,7 @@ describe('Conversations', () => {
     expect(element.textContent).not.toContain('Correo');
   });
 
-  it('opens the search from the magnifier', async () => {
+  it('abre la búsqueda desde la lupa', async () => {
     await create();
     const box = element.querySelector('.list-search')!;
     expect(box.classList).toContain('is-collapsed');
@@ -101,7 +101,7 @@ describe('Conversations', () => {
     expect(box.hasAttribute('inert')).toBe(false);
   });
 
-  it('opens a chat: channel on top, the visitor text as written, the file, and the client beside it', async () => {
+  it('abre un chat: el canal arriba, el texto del visitante tal como lo escribió, el archivo y el cliente al lado', async () => {
     await create();
     await click(cards()[0]!);
     expect(pending.reading.set).toHaveBeenLastCalledWith('c1');
@@ -116,7 +116,7 @@ describe('Conversations', () => {
     expect(go).toHaveBeenLastCalledWith(['/conversations', 'ana-lopez'], { replaceUrl: true });
   });
 
-  it('replies with format as support, and keeps internal notes apart', async () => {
+  it('responde con formato como soporte, y mantiene aparte las notas internas', async () => {
     await create({ chat: 'c1' });
     await type('<p>Sí, en <strong>negro</strong></p>');
     await click(button('Enviar'));
@@ -133,7 +133,7 @@ describe('Conversations', () => {
     expect(element.querySelector('sa-composer [data-placeholder]')!.getAttribute('data-placeholder')).toBe('Responder por Chat web…');
   });
 
-  it('goes back to the saved state when changing it fails', async () => {
+  it('vuelve al estado guardado cuando falla al cambiarlo', async () => {
     chats.setStatus.mockRejectedValueOnce(new Error('La conversación está llena'));
     await create({ chat: 'c1' });
     // Lo que hace el selector al elegir: se queda con el valor y avisa.
@@ -142,7 +142,7 @@ describe('Conversations', () => {
     expect(element.querySelector('sa-select.thread-status .sa-select-field')!.textContent).toContain('Abierto');
   });
 
-  it('offers the client data and a search from the header menu', async () => {
+  it('ofrece los datos del cliente y una búsqueda desde el menú de la cabecera', async () => {
     await create({ chat: 'c1' });
     const menu = () => fixture.debugElement.queryAll(By.directive(SaPopover)).find((entry) => entry.nativeElement.classList.contains('thread-menu'))!.componentInstance as SaPopover;
     menu().actionSelected.emit('info');
@@ -161,7 +161,7 @@ describe('Conversations', () => {
     expect(element.querySelector('.thread-head h2')!.textContent).toContain('Ana López');
   });
 
-  it('finds what is on screen: signs, half bold words and what the visitor wrote between angle brackets', async () => {
+  it('encuentra lo que está en pantalla: signos, palabras medio en negrita y lo que el visitante escribió entre ángulos', async () => {
     chats.thread.mockResolvedValueOnce({ ...chat, messages: [{ id: 1, from: 'visitor', body: 'Ana <ana@x.test>', at: chat.createdAt }, { id: 2, from: 'support', body: '<p>Blusa &amp; short: <strong>Ho</strong>la</p>', at: chat.createdAt }] } as ChatThread);
     await create({ chat: 'c1' });
     fixture.debugElement.queryAll(By.directive(SaPopover)).find((entry) => entry.nativeElement.classList.contains('thread-menu'))!.componentInstance.actionSelected.emit('find');
@@ -178,7 +178,7 @@ describe('Conversations', () => {
     expect(await found('ana@x.test')).toBe('1');
   });
 
-  it('moves a conversation between open, waiting and resolved, keeping each change in the history', async () => {
+  it('mueve una conversación entre abierta, en espera y resuelta, guardando cada cambio en el historial', async () => {
     await create({ chat: 'c1' });
     await choose('open');
     expect(chats.setStatus).not.toHaveBeenCalled();
@@ -192,7 +192,7 @@ describe('Conversations', () => {
     expect(element.querySelector('.contact-status')!.textContent).toContain('Resuelto');
   });
 
-  it('marks in blue what the visitor already read, and swipes the whole row to answer', async () => {
+  it('marca en azul lo que el visitante ya leyó, y desliza la fila entera para responder', async () => {
     chats.thread.mockImplementationOnce(async (id: string) => ({ ...chat, id, visitorReadAt: '2026-12-24T10:05:00Z', messages: [
       { id: 1, from: 'support', body: '<p>Leído</p>', at: '2026-12-24T10:01:00Z' },
       { id: 2, from: 'support', body: '<p>Sin leer</p>', at: '2026-12-24T10:09:00Z' },
@@ -210,20 +210,20 @@ describe('Conversations', () => {
     expect(element.querySelector('.composer-quote')!.textContent).toContain('Respondiendo a');
   });
 
-  it('shows the profile photo of whoever has one', async () => {
+  it('muestra la foto de perfil de quien la tiene', async () => {
     await create({ chat: 'c1' });
     expect(element.querySelector('.thread-head img')!.getAttribute('src')).toBe('https://files.test/ana');
     expect(element.querySelector('.client img')!.getAttribute('src')).toBe('https://files.test/ana');
   });
 
-  it('counts zero and keeps the icon when the list cannot be read', async () => {
+  it('cuenta cero y conserva el icono cuando la lista no se puede leer', async () => {
     chats.list.mockRejectedValueOnce(new Error('No se pudo completar.'));
     await create();
     expect(element.querySelector('.list-count')!.textContent!.trim()).toBe('0');
     expect(element.querySelector('.list-empty sa-icon')).not.toBeNull();
   });
 
-  it('draws each loading row as announced: its state, who answered last, the time and the unread', async () => {
+  it('dibuja cada fila en carga según lo anunciado: su estado, quién respondió último, la hora y los no leídos', async () => {
     chats.list.mockReturnValueOnce(new Promise(() => undefined));
     const at = Date.parse('2026-12-24T15:23:00');
     await create({}, () => TestBed.inject(SkeletonHintsStore).set({ conversations: { rows: 1, 'rows:0:name': 500, 'rows:0:preview': 900, 'rows:0:at': at, 'rows:0:status': 1, 'rows:0:support': 1, 'rows:0:unread': 3 } }));
@@ -235,14 +235,14 @@ describe('Conversations', () => {
     expect(row.querySelector('.conversation-unread')!.textContent!.trim()).toBe('3');
   });
 
-  it('draws no rows while it loads unless the API announced some', async () => {
+  it('no dibuja filas mientras carga salvo que la API haya anunciado algunas', async () => {
     chats.list.mockReturnValueOnce(new Promise(() => undefined));
     await create();
     expect(cards()).toHaveLength(0);
     expect(element.querySelector('.list-empty')).toBeNull();
   });
 
-  it('quotes a message when answering it', async () => {
+  it('cita un mensaje al responderlo', async () => {
     await create({ chat: 'c1' });
     await click(button('Responder a este mensaje'));
     expect(element.querySelector('.composer-quote')!.textContent).toContain('Respondiendo a Ana López');
@@ -252,7 +252,7 @@ describe('Conversations', () => {
     expect(element.querySelector('.composer-quote')).toBeNull();
   });
 
-  it('mentions someone of the team in a note', async () => {
+  it('menciona a alguien del equipo en una nota', async () => {
     await create({ chat: 'c1' });
     await click(button('Nota interna'));
     await click(button('Mencionar'));
@@ -264,12 +264,12 @@ describe('Conversations', () => {
     expect(chats.reply.mock.lastCall![5]).toEqual(['u2']);
   });
 
-  it('opens the conversation the address names, after reloading', async () => {
+  it('abre la conversación que nombra la dirección, tras recargar', async () => {
     await create({}, undefined, { slug: 'luz-paz' });
     expect(chats.thread).toHaveBeenCalledWith('c2');
   });
 
-  it('draws the shape of the thread while it loads', async () => {
+  it('dibuja la forma del hilo mientras carga', async () => {
     chats.list.mockResolvedValueOnce([{ ...summary, shape: [
       { from: 'visitor', kind: 'image', lines: 1, quote: false, at: '2026-12-24T10:00:00Z' },
       { from: 'support', kind: 'text', lines: 3, quote: true, at: '2026-12-24T10:01:00Z' },
@@ -289,7 +289,7 @@ describe('Conversations', () => {
     expect(element.querySelector('.thread-head-loading')).not.toBeNull();
   });
 
-  it('keeps what is written while the previous message is still on its way', async () => {
+  it('conserva lo escrito mientras el mensaje anterior sigue en camino', async () => {
     let finish!: () => void;
     chats.reply.mockImplementationOnce((id: string) => new Promise((resolve) => (finish = () => resolve({ ...chat, id, messages: [...chat.messages] }))));
     await create({ chat: 'c1' });
@@ -304,7 +304,7 @@ describe('Conversations', () => {
     expect(element.querySelector('.composer-tab.is-active')!.textContent).toContain('Nota interna');
   });
 
-  it('uploads the attachments before sending them', async () => {
+  it('sube los adjuntos antes de enviarlos', async () => {
     await create({ chat: 'c1' });
     const picker = element.querySelector<HTMLInputElement>('sa-composer input[type="file"]')!;
     const file = new File(['%PDF-1'], 'guia.pdf', { type: 'application/pdf' });
@@ -317,7 +317,7 @@ describe('Conversations', () => {
     expect(chats.reply).toHaveBeenCalledWith('c1', '', 'support', ['c1/b.pdf'], undefined, []);
   });
 
-  it('does not put a slow thread over the one opened after it', async () => {
+  it('no pone un hilo lento encima del que se abrió después', async () => {
     let finish!: (thread: ChatThread) => void;
     chats.thread.mockImplementationOnce(() => new Promise((resolve) => (finish = resolve)));
     await create();
@@ -328,14 +328,14 @@ describe('Conversations', () => {
     expect(element.querySelector('.thread')!.textContent).not.toContain('tarde');
   });
 
-  it('says there is nothing right away when the API announced zero', async () => {
+  it('dice de inmediato que no hay nada cuando la API anunció cero', async () => {
     chats.list.mockReturnValueOnce(new Promise(() => undefined));
     await create({}, () => TestBed.inject(SkeletonHintsStore).set({ conversations: { rows: 0 } }));
     expect(element.querySelector('.list-empty')!.textContent).toContain('Todavía no hay conversaciones');
     expect(cards()).toHaveLength(0);
   });
 
-  it('shows who wrote each note, and keeps the logo on the older ones that never said', async () => {
+  it('muestra quién escribió cada nota, y deja el logotipo en las antiguas que nunca lo dijeron', async () => {
     chats.thread.mockResolvedValueOnce({ ...chat, messages: [
       { id: 1, from: 'note' as const, body: 'Revisa este pedido', at: chat.createdAt, author: 'Luz Equipo', authorPhoto: 'https://files.test/luz' },
       { id: 2, from: 'note' as const, body: 'Vieja', at: chat.createdAt },

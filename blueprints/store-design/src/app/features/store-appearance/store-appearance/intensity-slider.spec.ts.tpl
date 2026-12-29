@@ -13,7 +13,7 @@ describe('IntensitySlider', () => {
     await fixture.whenStable();
   };
 
-  it('moves in steps of 1 % between the least that can be seen and 100 %', async () => {
+  it('avanza en pasos de 1 % entre lo mínimo que se ve y el 100 %', async () => {
     await render(75);
     expect(range().min).toBe('10');
     expect(range().max).toBe('100');
@@ -22,7 +22,7 @@ describe('IntensitySlider', () => {
     expect((fixture.nativeElement as HTMLElement).textContent).toContain('75 %');
   });
 
-  it('colours the bar only up to the thumb', async () => {
+  it('colorea la barra solo hasta el tirador', async () => {
     await render(55);
     expect(range().style.getPropertyValue('--fill')).toBe('50%');
     fixture.componentRef.setInput('value', 100);
@@ -33,7 +33,7 @@ describe('IntensitySlider', () => {
     expect(range().style.getPropertyValue('--fill')).toBe('0%');
   });
 
-  it('tells the new value as a number while the thumb is dragged', async () => {
+  it('dice el valor nuevo como número mientras se arrastra el tirador', async () => {
     await render();
     const seen: number[] = [];
     fixture.componentInstance.valueChange.subscribe((value) => seen.push(value));
@@ -44,7 +44,7 @@ describe('IntensitySlider', () => {
     expect(seen).toEqual([90, 47]);
   });
 
-  it('has a name and says its value in words for a screen reader', async () => {
+  it('tiene un nombre y dice su valor en palabras a un lector de pantalla', async () => {
     await render(60);
     expect(range().getAttribute('aria-label')).toBe('Intensidad de fondo');
     expect(range().getAttribute('aria-valuetext')).toBe('60 %');

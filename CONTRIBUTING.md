@@ -1,6 +1,6 @@
 # Contributing to Starter Angular
 
-Thanks for your interest. Version 0.2.4 is the **last published version**: no later releases are planned, so the contribution process is intentionally light.
+Thanks for your interest. Version 0.2.5 is the **last published version**: no later releases are planned, so the contribution process is intentionally light.
 
 ## Current status
 

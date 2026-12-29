@@ -14,7 +14,7 @@ describe('ChatPlaceholder', () => {
     return fixture;
   };
 
-  it('shows the chat button right away and tells when it is pressed', async () => {
+  it('muestra el botón del chat de inmediato y avisa cuando se pulsa', async () => {
     const fixture = await render(true);
     const pressed = vi.fn();
     fixture.componentInstance.pressed.subscribe(pressed);
@@ -22,7 +22,7 @@ describe('ChatPlaceholder', () => {
     expect(pressed).toHaveBeenCalled();
   });
 
-  it('is drawn with the colours of both modes, ready for whichever the visitor has', async () => {
+  it('se dibuja con los colores de ambos modos, listo para el que tenga el visitante', async () => {
     const fixture = await render(true);
     const chat = (fixture.nativeElement as HTMLElement).querySelector<HTMLElement>('.chat')!;
     expect(chat.style.getPropertyValue('--store-bg')).toBe('');
@@ -30,7 +30,7 @@ describe('ChatPlaceholder', () => {
     expect(chat.style.getPropertyValue('--dark-store-bg')).not.toBe('');
   });
 
-  it('shows nothing when the chat section is off', async () => {
+  it('no muestra nada cuando la sección del chat está apagada', async () => {
     const fixture = await render(false);
     expect((fixture.nativeElement as HTMLElement).querySelector('button')).toBeNull();
   });

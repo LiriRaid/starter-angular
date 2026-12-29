@@ -39,14 +39,14 @@ describe('StorePan', () => {
     return { fixture, box, image, drag };
   };
 
-  it('moves a cropped photo sideways on a phone and leaves the page free to scroll', async () => {
+  it('mueve de lado una foto recortada en un teléfono y deja la página libre para desplazarse', async () => {
     const { box, image, drag } = await render(390);
     expect(box.style.touchAction).toBe('pan-y');
     drag();
     expect(image.style.objectPosition).toBe('60% 50%');
   });
 
-  it('does nothing on a wide screen, in the preview or when the section says no', async () => {
+  it('no hace nada en una pantalla ancha, en la vista previa o cuando la sección dice que no', async () => {
     const wide = await render(1280);
     wide.drag();
     expect(wide.image.style.objectPosition).toBe('');

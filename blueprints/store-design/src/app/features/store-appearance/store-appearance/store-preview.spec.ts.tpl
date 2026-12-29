@@ -41,7 +41,7 @@ describe('StorePreview, como la tienda', () => {
     return { fixture, element, press };
   };
 
-  it('shows the account page of the store when its button is pressed', async () => {
+  it('muestra la página de cuenta de la tienda cuando se pulsa su botón', async () => {
     const { element, press, fixture } = await create();
     await press('Tu cuenta');
     expect(element.querySelector('__PREFIX__-store-profile-view')!.textContent).toContain('clienta@ejemplo.com');
@@ -51,7 +51,7 @@ describe('StorePreview, como la tienda', () => {
     expect(element.querySelector('__PREFIX__-store-profile-view')).toBeNull();
   });
 
-  it('draws every screen of the store with sample data, the same components the store uses', async () => {
+  it('dibuja cada pantalla de la tienda con datos de ejemplo, con los mismos componentes que usa la tienda', async () => {
     const { element, fixture } = await create();
     for (const [path, selector, text] of [
       ['/sign-in', '__PREFIX__-store-sign-in', 'Continuar con Google'],
@@ -67,7 +67,7 @@ describe('StorePreview, como la tienda', () => {
     }
   });
 
-  it('opens the page of a garment with others to take, and its path goes back to the design', async () => {
+  it('abre la página de una prenda con otras para llevar, y su camino vuelve al diseño', async () => {
     const garment = (id: string, name: string) => ({ id, name, description: 'Fresca.', price: 300, brand: null, category: 'Mujer', type: 'Blusas', images: [], featured: false, likes: 0, sizes: [{ size: 'M', stock: 1 }] });
     TestBed.overrideProvider(STORE_PRODUCTS, { useValue: signal([garment('a', 'Blusa azul'), garment('b', 'Blusa rosa')]) });
     const { element, fixture } = await create();
@@ -81,7 +81,7 @@ describe('StorePreview, como la tienda', () => {
     expect(element.querySelector('__PREFIX__-store-product-view')).toBeNull();
   });
 
-  it('takes back to the store from a garment, and forgets where the visitor was on leaving for another page', async () => {
+  it('devuelve a la tienda desde una prenda, y olvida dónde estaba el visitante al ir a otra página', async () => {
     const garment = { id: 'a', name: 'Blusa azul', description: '', price: 300, brand: null, category: 'Mujer', type: 'Blusas', images: [], featured: false, likes: 0, createdAt: '2026-12-23', sizes: [{ size: 'M', stock: 1 }] };
     TestBed.overrideProvider(STORE_PRODUCTS, { useValue: signal([garment]) });
     const { element, fixture } = await create();
@@ -107,7 +107,7 @@ describe('StorePreview, como la tienda', () => {
     design.activePageId.set('home');
   });
 
-  it('opens the page of a brand from a garment, with only its garments', async () => {
+  it('abre desde una prenda la página de una marca, solo con sus prendas', async () => {
     const garment = (id: string, name: string, brand: string) => ({ id, name, description: '', price: 300, brand, category: 'Mujer', type: 'Pantalones', images: [], featured: false, likes: 0, createdAt: '2026-12-23', sizes: [{ size: 'M', stock: 1 }] });
     TestBed.overrideProvider(STORE_PRODUCTS, { useValue: signal([garment('a', 'Jeans azul', 'Panda'), garment('b', 'Blusa rosa', 'Lovito')]) });
     const { element, fixture } = await create();
@@ -124,7 +124,7 @@ describe('StorePreview, como la tienda', () => {
     fixture.componentInstance.navigate('/home');
   });
 
-  it('opens the account from the page of a brand, and takes a link with a loose % as it is written', async () => {
+  it('abre la cuenta desde la página de una marca, y toma un enlace con un % suelto tal como está escrito', async () => {
     const { element, press, fixture } = await create();
     fixture.componentInstance.navigate('/brand/100%');
     await fixture.whenStable();
@@ -135,7 +135,7 @@ describe('StorePreview, como la tienda', () => {
     fixture.componentInstance.navigate('/home');
   });
 
-  it('opens a garment by the address made from its name', async () => {
+  it('abre una prenda por la dirección formada con su nombre', async () => {
     const garment = { id: 'a', slug: 'blusa-azul', name: 'Blusa azul', description: '', price: 300, brand: null, category: 'Mujer', type: 'Blusas', images: [], featured: false, likes: 0, createdAt: '2026-12-23', sizes: [{ size: 'M', stock: 1 }] };
     TestBed.overrideProvider(STORE_PRODUCTS, { useValue: signal([garment]) });
     const { element, fixture } = await create();
@@ -145,7 +145,7 @@ describe('StorePreview, como la tienda', () => {
     fixture.componentInstance.navigate('/home');
   });
 
-  it('leaves the account page when another page is chosen in the editor', async () => {
+  it('sale de la página de cuenta cuando se elige otra página en el editor', async () => {
     const { element, press, fixture } = await create();
     await press('Tu cuenta');
     design.activePageId.set('store');
@@ -154,7 +154,7 @@ describe('StorePreview, como la tienda', () => {
     design.activePageId.set('home');
   });
 
-  it('opens the cart of a visitor who has not added anything in the drawer of the store, inside the preview', async () => {
+  it('abre el carrito de un visitante que no ha añadido nada en el panel de la tienda, dentro de la vista previa', async () => {
     const { element, press, fixture } = await create();
     await press('Carrito');
     const drawer = element.querySelector<HTMLDialogElement>('dialog.sa-drawer.store-cart-drawer')!;
@@ -169,7 +169,7 @@ describe('StorePreview, como la tienda', () => {
     }, { timeout: 5000 });
   });
 
-  it('gives the cart the whole height of the frame it is shown in', async () => {
+  it('da al carrito toda la altura del marco en el que se muestra', async () => {
     const { element, press, fixture } = await create();
     const frame = document.createElement('div');
     frame.className = 'store-preview-frame';
@@ -187,7 +187,7 @@ describe('StorePreview, como la tienda', () => {
     frame.remove();
   });
 
-  it('follows the frame when it changes size with the cart open, as from mobile to desktop', async () => {
+  it('sigue al marco cuando cambia de tamaño con el carrito abierto, como de móvil a escritorio', async () => {
     let resized!: () => void;
     const stop = vi.fn();
     vi.stubGlobal('ResizeObserver', class {
@@ -223,7 +223,7 @@ describe('StorePreview, como la tienda', () => {
     }
   });
 
-  it('does nothing on a preview that does not navigate', async () => {
+  it('no hace nada en una vista previa que no navega', async () => {
     const { element, press } = await create(false);
     await press('Tu cuenta');
     await press('Carrito');

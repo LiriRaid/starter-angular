@@ -4,7 +4,7 @@ import { InMemoryCatalogSource } from './in-memory-catalog.source';
 describe('InMemoryCatalogSource', () => {
   const page = { ...NO_FILTERS, page: 0, pageSize: 50 };
 
-  it('filters and pages the sample catalogue like an API would', async () => {
+  it('filtra y pagina el catálogo de ejemplo como lo haría una API', async () => {
     const catalog = new InMemoryCatalogSource();
     const all = await catalog.search(page);
     expect(all.total).toBe(all.items.length);
@@ -14,7 +14,7 @@ describe('InMemoryCatalogSource', () => {
     expect((await catalog.search({ ...page, pageSize: 2 })).items).toHaveLength(2);
   });
 
-  it('finds a product by its address or its id', async () => {
+  it('encuentra un producto por su dirección o su id', async () => {
     const catalog = new InMemoryCatalogSource();
     const [first] = (await catalog.search(page)).items;
     await expect(catalog.product(first!.slug!)).resolves.toMatchObject({ id: first!.id });
@@ -22,7 +22,7 @@ describe('InMemoryCatalogSource', () => {
     await expect(catalog.product('no-existe')).resolves.toBeNull();
   });
 
-  it('counts likes and takes stock, refusing an order the stock cannot cover', async () => {
+  it('cuenta los me gusta y descuenta existencias, rechazando un pedido que no cubran', async () => {
     const catalog = new InMemoryCatalogSource();
     const [product] = await catalog.cartProducts(['p-01']);
     const variant = product!.sizes[0]!;

@@ -2,6 +2,8 @@ import { join } from 'node:path';
 import { BLUEPRINTS_ROOT, copyBlueprint } from '../blueprint.js';
 import { planEdit, writeEdits } from '../edits/planned.js';
 import { addCallArgument, addComponentImport } from '../edits/typescript.js';
+import type { Language } from '../../config/schema.js';
+import { localized } from '../translate.js';
 import type { RenderingProfile } from './profile.js';
 
 const APP_CONFIG = 'src/app/app.config.ts';
@@ -11,11 +13,11 @@ const PLATFORM_BROWSER = '@angular/platform-browser';
 
 const DEFER_MARKER = '@defer (hydrate on viewport)';
 
-const deferBlock = (prefix: string): string => `
+const deferBlock = (prefix: string, language: Language): string => `
 ${DEFER_MARKER} {
   <${prefix}-home-details />
 } @placeholder {
-  <p>This section hydrates when it scrolls into view.</p>
+  <p>${localized(language, 'Esta sección se hidrata cuando entra en pantalla.', 'This section hydrates when it scrolls into view.')}</p>
 }
 `;
 
@@ -56,7 +58,7 @@ export const starterSsrProfile: RenderingProfile = {
         ]
       : [],
 
-  async apply({ targetDir, prefix, architecture, ssrPurpose }) {
+  async apply({ targetDir, prefix, language, architecture, ssrPurpose }) {
     // Plan every edit first: a file that does not have the expected shape stops the stage before
     // anything is written.
     const edits = [await planEdit(targetDir, APP_CONFIG, adaptAppConfig)];
@@ -67,13 +69,14 @@ export const starterSsrProfile: RenderingProfile = {
           addComponentImport(text, 'Home', 'HomeDetails', './home-details/home-details'),
         ),
         await planEdit(targetDir, HOME_HTML, (text) =>
-          text.includes(DEFER_MARKER) ? text : `${text.trimEnd()}\n${deferBlock(prefix)}`,
+          text.includes(DEFER_MARKER) ? text : `${text.trimEnd()}\n${deferBlock(prefix, language)}`,
         ),
       );
       await copyBlueprint({
         source: join(BLUEPRINTS_ROOT, 'rendering', 'starter-ssr'),
         target: targetDir,
         variables: { PREFIX: prefix },
+        language,
       });
     }
     await writeEdits(edits);

@@ -224,6 +224,7 @@ async function addTooling(io: CliIo, deps: ProgramDeps, flags: AddFlags): Promis
     targetDir: project.root,
     prefix: project.options.prefix,
     style: project.options.style,
+    language: project.options.language,
   };
   if (await toolingProfile.isComplete(request)) {
     throw new UsageError(
@@ -405,7 +406,11 @@ async function completeCatalog(
     println(io.stdout, `  1. ${updateUiSystemCatalog.title}`);
     println(io.stdout, `  Adds to the catalog: ${named(missing)}`);
     const files = new FilePlan(project.root);
-    await uiSystemProfile.planUpdate(files, { name: project.name, prefix: project.options.prefix });
+    await uiSystemProfile.planUpdate(files, {
+      name: project.name,
+      prefix: project.options.prefix,
+      language: project.options.language,
+    });
     println(io.stdout);
     printDryRun(io, {
       title: 'What it would write:',

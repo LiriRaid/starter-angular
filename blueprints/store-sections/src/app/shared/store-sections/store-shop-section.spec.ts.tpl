@@ -30,7 +30,7 @@ const product = (id: string, over: Partial<StoreProduct> = {}): StoreProduct => 
   ...over,
 });
 
-describe('the store with filters', () => {
+describe('la tienda con filtros', () => {
   const add = vi.fn();
   let fixture: ComponentFixture<StoreShopSection>;
   const element = (): HTMLElement => fixture.nativeElement as HTMLElement;
@@ -54,7 +54,7 @@ describe('the store with filters', () => {
     else fixture.detectChanges();
   };
 
-  it('shows the newest first, each with its stock, and adds the chosen size and quantity to the cart', async () => {
+  it('muestra primero lo más nuevo, cada prenda con sus existencias, y añade al carrito la talla y cantidad elegidas', async () => {
     await render([product('1'), product('2')]);
     expect(cards().map((card) => card.querySelector('h3')?.textContent)).toEqual(['Producto 2', 'Producto 1']);
     const card = cards()[0]!;
@@ -69,7 +69,7 @@ describe('the store with filters', () => {
     expect(add).toHaveBeenCalledWith('2', 'M', 2);
   });
 
-  it('leads to the garment by the address made from its name, and by its id while it has none', async () => {
+  it('lleva a la prenda por la dirección formada con su nombre, y por su id mientras no tenga', async () => {
     const open = vi.fn();
     TestBed.configureTestingModule({ providers: [{ provide: STORE_PRODUCT_LINK, useValue: { href: (key: string) => `/product/${key}`, open } }] });
     await render([product('1'), product('2', { slug: 'vestido-frambuesa-con-lazo' })]);
@@ -80,7 +80,7 @@ describe('the store with filters', () => {
     expect(productSearchResults([product('2', { slug: 'vestido-frambuesa-con-lazo' })])[0]!.link).toBe('/product/vestido-frambuesa-con-lazo');
   });
 
-  it('lists each filter in order, the sizes from smaller to bigger and only those with units', async () => {
+  it('lista cada filtro en orden, las tallas de menor a mayor y solo las que tienen unidades', async () => {
     const sizes = (...names: string[]) => names.map((size) => ({ size, stock: size === 'XXS' ? 0 : 1 }));
     await render([product('1', { type: 'Vestidos', brand: 'Zara', sizes: sizes('XL', 'XXS', 'M') }), product('2', { type: 'Blusas', brand: 'Elowen', sizes: sizes('S', 'XS', '32', '8') }), product('3', { type: 'Conjuntos', sizes: sizes('L', 'Única', 'XXL') })]);
     const fields = (fixture.componentInstance as unknown as { filterFields(): readonly { key: string; options: readonly { label: string }[] }[] }).filterFields();
@@ -90,7 +90,7 @@ describe('the store with filters', () => {
     expect(labels('size')).toEqual(['Todas', 'XS', 'S', 'M', 'L', 'XL', 'XXL', '8', '32', 'Única']);
   });
 
-  it('does not make the garments come in again over the page the server already painted', async () => {
+  it('no hace entrar las prendas otra vez sobre la página que el servidor ya pintó', async () => {
     const page = searchProducts([product('1')], { ...NO_FILTERS, page: 0, pageSize: 36 });
     await render([], { cached: () => page, fetch: async () => page });
     expect(cards()).toHaveLength(1);
@@ -98,7 +98,7 @@ describe('the store with filters', () => {
   });
 
   // Activar las 36 de una vez traba el teléfono: lo que manda el servidor se activa producto a producto, al acercarse.
-  it('activates each garment the server drew on its own, as the visitor gets to it', async () => {
+  it('activa cada prenda que dibujó el servidor por separado, según llega el visitante a ella', async () => {
     TestBed.configureTestingModule({ providers: [{ provide: PLATFORM_ID, useValue: 'server' }] });
     await render([product('1'), product('2'), product('3')]);
     expect(await fixture.getDeferBlocks()).toHaveLength(3);
@@ -106,7 +106,7 @@ describe('the store with filters', () => {
   });
 
   // Dibujadas en el navegador no hay nada que activar, y por bloques la rejilla quedaba a medias un momento.
-  it('draws the garments at once when the browser is the one drawing them', async () => {
+  it('dibuja las prendas de inmediato cuando es el navegador quien las dibuja', async () => {
     await render([product('1'), product('2'), product('3')]);
     expect(await fixture.getDeferBlocks()).toHaveLength(0);
     expect(cards()).toHaveLength(3);
@@ -114,7 +114,7 @@ describe('the store with filters', () => {
 
   // Al abrir cualquier página el API ya manda las más nuevas, que son las primeras de la Tienda: con eso cada tarjeta del
   // skeleton mide lo que va a medir el producto que llega.
-  it('draws the outline with the names, brands and prices the API already told', async () => {
+  it('dibuja el contorno con los nombres, marcas y precios que la API ya dijo', async () => {
     const long = 'Un vestido de nombre tan largo que ocupa dos renglones';
     await render([product('1', { name: 'Blusa', brand: 'Zara', price: 100 }), product('2', { name: long, brand: null, price: 250 })], { cached: () => undefined, fetch: () => new Promise(() => undefined) }, false);
     const rows = Array.from(element().querySelectorAll('__PREFIX__-store-product-card[data-sk-row]'));
@@ -124,13 +124,13 @@ describe('the store with filters', () => {
     expect(element().querySelectorAll('[data-sk-row] img')).toHaveLength(0);
   });
 
-  it('draws one page at most with what it knows, newest first', async () => {
+  it('dibuja como mucho una página con lo que sabe, lo más nuevo primero', async () => {
     await render(Array.from({ length: 40 }, (_, index) => product(String(index + 1), { createdAt: `2026-12-01T00:${String(index).padStart(2, '0')}:00Z` })), { cached: () => undefined, fetch: () => new Promise(() => undefined) }, false);
     const names = Array.from(element().querySelectorAll('[data-sk-row] .store-card-name')).map((name) => name.textContent!.trim());
     expect([names.length, names[0], names[35]]).toEqual([36, 'Producto 40', 'Producto 5']);
   });
 
-  it('keeps a written quantity within what is left', async () => {
+  it('mantiene una cantidad escrita dentro de lo que queda', async () => {
     await render([product('1')]);
     const input = element().querySelector<HTMLInputElement>('.store-card input[type="number"]')!;
     input.value = '9';
@@ -139,13 +139,13 @@ describe('the store with filters', () => {
     expect(input.value).toBe('2');
   });
 
-  it('says when a product has no units, and cannot add it', async () => {
+  it('dice cuando un producto no tiene unidades, y no deja añadirlo', async () => {
     await render([product('1', { sizes: [{ size: 'M', stock: 0 }] })]);
     expect(element().querySelector('.store-card-stock')?.textContent?.trim()).toBe('Agotado');
     expect(button('Producto 1: no disponible').disabled).toBe(true);
   });
 
-  it('remembers a like of this visitor', async () => {
+  it('recuerda un me gusta de este visitante', async () => {
     await render([product('1')]);
     button('Me gusta Producto 1').click();
     await fixture.whenStable();
@@ -154,20 +154,20 @@ describe('the store with filters', () => {
   });
 
   // 36 llena las filas de 2, 3, 4, 6 y 9 columnas: no hay que medir el ancho ni volver a pedir la página.
-  it('pages the products by thirty-six', async () => {
+  it('pagina los productos de treinta y seis en treinta y seis', async () => {
     await render(Array.from({ length: 37 }, (_, index) => product(String(index + 1))));
     expect(cards()).toHaveLength(36);
     expect(element().querySelector('.sa-paginator')).not.toBeNull();
   });
 
-  it('says when there are no products, never drawing samples in their place', async () => {
+  it('dice cuando no hay productos, sin dibujar nunca ejemplos en su lugar', async () => {
     await render([]);
     expect(cards()).toHaveLength(0);
     expect(element().textContent).toContain('Pronto habrá productos');
     expect(element().querySelector('a[href="/home"]')).not.toBeNull();
   });
 
-  it('draws the outline of the cards while the first page is on its way', async () => {
+  it('dibuja el contorno de las tarjetas mientras la primera página viene en camino', async () => {
     await render([], { cached: () => undefined, fetch: () => new Promise(() => undefined) }, false);
     // Una página entera: el footer queda fuera de la pantalla y no salta cuando llegan los productos.
     expect(element().querySelectorAll('.store-shop-skeleton > *')).toHaveLength(36);
@@ -182,19 +182,19 @@ describe('the store with filters', () => {
     expect(element().querySelectorAll('.store-shop-fields sa-select')).toHaveLength(4);
   });
 
-  it('has one skeleton region around the skeleton and the garments that replace it', async () => {
+  it('tiene una sola región de carga alrededor del contorno y de las prendas que lo sustituyen', async () => {
     await render([], { cached: () => undefined, fetch: () => new Promise(() => undefined) }, false);
     expect(element().querySelectorAll('.sa-skr')).toHaveLength(1);
     expect(element().querySelector('.sa-skr .store-shop-skeleton')).not.toBeNull();
   });
 
-  it('shows the garments that replace the skeleton in place, without making them come in again', async () => {
+  it('muestra en su sitio las prendas que sustituyen al contorno, sin hacerlas entrar otra vez', async () => {
     await render([], { cached: () => undefined, fetch: async (query) => searchProducts([product('1')], query) });
     expect(cards()).toHaveLength(1);
     expect(element().querySelector('__PREFIX__-store-product-card.store-enter')).toBeNull();
   });
 
-  it('does not make them come in again after a search that found nothing', async () => {
+  it('no las hace entrar otra vez tras una búsqueda que no encontró nada', async () => {
     await render([], { cached: () => undefined, fetch: async (query) => searchProducts(query.text === 'zzz' ? [] : [product('1')], query) });
     const applied = (fixture.componentInstance as unknown as { applied: { set(filters: object): void } }).applied;
     applied.set({ ...NO_FILTERS, text: 'zzz' });
@@ -205,7 +205,7 @@ describe('the store with filters', () => {
     expect(element().querySelector('__PREFIX__-store-product-card.store-enter')).toBeNull();
   });
 
-  it('keeps the garments that arrive inside that same region', async () => {
+  it('mantiene dentro de esa misma región las prendas que llegan', async () => {
     await render([product('1')]);
     expect(element().querySelectorAll('.sa-skr')).toHaveLength(1);
     expect(element().querySelector('.sa-skr .store-card-photo')).not.toBeNull();
@@ -213,13 +213,13 @@ describe('the store with filters', () => {
     expect(element().querySelector('__PREFIX__-store-product-card.store-enter')).not.toBeNull();
   });
 
-  it('puts the stock of a card on grey, so it shows over a white photo', async () => {
+  it('pone las existencias de una tarjeta sobre gris, para que se vean sobre una foto blanca', async () => {
     await render([product('1')]);
     const styles = Array.from(document.querySelectorAll('style')).map((style) => style.textContent ?? '').join('\n');
     expect(styles).toMatch(/\.store-card-stock[^{]*\{[^}]*background: color-mix\(in srgb, var\(--store-text\) 10%, var\(--store-card\)\)/);
   });
 
-  it('asks the server once for one page and counts the rest without bringing it', async () => {
+  it('pide al servidor una sola página y cuenta el resto sin traerlo', async () => {
     const all = Array.from({ length: 41 }, (_, index) => product(String(index + 1)));
     const fetch = vi.fn(async (query: ProductQuery) => searchProducts(all, query));
     await render([], { cached: () => undefined, fetch });
@@ -228,21 +228,21 @@ describe('the store with filters', () => {
     expect(element().querySelector('.sa-paginator')?.textContent).toContain('41');
   });
 
-  it('draws the page the server already sent without waiting for it', async () => {
+  it('dibuja la página que el servidor ya envió sin esperarlo', async () => {
     const sent = searchProducts([product('1')], { ...NO_FILTERS, page: 0, pageSize: 36 });
     // La petición no termina: se mira sin esperar a que la aplicación quede quieta.
     await render([], { cached: () => sent, fetch: () => new Promise(() => undefined) }, false);
     expect(cards()).toHaveLength(1);
   });
 
-  it('keeps the empty store the server sent while the same page is asked again, with no loading text in between', async () => {
+  it('conserva la tienda vacía que envió el servidor mientras se vuelve a pedir la misma página, sin texto de carga en medio', async () => {
     const sent = searchProducts([], { ...NO_FILTERS, page: 0, pageSize: 36 });
     await render([], { cached: () => sent, fetch: () => new Promise(() => undefined) }, false);
     expect(element().textContent).toContain('Pronto habrá productos');
     expect(element().textContent).not.toContain('Cargando');
   });
 
-  it('says when the server cannot be read, and tries again', async () => {
+  it('dice cuando no se puede leer el servidor, e intenta de nuevo', async () => {
     const fetch = vi.fn().mockRejectedValueOnce(new Error('sin red')).mockResolvedValue(searchProducts([product('1')], { ...NO_FILTERS, page: 0, pageSize: 36 }));
     await render([], { cached: () => undefined, fetch });
     expect(element().textContent).toContain('No se pudieron cargar los productos');
@@ -253,14 +253,14 @@ describe('the store with filters', () => {
     expect(cards()).toHaveLength(1);
   });
 
-  it('shows sample products in the preview while there is no catalog', async () => {
+  it('muestra productos de ejemplo en la vista previa mientras no hay catálogo', async () => {
     await render(null);
     expect(cards().length).toBeGreaterThan(0);
   });
 
   const page = (items: readonly StoreProduct[], pageNumber = 0) => searchProducts(items, { ...NO_FILTERS, page: pageNumber, pageSize: 36 });
 
-  it('waits for the answer instead of saying the store is empty when a search with no results is cleared', async () => {
+  it('espera la respuesta en lugar de decir que la tienda está vacía cuando se borra una búsqueda sin resultados', async () => {
     let asked = 0;
     const fetch = (query: ProductQuery) => {
       if (query.category) return Promise.resolve(page([]));
@@ -275,7 +275,7 @@ describe('the store with filters', () => {
     expect(element().textContent).not.toContain('Pronto habrá productos');
   });
 
-  it('goes back to the last page when the one asked for no longer exists', async () => {
+  it('vuelve a la última página cuando la pedida ya no existe', async () => {
     const all = Array.from({ length: 37 }, (_, index) => product(String(index + 1)));
     const fetch = async (query: ProductQuery) => page(query.page ? all.slice(1) : all, query.page);
     await render([], { cached: () => undefined, fetch });
@@ -285,13 +285,13 @@ describe('the store with filters', () => {
     expect(cards()).toHaveLength(36);
   });
 
-  it('sends the visitor of an empty store to where Inicio is today', async () => {
+  it('envía al visitante de una tienda vacía adonde está hoy Inicio', async () => {
     TestBed.configureTestingModule({ providers: [{ provide: STORE_PAGES, useValue: signal([{ id: 'home', name: 'Inicio', slug: 'portada' }]) }] });
     await render([]);
     expect(element().querySelector('a[href="/portada"]')).not.toBeNull();
   });
 
-  it('comes back to the page, the filters and the garment the visitor left, without loading it twice', async () => {
+  it('vuelve a la página, los filtros y la prenda que dejó el visitante, sin cargarla dos veces', async () => {
     const all = Array.from({ length: 80 }, (_, index) => product(String(index + 1)));
     let answer = (): void => undefined;
     let held = false;
@@ -343,7 +343,7 @@ describe('the store with filters', () => {
     frame.remove();
   });
 
-  it('changes the photo of a card the way its section says', async () => {
+  it('cambia la foto de una tarjeta como dice su sección', async () => {
     await render([product('1')]);
     const card = () => fixture.debugElement.query(By.directive(StoreProductCard)).componentInstance as StoreProductCard;
     expect(createSection('shop', 'shop').settings['photoChange']).toBe('fade');
@@ -352,7 +352,7 @@ describe('the store with filters', () => {
     expect(card().photoChange()).toBe('slide');
   });
 
-  it('starts over once the visit is forgotten', async () => {
+  it('empieza de cero cuando se olvida la visita', async () => {
     const all = Array.from({ length: 80 }, (_, index) => product(String(index + 1)));
     const fetch = vi.fn(async (query: ProductQuery) => searchProducts(all, query));
     await render([], { cached: () => undefined, fetch });
@@ -368,7 +368,7 @@ describe('the store with filters', () => {
     expect(fetch.mock.calls.at(-1)![0]).toEqual({ ...NO_FILTERS, page: 0, pageSize: 36 });
   });
 
-  it('pages what it filters, newest first, with the options of everything published', () => {
+  it('pagina lo que filtra, lo más nuevo primero, con las opciones de todo lo publicado', () => {
     const products = [product('1'), product('2', { category: 'Hombre' }), product('3')];
     const page = searchProducts(products, { ...NO_FILTERS, category: 'Mujer', page: 1, pageSize: 1 });
     expect(page.items.map((entry) => entry.id)).toEqual(['1']);
@@ -376,7 +376,7 @@ describe('the store with filters', () => {
     expect(page.options.category).toEqual(['Mujer', 'Hombre']);
   });
 
-  it('filters by text without accents, category, type, brand and a size with units', () => {
+  it('filtra por texto sin acentos, categoría, tipo, marca y una talla con unidades', () => {
     const products = [product('1'), product('2', { name: 'Pantalón', category: 'Hombre', type: 'Pantalón', brand: null, sizes: [{ size: 'L', stock: 0 }] })];
     const ids = (filters: Partial<typeof NO_FILTERS>) => filterProducts(products, { ...NO_FILTERS, ...filters }).map((entry) => entry.id);
     expect(ids({ text: 'pantalon' })).toEqual(['2']);

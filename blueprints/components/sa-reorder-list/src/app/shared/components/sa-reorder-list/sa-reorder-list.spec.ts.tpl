@@ -31,7 +31,7 @@ describe('SaReorderList', () => {
     fixture.detectChanges();
   });
 
-  it('creates the component', () => {
+  it('crea el componente', () => {
     expect(component).toBeTruthy();
   });
 

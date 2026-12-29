@@ -1,50 +1,50 @@
 # core/design-preferences
 
-The design of the platform: one document for every user, changed in real time from the page
-`features/preference-design` (the "Preferencias de Diseño" button of the user menu) and loaded before the first
-render by `provideDesignPreferences()` in `app.config.ts`.
+El diseño de la plataforma: un solo documento para todos los usuarios, que se cambia en tiempo real desde la página
+`features/preference-design` (el botón «Preferencias de Diseño» del menú de usuario) y se carga antes de la primera
+que monta `provideDesignPreferences()` en `app.config.ts`.
 
-| Preference          | What it changes                                                | How                                                              |
-| ------------------- | -------------------------------------------------------------- | ---------------------------------------------------------------- |
-| `layout`            | the look of the shell: sidebar, header and content             | `data-layout` and `data-layout-traits` on `html`, and the traits |
-| `radius`            | every `rounded-*`, buttons, selects, popovers and tooltips     | `--sa-ui-radius-scale` × `--radius-*`                            |
-| `buttonSize`        | the height of the `sa-button` sizes                            | `--sa-ui-button-scale`                                           |
-| `density`           | every spacing utility (padding, gaps, sizes)                   | `--sa-ui-density-scale` × `--spacing`                            |
-| `fontSize`          | everything sized in `rem`                                      | `--sa-ui-font-scale` on `html`                                   |
-| `showBreadcrumb`    | the breadcrumb of the header                                   | read by the header                                               |
-| `animations`        | transitions and animations                                     | `data-animations` attribute on `html`                            |
-| `componentDefaults` | the default of each `sa-` component (size, severity, variant…) | `ComponentDefaultsService` (`core/component-defaults`)           |
-| `palette`           | the colours on offer: which are on and the added ones          | `ThemePaletteService`, which tells `ThemeService` (`core/theme`) |
+| Preferencia         | Qué cambia                                                                   | Cómo                                                             |
+| ------------------- | ---------------------------------------------------------------------------- | ---------------------------------------------------------------- |
+| `layout`            | el aspecto de la estructura: barra lateral, cabecera y contenido             | `data-layout` y `data-layout-traits` en `html`, y los rasgos     |
+| `radius`            | todos los `rounded-*`, botones, selects, popovers y tooltips                 | `--sa-ui-radius-scale` × `--radius-*`                            |
+| `buttonSize`        | la altura de los tamaños de `sa-button`                                      | `--sa-ui-button-scale`                                           |
+| `density`           | todas las utilidades de espaciado (relleno, separación, tamaños)             | `--sa-ui-density-scale` × `--spacing`                            |
+| `fontSize`          | todo lo que mide en `rem`                                                    | `--sa-ui-font-scale` en `html`                                   |
+| `showBreadcrumb`    | las migas de pan de la cabecera                                              | las lee la cabecera                                              |
+| `animations`        | transiciones y animaciones                                                   | atributo `data-animations` en `html`                             |
+| `componentDefaults` | el valor por defecto de cada componente `sa-` (tamaño, severidad, variante…) | `ComponentDefaultsService` (`core/component-defaults`)           |
+| `palette`           | los colores que se ofrecen: cuáles están activos y los añadidos              | `ThemePaletteService`, que avisa a `ThemeService` (`core/theme`) |
 
-The variables are consumed by `src/styles/features/design-preferences-styles.css`.
+Las variables las consume `src/styles/features/design-preferences-styles.css`.
 
-## The layout is a variant, not a file set
+## La disposición es una variante, no un juego de archivos
 
-`layout-modes.ts` lists the modes of the shell. Each one is a mix of three traits (`compact`, `floating`,
-`transparent`): there is one set of components and the mode only changes what they draw. Switching is dynamic: the
-service keeps `layoutTraits`, a `computed` signal that the components read, and puts the same traits on `html`
-(`html[data-layout-traits~='floating']`) for the stylesheets. `ENABLED_LAYOUT_MODES` is the list the page offers and
-`DEFAULT_LAYOUT_MODE` is what everybody sees until someone saves another one. All the code of every mode is generated;
-edit the list to offer more or fewer.
+`layout-modes.ts` lista los modos de la estructura. Cada uno combina tres rasgos (`compact`, `floating`,
+`transparent`): hay un solo juego de componentes y el modo solo cambia lo que dibujan. El cambio es dinámico: el
+servicio mantiene `layoutTraits`, una señal `computed` que leen los componentes, y pone los mismos rasgos en `html`
+(`html[data-layout-traits~='floating']`) para las hojas de estilo. `ENABLED_LAYOUT_MODES` es la lista que ofrece la página y
+`DEFAULT_LAYOUT_MODE` es lo que todos ven hasta que alguien guarde otro. Se genera todo el código de todos los modos;
+edita la lista para ofrecer más o menos.
 
-## Where the design lives
+## Dónde vive el diseño
 
-It never lives in the browser (`localStorage` and `sessionStorage` are per browser: nobody else would see it). Two
-contracts, both provided by tokens like `PRESENCE_TRANSPORT`:
+Nunca vive en el navegador (`localStorage` y `sessionStorage` son de cada navegador: nadie más lo vería). Son dos
+contratos, ambos provistos por tokens, como `PRESENCE_TRANSPORT`:
 
-- `DESIGN_PREFERENCES_STORE` (`DesignPreferencesStore`): `load()`, `save(preferences)` and `canSave`, the signal that
-  says who may press "Guardar cambios". The document has a `version` that every save changes. The default keeps it in
-  memory, so a save lasts until the page is reloaded: connect your backend to keep it.
-- `DESIGN_CHANGE_NOTIFIER` (`DesignChangeNotifier`): `connect(listener)` and `disconnect()`. It reports the `version`
-  of the design the administrator saved; when it differs from the one this tab applied, the shell shows
-  `design-update-notice` ("El diseño de la plataforma cambió", with a _Recargar_ button). Nothing is applied by itself.
-  The default tells nobody: users see the new design the next time they load the page.
+- `DESIGN_PREFERENCES_STORE` (`DesignPreferencesStore`): `load()`, `save(preferences)` y `canSave`, la señal que
+  dice quién puede pulsar "Guardar cambios". El documento tiene una `version` que cambia en cada guardado. Por defecto vive en
+  memoria, así que un guardado dura hasta que se recarga la página: conecta tu backend para conservarlo.
+- `DESIGN_CHANGE_NOTIFIER` (`DesignChangeNotifier`): `connect(listener)` y `disconnect()`. Informa la `version`
+  del diseño que guardó el administrador; cuando difiere de la que aplicó esta pestaña, la estructura muestra
+  `design-update-notice` («El diseño de la plataforma cambió», con un botón _Recargar_). Nada se aplica solo.
+  Por defecto no avisa a nadie: los usuarios ven el diseño nuevo la próxima vez que cargan la página.
 
-Shipped implementations, all over native `fetch` and `WebSocket`: `HttpDesignPreferencesStore` (`GET` and `PUT` of
-one document), `PollingDesignChangeNotifier` (asks the version every minute and when the tab comes back, no sockets)
-and `WebSocketDesignChangeNotifier` (the server pushes `design-changed`, with reconnection and a version check after
-it). `docs/design-preferences.md` has the contract of the endpoint, a minimal Node server and how to feed the notices
-from Redis pub/sub.
+Implementaciones incluidas, todas sobre `fetch` y `WebSocket` nativos: `HttpDesignPreferencesStore` (`GET` y `PUT` de
+un documento), `PollingDesignChangeNotifier` (pide la versión cada minuto y cuando vuelve la pestaña, sin sockets)
+y `WebSocketDesignChangeNotifier` (el servidor empuja `design-changed`, con reconexión y comprobación de versión
+después). `docs/design-preferences.md` tiene el contrato del endpoint, un servidor Node mínimo y cómo alimentar los avisos
+desde pub/sub de Redis.
 
 ```ts
 provideDesignPreferences({
@@ -57,14 +57,14 @@ provideDesignPreferences({
 });
 ```
 
-Or your own: `store: () => inject(MyDesignStore)` with any class that implements the interfaces.
+O el tuyo: `store: () => inject(MyDesignStore)` con cualquier clase que implemente las interfaces.
 
-"Restablecer" brings back the defaults of the open tab only, and saves just that when the store allows it: the unsaved
-changes of the other tabs stay on screen. `DESIGN_SCOPES` says which preferences each tab covers; the tab of the theme
-brings back the theme and the colours. `reset()` without a tab brings back everything.
-The theme (light or dark) and the colours are stored by `ThemeService` (`core/theme`) in the browser as soon as they
-change; they are not part of the document of the platform.
+"Restablecer" devuelve los valores de fábrica solo de la pestaña abierta, y guarda solo eso cuando el almacén lo permite: los
+cambios sin guardar de las demás pestañas siguen en pantalla. `DESIGN_SCOPES` dice qué preferencias cubre cada pestaña; la del tema
+devuelve el tema y los colores. `reset()` sin pestaña devuelve todo.
+El tema (claro u oscuro) y los colores los guarda `ThemeService` (`core/theme`) en el navegador en cuanto
+cambian; no forman parte del documento de la plataforma.
 
-To add a preference: add it to `DesignPreferences` and its defaults, to the tab that edits it in `DESIGN_SCOPES`,
-validate it in `sanitize()`, apply it in `apply()`, and give it a control in the page. A service that keeps a part of
-the document (`DesignDocumentPart`) names its tab in `scope`.
+Para añadir una preferencia: agrégala a `DesignPreferences` y a sus valores por defecto, a la pestaña que la edita en `DESIGN_SCOPES`,
+valídala en `sanitize()`, aplícala en `apply()` y dale un control en la página. Un servicio que guarda una parte del
+documento (`DesignDocumentPart`) nombra su pestaña en `scope`.

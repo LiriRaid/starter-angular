@@ -21,7 +21,7 @@ describe('HttpDesignPreferencesStore', () => {
   });
 
   describe('load', () => {
-    it('gets the document of the platform with the credentials and the headers of the project', async () => {
+    it('pide el documento de la plataforma con las credenciales y cabeceras del proyecto', async () => {
       fetchSpy.mockResolvedValue(answer(200, { version: 'v3', preferences: { radius: 'sharp' } }));
       const document = await create({ headers: () => ({ authorization: 'Bearer token' }) }).load();
       expect(document).toEqual({ version: 'v3', preferences: { radius: 'sharp' } });
@@ -31,13 +31,13 @@ describe('HttpDesignPreferencesStore', () => {
       expect(new Headers(init?.headers).get('authorization')).toBe('Bearer token');
     });
 
-    it('has no document while nobody has saved one (404 or 204)', async () => {
+    it('no tiene documento mientras nadie haya guardado uno (404 o 204)', async () => {
       fetchSpy.mockResolvedValueOnce(answer(404)).mockResolvedValueOnce(answer(204));
       expect(await create().load()).toBeNull();
       expect(await create().load()).toBeNull();
     });
 
-    it('rejects when the server fails or answers with something else than a document', async () => {
+    it('rechaza cuando el servidor falla o responde con algo que no es un documento', async () => {
       fetchSpy
         .mockResolvedValueOnce(answer(500))
         .mockResolvedValueOnce(answer(200, { preferences: {} }));
@@ -47,7 +47,7 @@ describe('HttpDesignPreferencesStore', () => {
   });
 
   describe('save', () => {
-    it('puts the preferences and answers with the new version', async () => {
+    it('envía las preferencias con PUT y responde con la versión nueva', async () => {
       fetchSpy.mockResolvedValue(
         answer(200, { version: 'v4', preferences: DEFAULT_DESIGN_PREFERENCES }),
       );
@@ -60,7 +60,7 @@ describe('HttpDesignPreferencesStore', () => {
       expect(JSON.parse(String(init?.body))).toEqual({ preferences: DEFAULT_DESIGN_PREFERENCES });
     });
 
-    it('puts the defaults of the components in the same body, and brings them back from the same document', async () => {
+    it('envía los valores de los componentes en el mismo cuerpo, y los recupera del mismo documento', async () => {
       const componentDefaults = {
         button: { size: 'small', severity: 'danger' },
         popover: { position: 'bottom' },
@@ -82,7 +82,7 @@ describe('HttpDesignPreferencesStore', () => {
       expect((await create().load())?.preferences).toEqual({ componentDefaults });
     });
 
-    it('rejects when the server does not accept it (403, 500)', async () => {
+    it('rechaza cuando el servidor no lo acepta (403, 500)', async () => {
       fetchSpy.mockResolvedValueOnce(answer(403)).mockResolvedValueOnce(answer(500));
       await expect(create().save(DEFAULT_DESIGN_PREFERENCES)).rejects.toThrow();
       await expect(create().save(DEFAULT_DESIGN_PREFERENCES)).rejects.toThrow();
@@ -90,11 +90,11 @@ describe('HttpDesignPreferencesStore', () => {
   });
 
   describe('canSave', () => {
-    it('lets everybody try, the server decides', () => {
+    it('deja intentarlo a todos, el servidor decide', () => {
       expect(create().canSave()).toBe(true);
     });
 
-    it('is the signal of the project when it has one', () => {
+    it('es la señal del proyecto cuando la tiene', () => {
       const allowed = signal(false);
       const store = create({ canSave: allowed });
       expect(store.canSave()).toBe(false);

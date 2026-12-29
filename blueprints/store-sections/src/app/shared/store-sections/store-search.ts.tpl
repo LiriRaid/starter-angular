@@ -32,7 +32,7 @@ export const sampleProductSearch: SaSearchSource = (term) => {
       title: product.name,
       subtitle: product.price,
       icon: 'ShoppingCart',
-      link: '/tienda',
+      link: '/store',
     }))
     .filter((result) => normalized(result.title).includes(wanted));
 };

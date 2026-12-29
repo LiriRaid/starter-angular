@@ -15,7 +15,7 @@ function darkReaches(element: Element): boolean {
 describe('StoreShell', () => {
   afterEach(() => document.documentElement.classList.remove('dark'));
 
-  it('carries the colours of both modes, so the page from the server is right in either before the app starts', async () => {
+  it('lleva los colores de ambos modos, así la página del servidor está bien en cualquiera antes de arrancar la app', async () => {
     const stored = { storeDesign: { theme: { visitorSwitch: true }, sections: [createSection('header', 'h')] } };
     TestBed.configureTestingModule({ imports: [StoreShell], providers: [provideRouter([]), { provide: StoreDocumentSource, useValue: { load: () => Promise.resolve(stored) } }] });
     await TestBed.inject(StorefrontService).load();

@@ -22,18 +22,18 @@ describe('Home', () => {
     return fixture.nativeElement as HTMLElement;
   };
 
-  it('welcomes to the project by its name', async () => {
+  it('da la bienvenida al proyecto por su nombre', async () => {
     expect((await render()).querySelector('h1')?.textContent).toContain('Bienvenido a Mi proyecto');
   });
 
-  it('shows a card for every visible module of the menu, with its group, and leaves out the start and the hidden ones', async () => {
+  it('muestra una tarjeta por cada módulo visible del menú, con su grupo, y deja fuera el inicio y los ocultos', async () => {
     const cards = Array.from((await render()).querySelectorAll<HTMLAnchorElement>('.home-module'));
     expect(cards.map((card) => card.textContent?.trim())).toEqual([expect.stringContaining('Métricas')]);
     expect(cards[0]?.textContent).toContain('General');
     expect(cards[0]?.getAttribute('href')).toBe('/metrics');
   });
 
-  it('lists what is left to connect, file by file, and the links of Starter Angular', async () => {
+  it('lista lo que falta por conectar, archivo por archivo, y los enlaces de Starter Angular', async () => {
     const element = await render();
     expect(element.querySelectorAll('.home-step').length).toBeGreaterThan(3);
     expect(element.textContent).toContain('src/app/data.providers.ts');

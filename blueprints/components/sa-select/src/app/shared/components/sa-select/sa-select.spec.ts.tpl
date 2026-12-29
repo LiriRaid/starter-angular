@@ -26,7 +26,7 @@ describe('SaSelect', () => {
     fixture.detectChanges();
   });
 
-  it('creates the component', () => {
+  it('crea el componente', () => {
     expect(component).toBeTruthy();
   });
 
@@ -42,7 +42,7 @@ describe('SaSelect', () => {
     expect(component.optionPresenceOf({ label: 'Luis', value: 'l' })).toBeUndefined();
   });
 
-  it('reflects the written value', () => {
+  it('refleja el valor escrito', () => {
     component.writeValue('b');
     expect(component.value()).toBe('b');
     expect(component.hasValue()).toBe(true);
@@ -51,11 +51,11 @@ describe('SaSelect', () => {
     expect(component.hasValue()).toBe(false);
   });
 
-  it('shows all options when not searchable', () => {
+  it('muestra todas las opciones cuando no se puede buscar', () => {
     expect(component.displayOptions()).toEqual(OPTIONS);
   });
 
-  it('filters options by the typed text when searchable', () => {
+  it('filtra las opciones por el texto escrito cuando se puede buscar', () => {
     fixture.componentRef.setInput('searchable', true);
 
     // Texto que no coincide con ningún value => se trata como término de búsqueda.
@@ -64,7 +64,7 @@ describe('SaSelect', () => {
     expect(component.displayOptions()).toEqual([{ label: 'Banana', value: 'b' }]);
   });
 
-  it('commits the value when selecting a real option', () => {
+  it('confirma el valor al elegir una opción real', () => {
     fixture.componentRef.setInput('searchable', true);
     const emitSpy = vi.spyOn(component.valueChange, 'emit');
 
@@ -74,7 +74,7 @@ describe('SaSelect', () => {
     expect(emitSpy).toHaveBeenCalledWith('a');
   });
 
-  it('exposes the label color by state', () => {
+  it('expone el color de la etiqueta según el estado', () => {
     expect(component.labelColor()).toBe('var(--app-text-subtle)');
 
     component.writeValue('a');
@@ -84,7 +84,7 @@ describe('SaSelect', () => {
     expect(component.labelColor()).toBe('var(--app-text-primary)');
   });
 
-  it('floats the label when it has a value', () => {
+  it('sube la etiqueta cuando tiene valor', () => {
     expect(component.shouldFloat()).toBe(false);
 
     component.writeValue('a');
@@ -287,7 +287,7 @@ describe('SaSelect · seguimiento del scroll', () => {
   });
 });
 
-describe('SaSelect default of the application', () => {
+describe('valor por defecto de SaSelect en la aplicación', () => {
   let fixture: ComponentFixture<SaSelect>;
   let component: SaSelect;
   let defaults: ComponentDefaultsService;
@@ -302,23 +302,23 @@ describe('SaSelect default of the application', () => {
     fixture.detectChanges();
   });
 
-  it('is `on`, as always, while no default is set', () => {
+  it('es `on`, como siempre, mientras no haya valor por defecto', () => {
     expect(component.resolvedVariant()).toBe('on');
   });
 
-  it('takes the variant of the default when the select does not say one', () => {
+  it('toma la variante por defecto cuando el select no dice una', () => {
     defaults.set({ select: { variant: 'compact' } });
     expect(component.resolvedVariant()).toBe('compact');
   });
 
-  it('keeps the variant the select says over the default', () => {
+  it('conserva la variante que dice el select sobre la de defecto', () => {
     defaults.set({ select: { variant: 'compact' } });
     fixture.componentRef.setInput('variant', 'over');
     fixture.detectChanges();
     expect(component.resolvedVariant()).toBe('over');
   });
 
-  it('gives the resolved variant to the rest of the select, not the raw input', () => {
+  it('entrega la variante resuelta al resto del select, no la entrada cruda', () => {
     defaults.set({ select: { variant: 'compact' } });
     expect(component.isCompactSingleSelect()).toBe(true);
     defaults.set({});
@@ -326,9 +326,9 @@ describe('SaSelect default of the application', () => {
   });
 });
 
-describe('SaSelect · the name of the field', () => {
+describe('SaSelect · el nombre del campo', () => {
   // El combobox no toma el nombre del rótulo de al lado: un lector de pantalla necesita que lo lleve él.
-  it('names its combobox with the label', async () => {
+  it('nombra su combobox con la etiqueta', async () => {
     const fixture = TestBed.createComponent(SaSelect);
     fixture.componentRef.setInput('options', OPTIONS);
     fixture.componentRef.setInput('optionLabel', 'label');

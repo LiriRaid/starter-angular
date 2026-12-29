@@ -10,7 +10,7 @@ describe('StoreProductView', () => {
     sizes: [{ size: 'S', stock: 1 }, { size: 'M', stock: stockOfM }],
   });
 
-  it('changes the photo too when the chosen size sells out while the same garment is read again', async () => {
+  it('cambia también la foto cuando la talla elegida se agota mientras se vuelve a leer la misma prenda', async () => {
     TestBed.configureTestingModule({ imports: [StoreProductView], providers: [provideRouter([])] });
     const fixture = TestBed.createComponent(StoreProductView);
     fixture.componentRef.setInput('product', garment(1));

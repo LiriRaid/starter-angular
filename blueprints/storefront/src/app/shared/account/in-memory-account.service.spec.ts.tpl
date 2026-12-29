@@ -11,14 +11,14 @@ describe('InMemoryAccountService', () => {
   };
   afterEach(() => sessionStorage.clear());
 
-  it('does not know who is there until the stored session is read', async () => {
+  it('no sabe quién está hasta que se lee la sesión guardada', async () => {
     const account = create();
     expect(account.customer()).toBeUndefined();
     await account.start();
     expect(account.customer()).toBeNull();
   });
 
-  it('enters with any code, asks for the name, and keeps the session for the tab', async () => {
+  it('entra con cualquier código, pide el nombre y conserva la sesión en la pestaña', async () => {
     const account = create();
     await account.start();
     await account.requestCode('ana@example.test');
@@ -32,19 +32,19 @@ describe('InMemoryAccountService', () => {
     expect(again.customer()?.name).toBe('Ana López');
   });
 
-  it('refuses an email that does not look like one, and an empty code', async () => {
+  it('rechaza un correo que no lo parece, y un código vacío', async () => {
     const account = create();
     await expect(account.requestCode('ana')).rejects.toThrow('Revisa el correo');
     await expect(account.verifyCode('ana@example.test', ' ')).rejects.toThrow('El código no es correcto');
   });
 
-  it('enters with Google at once, with a name', async () => {
+  it('entra con Google de una vez, con nombre', async () => {
     const account = create();
     await account.signInWithGoogle();
     expect(account.customer()?.name).toBeTruthy();
   });
 
-  it('closes the session and forgets the conversation of this browser', async () => {
+  it('cierra la sesión y olvida la conversación de este navegador', async () => {
     const account = create();
     await account.signInWithGoogle();
     localStorage.setItem(CHAT_KEY, '{"id":"c1","token":"t"}');
@@ -53,7 +53,7 @@ describe('InMemoryAccountService', () => {
     expect(localStorage.getItem(CHAT_KEY)).toBeNull();
   });
 
-  it('keeps a profile photo for the page and removes it', async () => {
+  it('conserva una foto de perfil para la página y la quita', async () => {
     const created = vi.spyOn(URL, 'createObjectURL').mockReturnValue('blob:foto');
     const revoked = vi.spyOn(URL, 'revokeObjectURL').mockReturnValue(undefined);
     const account = create();
@@ -66,7 +66,7 @@ describe('InMemoryAccountService', () => {
     revoked.mockRestore();
   });
 
-  it('refuses a photo that is not an image', async () => {
+  it('rechaza una foto que no es una imagen', async () => {
     await expect(create().uploadPhoto(new File(['x'], 'doc.pdf', { type: 'application/pdf' }))).rejects.toThrow('JPG, PNG o WebP');
   });
 });

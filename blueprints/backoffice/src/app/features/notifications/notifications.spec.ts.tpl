@@ -36,7 +36,7 @@ describe('Notifications', () => {
     waiting = [order];
   });
 
-  it('lists the receipts to review, each with a way to its order', async () => {
+  it('lista los comprobantes por revisar, cada uno con su camino al pedido', async () => {
     const { element } = await create();
     expect(element.querySelector('h1')?.textContent).toContain('Notificaciones');
     expect(element.textContent).toContain('Pedido #1001');
@@ -45,7 +45,7 @@ describe('Notifications', () => {
     expect(orders.list).toHaveBeenCalledWith('review', 0);
   });
 
-  it('lists the orders just placed and still unpaid, each with a way to it', async () => {
+  it('lista los pedidos recién hechos y aún sin pagar, cada uno con su camino', async () => {
     mail.update((items) => [...items, { kind: 'order', key: 'o2', status: 'pending', title: 'Pedido nuevo 1002', detail: `Beto · ${CURRENCY_SYMBOL} 250`, at: '2026-12-23T11:00:00Z' } as never]);
     const { element } = await create();
     expect(element.textContent).toContain('Pedido nuevo 1002');
@@ -54,7 +54,7 @@ describe('Notifications', () => {
     mail.update((items) => items.slice(0, 1));
   });
 
-  it('marks the notices as seen while it is in front', async () => {
+  it('marca los avisos como vistos mientras está delante', async () => {
     unseen.set(2);
     const { fixture } = await create();
     expect(markSeen).toHaveBeenCalledTimes(1);
@@ -63,7 +63,7 @@ describe('Notifications', () => {
     expect(markSeen).toHaveBeenCalledTimes(2);
   });
 
-  it('does not mark as seen what arrives while the tab is hidden, and does on coming back', async () => {
+  it('no marca como visto lo que llega con la pestaña oculta, y sí al volver', async () => {
     const state = vi.spyOn(document, 'visibilityState', 'get').mockReturnValue('hidden');
     unseen.set(1);
     await create();
@@ -74,7 +74,7 @@ describe('Notifications', () => {
     state.mockRestore();
   });
 
-  it('lists the unread chats with the mail, each to its conversation', async () => {
+  it('lista los chats sin leer junto con el correo, cada uno a su conversación', async () => {
     mail.update((items) => [...items, { kind: 'chat', key: 'c1', title: 'Chat de Beto', detail: 'Hola', at: '2026-12-23T12:00:00Z' } as never]);
     const { element } = await create();
     expect(element.textContent).toContain('Chat de Beto');
@@ -82,14 +82,14 @@ describe('Notifications', () => {
     mail.update((items) => items.slice(0, 1));
   });
 
-  it('lists the unread mail too, each with a way to its conversation', async () => {
+  it('lista también el correo sin leer, cada uno con su camino a la conversación', async () => {
     const { element } = await create();
     const link = element.querySelector('a[href^="/mail?thread=ana"]');
     expect(link).not.toBeNull();
     expect(element.textContent).toContain('Re: tu pedido');
   });
 
-  it('adds what arrives while it is open, and stops listening on leaving', async () => {
+  it('añade lo que llega mientras está abierta, y deja de escuchar al salir', async () => {
     const { element, fixture } = await create();
     waiting = [order, { ...order, id: 'o2', number: 1002 }];
     orders.popularity.mockClear();
@@ -103,7 +103,7 @@ describe('Notifications', () => {
     expect(stop).toHaveBeenCalled();
   });
 
-  it('keeps saying that the likes failed, and reads them again, when a receipt arrives', async () => {
+  it('sigue diciendo que los me gusta fallaron, y los vuelve a leer, cuando llega un comprobante', async () => {
     orders.popularity.mockRejectedValueOnce(new Error('No se pudieron cargar los me gusta.'));
     const { element, fixture } = await create();
     expect(element.textContent).toContain('No se pudieron cargar los me gusta.');
@@ -113,14 +113,14 @@ describe('Notifications', () => {
     expect(element.querySelector('[data-likes]')!.getAttribute('aria-label')).toBe('3 me gusta');
   });
 
-  it('shows the most liked garments of today and of the week', async () => {
+  it('muestra las prendas con más me gusta de hoy y de la semana', async () => {
     const { element } = await create();
     expect(element.textContent).toContain('Blusa');
     expect(element.querySelector('[data-likes]')!.getAttribute('aria-label')).toBe('3 me gusta');
     expect(element.textContent).toContain('Todavía no hay me gusta esta semana');
   });
 
-  it('says there is nothing waiting', async () => {
+  it('dice que no hay nada esperando', async () => {
     waiting = [];
     const { element } = await create();
     expect(element.textContent).toContain('No hay comprobantes por revisar');
@@ -128,12 +128,12 @@ describe('Notifications', () => {
 
   const cards = (element: HTMLElement) => Array.from(element.querySelectorAll('.admin-kpi-card')).map((card) => Array.from(card.querySelectorAll('span.truncate')).map((part) => part.textContent!.trim()).join(' | '));
 
-  it('sums up what waits and what people like', async () => {
+  it('resume lo que espera y lo que gusta a la gente', async () => {
     const { element } = await create();
     expect(cards(element)).toEqual(['Por revisar | 1 | Comprobantes en espera', `Monto en espera | ${CURRENCY_SYMBOL} 500.00 | Por aprobar`, 'Más gustada hoy | 3 | Blusa', 'Más gustada en la semana | 0 | Sin me gusta todavía']);
   });
 
-  it('draws the announced rows while it loads', async () => {
+  it('dibuja las filas anunciadas mientras carga', async () => {
     orders.list.mockReturnValueOnce(new Promise(() => undefined));
     await TestBed.configureTestingModule({ imports: [Notifications], providers: [provideRouter([]), { provide: OrdersService, useValue: orders }, { provide: PendingService, useValue: { items: mail, total: unseen, markSeen, history: signal([]), historyState: signal('ready') } }] }).compileComponents();
     TestBed.inject(SkeletonHintsStore).set({ notifications: { waiting: 3 } });
@@ -143,7 +143,7 @@ describe('Notifications', () => {
     expect((fixture.nativeElement as HTMLElement).querySelectorAll('[data-waiting] li[data-sk-row]')).toHaveLength(3);
   });
 
-  it('shows each liked garment with its photo, a heart and how many, in a column that fits a phone', async () => {
+  it('muestra cada prenda que gusta con su foto, un corazón y cuántos, en una columna que cabe en un teléfono', async () => {
     const { element } = await create();
     const row = element.querySelector('section[aria-label="Más gustadas hoy"] li')!;
     const count = row.querySelector('[data-likes]')!;
@@ -153,7 +153,7 @@ describe('Notifications', () => {
     expect(element.querySelector('[data-popular]')!.classList).toContain('grid-cols-1');
   });
 
-  it('draws the photo boxes of the liked garments while they load', async () => {
+  it('dibuja los huecos de las fotos de las prendas mientras cargan', async () => {
     orders.popularity.mockReturnValueOnce(new Promise(() => undefined));
     await TestBed.configureTestingModule({ imports: [Notifications], providers: [provideRouter([]), { provide: OrdersService, useValue: orders }, { provide: PendingService, useValue: { items: mail, total: unseen, markSeen, history: signal([]), historyState: signal('ready') } }] }).compileComponents();
     TestBed.inject(SkeletonHintsStore).set({ notifications: { today: 2 } });
@@ -164,7 +164,7 @@ describe('Notifications', () => {
     expect(boxes).toHaveLength(2);
   });
 
-  it('draws no likes rows while loading unless the API announced them', async () => {
+  it('no dibuja filas de me gusta mientras carga salvo que la API las haya anunciado', async () => {
     orders.popularity.mockReturnValueOnce(new Promise(() => undefined));
     await TestBed.configureTestingModule({ imports: [Notifications], providers: [provideRouter([]), { provide: OrdersService, useValue: orders }, { provide: PendingService, useValue: { items: mail, total: unseen, markSeen, history: signal([]), historyState: signal('ready') } }] }).compileComponents();
     TestBed.inject(SkeletonHintsStore).set({ notifications: { today: 0 } });

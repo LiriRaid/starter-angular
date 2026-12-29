@@ -22,7 +22,7 @@ describe('LinkField', () => {
     await fixture.whenStable();
   };
 
-  it('offers the pages of the store with their real route and, apart, no link and another address', async () => {
+  it('ofrece las páginas de la tienda con su ruta real y, aparte, sin enlace y otra dirección', async () => {
     await render();
     expect(labels()).toEqual(['Sin enlace', 'Inicio', 'Novedades', 'Tienda', 'Nosotros', 'Otra dirección']);
     const routes = (select().options() as { value: string }[]).map((option) => option.value);
@@ -30,7 +30,7 @@ describe('LinkField', () => {
     expect(routes).toContain('/new-arrivals');
   });
 
-  it('writes the route of the page that is chosen', async () => {
+  it('escribe la ruta de la página que se elige', async () => {
     await render();
     select().onChange('/store');
     expect(written).toEqual(['/store']);
@@ -38,25 +38,25 @@ describe('LinkField', () => {
     expect(written).toEqual(['/store', '/about']);
   });
 
-  it('writes an empty link for «Sin enlace»', async () => {
+  it('escribe un enlace vacío con «Sin enlace»', async () => {
     await render('/store');
     select().onChange('__none');
     expect(written).toEqual(['']);
   });
 
-  it('shows the page of a route of the store and no address field', async () => {
+  it('muestra la página de una ruta de la tienda y ningún campo de dirección', async () => {
     await render('/store');
     expect(text()).toBeNull();
     expect(element().textContent).toContain('Tienda');
   });
 
-  it('shows the address field when the link is not a page, with what was written', async () => {
+  it('muestra el campo de dirección cuando el enlace no es una página, con lo escrito', async () => {
     await render('https://ejemplo.com/ofertas');
     expect(text()?.value).toBe('https://ejemplo.com/ofertas');
     expect(element().textContent).toContain('Otra dirección');
   });
 
-  it('opens the address field empty when «Otra dirección» is chosen over a page, and writes what is typed', async () => {
+  it('abre vacío el campo de dirección al elegir «Otra dirección» sobre una página, y escribe lo tecleado', async () => {
     await render('/store');
     select().onChange('__other');
     await fixture.whenStable();
@@ -67,7 +67,7 @@ describe('LinkField', () => {
     expect(written).toEqual(['', 'https://ejemplo.com']);
   });
 
-  it('closes the address field when the link becomes a page from outside, for example when undoing', async () => {
+  it('cierra el campo de dirección cuando el enlace pasa a ser una página desde fuera, por ejemplo al deshacer', async () => {
     await render('/store');
     select().onChange('__other');
     fixture.componentRef.setInput('value', 'https://ejemplo.com');

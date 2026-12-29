@@ -16,7 +16,7 @@ describe('StorePaletteEditor', () => {
     });
   });
 
-  it('summarizes offered colors and opens one editable palette at a time', async () => {
+  it('resume los colores ofrecidos y abre una paleta editable cada vez', async () => {
     const fixture = TestBed.createComponent(StorePaletteEditor);
     await fixture.whenStable();
     const element = fixture.nativeElement as HTMLElement;

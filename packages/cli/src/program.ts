@@ -84,6 +84,7 @@ export function createProgram(io: CliIo, deps: ProgramDeps): Command {
     .command('init')
     .description('Prepares an Angular project you already have so the other commands work on it.')
     .option('--force', 'Read the project again and replace its starter-angular.config.json')
+    .option('--language <id>', 'Language of what sa adds to the project (es, en; default: es)')
     .option('--dry-run', 'Show what it found and the file it would write, without writing anything')
     .addHelpText(
       'after',
@@ -92,7 +93,7 @@ export function createProgram(io: CliIo, deps: ProgramDeps): Command {
         ['sa init --dry-run', 'Only show it'],
       ]),
     )
-    .action(async (flags: { force?: boolean; dryRun?: boolean }) => {
+    .action(async (flags: { force?: boolean; dryRun?: boolean; language?: string }) => {
       const { initCommand } = await import('./commands/init.js');
       await initCommand(io, flags);
     });
@@ -257,6 +258,7 @@ function registerNewCommand(program: Command, io: CliIo, deps: ProgramDeps): voi
     .command('new')
     .description('Creates a new Angular application, with the options you pick or the defaults.')
     .argument('[name]', 'Name of the project, also the folder that is created')
+    .option('--language <id>', `Language of the project (${valuesOf('language')}; default: es)`)
     .option('--architecture <id>', `Project architecture (${valuesOf('architecture')})`)
     .option('--routing <id>', `Routing system (${valuesOf('routing')})`)
     .option('--style <format>', `Stylesheet format (${valuesOf('style')})`)

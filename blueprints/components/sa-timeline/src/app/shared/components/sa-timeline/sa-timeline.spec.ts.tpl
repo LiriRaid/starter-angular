@@ -28,14 +28,14 @@ describe('SaTimeline', () => {
     await fixture.whenStable();
   });
 
-  it('draws the milestones in order, as an ordered list', () => {
+  it('dibuja los hitos en orden, como una lista ordenada', () => {
     expect(element().querySelector('ol')).not.toBeNull();
     expect(
       entries().map((entry) => entry.querySelector('.sa-timeline-title')?.textContent?.trim()),
     ).toEqual(['El primer taller', 'La primera tienda', 'En línea']);
   });
 
-  it('shows only the parts each milestone has', () => {
+  it('muestra solo las partes que tiene cada hito', () => {
     const [first, second, third] = entries();
     expect(first?.querySelector('.sa-timeline-label')?.textContent?.trim()).toBe('2018');
     expect(first?.querySelector('img')?.getAttribute('alt')).toBe('El taller');
@@ -44,7 +44,7 @@ describe('SaTimeline', () => {
     expect(third?.querySelector('.sa-timeline-label')).toBeNull();
   });
 
-  it('is stacked by default and alternates its sides when asked', async () => {
+  it('va apilado por defecto y alterna sus lados cuando se pide', async () => {
     expect(element().querySelector('ol')?.classList.contains('sa-timeline-stacked')).toBe(true);
     fixture.componentRef.setInput('layout', 'alternating');
     await fixture.whenStable();
@@ -57,13 +57,13 @@ describe('SaTimeline', () => {
     ]);
   });
 
-  it('gives the list the accessible name it is given', async () => {
+  it('da a la lista el nombre accesible que se le da', async () => {
     fixture.componentRef.setInput('ariaLabel', 'Nuestra historia');
     await fixture.whenStable();
     expect(element().querySelector('ol')?.getAttribute('aria-label')).toBe('Nuestra historia');
   });
 
-  it('draws nothing but the empty list when there are no milestones', async () => {
+  it('no dibuja nada más que la lista vacía cuando no hay hitos', async () => {
     fixture.componentRef.setInput('items', []);
     await fixture.whenStable();
     expect(entries()).toHaveLength(0);

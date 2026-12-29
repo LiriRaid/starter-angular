@@ -150,7 +150,7 @@ sa-carousel .carousel-item > * {
   height: var(--carousel-expand-icon-size);
 }
 
-/* Desktop hover + touch/devtools preview */
+/* Vista previa al pasar el puntero en escritorio y en táctil o devtools */
 .carousel-screenshot-active
   .carousel-root--screenshot:is(:hover, .carousel-root--screenshot-preview)
   .expand-btn {

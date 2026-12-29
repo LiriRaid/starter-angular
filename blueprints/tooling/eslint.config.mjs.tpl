@@ -18,7 +18,7 @@ export default defineConfig([
     },
   },
   {
-    // The sa- components name their outputs the way their API reads (onClick, input, change).
+    // Los componentes sa- nombran sus salidas como se lee su API (onClick, input, change).
     files: ['src/app/shared/components/sa-*/**/*.ts'],
     rules: {
       '@angular-eslint/no-output-on-prefix': 'off',

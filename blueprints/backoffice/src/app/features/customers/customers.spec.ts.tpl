@@ -43,7 +43,7 @@ describe('Customers', () => {
     await fixture.whenStable();
   });
 
-  it('draws each loading row as the API announced it: no phone stays a dash, and the newsletter keeps each answer', async () => {
+  it('dibuja cada fila en carga como la anunció la API: sin teléfono queda un guion, y el boletín conserva cada respuesta', async () => {
     TestBed.inject(SkeletonHintsStore).set({ customers: { rows: 2, 'rows:0:name': 500, 'rows:0:email': 900, 'rows:0:orders': 0, 'rows:0:spent': 0, 'rows:1:name': 500, 'rows:1:email': 900, 'rows:1:phone': 800, 'rows:1:orders': 1, 'rows:1:spent': 350, subscribers: 1, 'subscribers:0:email': 900, 'subscribers:0:welcomed': 0, 'subscribers:0:account': 0 } });
     api.list.mockReturnValueOnce(new Promise(() => undefined));
     api.subscribers.mockReturnValueOnce(new Promise(() => undefined));
@@ -57,7 +57,7 @@ describe('Customers', () => {
     expect([cells('welcomed'), cells('account')]).toEqual([['—'], ['Todavía no']]);
   });
 
-  it('starts with ten rows and asks for as many as chosen, each tab on its own', async () => {
+  it('arranca con diez filas y pide tantas como se elijan, cada pestaña por su cuenta', async () => {
     expect(api.list).toHaveBeenLastCalledWith('', 0, 10);
     const table = () => fixture.debugElement.query(By.directive(SaTable)).componentInstance as SaTable;
     expect(table().pageOptions()).toEqual([10, 25, 50]);
@@ -69,7 +69,7 @@ describe('Customers', () => {
     expect(api.subscribers).toHaveBeenLastCalledWith('', 0, 10);
   });
 
-  it('does not claim there is nobody when the list could not be read', async () => {
+  it('no afirma que no hay nadie cuando la lista no se pudo leer', async () => {
     api.list.mockRejectedValueOnce(new Error('No se pudieron cargar los clientes.'));
     const failed = TestBed.createComponent(Customers);
     await failed.whenStable();
@@ -78,7 +78,7 @@ describe('Customers', () => {
     expect(text).toContain('La lista no se pudo cargar.');
   });
 
-  it('says it is loading, and not that there is nobody, while the API has not said how many', async () => {
+  it('dice que está cargando, y no que no hay nadie, mientras la API no ha dicho cuántos', async () => {
     api.list.mockReturnValueOnce(new Promise(() => undefined));
     // La carga de antes dejó las filas aprendidas: esta es la primera vez que se entra.
     TestBed.inject(SkeletonHintsStore).clear();
@@ -89,14 +89,14 @@ describe('Customers', () => {
     expect(text).not.toContain('Todavía no se ha registrado');
   });
 
-  it('lists the registered customers with their data and what they bought', () => {
+  it('lista los clientes registrados con sus datos y lo que compraron', () => {
     const row = element.querySelector('tbody tr')!.textContent!;
     for (const text of ['Ana María López', 'ana@example.test', '+1 555 010 0123', 'Ciudad Norte, Centro', `${CURRENCY_SYMBOL} 500.00`]) expect(row).toContain(text);
     expect(element.querySelector('tbody sa-avatar')!.textContent!.trim()).toBe('AL');
     expect(element.textContent).toContain('Registrados');
   });
 
-  it('lists who subscribed to the newsletter in its own tab, with their welcome and whether they have an account', async () => {
+  it('lista quién se suscribió al boletín en su propia pestaña, con su bienvenida y si tiene cuenta', async () => {
     expect(api.subscribers).not.toHaveBeenCalled();
     Array.from(element.querySelectorAll<HTMLElement>('sa-tabs button')).find((tab) => tab.textContent?.includes('Boletín'))!.click();
     await fixture.whenStable();
@@ -108,7 +108,7 @@ describe('Customers', () => {
     expect(rows[1]).toContain('Sí');
   });
 
-  it('keeps the figures of the accounts when the newsletter is opened before they arrive', async () => {
+  it('conserva las cifras de las cuentas cuando se abre el boletín antes de que lleguen', async () => {
     let answer!: () => void;
     const late = await api.list('', 0);
     api.list.mockImplementationOnce(() => new Promise((resolve) => (answer = () => resolve(late))));
@@ -121,7 +121,7 @@ describe('Customers', () => {
     expect(view.data()).not.toBeNull();
   });
 
-  it('does not show the rows of before while a tab is read again', async () => {
+  it('no muestra las filas de antes mientras se vuelve a leer una pestaña', async () => {
     const view = fixture.componentInstance as unknown as { show(view: string): void };
     view.show('newsletter');
     await fixture.whenStable();
@@ -131,13 +131,13 @@ describe('Customers', () => {
     expect(element.textContent).not.toContain('Ana María López');
   });
 
-  it('gives each waiting row of the newsletter its own key', () => {
+  it('da a cada fila en espera del boletín su propia clave', () => {
     TestBed.inject(SkeletonRowsService).learn('customers', { subscribers: [{ email: 'a@example.test' }, { email: 'b@example.test' }] });
     const rows = (fixture.componentInstance as unknown as { pendingSubscribers(): readonly { id?: unknown }[] }).pendingSubscribers();
     expect(new Set(rows.map((row) => row.id)).size).toBe(2);
   });
 
-  it('opens the chat of a customer, and leaves the mail off when there is none', () => {
+  it('abre el chat de un cliente, y apaga el correo cuando no tiene', () => {
     const [chat, mail] = Array.from(element.querySelectorAll<HTMLButtonElement>('tbody button'));
     expect(chat!.getAttribute('aria-label')).toBe('Ver conversación de Ana María López');
     expect(mail!.disabled).toBe(true);

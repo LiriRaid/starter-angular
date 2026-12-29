@@ -1,7 +1,7 @@
 import { mediaFolderOptions, productFolderOptions } from './media-folder';
 
 describe('productFolderOptions', () => {
-  it('has one folder per category and one for the photos without it', () => {
+  it('tiene una carpeta por categoría y una para las fotos sin ella', () => {
     expect(productFolderOptions(['Blusas', 'Niño y niña'])).toEqual([
       { value: 'blusas', label: 'Blusas' },
       { value: 'nino-y-nina', label: 'Niño y niña' },
@@ -9,7 +9,7 @@ describe('productFolderOptions', () => {
     ]);
   });
 
-  it('offers one chip per folder, even when two categories share it, and never mixes one with the loose photos', () => {
+  it('ofrece una etiqueta por carpeta, aunque dos categorías la compartan, y nunca mezcla una con las fotos sueltas', () => {
     expect(productFolderOptions(['Niño', 'Nino', 'Library'])).toEqual([
       { value: 'nino', label: 'Niño / Nino' },
       { value: 'c-library', label: 'Library' },
@@ -19,7 +19,7 @@ describe('productFolderOptions', () => {
 });
 
 describe('mediaFolderOptions', () => {
-  it('lists the fixed folders first and then the pages in their order, named as the design names them', () => {
+  it('lista primero las carpetas fijas y luego las páginas en su orden, con los nombres que les da el diseño', () => {
     const pages = [
       { name: 'Inicio', slug: 'home' },
       { name: 'Tienda', slug: 'store' },

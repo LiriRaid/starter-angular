@@ -41,7 +41,7 @@ describe('BreadcrumbComponent', () => {
     fixture.detectChanges();
   });
 
-  it('only allows navigation for non-current breadcrumbs with links', () => {
+  it('solo permite navegar en las migas que no son la actual y tienen enlace', () => {
     expect(
       component.isCrumbClickable({ label: 'Dashboard', link: '/dashboard', isLast: false }),
     ).toBe(true);
@@ -51,7 +51,7 @@ describe('BreadcrumbComponent', () => {
     expect(component.isCrumbClickable({ label: 'Grupo', isLast: false })).toBe(false);
   });
 
-  it('closes open dropdowns before navigating to a breadcrumb link', () => {
+  it('cierra los menús abiertos antes de navegar a un enlace de las migas', () => {
     const navigateSpy = vi.spyOn(router, 'navigate').mockResolvedValue(true);
     const closeAllSpy = vi.spyOn(dropdownCoordinator, 'closeAll');
 

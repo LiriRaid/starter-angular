@@ -27,11 +27,11 @@ export const serverRoutes: ServerRoute[] = [
     },
   },
   {
-    path: 'brand/:marca',
+    path: 'brand/:brand',
     renderMode: RenderMode.Prerender,
     async getPrerenderParams() {
       const brands = new Set((await publishedProducts()).map((product) => product.brand).filter((brand): brand is string => !!brand));
-      return [...brands].map((marca) => ({ marca }));
+      return [...brands].map((brand) => ({ brand }));
     },
   },
   {

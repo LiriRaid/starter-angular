@@ -1,31 +1,31 @@
 # core/common/icons
 
-The icons the application can draw. The `sa-icon` component renders an icon by name, from two
-sources: the [Lucide](https://lucide.dev) icons registered here and the SVG files you register.
+Los iconos que la aplicación puede dibujar. El componente `sa-icon` dibuja un icono por su nombre, de dos
+fuentes: los iconos de [Lucide](https://lucide.dev) registrados aquí y los archivos SVG que registres.
 
 ```
 icons/
-  lucide-icons.ts            LucideIcons: the Lucide icons the application uses, by name
-  lucide-icons.provider.ts   SA_LUCIDE_ICONS: the token that gives them to @lucide/angular
-  sa-icons.ts                SaIconsSVG: your own SVG files, by name
+  lucide-icons.ts            LucideIcons: los iconos de Lucide que usa la aplicación, por nombre
+  lucide-icons.provider.ts   SA_LUCIDE_ICONS: el token que se los da a @lucide/angular
+  sa-icons.ts                SaIconsSVG: tus propios archivos SVG, por nombre
 ```
 
-`app.config.ts` and the test setup (`src/test-setup.ts`) provide the registry with
-`{ provide: LUCIDE_ICONS, useExisting: SA_LUCIDE_ICONS }`, so the same icons are available in the
-application and in the specs.
+`app.config.ts` y la preparación de las pruebas (`src/test-setup.ts`) proveen el registro con
+`{ provide: LUCIDE_ICONS, useExisting: SA_LUCIDE_ICONS }`, así los mismos iconos están disponibles en la
+aplicación y en las pruebas.
 
-## Use an icon
+## Usar un icono
 
 ```html
 <sa-icon name="Settings" size="18" />
 ```
 
-The name is a key of `LucideIcons`, or the `name` of an entry of `SaIconsSVG`.
+El nombre es una clave de `LucideIcons`, o el `name` de una entrada de `SaIconsSVG`.
 
-## Add a Lucide icon
+## Añadir un icono de Lucide
 
-Only the icons registered in `lucide-icons.ts` end up in the bundle (the library is tree-shaken). Import
-the icon from `@lucide/angular` and add it to the `SaLucideIcons` object under the name you want to use:
+Solo los iconos registrados en `lucide-icons.ts` acaban en el paquete (la librería se poda). Importa
+el icono desde `@lucide/angular` y añádelo al objeto `SaLucideIcons` con el nombre que quieras usar:
 
 ```ts
 import { LucideRocket } from '@lucide/angular';
@@ -36,9 +36,9 @@ const SaLucideIcons = {
 };
 ```
 
-## Add your own SVG
+## Añadir tu propio SVG
 
-Put the file in `public/assets/svg/` and register it in `sa-icons.ts`:
+Pon el archivo en `public/assets/svg/` y regístralo en `sa-icons.ts`:
 
 ```ts
 export const SaIconsSVG: SaSvg[] = [
@@ -47,4 +47,4 @@ export const SaIconsSVG: SaSvg[] = [
 ];
 ```
 
-`colored: true` tints the file with the primary colour; without it the icon follows `currentColor`.
+`colored: true` tiñe el archivo con el color primario; sin ello el icono sigue `currentColor`.

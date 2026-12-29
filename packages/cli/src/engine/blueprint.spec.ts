@@ -54,7 +54,7 @@ describe('copyBlueprint', () => {
   });
 
   it('renders the files, drops the .tpl suffix and reports what it wrote', async () => {
-    const written = await copyBlueprint({ source, target, variables: VARIABLES });
+    const written = await copyBlueprint({ source, target, variables: VARIABLES, language: 'es' });
     expect(written).toEqual(['src/app/core/README.md', 'src/app/features/home/home.ts']);
     expect(await readFile(join(target, 'src/app/features/home/home.ts'), 'utf8')).toBe(
       "selector: 'acme-home';\n",
@@ -64,15 +64,17 @@ describe('copyBlueprint', () => {
 
   it('never overwrites a file the project already has', async () => {
     await put(target, 'src/app/core/README.md', 'mine\n');
-    await expect(copyBlueprint({ source, target, variables: VARIABLES })).rejects.toThrow(
-      /src\/app\/core\/README\.md/,
-    );
+    await expect(
+      copyBlueprint({ source, target, variables: VARIABLES, language: 'es' }),
+    ).rejects.toThrow(/src\/app\/core\/README\.md/);
     expect(await readFile(join(target, 'src/app/core/README.md'), 'utf8')).toBe('mine\n');
   });
 
   it('writes nothing when any file would collide', async () => {
     await put(target, 'src/app/core/README.md', 'mine\n');
-    await copyBlueprint({ source, target, variables: VARIABLES }).catch(() => undefined);
+    await copyBlueprint({ source, target, variables: VARIABLES, language: 'es' }).catch(
+      () => undefined,
+    );
     expect(existsSync(join(target, 'src/app/features/home/home.ts'))).toBe(false);
   });
 
@@ -82,6 +84,7 @@ describe('copyBlueprint', () => {
       source,
       target,
       variables: VARIABLES,
+      language: 'es',
       overwrite: ['src/app/core/README.md'],
     });
     expect(await readFile(join(target, 'src/app/core/README.md'), 'utf8')).toBe('# Core\n');

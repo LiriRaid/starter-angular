@@ -1,13 +1,13 @@
 const PRESENCE_STATUSES = ['online', 'away', 'busy', 'invisible'] as const;
 
-/** What a user shows to the others: `invisible` is how an offline user appears. */
+/** Lo que un usuario muestra a los demás: `invisible` es como se ve un usuario desconectado. */
 export type PresenceStatus = (typeof PRESENCE_STATUSES)[number];
 
 export function isPresenceStatus(value: unknown): value is PresenceStatus {
   return typeof value === 'string' && (PRESENCE_STATUSES as readonly string[]).includes(value);
 }
 
-/** Icon drawn in the presence dot for each status; `online` is a plain dot. */
+/** Icono dibujado en el punto de presencia de cada estado; `online` es un punto liso. */
 export const PRESENCE_STATUS_ICONS: Readonly<Record<PresenceStatus, string | null>> = {
   online: null,
   away: 'Moon',
@@ -24,21 +24,21 @@ export interface PresenceUser {
   readonly status: PresenceStatus;
 }
 
-/** What the client asks the server to do with its own status. */
+/** Lo que el cliente pide al servidor que haga con su propio estado. */
 export interface PresenceChange {
   readonly status: PresenceStatus;
-  /** True when nobody chose it (the away of inactivity, and coming back from it): the server keeps the choice and how long it lasts. */
+  /** Verdadero cuando nadie lo eligió (el ausente por inactividad y la vuelta): el servidor conserva la elección y su duración. */
   readonly auto?: boolean;
-  /** How long a manual status lasts before the user goes back online; none means until changed. */
+  /** Cuánto dura un estado manual antes de que el usuario vuelva a en línea; sin valor significa hasta que se cambie. */
   readonly durationMinutes?: number | null;
 }
 
 /**
- * What a transport delivers to the service, whatever its wire format:
- * - `welcome`: who this client is, so it can tell its own events from the others'.
- * - `snapshot`: the status of every user, sent when the client connects. `timerRemainingSeconds`
- *   is the time left of the duration of the client's own status.
- * - `update`: one user changed status.
+ * Lo que un transporte entrega al servicio, sea cual sea su formato de red:
+ * - `welcome`: quién es este cliente, para distinguir sus eventos de los ajenos.
+ * - `snapshot`: el estado de todos los usuarios, enviado al conectarse. `timerRemainingSeconds`
+ *   es el tiempo que queda de la duración del estado del propio cliente.
+ * - `update`: un usuario cambió de estado.
  */
 export type PresenceEvent =
   | { readonly type: 'welcome'; readonly userId: string }
@@ -46,7 +46,7 @@ export type PresenceEvent =
       readonly type: 'snapshot';
       readonly users: readonly PresenceUser[];
       readonly timerRemainingSeconds?: number;
-      /** What the person chose, to tell an automatic away from a chosen one. */
+      /** Lo que la persona eligió, para distinguir un ausente automático de uno elegido. */
       readonly chosenStatus?: PresenceStatus;
     }
   | {

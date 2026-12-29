@@ -1,10 +1,10 @@
 # navigation
 
-Infrastructure that turns the navigation tree into page titles and breadcrumbs.
+Infraestructura que convierte el árbol de navegación en títulos de página y migas de pan.
 
-- `navigation.types.ts` — the tree (`NavigationGroup`, `NavigationItem`).
-- `navigation.utils.ts` — pure functions: find the item of a URL and build its breadcrumbs.
-- `navigation.tokens.ts` / `navigation.providers.ts` — `provideNavigation(tree, { appName })` registers
-  the tree, `NavigationTitleStrategy` and `BreadcrumbService`.
-- The tree itself lives in `features/app-shell/navigation/navigation.data.ts`; `core` receives it
-  through `NAV_TREE_TOKEN` and never imports it.
+- `navigation.types.ts` — el árbol (`NavigationGroup`, `NavigationItem`).
+- `navigation.utils.ts` — funciones puras: encontrar el elemento de una URL y construir sus migas.
+- `navigation.tokens.ts` / `navigation.providers.ts` — `provideNavigation(tree, { appName })` registra
+  el árbol, `NavigationTitleStrategy` y `BreadcrumbService`.
+- El árbol vive en `features/app-shell/navigation/navigation.data.ts`; `core` lo recibe
+  por `NAV_TREE_TOKEN` y nunca lo importa.

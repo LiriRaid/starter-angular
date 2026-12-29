@@ -40,13 +40,13 @@ describe('MyOrders', () => {
     list = [order({})];
   });
 
-  it('shows the photo of each garment inside the opened order', async () => {
+  it('muestra la foto de cada prenda dentro del pedido abierto', async () => {
     list = [order({ items: [{ productId: 'p1', name: 'Blusa', size: 'S', image: 'https://cdn.test/blusa.webp', unitPrice: 250, quantity: 2 }] })];
     const { element } = await create();
     expect(element.querySelector('.orders-line img')?.getAttribute('src')).toBe('https://cdn.test/blusa.webp');
   });
 
-  it('shows what the shipping costs once it is set, and the total with it', async () => {
+  it('muestra lo que cuesta el envío cuando se fija, y el total con él', async () => {
     list = [order({ shippingCost: 80 })];
     const { element } = await create();
     expect(element.textContent).toContain('Envío: $ 80.00');
@@ -54,7 +54,7 @@ describe('MyOrders', () => {
     expect(element.textContent).not.toContain('El envío se cobra aparte');
   });
 
-  it('shows the accounts beside the shipping of an approved order, and asks nothing of a cancelled one', async () => {
+  it('muestra las cuentas junto al envío de un pedido aprobado, y no pide nada de uno cancelado', async () => {
     list = [order({ status: 'approved', shippingCost: 80 })];
     const { element, fixture } = await create();
     fixture.componentRef.setInput('placed', '1001');
@@ -67,7 +67,7 @@ describe('MyOrders', () => {
     expect(element.textContent).not.toContain('El envío se cobra aparte');
   });
 
-  it('shows where to pay and lets the receipt be uploaded while it waits', async () => {
+  it('muestra dónde pagar y deja subir el comprobante mientras espera', async () => {
     const { element, fixture } = await create();
     expect(element.textContent).toContain('Pedido #1001');
     expect(element.textContent).toContain('Sin pagar');
@@ -83,7 +83,7 @@ describe('MyOrders', () => {
     expect(element.querySelector('input[type="file"]')).toBeNull();
   });
 
-  it('asks for the receipt of the order just placed only while it is unpaid', async () => {
+  it('pide el comprobante del pedido recién hecho solo mientras está sin pagar', async () => {
     const { element, fixture } = await create();
     fixture.componentRef.setInput('placed', '1001');
     await fixture.whenStable();
@@ -95,7 +95,7 @@ describe('MyOrders', () => {
     expect(element.textContent).not.toContain('Recibimos tu pedido #1001');
   });
 
-  it('lists the orders in a table, shows the receipt already sent and reads them again when they change', async () => {
+  it('lista los pedidos en una tabla, muestra el comprobante ya enviado y los vuelve a leer cuando cambian', async () => {
     list = [order({ status: 'review', receiptPath: 'u1/o1/a.jpg' }), order({ id: 'o2', number: 1002, status: 'approved' })];
     const { element, fixture } = await create();
     await vi.waitFor(() => expect(element.querySelector('img[alt="Tu comprobante"]')?.getAttribute('src')).toBe('https://files.test/r.jpg'));
@@ -107,7 +107,7 @@ describe('MyOrders', () => {
     await vi.waitFor(() => expect(element.querySelector('[data-status="review"]')).toBeNull());
   });
 
-  it('keeps the list on screen when reading it again fails', async () => {
+  it('conserva la lista en pantalla cuando falla volver a leerla', async () => {
     const { element, fixture } = await create();
     orders.mine.mockRejectedValueOnce(new Error('sin red'));
     change();
@@ -116,7 +116,7 @@ describe('MyOrders', () => {
     expect(element.textContent).not.toContain('No pudimos leer');
   });
 
-  it('cancels only after a second press', async () => {
+  it('cancela solo tras una segunda pulsación', async () => {
     const { button, fixture, element } = await create();
     button('Cancelar pedido')!.click();
     await fixture.whenStable();
@@ -127,7 +127,7 @@ describe('MyOrders', () => {
     expect(element.textContent).toContain('Cancelado');
   });
 
-  it('says why a receipt was rejected and why an order was cancelled, without actions on the closed ones', async () => {
+  it('dice por qué se rechazó un comprobante y por qué se canceló un pedido, sin acciones en los cerrados', async () => {
     list = [order({ status: 'rejected', rejectionReason: 'No se lee el monto' }), order({ id: 'o2', number: 1002, status: 'cancelled', cancelReason: 'expired' }), order({ id: 'o3', number: 1003, status: 'approved' })];
     const { element } = await create();
     expect(element.textContent).toContain('No se lee el monto');
@@ -135,7 +135,7 @@ describe('MyOrders', () => {
     expect(element.querySelectorAll('input[type="file"]')).toHaveLength(1);
   });
 
-  it('says there are none yet', async () => {
+  it('dice que aún no hay ninguno', async () => {
     list = [];
     const { element } = await create();
     expect(element.textContent).toContain('Todavía no tienes pedidos');

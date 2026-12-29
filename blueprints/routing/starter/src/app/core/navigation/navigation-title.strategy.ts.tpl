@@ -5,8 +5,8 @@ import { NAV_APP_NAME_TOKEN, NAV_TREE_TOKEN } from './navigation.tokens';
 import { findNavigationMatch } from './navigation.utils';
 
 /**
- * Sets the page title to `<title> | <app name>` and the meta description. The title of the item in
- * the navigation tree wins over the `title` of the route; without either, only the app name is used.
+ * Pone como título de la página `<title> | <app name>` y la meta descripción. El título del elemento del
+ * árbol de navegación gana al `title` de la ruta; sin ninguno, solo se usa el nombre de la app.
  */
 @Injectable()
 export class NavigationTitleStrategy extends TitleStrategy {

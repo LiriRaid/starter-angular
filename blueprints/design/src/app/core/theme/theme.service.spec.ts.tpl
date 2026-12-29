@@ -26,49 +26,49 @@ describe('ThemeService', () => {
     document.documentElement.classList.remove('dark');
   });
 
-  it('creates the service', () => {
+  it('crea el servicio', () => {
     expect(service).toBeTruthy();
   });
 
-  it('initializes with dark as default mode signal', () => {
+  it('arranca con oscuro como señal de modo por defecto', () => {
     expect(service.mode()).toBe('dark');
   });
 
-  it('toggleMode switches from dark to light', () => {
+  it('toggleMode cambia de oscuro a claro', () => {
     service.mode['set']('dark');
     service.toggleMode();
     expect(service.mode()).toBe('light');
   });
 
-  it('toggleMode switches from light to dark', () => {
+  it('toggleMode cambia de claro a oscuro', () => {
     service.setMode('light');
     service.toggleMode();
     expect(service.mode()).toBe('dark');
   });
 
-  it('setMode updates the mode signal and persists to localStorage', () => {
+  it('setMode actualiza la señal del modo y la guarda en localStorage', () => {
     service.setMode('light');
     expect(service.mode()).toBe('light');
     expect(localStorage.getItem('__PROJECT_NAME__:theme-mode')).toBe('light');
   });
 
-  it('setMode dark adds the dark class to documentElement', () => {
+  it('setMode dark añade la clase dark a documentElement', () => {
     service.setMode('dark');
     expect(document.documentElement.classList.contains('dark')).toBe(true);
   });
 
-  it('setMode light removes the dark class from documentElement', () => {
+  it('setMode light quita la clase dark de documentElement', () => {
     document.documentElement.classList.add('dark');
     service.setMode('light');
     expect(document.documentElement.classList.contains('dark')).toBe(false);
   });
 
-  describe('the palette', () => {
+  describe('la paleta', () => {
     const gold = { key: 'dorado', label: 'Dorado', hex: '#d4b072' };
     const property = (name: string): string =>
       document.documentElement.style.getPropertyValue(name);
 
-    it('offers the colours that are on and applies an added one, with a text that is read on it', () => {
+    it('ofrece los colores activos y aplica uno añadido, con un texto que se lee sobre él', () => {
       service.setPalette(sanitizePalette({ primary: { disabled: ['angular'], custom: [gold] } }));
       expect(service.primaryColors().map((color) => color.key)).not.toContain('angular');
       service.applyColor('dorado');
@@ -79,7 +79,7 @@ describe('ThemeService', () => {
       expect(property('--sa-primary-contrast-color')).toBe('#ffffff');
     });
 
-    it('paints a dark added colour so it is seen in dark, and as it is in light', () => {
+    it('pinta un color añadido oscuro para que se vea en oscuro, y tal cual en claro', () => {
       service.setPalette(
         sanitizePalette({
           primary: { custom: [{ key: 'negro', label: 'Negro', hex: '#141414' }] },
@@ -93,7 +93,7 @@ describe('ThemeService', () => {
       expect(property('--sa-primary-color')).toBe('#141414');
     });
 
-    it('leaves the chosen colour when it is turned off, and gives it back when it is on again', () => {
+    it('deja el color elegido cuando se apaga, y lo devuelve cuando se activa otra vez', () => {
       service.applyColor('blue');
       service.setPalette(sanitizePalette({ primary: { disabled: ['blue'] } }));
       expect(service.primaryColorKey()).toBe('black');
@@ -102,7 +102,7 @@ describe('ThemeService', () => {
       expect(service.primaryColorKey()).toBe('blue');
     });
 
-    it('finds an added colour the user had chosen once the palette of the platform arrives', () => {
+    it('encuentra un color añadido que el usuario había elegido cuando llega la paleta de la plataforma', () => {
       localStorage.setItem('__PROJECT_NAME__:primary-color', 'dorado');
       service.initialize();
       expect(service.primaryColorKey()).toBe('black');
@@ -111,7 +111,7 @@ describe('ThemeService', () => {
     });
   });
 
-  it('initialize reads stored mode from localStorage', () => {
+  it('initialize lee de localStorage el modo guardado', () => {
     localStorage.setItem('__PROJECT_NAME__:theme-mode', 'light');
     service.initialize();
     expect(service.mode()).toBe('light');

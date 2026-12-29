@@ -27,12 +27,12 @@ describe('StoreHeaderSection', () => {
 
   afterEach(() => vi.unstubAllGlobals());
 
-  it('sends both mode buttons from the server, each for its mode, since it does not know which one is on', async () => {
+  it('envía desde el servidor los dos botones de modo, cada uno para su modo, porque no sabe cuál está activo', async () => {
     const { toggles } = await modeHeader('server');
     expect(toggles()).toEqual([['light', 'Modo oscuro'], ['dark', 'Modo claro']]);
   });
 
-  it('keeps one button once the app runs, so pressing it does not lose the focus', async () => {
+  it('conserva un solo botón cuando la app ya corre, así al pulsarlo no se pierde el foco', async () => {
     const { fixture, element, asked, toggles } = await modeHeader('browser');
     expect(toggles()).toEqual([[null, 'Modo oscuro']]);
     const button = element.querySelector<HTMLButtonElement>('button[aria-label="Modo oscuro"]')!;
@@ -43,12 +43,12 @@ describe('StoreHeaderSection', () => {
     expect(element.querySelector('button[aria-label="Modo claro"]')).toBe(button);
   });
 
-  it('shows the preview only the mode it is looking at', async () => {
+  it('muestra en la vista previa solo el modo que se está mirando', async () => {
     const { toggles } = await modeHeader('server', true);
     expect(toggles()).toEqual([[null, 'Modo oscuro']]);
   });
 
-  it('asks for the logo at twice the size it is shown, not more', async () => {
+  it('pide el logotipo al doble del tamaño al que se muestra, no más', async () => {
     TestBed.configureTestingModule({ imports: [StoreHeaderSection], providers: [{ provide: STORE_IMAGE, useValue: (url: string, width: number) => `${url}?w=${width}` }] });
     const fixture = TestBed.createComponent(StoreHeaderSection);
     const header = createSection('header', 'header');
@@ -57,7 +57,7 @@ describe('StoreHeaderSection', () => {
     expect((fixture.nativeElement as HTMLElement).querySelector('.sa-site-header-logo')!.getAttribute('src')).toBe('https://cdn.test/logo.webp?w=112');
   });
 
-  it('marks only Inicio when preview links share the same target', async () => {
+  it('marca solo Inicio cuando los enlaces de la vista previa comparten destino', async () => {
     await TestBed.configureTestingModule({ imports: [StoreHeaderSection] }).compileComponents();
     const fixture = TestBed.createComponent(StoreHeaderSection);
     const header = createSection('header', 'header');
@@ -79,7 +79,7 @@ describe('StoreHeaderSection', () => {
     fixture.destroy();
   });
 
-  it('writes the name of the store with the font chosen in the section, Cinzel when none was chosen', async () => {
+  it('escribe el nombre de la tienda con la letra elegida en la sección, Cinzel cuando no se eligió', async () => {
     await TestBed.configureTestingModule({ imports: [StoreHeaderSection] }).compileComponents();
     const fixture = TestBed.createComponent(StoreHeaderSection);
     const header = createSection('header', 'header');
@@ -98,7 +98,7 @@ describe('StoreHeaderSection', () => {
     fixture.destroy();
   });
 
-  it('keeps the search border and focus ring neutral', async () => {
+  it('mantiene neutros el borde y el anillo de foco del buscador', async () => {
     await TestBed.configureTestingModule({ imports: [StoreHeaderSection] }).compileComponents();
     const fixture = TestBed.createComponent(StoreHeaderSection);
     fixture.componentRef.setInput('section', createSection('header', 'header'));
@@ -111,7 +111,7 @@ describe('StoreHeaderSection', () => {
     fixture.destroy();
   });
 
-  it('supplies the contrast colour of the chosen primary to the header badge', async () => {
+  it('da al distintivo de la cabecera el color de contraste del primario elegido', async () => {
     await TestBed.configureTestingModule({ imports: [StoreHeaderSection] }).compileComponents();
     const fixture = TestBed.createComponent(StoreHeaderSection);
     fixture.componentRef.setInput('section', createSection('header', 'header'));
@@ -122,7 +122,7 @@ describe('StoreHeaderSection', () => {
     expect(styles).toContain('--sa-site-header-on-accent: var(--store-on-primary)');
     fixture.destroy();
   });
-  it('shows the cart without a made-up number: the administrator has no cart', async () => {
+  it('muestra el carrito sin un número inventado: el administrador no tiene carrito', async () => {
     await TestBed.configureTestingModule({ imports: [StoreHeaderSection] }).compileComponents();
     const fixture = TestBed.createComponent(StoreHeaderSection);
     const header = createSection('header', 'header');
@@ -134,7 +134,7 @@ describe('StoreHeaderSection', () => {
     fixture.destroy();
   });
 
-  it('opens the account and the cart where the store says, and in the preview where the preview says', async () => {
+  it('abre la cuenta y el carrito donde dice la tienda, y en la vista previa donde dice la vista previa', async () => {
     const open = vi.fn();
     await TestBed.configureTestingModule({ imports: [StoreHeaderSection], providers: [{ provide: STORE_HEADER_OPEN, useValue: open }] }).compileComponents();
     const fixture = TestBed.createComponent(StoreHeaderSection);
@@ -152,14 +152,14 @@ describe('StoreHeaderSection', () => {
     fixture.destroy();
   });
 
-  it('marks an internal route and its children without marking home or similar prefixes', () => {
+  it('marca una ruta interna y sus hijas sin marcar el inicio ni prefijos parecidos', () => {
     expect(isStoreLinkActive('/', '/')).toBe(true);
     expect(isStoreLinkActive('/', '/tienda/producto')).toBe(false);
     expect(isStoreLinkActive('/tienda', '/tienda/producto?orden=1')).toBe(true);
     expect(isStoreLinkActive('/tienda', '/tiendas')).toBe(false);
     expect(isStoreLinkActive('https://example.com', '/')).toBe(false);
   });
-  it('keeps the input open through the focusout caused by replacing the collapsed button', async () => {
+  it('mantiene abierto el campo a pesar del focusout que provoca sustituir el botón contraído', async () => {
     await TestBed.configureTestingModule({ imports: [StoreHeaderSection] }).compileComponents();
     const fixture = TestBed.createComponent(StoreHeaderSection);
     fixture.componentRef.setInput('section', createSection('header', 'header'));
@@ -183,7 +183,7 @@ describe('StoreHeaderSection', () => {
     fixture.destroy();
   });
 
-  it('keeps the mobile search as a full input in the menu and the theme action in the header', async () => {
+  it('deja la búsqueda móvil como campo completo en el menú y el botón de tema en la cabecera', async () => {
     await TestBed.configureTestingModule({ imports: [StoreHeaderSection] }).compileComponents();
     const fixture = TestBed.createComponent(StoreHeaderSection);
     fixture.componentRef.setInput('section', createSection('header', 'header'));

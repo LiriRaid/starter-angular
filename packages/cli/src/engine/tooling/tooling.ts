@@ -1,3 +1,4 @@
+import type { Language } from '../../config/schema.js';
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { parse } from 'jsonc-parser';
@@ -41,6 +42,7 @@ export interface ToolingProject {
   targetDir: string;
   /** Selector prefix of the application components. */
   prefix: string;
+  language: Language;
   style: StarterOptions['style'];
 }
 
@@ -77,6 +79,7 @@ export const toolingProfile = {
         source: join(BLUEPRINTS_ROOT, 'tooling'),
         target: project.targetDir,
         variables: { PREFIX: project.prefix },
+        language: project.language,
       });
     }
     await writeEdits([manifest]);

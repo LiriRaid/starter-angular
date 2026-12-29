@@ -42,7 +42,7 @@ describe('PendingService', () => {
   });
   afterEach(() => vi.unstubAllGlobals());
 
-  it('keeps the week of notices for the bell and rings when a garment gets a new like', async () => {
+  it('guarda la semana de avisos para la campana y suena cuando una prenda recibe un me gusta nuevo', async () => {
     const like = { kind: 'like' as const, key: 'p1:2026-12-24', title: 'Blusa', detail: 'Me gusta de hoy', likes: 1, image: '', at: '2026-12-24T10:00:00Z' };
     answer = { orders: 0, messages: 0, items: [], history: [like] };
     const pending = create();
@@ -59,7 +59,7 @@ describe('PendingService', () => {
     expect(router.navigate).toHaveBeenCalledWith(['/notifications']);
   });
 
-  it('lists what is still waiting even when the week does not carry it', async () => {
+  it('lista lo que sigue esperando aunque la semana no lo traiga', async () => {
     const recent = { ...message, at: '2026-12-24T09:00:00Z' };
     answer = { orders: 1, messages: 1, items: [order, recent], history: [recent] };
     const pending = create();
@@ -68,7 +68,7 @@ describe('PendingService', () => {
     expect(pending.history()).toEqual([recent, order]);
   });
 
-  it('opens the sessions of the account from the notice of a new sign-in', async () => {
+  it('abre las sesiones de la cuenta desde el aviso de un inicio de sesión nuevo', async () => {
     answer = { orders: 0, messages: 0, items: [] };
     const pending = create();
     pending.open({ kind: 'session', key: 's1', title: 'Se entró a tu cuenta', detail: 'Chrome · Android · teléfono', at: '2026-12-26T10:00:00Z' });
@@ -76,7 +76,7 @@ describe('PendingService', () => {
     expect(router.navigate).not.toHaveBeenCalled();
   });
 
-  it('says whether the week has arrived, and that it failed only when it never did', async () => {
+  it('dice si la semana llegó, y que falló solo cuando nunca llegó', async () => {
     answer = { orders: 0, messages: 0, items: [], history: [message] };
     const pending = create();
     expect(pending.historyState()).toBe('loading');
@@ -97,7 +97,7 @@ describe('PendingService', () => {
     expect(pending.historyState()).toBe('loading');
   });
 
-  it('does not ring again when a heart is taken off and put back', async () => {
+  it('no vuelve a sonar cuando se quita y se vuelve a poner un corazón', async () => {
     const like = { kind: 'like' as const, key: 'p1:2026-12-24', title: 'Blusa', detail: 'Me gusta de hoy', likes: 2, at: '2026-12-24T10:00:00Z' };
     answer = { orders: 0, messages: 0, items: [], history: [like] };
     const pending = create();
@@ -109,7 +109,7 @@ describe('PendingService', () => {
     expect(sound.play).not.toHaveBeenCalled();
   });
 
-  it('counts what was already waiting without ringing', async () => {
+  it('cuenta lo que ya esperaba sin sonar', async () => {
     answer = { orders: 1, messages: 2, items: [order] };
     const pending = create();
     const stop = pending.start();
@@ -123,7 +123,7 @@ describe('PendingService', () => {
     expect(pending.badge('mail')).toBe(0);
   });
 
-  it('warns through the system too when the tab is not in front', async () => {
+  it('avisa también por el sistema cuando la pestaña no está delante', async () => {
     const focus = vi.spyOn(document, 'hasFocus').mockReturnValue(false);
     const shown = vi.fn();
     vi.stubGlobal('Notification', class {
@@ -143,7 +143,7 @@ describe('PendingService', () => {
     focus.mockRestore();
   });
 
-  it('rings for the open conversation when the panel has no focus', async () => {
+  it('suena por la conversación abierta cuando el panel no tiene el foco', async () => {
     const focus = vi.spyOn(document, 'hasFocus').mockReturnValue(false);
     answer = { orders: 0, messages: 0, items: [] };
     const pending = create();
@@ -157,7 +157,7 @@ describe('PendingService', () => {
     focus.mockRestore();
   });
 
-  it('asks for the notification permission again if the first gesture did not count', async () => {
+  it('vuelve a pedir permiso de notificaciones si el primer gesto no contó', async () => {
     const request = vi.fn(async () => 'granted');
     vi.stubGlobal('Notification', class {
       static readonly permission = 'default';
@@ -179,7 +179,7 @@ describe('PendingService', () => {
     Reflect.deleteProperty(navigator, 'userActivation');
   });
 
-  it('rings and shows a notice that leads there when something new arrives', async () => {
+  it('suena y muestra un aviso que lleva allí cuando llega algo nuevo', async () => {
     answer = { orders: 0, messages: 0, items: [] };
     const pending = create();
     pending.start();
@@ -199,7 +199,7 @@ describe('PendingService', () => {
     expect(sound.play).toHaveBeenCalledTimes(1);
   });
 
-  it('does not ring for something older that shows up when another thing is solved', async () => {
+  it('no suena por algo más antiguo que aparece cuando se resuelve otra cosa', async () => {
     answer = { orders: 9, messages: 0, items: [order] };
     const pending = create();
     pending.start();
@@ -210,7 +210,7 @@ describe('PendingService', () => {
     expect(sound.play).not.toHaveBeenCalled();
   });
 
-  it('does not announce a message of the conversation being read', async () => {
+  it('no anuncia un mensaje de la conversación que se está leyendo', async () => {
     answer = { orders: 0, messages: 0, items: [] };
     const pending = create();
     pending.start();
@@ -225,7 +225,7 @@ describe('PendingService', () => {
     expect(router.navigate).toHaveBeenCalledWith(['/mail'], { queryParams: { thread: 'ana@example.test' } });
   });
 
-  it('counts on the bell only what has not been seen, and the orders stay pending', async () => {
+  it('cuenta en la campana solo lo que no se ha visto, y los pedidos siguen pendientes', async () => {
     answer = { orders: 2, messages: 0, unseen: 1, items: [order] };
     const pending = create();
     pending.start();
@@ -236,7 +236,7 @@ describe('PendingService', () => {
     expect(markSeen).toHaveBeenCalled();
   });
 
-  it('counts the chats apart and takes their notice to the conversation', async () => {
+  it('cuenta aparte los chats y lleva su aviso a la conversación', async () => {
     answer = { orders: 0, messages: 0, chats: 2, unseen: 2, items: [] };
     const pending = create();
     pending.start();
@@ -246,7 +246,7 @@ describe('PendingService', () => {
     expect(router.navigate).toHaveBeenLastCalledWith(['/conversations'], { queryParams: { chat: 'c1' } });
   });
 
-  it('takes a mention to the conversation where you were named, even if it is open', () => {
+  it('lleva una mención a la conversación donde te nombraron, aunque esté abierta', () => {
     answer = { orders: 0, messages: 0, items: [] };
     const pending = create();
     pending.reading.set('c1');
@@ -254,7 +254,7 @@ describe('PendingService', () => {
     expect(router.navigate).toHaveBeenLastCalledWith(['/conversations'], { queryParams: { chat: 'c1' } });
   });
 
-  it('takes a new order to the unpaid ones, and a receipt to those to review', () => {
+  it('lleva un pedido nuevo a los sin pagar, y un comprobante a los de revisar', () => {
     answer = { orders: 0, messages: 0, items: [] };
     const pending = create();
     pending.open({ ...order, title: 'Pedido nuevo 1002', status: 'pending' });

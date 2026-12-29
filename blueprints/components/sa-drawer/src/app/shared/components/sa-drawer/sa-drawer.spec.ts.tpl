@@ -33,7 +33,7 @@ describe('SaDrawer', () => {
     fixture.detectChanges();
   });
 
-  it('creates the component with sensible defaults', () => {
+  it('crea el componente con valores por defecto razonables', () => {
     expect(component).toBeTruthy();
     expect(component.visible()).toBe(false);
     expect(component.resolvedPosition()).toBe('left');
@@ -42,7 +42,7 @@ describe('SaDrawer', () => {
     expect(component.closable()).toBe(true);
   });
 
-  it('onDialogClose sets visible to false and emits onHide', () => {
+  it('onDialogClose pone visible en false y emite onHide', () => {
     ref.setInput('visible', true);
     fixture.detectChanges();
 
@@ -53,7 +53,7 @@ describe('SaDrawer', () => {
     expect(spy).toHaveBeenCalled();
   });
 
-  it('closes on Escape when closeOnEscape is true', () => {
+  it('cierra con Escape cuando closeOnEscape es true', () => {
     const spy = vi.spyOn(component, 'close');
     (
       component as unknown as { onDocumentKeydown: (event: KeyboardEvent) => void }
@@ -62,7 +62,7 @@ describe('SaDrawer', () => {
     expect(spy).toHaveBeenCalled();
   });
 
-  it('does not close on Escape when closeOnEscape is false', () => {
+  it('no cierra con Escape cuando closeOnEscape es false', () => {
     ref.setInput('closeOnEscape', false);
     fixture.detectChanges();
 
@@ -75,8 +75,8 @@ describe('SaDrawer', () => {
   });
 });
 
-describe('SaDrawer contained', () => {
-  it('draws the panel where it is written instead of over the whole page', async () => {
+describe('SaDrawer contenido', () => {
+  it('dibuja el panel donde está escrito en lugar de sobre toda la página', async () => {
     await TestBed.configureTestingModule({ imports: [SaDrawer] }).compileComponents();
     const fixture = TestBed.createComponent(SaDrawer);
     fixture.componentRef.setInput('contained', true);
@@ -88,7 +88,7 @@ describe('SaDrawer contained', () => {
     expect(element.querySelector('dialog')?.hasAttribute('aria-modal')).toBe(false);
   });
 
-  it('tells screen readers that the rest of the page is out of reach, when asked to', async () => {
+  it('dice a los lectores de pantalla que el resto de la página está fuera de alcance, cuando se le pide', async () => {
     await TestBed.configureTestingModule({ imports: [SaDrawer] }).compileComponents();
     const fixture = TestBed.createComponent(SaDrawer);
     fixture.componentRef.setInput('contained', true);
@@ -132,7 +132,7 @@ class DrawerHost {
   readonly closeLabel = signal('Cerrar');
 }
 
-describe('SaDrawer · template', () => {
+describe('SaDrawer · plantilla', () => {
   let fixture: ComponentFixture<DrawerHost>;
   /** El panel se monta en el contenedor de overlays (hijo de <body>), no dentro del host. */
   const dialog = () => document.querySelector('.cdk-overlay-container dialog') as HTMLDialogElement;
@@ -229,7 +229,7 @@ describe('SaDrawer · template', () => {
   });
 });
 
-describe('SaDrawer default of the application', () => {
+describe('valor por defecto de SaDrawer en la aplicación', () => {
   let fixture: ComponentFixture<SaDrawer>;
   let component: SaDrawer;
   let defaults: ComponentDefaultsService;
@@ -243,12 +243,12 @@ describe('SaDrawer default of the application', () => {
     fixture.detectChanges();
   });
 
-  it('opens on the left and comfortable, as always, while no default is set', () => {
+  it('se abre a la izquierda y holgado, como siempre, mientras no haya valor por defecto', () => {
     expect(component.resolvedPosition()).toBe('left');
     expect(component.resolvedDensity()).toBe('comfortable');
   });
 
-  it('takes the position and the density of the default, and what the drawer says wins', () => {
+  it('toma la posición y la densidad por defecto, y gana lo que dice el drawer', () => {
     defaults.set({ drawer: { position: 'right', density: 'compact' } });
     expect(component.resolvedPosition()).toBe('right');
     expect(component.resolvedDensity()).toBe('compact');

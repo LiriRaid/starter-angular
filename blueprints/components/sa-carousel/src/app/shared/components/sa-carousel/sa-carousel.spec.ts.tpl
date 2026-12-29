@@ -22,7 +22,7 @@ class CardHost {
 }
 
 describe('SaCarousel', () => {
-  describe('screenshot mode (by default)', () => {
+  describe('modo de capturas (por defecto)', () => {
     let fixture: ComponentFixture<SaCarousel>;
     const element = (): HTMLElement => fixture.nativeElement as HTMLElement;
 
@@ -33,7 +33,7 @@ describe('SaCarousel', () => {
       await fixture.whenStable();
     };
 
-    it('starts with autoplay of 4 seconds and no images', () => {
+    it('arranca con reproducción automática de 4 segundos y sin imágenes', () => {
       fixture = TestBed.createComponent(SaCarousel);
       const carousel = fixture.componentInstance;
       expect(carousel.mode()).toBe('screenshot');
@@ -42,13 +42,13 @@ describe('SaCarousel', () => {
       expect(carousel.autoPlayDuration()).toBe(4000);
     });
 
-    it('says so when it has no images', async () => {
+    it('lo dice cuando no tiene imágenes', async () => {
       await render([]);
       expect(element().textContent).toContain('Sin imágenes');
       expect(element().querySelector('.carousel-slide')).toBeNull();
     });
 
-    it('draws one slide per image, with a bar per image and the counter', async () => {
+    it('dibuja una diapositiva por imagen, con una barra por imagen y el contador', async () => {
       await render(IMAGES);
       expect(element().querySelectorAll('.carousel-slide')).toHaveLength(3);
       expect(
@@ -61,14 +61,14 @@ describe('SaCarousel', () => {
       expect(element().querySelector('.slide-nav-item')?.getAttribute('aria-current')).toBe('true');
     });
 
-    it('marks the slides as placed once the script positions them, so before that only the first shows', async () => {
+    it('marca las diapositivas como colocadas cuando el script las posiciona, antes de eso solo se ve la primera', async () => {
       await render(IMAGES);
       const slides = element().querySelector('.carousel-slides');
       expect(slides?.classList.contains('is-placed')).toBe(true);
       expect(element().querySelectorAll('.carousel-slide')).toHaveLength(3);
     });
 
-    it('goes to an image from its bar and offers the full screen view', async () => {
+    it('va a una imagen desde su barra y ofrece la vista a pantalla completa', async () => {
       await render(IMAGES);
       (
         element().querySelectorAll<HTMLButtonElement>('.slide-nav-item')[2] as HTMLButtonElement
@@ -80,13 +80,13 @@ describe('SaCarousel', () => {
       );
     });
 
-    it('has no bars nor counter with a single image', async () => {
+    it('no tiene barras ni contador con una sola imagen', async () => {
       await render(['/a.webp']);
       expect(element().querySelector('.slide-nav')).toBeNull();
       expect(element().querySelector('.carousel-counter')).toBeNull();
     });
 
-    it('moves a wide or zoomed image left and right too', async () => {
+    it('mueve también a izquierda y derecha una imagen ancha o ampliada', async () => {
       await render(['/wide.webp']);
       fixture.componentRef.setInput('framingEnabled', true);
       await fixture.whenStable();
@@ -108,7 +108,7 @@ describe('SaCarousel', () => {
       expect(changes.at(-1)).toEqual({ index: 0, x: 70, y: 50 });
     });
 
-    it('leaves a sideways drag to the slides when only a few pixels of the image are left out', async () => {
+    it('deja un arrastre lateral a las diapositivas cuando solo quedan fuera unos píxeles de la imagen', async () => {
       await render(['/almost.webp']);
       fixture.componentRef.setInput('framingEnabled', true);
       await fixture.whenStable();
@@ -127,7 +127,7 @@ describe('SaCarousel', () => {
       expect(changes).toEqual([]);
     });
 
-    it('adjusts vertical focus only when the image overflows vertically in preview', async () => {
+    it('ajusta el foco vertical solo cuando la imagen sobresale en vertical en la vista previa', async () => {
       await render(['/tall.webp']);
       fixture.componentRef.setInput('framingEnabled', true);
       await fixture.whenStable();
@@ -165,8 +165,8 @@ describe('SaCarousel', () => {
     });
   });
 
-  describe('card mode', () => {
-    it('shows the projected cards with the arrows and a dot per card', async () => {
+  describe('modo de tarjetas', () => {
+    it('muestra las tarjetas proyectadas con las flechas y un punto por tarjeta', async () => {
       const fixture = TestBed.createComponent(CardHost);
       await fixture.whenStable();
       const element = fixture.nativeElement as HTMLElement;

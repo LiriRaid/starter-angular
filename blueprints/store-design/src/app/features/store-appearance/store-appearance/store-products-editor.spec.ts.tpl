@@ -82,7 +82,7 @@ describe('StoreProductsEditor', () => {
 
   afterEach(() => fixture.destroy());
 
-  it('accepts an image for an existing product and shows it in the preview', async () => {
+  it('acepta una imagen para un producto existente y la muestra en la vista previa', async () => {
     fixture.componentInstance.setProduct(0, 'imageUrl', 'https://example.com/photo.webp');
     await fixture.whenStable();
     const products = design.sections()[0]?.settings['products'] as readonly Record<
@@ -94,7 +94,7 @@ describe('StoreProductsEditor', () => {
     expect(editor.querySelector('img[src="https://example.com/photo.webp"]')).not.toBeNull();
   });
 
-  it('edits existing product names and prices with reusable inputs, without add/remove actions', () => {
+  it('edita nombres y precios de productos existentes con campos reutilizables, sin acciones de añadir o quitar', () => {
     const editor = document.querySelector('[data-products-editor]') as HTMLElement;
     expect(editor.querySelectorAll('[data-product-index]')).toHaveLength(2);
     expect(editor.querySelectorAll('sa-input')).toHaveLength(6);
@@ -108,15 +108,15 @@ describe('StoreProductsEditor', () => {
     ).toBe(false);
   });
 
-  it('shows prices in the currency of the business and edits them with its symbol', () => {
+  it('muestra los precios en la moneda del negocio y los edita con su símbolo', () => {
     const editor = document.querySelector('[data-products-editor]') as HTMLElement;
     expect(editor.textContent).toContain(CURRENCY_SYMBOL);
     expect(fixture.componentInstance.currencySymbol).toBe(CURRENCY_SYMBOL);
   });
 
-  it('moves a product one place with the arrow keys on its grip, keeping its name and price', async () => {
+  it('mueve un producto un puesto con las flechas sobre su asa, conservando nombre y precio', async () => {
     const grip = document.querySelector<HTMLElement>('[data-product-index="0"] .store-section-grip');
-    if (!grip) throw new Error('The grip was not rendered.');
+    if (!grip) throw new Error('No se dibujó el asa.');
 
     grip.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true }));
     await fixture.whenStable();
@@ -127,9 +127,9 @@ describe('StoreProductsEditor', () => {
     ]);
   });
 
-  it('does not reorder when something that was not a grip drag is dropped on a card', async () => {
+  it('no reordena cuando se suelta sobre una tarjeta algo que no era un arrastre del asa', async () => {
     const grip = document.querySelector<HTMLElement>('[data-product-index="0"] .store-section-grip');
-    if (!grip) throw new Error('The grip was not rendered.');
+    if (!grip) throw new Error('No se dibujó el asa.');
     grip.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true }));
     await fixture.whenStable();
     const after = JSON.stringify(design.sections()[0]?.settings['products']);
@@ -141,7 +141,7 @@ describe('StoreProductsEditor', () => {
     expect(JSON.stringify(design.sections()[0]?.settings['products'])).toBe(after);
   });
 
-  it('locks the grip and the arrow keys while a photo is uploading', async () => {
+  it('bloquea el asa y las flechas mientras sube una foto', async () => {
     fixture.componentInstance.onUploading(true);
     await fixture.whenStable();
     const grip = document.querySelector<HTMLButtonElement>('[data-product-index="0"] .store-section-grip');
@@ -156,7 +156,7 @@ describe('StoreProductsEditor', () => {
     expect(grip?.disabled).toBe(false);
   });
 
-  it('lists the garments the section draws, with photo and price, instead of the sample ones', async () => {
+  it('lista las prendas que dibuja la sección, con foto y precio, en lugar de las de ejemplo', async () => {
     catalog.set([
       garment('vieja', 'Falda vieja', true, '2026-01-01'),
       garment('nueva', 'Blusa nueva', true, '2026-03-01'),
@@ -177,7 +177,7 @@ describe('StoreProductsEditor', () => {
     expect(list.querySelectorAll('sa-input, [data-image-field]')).toHaveLength(0);
   });
 
-  it('says why no garment comes out when none matches the section', async () => {
+  it('dice por qué no sale ninguna prenda cuando ninguna encaja con la sección', async () => {
     catalog.set([garment('otra', 'Gorra sin destacar', false, '2026-04-01')]);
     await fixture.whenStable();
 
@@ -186,7 +186,7 @@ describe('StoreProductsEditor', () => {
     expect(list.textContent).toContain('Ningún producto coincide');
   });
 
-  it('keeps name and price edits in the design draft', async () => {
+  it('conserva en el borrador del diseño los cambios de nombre y precio', async () => {
     const editor = document.querySelector('[data-products-editor]') as HTMLElement;
     const name = editor.querySelector<HTMLInputElement>('#product-catalog-0-name');
     const price = editor.querySelector<HTMLInputElement>('#product-catalog-1-price');

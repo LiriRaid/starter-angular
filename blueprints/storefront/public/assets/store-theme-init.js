@@ -9,7 +9,7 @@
       wanted = stored;
     }
   } catch {
-    // A blocked preference store must not prevent the first paint.
+    // Un almacén de preferencias bloqueado no debe impedir el primer pintado.
   }
   var preferred = root.getAttribute('data-store-preferred-mode');
   if (

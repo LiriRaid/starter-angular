@@ -20,7 +20,7 @@ afterEach(async () => {
 
 const read = (file: string): Promise<string> => readFile(join(project, file), 'utf8');
 const apply = (name = 'demo') =>
-  starterRoutingProfile.apply({ targetDir: project, name, prefix: 'app' });
+  starterRoutingProfile.apply({ targetDir: project, name, prefix: 'app', language: 'es' });
 
 describe('Starter Angular Routing profile', () => {
   it('is registered for the starter routing', () => {

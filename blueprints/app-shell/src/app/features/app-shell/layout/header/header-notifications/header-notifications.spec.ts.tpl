@@ -23,7 +23,7 @@ describe('HeaderNotifications', () => {
     return { fixture, element: fixture.nativeElement as HTMLElement };
   };
 
-  it('shows nothing to count and says so', async () => {
+  it('no muestra nada que contar y lo dice', async () => {
     history.set([]);
     total.set(0);
     const { element } = await create();
@@ -31,7 +31,7 @@ describe('HeaderNotifications', () => {
     expect(element.textContent).toContain('Sin avisos esta semana');
   });
 
-  it('counts what is waiting and leads to each thing', async () => {
+  it('cuenta lo que está esperando y lleva a cada cosa', async () => {
     const item: PendingItem = { kind: 'order', key: 'o1', title: 'Comprobante del pedido #1001', detail: 'Carla · L 500', at: new Date().toISOString() };
     history.set([item, { kind: 'like', key: 'p1:2026-12-24', title: 'Blusa', detail: 'Me gusta de hoy', likes: 3, image: 'https://x.test/b.webp', at: new Date().toISOString() }]);
     total.set(120);

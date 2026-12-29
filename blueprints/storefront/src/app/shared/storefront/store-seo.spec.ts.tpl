@@ -27,7 +27,7 @@ describe('StoreSeo', () => {
     });
   });
 
-  it('uses the description of the page, with its canonical address and Open Graph', () => {
+  it('usa la descripción de la página, con su dirección canónica y Open Graph', () => {
     seo.apply({ id: 'store', name: 'Tienda', slug: 'store', description: 'Todo lo que vendemos' });
     expect(content('name="description"')).toBe('Todo lo que vendemos');
     expect(document.head.querySelector('link[rel="canonical"]')?.getAttribute('href')).toBe(`${SITE_ORIGIN}/store`);
@@ -41,13 +41,13 @@ describe('StoreSeo', () => {
     expect([content('property="og:image:width"'), content('property="og:image:height"')]).toEqual(['1200', '630']);
   });
 
-  it('names the home page after the store, for Google and for whoever gets the link', () => {
+  it('nombra la página de inicio por la tienda, para Google y para quien recibe el enlace', () => {
     seo.apply({ id: 'home', name: 'Inicio', slug: 'home' });
     expect(TestBed.inject(Title).getTitle()).toBe(SITE_NAME);
     expect(content('property="og:title"')).toBe(SITE_NAME);
   });
 
-  it('tells Google the price of a garment and whether it is in stock, and takes it away on other pages', () => {
+  it('dice a Google el precio de una prenda y si hay existencias, y lo quita en otras páginas', () => {
     const photo = 'https://cdn.test/media/top.png';
     const garment = { name: 'Top </script>', description: 'Rayas', brand: 'Lovito', price: 250, images: [photo], sizes: [{ stock: 0 }, { stock: 1 }] };
     const data = () => document.head.querySelector('script#store-product');
@@ -67,13 +67,13 @@ describe('StoreSeo', () => {
     expect(data()).toBeNull();
   });
 
-  it('falls back to the description of the store when the page has none', () => {
+  it('recurre a la descripción de la tienda cuando la página no tiene ninguna', () => {
     seo.apply({ id: 'about', name: 'Nosotros', slug: 'about' });
     expect(content('name="description"')).toBe(DEFAULT_DESCRIPTION);
     expect(DEFAULT_DESCRIPTION.length).toBeLessThanOrEqual(160);
   });
 
-  it('shares the photo of a product, without the size of the home capture', () => {
+  it('comparte la foto de un producto, sin el tamaño de la captura del inicio', () => {
     const photo = 'https://cdn.ejemplo.com/taza.png';
     seo.apply({ id: 'p1', name: 'Taza', slug: 'product/taza' }, photo);
     expect(content('property="og:image"')).toBe(photo);
@@ -81,14 +81,14 @@ describe('StoreSeo', () => {
     expect(content('name="twitter:image"')).toBe(content('property="og:image"'));
   });
 
-  it('keeps one canonical link when the page changes', () => {
+  it('conserva un solo enlace canónico cuando cambia la página', () => {
     seo.apply({ id: 'home', name: 'Inicio', slug: 'home' });
     seo.apply({ id: 'store', name: 'Tienda', slug: 'store' });
     expect(document.head.querySelectorAll('link[rel="canonical"]')).toHaveLength(1);
     expect(document.head.querySelector('link[rel="canonical"]')?.getAttribute('href')).toBe(`${SITE_ORIGIN}/store`);
   });
 
-  it('asks not to index a route that is not a page, and indexes again on a real one', () => {
+  it('pide no indexar una ruta que no es una página, y vuelve a indexar en una real', () => {
     seo.apply({ id: 'home', name: 'Inicio', slug: 'home' });
     seo.apply(undefined);
     expect(content('name="robots"')).toBe('noindex');

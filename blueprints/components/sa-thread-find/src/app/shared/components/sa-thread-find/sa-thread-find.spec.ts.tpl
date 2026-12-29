@@ -3,14 +3,14 @@ import { TestBed } from '@angular/core/testing';
 import { SaThreadFind, matchRanges, shownText } from './sa-thread-find';
 
 describe('SaThreadFind', () => {
-  it('marks the letters found inside each message, whatever their accents or case', () => {
+  it('marca las letras encontradas dentro de cada mensaje, sean cuales sean sus acentos o mayúsculas', () => {
     const list = document.createElement('ol');
     list.innerHTML = '<li data-message="1"><p>No fuiste tú, FUÍSTE yo</p></li><li><p>fuiste fuera</p></li>';
     expect(matchRanges(list, 'fuiste').map((range) => range.toString())).toEqual(['fuiste', 'FUÍSTE']);
     expect(matchRanges(list, '  ')).toEqual([]);
   });
 
-  it('marks what is inside the frame of a designed mail too', () => {
+  it('marca también lo que está dentro del marco de un correo diseñado', () => {
     const list = document.createElement('ol');
     list.innerHTML = '<li data-message="1"><iframe></iframe></li>';
     document.body.append(list);
@@ -20,14 +20,14 @@ describe('SaThreadFind', () => {
     list.remove();
   });
 
-  it('takes the whole header, up to the arrows', async () => {
+  it('ocupa toda la cabecera, hasta las flechas', async () => {
     const fixture = TestBed.createComponent(SaThreadFind);
     fixture.componentRef.setInput('messages', []);
     await fixture.whenStable();
     expect((fixture.nativeElement as HTMLElement).querySelector('sa-search')!.classList).toContain('w-full');
   });
 
-  it('finds without accents or tags, starts at the latest and walks the matches', async () => {
+  it('busca sin acentos ni etiquetas, empieza por la última y recorre las coincidencias', async () => {
     const fixture = TestBed.createComponent(SaThreadFind);
     fixture.componentRef.setInput('messages', [
       { id: 1, text: '¿Hay blusá en talla M?' },

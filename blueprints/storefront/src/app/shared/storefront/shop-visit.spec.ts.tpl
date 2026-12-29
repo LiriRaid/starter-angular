@@ -24,17 +24,17 @@ describe('forgetShopElsewhere', () => {
     return { visit };
   };
 
-  it('remembers while the visitor goes to garments and comes back to the same page', async () => {
+  it('recuerda mientras el visitante va a prendas y vuelve a la misma página', async () => {
     const { visit } = await setup();
     expect(await visit('/product/a', '/product/b', '/store')).toBe(3);
   });
 
-  it.each(['/home', '/new-arrivals', '/profile', '/shopping-cart/checkout', '/brand/Zara'])('forgets on going to %s', async (url) => {
+  it.each(['/home', '/new-arrivals', '/profile', '/shopping-cart/checkout', '/brand/Zara'])('olvida al ir a %s', async (url) => {
     const { visit } = await setup();
     expect(await visit(url)).toBeUndefined();
   });
 
-  it('forgets on leaving a garment for another page', async () => {
+  it('olvida al salir de una prenda hacia otra página', async () => {
     const { visit } = await setup();
     expect(await visit('/product/a', '/about')).toBeUndefined();
   });

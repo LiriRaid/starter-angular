@@ -7,7 +7,7 @@ const KPIS: readonly SaKpi[] = [
 ];
 
 describe('SaKpiGrid', () => {
-  it('draws a card per figure with its label, value and detail', async () => {
+  it('dibuja una tarjeta por cifra con su etiqueta, valor y detalle', async () => {
     const fixture = TestBed.createComponent(SaKpiGrid);
     fixture.componentRef.setInput('items', KPIS);
     await fixture.whenStable();
@@ -19,7 +19,7 @@ describe('SaKpiGrid', () => {
     expect(cards[1]?.textContent).toContain('Por revisar');
   });
 
-  it('marks as loading only the detail that comes from the data', async () => {
+  it('marca como en carga solo el detalle que viene de los datos', async () => {
     const fixture = TestBed.createComponent(SaKpiGrid);
     fixture.componentRef.setInput('items', KPIS);
     await fixture.whenStable();

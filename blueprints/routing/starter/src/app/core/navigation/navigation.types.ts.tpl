@@ -1,19 +1,19 @@
-/** One entry of the navigation tree. The same tree feeds page titles, breadcrumbs and the sidebar. */
+/** Una entrada del árbol de navegación. El mismo árbol alimenta los títulos, las migas y la barra lateral. */
 export interface NavigationItem {
   readonly id: string;
   readonly title: string;
-  /** Absolute route of the item. Items that only group other items can leave it out. */
+  /** Ruta absoluta del elemento. Los que solo agrupan a otros pueden omitirla. */
   readonly link?: string;
-  /** Name of the icon; the icon component decides what the names mean. */
+  /** Nombre del icono; el componente del icono decide qué significan los nombres. */
   readonly icon?: string;
-  /** `collapsable` items open their children instead of navigating, so breadcrumbs do not link them. */
+  /** Los elementos `collapsable` abren sus hijos en lugar de navegar, así que las migas no los enlazan. */
   readonly type?: 'basic' | 'collapsable';
-  /** Used as the `<meta name="description">` of the page. */
+  /** Se usa como `<meta name="description">` de la página. */
   readonly description?: string;
-  /** Items hidden from the sidebar still get a page title and breadcrumbs. */
+  /** Los elementos ocultos de la barra lateral igual tienen título de página y migas. */
   readonly hidden?: (item: NavigationItem) => boolean;
   readonly children?: readonly NavigationItem[];
-  /** Whether the sidebar shows the children open. The sidebar updates it as folders are opened and closed. */
+  /** Si la barra lateral muestra los hijos abiertos. La barra la actualiza al abrir y cerrar carpetas. */
   unfolded?: boolean;
 }
 

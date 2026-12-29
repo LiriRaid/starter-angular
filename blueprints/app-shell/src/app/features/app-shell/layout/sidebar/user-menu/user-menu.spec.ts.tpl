@@ -33,11 +33,11 @@ describe('UserMenu', () => {
     fixture.detectChanges();
   });
 
-  it('creates the component', () => {
+  it('crea el componente', () => {
     expect(component).toBeTruthy();
   });
 
-  it('builds the initials from the first and last word of the name', () => {
+  it('construye las iniciales con la primera y la última palabra del nombre', () => {
     expect(component.userInitials()).toBe('AL');
 
     user.update((profile) => ({ ...profile!, name: 'ana' }));
@@ -47,7 +47,7 @@ describe('UserMenu', () => {
     expect(component.userInitials()).toBe('?');
   });
 
-  it('opens the design preferences page, even without a rendered popover', () => {
+  it('abre la página de preferencias de diseño, incluso sin un popover dibujado', () => {
     const navigate = vi.spyOn(TestBed.inject(Router), 'navigateByUrl').mockResolvedValue(true);
 
     component.openPreferences();
@@ -55,11 +55,11 @@ describe('UserMenu', () => {
     expect(navigate).toHaveBeenCalledWith('/preference-design');
   });
 
-  it('shows the authenticated profile and app version, not a sample user', () => {
+  it('muestra el perfil autenticado y la versión de la app, no un usuario de ejemplo', () => {
     expect(component.userEmail()).toBe('ana@example.test');
     expect(component.version).toBe('1.0');
   });
-  it('returns to login only when the server confirms logout', async () => {
+  it('vuelve al inicio de sesión solo cuando el servidor confirma la salida', async () => {
     const navigate = vi.spyOn(TestBed.inject(Router), 'navigateByUrl').mockResolvedValue(true);
     signOut.mockResolvedValueOnce(false);
     await component.signOut();

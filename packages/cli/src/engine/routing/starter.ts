@@ -14,7 +14,7 @@ export const starterRoutingProfile: RoutingProfile = {
     'src/app/features/app-shell/navigation/navigation.data.ts',
   ],
 
-  async apply({ targetDir, name, prefix }) {
+  async apply({ targetDir, name, prefix, language }) {
     // Plan the edit first: a file that does not have the expected shape stops the stage before
     // anything is written.
     const planned = await planEdit(targetDir, APP_CONFIG, (text) =>
@@ -28,6 +28,7 @@ export const starterRoutingProfile: RoutingProfile = {
       source: join(BLUEPRINTS_ROOT, 'routing', 'starter'),
       target: targetDir,
       variables: { PROJECT_NAME: name, PREFIX: prefix },
+      language,
     });
     await writeEdits([planned]);
   },

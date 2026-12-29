@@ -6,13 +6,13 @@ export type LayoutModeId =
   | 'transparent-joined'
   | 'transparent-floating';
 
-/** What a mode changes in the shell. The stylesheets read these as `html[data-layout-traits~='floating']`. */
+/** Lo que un modo cambia en la estructura. Las hojas de estilo lo leen como `html[data-layout-traits~='floating']`. */
 export interface LayoutTraits {
-  /** The sidebar shows the icon above the text, and the header shows a search instead of the breadcrumb. */
+  /** La barra lateral muestra el icono sobre el texto, y la cabecera muestra un buscador en lugar de las migas. */
   readonly compact: boolean;
-  /** The sidebar, the header and the content float over the background with a gap between them. */
+  /** La barra lateral, la cabecera y el contenido flotan sobre el fondo con un espacio entre ellos. */
   readonly floating: boolean;
-  /** The sidebar has no background of its own. */
+  /** La barra lateral no tiene fondo propio. */
   readonly transparent: boolean;
 }
 
@@ -20,11 +20,11 @@ export interface LayoutMode extends LayoutTraits {
   readonly id: LayoutModeId;
   readonly label: string;
   readonly description: string;
-  /** Modes that are not built yet are shown "En construcción" and cannot be chosen. */
+  /** Los modos que todavía no están construidos se muestran «En construcción» y no se pueden elegir. */
   readonly built: boolean;
 }
 
-/** Every layout of the shell. Each one is a combination of the three traits: one set of components, no files per mode. */
+/** Todas las disposiciones de la estructura. Cada una combina los tres rasgos: un solo juego de componentes, sin archivos por modo. */
 export const LAYOUT_MODES: readonly LayoutMode[] = [
   {
     id: 'wide-joined',
@@ -82,10 +82,10 @@ export const LAYOUT_MODES: readonly LayoutMode[] = [
   },
 ];
 
-/** The layouts the design preferences page lets the administrator choose. Edit it to offer more or fewer; `sa add layout` adds to it. */
+/** Las disposiciones que la página de preferencias deja elegir al administrador. Edítala para ofrecer más o menos; `sa add layout` la amplía. */
 export const ENABLED_LAYOUT_MODES: readonly LayoutModeId[] = ['compact-joined', 'floating-wide'];
 
-/** The layout shown when nobody has saved another one. It has to be in `ENABLED_LAYOUT_MODES`. */
+/** La disposición que se muestra cuando nadie ha guardado otra. Tiene que estar en `ENABLED_LAYOUT_MODES`. */
 export const DEFAULT_LAYOUT_MODE: LayoutModeId = 'floating-wide';
 
 export const isEnabledLayoutMode = (value: unknown): value is LayoutModeId =>

@@ -13,7 +13,7 @@ const result = (status: MediaUploadStatus, name: string): MediaUploadResult => (
 describe('uploadImages', () => {
   const target = { folder: 'home' };
 
-  it('uploads the files one after another to the folder, and says how many were saved', async () => {
+  it('sube los archivos uno tras otro a la carpeta, y dice cuántos se guardaron', async () => {
     const calls: string[] = [];
     const uploader: MediaUploader = {
       upload: async (photo, to) => (calls.push(`${(photo as File).name}@${to.folder}`), result('created', (photo as File).name)),
@@ -24,7 +24,7 @@ describe('uploadImages', () => {
     expect(summary).toMatchObject({ existing: 0, conflicts: [], failed: [] });
   });
 
-  it('counts an image that was already there and names one whose name belongs to another image, without replacing anything', async () => {
+  it('cuenta una imagen que ya estaba y nombra la que comparte nombre con otra imagen, sin reemplazar nada', async () => {
     const replaced: boolean[] = [];
     const uploader: MediaUploader = {
       upload: async (photo, _to, options) => {
@@ -39,7 +39,7 @@ describe('uploadImages', () => {
     expect(replaced).toEqual([false, false, false]);
   });
 
-  it('reports the files that could not be prepared or uploaded and keeps going with the rest', async () => {
+  it('informa los archivos que no se pudieron preparar o subir y sigue con el resto', async () => {
     const uploader: MediaUploader = {
       upload: async (photo) => {
         if ((photo as File).name === 'b.png') throw new Error('boom');
@@ -58,7 +58,7 @@ describe('uploadImages', () => {
     expect(summary.created.map((saved) => saved.name)).toEqual(['c.png']);
   });
 
-  it('tells the progress before each file and stops when asked', async () => {
+  it('informa el avance antes de cada archivo y se detiene cuando se le pide', async () => {
     const progress: [number, number][] = [];
     const controller = new AbortController();
     const uploader: MediaUploader = {

@@ -43,23 +43,23 @@ describe('SignIn', () => {
     await fixture.whenStable();
   });
 
-  it('offers Google and the email code to whoever has not signed in', () => {
+  it('ofrece Google y el código por correo a quien no ha iniciado sesión', () => {
     expect(element().textContent).toContain('Continuar con Google');
     expect(element().querySelector('#account-email')).not.toBeNull();
     expect(element().querySelector('#account-code')).toBeNull();
     expect(account.start).toHaveBeenCalled();
   });
 
-  it('sits in the middle of the page, a bit wider than the rest of the account', () => {
+  it('queda en el centro de la página, un poco más ancha que el resto de la cuenta', () => {
     expect(element().querySelector('.store-page-body')?.hasAttribute('data-centered')).toBe(true);
   });
 
-  it('gives the button that clears the data the whole width', () => {
+  it('da al botón que borra los datos todo el ancho', () => {
     expect(element().querySelector('.account-clear .account-clear__button')?.classList).toContain('w-full');
   });
 
   // Con el código por correo la cuenta no trae nombre, y en el panel quedaba «Sin nombre».
-  it('asks the name of an account that has none, saves it, and goes on only then', async () => {
+  it('pide el nombre a una cuenta que no lo tiene, lo guarda y solo entonces sigue', async () => {
     customer.set({ id: 'u1', email: 'ana@example.test', name: '' });
     await fixture.whenStable();
     expect(go).not.toHaveBeenCalled();
@@ -74,7 +74,7 @@ describe('SignIn', () => {
     expect(go).toHaveBeenCalledWith('/profile', { replaceUrl: true });
   });
 
-  it('asks for the code of a written email, and then lets it be typed', async () => {
+  it('pide el código de un correo escrito, y luego deja escribirlo', async () => {
     type('#account-email', 'ana@example.test');
     await submit();
     expect(account.requestCode).toHaveBeenCalledWith('ana@example.test');
@@ -84,14 +84,14 @@ describe('SignIn', () => {
     expect(account.verifyCode).toHaveBeenCalledWith('ana@example.test', '123456');
   });
 
-  it('does not ask for a code without a valid email', async () => {
+  it('no pide código sin un correo válido', async () => {
     type('#account-email', 'ana');
     await submit();
     expect(account.requestCode).not.toHaveBeenCalled();
     expect(element().querySelector('[role="alert"]')?.textContent).toContain('correo');
   });
 
-  it('says why it failed and keeps what was written', async () => {
+  it('dice por qué falló y conserva lo escrito', async () => {
     account.requestCode.mockRejectedValueOnce(new Error('Pediste demasiados códigos.'));
     type('#account-email', 'ana@example.test');
     await submit();
@@ -99,7 +99,7 @@ describe('SignIn', () => {
     expect(element().querySelector('#account-code')).toBeNull();
   });
 
-  it('goes to the profile once signed in, or back to what was being done', async () => {
+  it('va al perfil tras iniciar sesión, o vuelve a lo que se estaba haciendo', async () => {
     customer.set({ id: 'u1', email: 'ana@example.test', name: 'Ana' });
     await fixture.whenStable();
     expect(go).toHaveBeenLastCalledWith('/profile', { replaceUrl: true });
@@ -117,7 +117,7 @@ describe('SignIn', () => {
     expect(go).toHaveBeenLastCalledWith('/profile', { replaceUrl: true });
   });
 
-  it('offers a signed-out visitor to clear the store data, keeping the cart', async () => {
+  it('ofrece a un visitante sin sesión borrar los datos de la tienda, conservando el carrito', async () => {
     vi.stubGlobal('fetch', vi.fn(async () => new Response(null, { status: 204 })));
     expect(element().textContent).toContain('tu carrito se queda');
     Array.from(element().querySelectorAll('button')).find((button) => button.textContent?.includes('Borrar datos de '))!.click();

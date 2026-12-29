@@ -8,7 +8,7 @@ describe('HttpChatService', () => {
 
   afterEach(() => vi.unstubAllGlobals());
 
-  it('sends the key of the conversation in a header, never in the address', async () => {
+  it('envía la clave de la conversación en una cabecera, nunca en la dirección', async () => {
     const fetcher = vi.fn(async () => answer({ url: 'https://files.test/a', path: 'c1/a' }));
     vi.stubGlobal('fetch', fetcher);
     TestBed.configureTestingModule({ providers: [HttpChatService] });

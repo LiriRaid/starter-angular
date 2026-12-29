@@ -1,30 +1,30 @@
 import { InjectionToken, Signal, signal } from '@angular/core';
 import type { DesignPreferences } from './design-preferences.service';
 
-/** What the platform keeps: the preferences and the version that identifies this save (an ETag, a revision, a timestamp). */
+/** Lo que guarda la plataforma: las preferencias y la versión que identifica ese guardado (un ETag, una revisión, una fecha). */
 export interface DesignPreferencesDocument {
   readonly version: string;
-  /** Not trusted: the service keeps only the valid values, so an old or edited document never breaks the page. */
+  /** No es de fiar: el servicio conserva solo los valores válidos, así un documento viejo o editado nunca rompe la página. */
   readonly preferences: unknown;
 }
 
 /**
- * Where the design of the platform lives: one document for every user, kept by your backend. The
- * administrator saves it, the others load it when the application starts. It is never the storage of the browser,
- * which would be seen by one person only.
+ * Dónde vive el diseño de la plataforma: un documento para todos los usuarios, guardado por tu backend. El
+ * administrador lo guarda y los demás lo cargan al arrancar la aplicación. Nunca es el almacenamiento del navegador,
+ * que solo vería una persona.
  */
 export interface DesignPreferencesStore {
-  /** Who may press "Guardar cambios": connect it to your permissions. */
+  /** Quién puede pulsar "Guardar cambios": conéctalo con tus permisos. */
   readonly canSave: Signal<boolean>;
-  /** The document of the platform, or `null` while nobody has saved one. Rejecting is the same as `null`. */
+  /** El documento de la plataforma, o `null` mientras nadie haya guardado uno. Rechazar es lo mismo que `null`. */
   load(): Promise<DesignPreferencesDocument | null>;
-  /** Keeps the preferences for everyone and answers with the document, whose `version` is the new one. */
+  /** Guarda las preferencias para todos y responde con el documento, cuya `version` es la nueva. */
   save(preferences: DesignPreferences): Promise<DesignPreferencesDocument>;
 }
 
 /**
- * The store a project has until it connects its own: the document lives in memory, so a save lasts until the page is
- * reloaded. Without a backend there is nothing else to keep it in; see `docs/design-preferences.md`.
+ * El almacén que tiene un proyecto hasta que conecta el suyo: el documento vive en memoria, así que un guardado dura hasta
+ * que se recarga la página. Sin backend no hay otro sitio donde guardarlo; ver `docs/design-preferences.md`.
  */
 export class MemoryDesignPreferencesStore implements DesignPreferencesStore {
   readonly canSave = signal(true).asReadonly();

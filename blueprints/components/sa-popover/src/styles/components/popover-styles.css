@@ -22,7 +22,7 @@
     opacity: 1;
   }
 
-  /* Flecha custom. */
+  /* Flecha propia. */
 
   .sa-popover::before,
   .sa-popover::after {

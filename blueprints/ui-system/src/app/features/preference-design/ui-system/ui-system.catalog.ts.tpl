@@ -175,7 +175,7 @@ const THREAD = [
 // uis:begin(site-header)
 const SITE_LINKS = [
   { label: 'Novedades', href: '/novedades', active: true },
-  { label: 'Tienda', href: '/tienda' },
+  { label: 'Tienda', href: '/store' },
   { label: 'Nosotros', href: '/nosotros' },
 ];
 const SITE_ACTIONS = [

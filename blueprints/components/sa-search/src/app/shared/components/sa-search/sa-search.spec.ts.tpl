@@ -20,7 +20,7 @@ describe('SaSearch', () => {
     fixture.detectChanges();
   });
 
-  it('emits the collapsed search event when used in collapsed mode', () => {
+  it('emite el evento de búsqueda contraída cuando se usa en modo contraído', () => {
     vi.useFakeTimers();
 
     fixture.componentRef.setInput('mode', 'collapsed');
@@ -40,7 +40,7 @@ describe('SaSearch', () => {
     vi.useRealTimers();
   });
 
-  it('names the collapsed search button in a tooltip on hover', () => {
+  it('nombra en un globo el botón de búsqueda contraída al pasar el puntero', () => {
     vi.useFakeTimers();
     try {
       fixture.componentRef.setInput('mode', 'collapsed');
@@ -56,7 +56,7 @@ describe('SaSearch', () => {
     }
   });
 
-  describe('opening from the collapsed button', () => {
+  describe('abrir desde el botón contraído', () => {
     // Los frames se avanzan a mano: esperar el requestAnimationFrame real de jsdom caducaba en CI.
     const nextFrames = async (): Promise<void> => {
       await vi.advanceTimersByTimeAsync(100);
@@ -86,7 +86,7 @@ describe('SaSearch', () => {
       vi.useRealTimers();
     });
 
-    it('puts the cursor in the field once the parent expands it after the click', async () => {
+    it('pone el cursor en el campo cuando el padre lo expande tras el clic', async () => {
       collapsedFixture().click();
       fixture.componentRef.setInput('mode', 'input');
       fixture.detectChanges();
@@ -96,7 +96,7 @@ describe('SaSearch', () => {
       expect(document.activeElement).toBe(field());
     });
 
-    it('focuses the field without scrolling its container, which is still narrower than the field while it widens', async () => {
+    it('enfoca el campo sin desplazar su contenedor, que mientras se ensancha sigue siendo más estrecho', async () => {
       const focus = vi.spyOn(HTMLInputElement.prototype, 'focus');
       collapsedFixture().click();
       fixture.componentRef.setInput('mode', 'input');
@@ -107,7 +107,7 @@ describe('SaSearch', () => {
       focus.mockRestore();
     });
 
-    it('does the same when it expands into chat mode', async () => {
+    it('hace lo mismo cuando se expande en modo chat', async () => {
       collapsedFixture().click();
       fixture.componentRef.setInput('mode', 'chat');
       fixture.detectChanges();
@@ -116,7 +116,7 @@ describe('SaSearch', () => {
       expect(document.activeElement).toBe(field());
     });
 
-    it('forgets the request when the parent does not expand it in time, so a later change does not steal the focus', async () => {
+    it('olvida la petición cuando el padre no lo expande a tiempo, para que un cambio posterior no robe el foco', async () => {
       collapsedFixture().click();
       vi.advanceTimersByTime(2000);
       fixture.componentRef.setInput('mode', 'input');
@@ -127,7 +127,7 @@ describe('SaSearch', () => {
       expect(document.activeElement).not.toBe(field());
     });
 
-    it('does not steal focus when the parent changes the mode without a click on the collapsed button', async () => {
+    it('no roba el foco cuando el padre cambia de modo sin un clic en el botón contraído', async () => {
       collapsedFixture();
       fixture.componentRef.setInput('mode', 'input');
       fixture.detectChanges();
@@ -138,7 +138,7 @@ describe('SaSearch', () => {
     });
   });
 
-  it('emits the search term when Enter is pressed', () => {
+  it('emite el término de búsqueda al pulsar Enter', () => {
     const emitSpy = vi.spyOn(component.searchEnter, 'emit');
     component.control().setValue('  inbox  ');
 
@@ -147,7 +147,7 @@ describe('SaSearch', () => {
     expect(emitSpy).toHaveBeenCalledWith('inbox');
   });
 
-  it('emits backClick in chat mode', () => {
+  it('emite backClick en modo chat', () => {
     fixture.componentRef.setInput('mode', 'chat');
     fixture.detectChanges();
 
@@ -161,7 +161,7 @@ describe('SaSearch', () => {
     expect(emitSpy).toHaveBeenCalled();
   });
 
-  it('delays the collapsed render when switching from input to collapsed mode', () => {
+  it('retrasa el dibujado contraído al pasar del modo de campo al contraído', () => {
     vi.useFakeTimers();
 
     fixture.componentRef.setInput('mode', 'input');
@@ -183,7 +183,7 @@ describe('SaSearch', () => {
     vi.useRealTimers();
   });
 
-  it('allows the expanded width to be configured in rem', () => {
+  it('permite configurar en rem el ancho expandido', () => {
     fixture.componentRef.setInput('widthRem', 22);
     fixture.detectChanges();
     expect((fixture.nativeElement as HTMLElement).style.getPropertyValue('--sa-search-width')).toBe(
@@ -191,7 +191,7 @@ describe('SaSearch', () => {
     );
   });
 
-  describe('the results popover', () => {
+  describe('el popover de resultados', () => {
     const RESULTS: readonly SaSearchResult[] = [
       { id: 'users', title: 'Usuarios', subtitle: 'Gestión', icon: 'Users', link: '/users' },
       { id: 'reports', title: 'Reportes', link: '/reports' },
@@ -227,7 +227,7 @@ describe('SaSearch', () => {
       fixture.detectChanges();
     });
 
-    it('opens under the field with what the source returns for the trimmed term', async () => {
+    it('se abre bajo el campo con lo que devuelve la fuente para el término recortado', async () => {
       const source = vi.fn(byTitle);
       fixture.componentRef.setInput('source', source);
       await type('  re  ');
@@ -236,12 +236,12 @@ describe('SaSearch', () => {
       expect(options().map((option) => option.textContent?.trim())).toEqual(['Reportes']);
     });
 
-    it('shows the subtitle under the title', async () => {
+    it('muestra el subtítulo bajo el título', async () => {
       await type('usu');
       expect(options()[0].textContent).toContain('Gestión');
     });
 
-    it('takes the results of a promise or an observable as well', async () => {
+    it('acepta también los resultados de una promesa o un observable', async () => {
       fixture.componentRef.setInput('source', (term: string) => Promise.resolve(byTitle(term)));
       await type('conf');
       expect(options()).toHaveLength(1);
@@ -251,7 +251,7 @@ describe('SaSearch', () => {
       expect(options()).toHaveLength(1);
     });
 
-    it('says it is searching while the source answers, and "Sin resultados" when nothing matches', async () => {
+    it('dice que está buscando mientras responde la fuente, y «Sin resultados» cuando nada coincide', async () => {
       let answer: (results: readonly SaSearchResult[]) => void = () => undefined;
       fixture.componentRef.setInput(
         'source',
@@ -266,7 +266,7 @@ describe('SaSearch', () => {
       expect(host().querySelector('[role="listbox"]')).toBeNull();
     });
 
-    it('stays closed without a source, and while the field is empty or not focused', async () => {
+    it('permanece cerrado sin fuente, y mientras el campo está vacío o sin foco', async () => {
       component.control().setValue('re');
       await settle();
       expect(host().querySelector('.sa-search-panel')).toBeNull();
@@ -277,7 +277,7 @@ describe('SaSearch', () => {
       expect(field().getAttribute('role')).toBeNull();
     });
 
-    it('marks the field as a combobox that points at the active option', async () => {
+    it('marca el campo como un combobox que apunta a la opción activa', async () => {
       await type('r');
       expect(field().getAttribute('role')).toBe('combobox');
       expect(field().getAttribute('aria-expanded')).toBe('true');
@@ -292,7 +292,7 @@ describe('SaSearch', () => {
       expect(options()[1].getAttribute('aria-selected')).toBe('true');
     });
 
-    it('moves with the arrows, wrapping at both ends, and chooses with Enter', async () => {
+    it('se mueve con las flechas, dando la vuelta en ambos extremos, y elige con Enter', async () => {
       const chosen = vi.spyOn(component.resultSelect, 'emit');
       await type('r');
       expect(options()).toHaveLength(3);
@@ -306,7 +306,7 @@ describe('SaSearch', () => {
       expect(host().querySelector('[role="listbox"]')).toBeNull();
     });
 
-    it('does not choose with Enter while the source has not answered the new term', async () => {
+    it('no elige con Enter mientras la fuente no ha respondido al término nuevo', async () => {
       const chosen = vi.spyOn(component.resultSelect, 'emit');
       await type('usu');
       fixture.componentRef.setInput('debounceMs', 1000);
@@ -317,14 +317,14 @@ describe('SaSearch', () => {
       expect(chosen).not.toHaveBeenCalled();
     });
 
-    it('chooses with a click', async () => {
+    it('elige con un clic', async () => {
       const chosen = vi.spyOn(component.resultSelect, 'emit');
       await type('usu');
       options()[0].click();
       expect(chosen).toHaveBeenCalledWith(RESULTS[0]);
     });
 
-    it('closes and clears the field with Escape', async () => {
+    it('cierra y limpia el campo con Escape', async () => {
       await type('usu');
       key('Escape');
       await settle();
@@ -332,7 +332,7 @@ describe('SaSearch', () => {
       expect(host().querySelector('.sa-search-panel')).toBeNull();
     });
 
-    it('opens again when typing goes on in the field after Escape', async () => {
+    it('se abre otra vez cuando se sigue escribiendo en el campo tras Escape', async () => {
       document.body.append(fixture.nativeElement);
       field().focus();
       await type('usu');
@@ -345,7 +345,7 @@ describe('SaSearch', () => {
       fixture.nativeElement.remove();
     });
 
-    it('closes when the focus leaves the search', async () => {
+    it('se cierra cuando el foco sale del buscador', async () => {
       await type('usu');
       field().dispatchEvent(
         new FocusEvent('focusout', { bubbles: true, relatedTarget: document.body }),

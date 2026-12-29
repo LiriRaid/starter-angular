@@ -31,7 +31,7 @@ export class Permissions {
     return this.items().filter((item) => (!wanted || this.module(item.code) === wanted) && (!text || `${item.name} ${item.code}`.toLowerCase().includes(text)));
   });
   private readonly waiting = computed(() => this.loading() && !this.items().length);
-  readonly pendingItems = computed(() => this.skeleton.pending('permissions', 'rows', { name: 'Consultar usuarios', code: 'users.read' }, 8).map((row) => ({ name: row.name, code: row.code, id: row.id })));
+  readonly pendingItems = computed(() => this.skeleton.pending('permissions', 'rows', { name: 'Consultar usuarios', code: 'users.read', module: 'Usuarios' }, 8).map((row) => ({ name: row.name, code: row.code, module: row.module, id: row.id })));
   readonly kpis = computed<readonly SaKpi[]>(() => {
     const figures = this.waiting() ? this.skeleton.figures('permissions', { total: 0, modules: 0, moduleNames: 'Backoffice', read: 0, write: 0 }) : this.figures();
     return [
@@ -70,7 +70,7 @@ export class Permissions {
     this.error.set('');
     try {
       this.items.set(await this.api.permissions());
-      this.skeleton.learn('permissions', { rows: this.items().map(({ name, code }) => ({ name, code })), summary: [this.figures()] });
+      this.skeleton.learn('permissions', { rows: this.items().map(({ name, code }) => ({ name, code, module: this.module(code) })), summary: [this.figures()] });
     } catch (error) {
       this.error.set(error instanceof Error ? error.message : 'No se pudo cargar el catálogo de permisos.');
     } finally {

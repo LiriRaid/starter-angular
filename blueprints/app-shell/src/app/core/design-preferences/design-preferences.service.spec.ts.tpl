@@ -27,7 +27,7 @@ class ThemeServiceMock {
   readonly applySurface = vi.fn();
 }
 
-/** A store the tests control: what it loads, what it saves and when a save finishes. */
+/** Un almacén que controlan las pruebas: qué carga, qué guarda y cuándo termina un guardado. */
 class FakeStore implements DesignPreferencesStore {
   readonly canSave = signal(true);
   document: DesignPreferencesDocument | null = null;
@@ -96,14 +96,14 @@ describe('DesignPreferencesService', () => {
     document.documentElement.removeAttribute('data-layout-traits');
   });
 
-  it('starts with the defaults and no pending changes', async () => {
+  it('arranca con los valores por defecto y sin cambios pendientes', async () => {
     await start();
     expect(service.preferences()).toEqual(DEFAULT_DESIGN_PREFERENCES);
     expect(service.hasChanges()).toBe(false);
     expect(service.updateAvailable()).toBe(false);
   });
 
-  it('applies a change in real time to the variables of the document', async () => {
+  it('aplica un cambio en tiempo real a las variables del documento', async () => {
     await start();
     service.set('radius', 'sharp');
     service.set('density', 'compact');
@@ -117,7 +117,7 @@ describe('DesignPreferencesService', () => {
     expect(service.hasChanges()).toBe(true);
   });
 
-  it('turns the animations off and on through an attribute of the document', async () => {
+  it('apaga y enciende las animaciones con un atributo del documento', async () => {
     await start();
     service.set('animations', false);
     expect(document.documentElement.getAttribute('data-animations')).toBe('off');
@@ -125,7 +125,7 @@ describe('DesignPreferencesService', () => {
     expect(document.documentElement.getAttribute('data-animations')).toBe('on');
   });
 
-  it('keeps a change only in memory until it is saved, and saves it through the store', async () => {
+  it('mantiene un cambio solo en memoria hasta que se guarda, y lo guarda con el almacén', async () => {
     await start();
     service.set('radius', 'rounded');
     expect(store.save).not.toHaveBeenCalled();
@@ -134,14 +134,14 @@ describe('DesignPreferencesService', () => {
     expect(service.hasChanges()).toBe(false);
   });
 
-  it('tells whether a save reached the store, so the page can say it', async () => {
+  it('dice si un guardado llegó al almacén, para que la página lo pueda decir', async () => {
     await start();
     expect(await service.save()).toBe(true);
     store.failSave = true;
     expect(await service.save()).toBe(false);
   });
 
-  it('never touches the storage of the browser', async () => {
+  it('nunca toca el almacenamiento del navegador', async () => {
     const setItem = vi.spyOn(Storage.prototype, 'setItem');
     const getItem = vi.spyOn(Storage.prototype, 'getItem');
     await start();
@@ -155,7 +155,7 @@ describe('DesignPreferencesService', () => {
     }
   });
 
-  it('brings back what the store has when the application starts', async () => {
+  it('recupera lo que tiene el almacén cuando arranca la aplicación', async () => {
     await start({
       version: 'v7',
       preferences: { ...DEFAULT_DESIGN_PREFERENCES, density: 'wide', showBreadcrumb: false },
@@ -166,7 +166,7 @@ describe('DesignPreferencesService', () => {
     expect(document.documentElement.style.getPropertyValue('--sa-ui-density-scale')).toBe('1.125');
   });
 
-  it('ignores a document that is not valid', async () => {
+  it('ignora un documento que no es válido', async () => {
     await start({
       version: 'v1',
       preferences: { radius: 'huge', animations: 'yes', layout: 'not-a-layout' },
@@ -176,7 +176,7 @@ describe('DesignPreferencesService', () => {
     expect(service.preferences()).toEqual(DEFAULT_DESIGN_PREFERENCES);
   });
 
-  it('ignores the keys of Object.prototype as values', async () => {
+  it('ignora las claves de Object.prototype como valores', async () => {
     await start({
       version: 'v1',
       preferences: { radius: 'constructor', density: 'toString', layout: 'hasOwnProperty' },
@@ -184,14 +184,14 @@ describe('DesignPreferencesService', () => {
     expect(service.preferences()).toEqual(DEFAULT_DESIGN_PREFERENCES);
   });
 
-  it('starts with the defaults when the store cannot be reached', async () => {
+  it('arranca con los valores por defecto cuando no se llega al almacén', async () => {
     create();
     store.failLoad = true;
     await service.initialize();
     expect(service.preferences()).toEqual(DEFAULT_DESIGN_PREFERENCES);
   });
 
-  it('does not hold the application for a store that never answers', async () => {
+  it('no retiene la aplicación por un almacén que nunca responde', async () => {
     vi.useFakeTimers();
     try {
       create();
@@ -208,7 +208,7 @@ describe('DesignPreferencesService', () => {
   });
 
   describe('layout', () => {
-    it('starts in the default mode, with its traits on the document', async () => {
+    it('arranca en el modo por defecto, con sus rasgos en el documento', async () => {
       await start();
       expect(service.preferences().layout).toBe(DEFAULT_LAYOUT_MODE);
       expect(service.layoutTraits()).toEqual(layoutTraits(DEFAULT_LAYOUT_MODE));
@@ -216,7 +216,7 @@ describe('DesignPreferencesService', () => {
       expect(document.documentElement.getAttribute('data-layout-traits')).toBe('floating');
     });
 
-    it('brings back every enabled mode from the store', async () => {
+    it('recupera cada modo habilitado desde el almacén', async () => {
       for (const layout of ENABLED_LAYOUT_MODES) {
         await start({ version: 'v1', preferences: { ...DEFAULT_DESIGN_PREFERENCES, layout } });
         expect(service.preferences().layout).toBe(layout);
@@ -224,7 +224,7 @@ describe('DesignPreferencesService', () => {
       }
     });
 
-    it('switches the traits and the document when the mode changes, with no reload', async () => {
+    it('cambia los rasgos y el documento cuando cambia el modo, sin recargar', async () => {
       await start();
       for (const layout of ENABLED_LAYOUT_MODES) {
         service.set('layout', layout);
@@ -239,16 +239,16 @@ describe('DesignPreferencesService', () => {
     });
   });
 
-  describe('component defaults', () => {
+  describe('valores de los componentes', () => {
     const defaults = { button: { size: 'small', severity: 'danger' }, input: { variant: 'in' } };
 
-    it('start empty: every component keeps its own', async () => {
+    it('empiezan vacíos: cada componente conserva el suyo', async () => {
       await start();
       expect(DEFAULT_DESIGN_PREFERENCES.componentDefaults).toEqual({});
       expect(TestBed.inject(ComponentDefaultsService).defaults()).toEqual({});
     });
 
-    it('are applied to the components at once, with no save', async () => {
+    it('se aplican a los componentes al momento, sin guardar', async () => {
       await start();
       service.set('componentDefaults', defaults);
       expect(TestBed.inject(ComponentDefaultsService).defaults()).toEqual(defaults);
@@ -256,7 +256,7 @@ describe('DesignPreferencesService', () => {
       expect(store.save).not.toHaveBeenCalled();
     });
 
-    it('keep only the valid ones when they are set from the page', async () => {
+    it('conservan solo los válidos cuando se ponen desde la página', async () => {
       await start();
       service.set('componentDefaults', {
         button: { size: 'gigantic', severity: 'danger' },
@@ -268,7 +268,7 @@ describe('DesignPreferencesService', () => {
       expect(service.preferences().componentDefaults).toEqual({ button: { severity: 'danger' } });
     });
 
-    it('are saved with the rest of the preferences, in the same document', async () => {
+    it('se guardan con el resto de las preferencias, en el mismo documento', async () => {
       await start();
       service.set('componentDefaults', defaults);
       await service.save();
@@ -276,7 +276,7 @@ describe('DesignPreferencesService', () => {
       expect(service.hasChanges()).toBe(false);
     });
 
-    it('count as a change only when their value differs from the saved one, not their reference', async () => {
+    it('cuentan como cambio solo cuando su valor difiere del guardado, no su referencia', async () => {
       await start({
         version: 'v1',
         preferences: { ...DEFAULT_DESIGN_PREFERENCES, componentDefaults: defaults },
@@ -290,7 +290,7 @@ describe('DesignPreferencesService', () => {
       expect(service.hasChanges()).toBe(true);
     });
 
-    it('are brought back from the store when the application starts', async () => {
+    it('se recuperan del almacén cuando arranca la aplicación', async () => {
       await start({
         version: 'v7',
         preferences: { ...DEFAULT_DESIGN_PREFERENCES, componentDefaults: defaults },
@@ -300,12 +300,12 @@ describe('DesignPreferencesService', () => {
       expect(TestBed.inject(ComponentDefaultsService).defaults()).toEqual(defaults);
     });
 
-    it('are empty in a document that was saved before they existed', async () => {
+    it('están vacíos en un documento guardado antes de que existieran', async () => {
       await start({ version: 'v1', preferences: { radius: 'sharp' } });
       expect(service.preferences().componentDefaults).toEqual({});
     });
 
-    it('drop what a document that is not valid says about them', async () => {
+    it('descarta lo que un documento inválido dice de ellos', async () => {
       await start({
         version: 'v1',
         preferences: {
@@ -323,7 +323,7 @@ describe('DesignPreferencesService', () => {
       expect(service.preferences().componentDefaults).toEqual({});
     });
 
-    it('go back to the component when the preferences are reset', async () => {
+    it('vuelven al componente cuando se restablecen las preferencias', async () => {
       await start();
       service.set('componentDefaults', defaults);
       await service.save();
@@ -334,8 +334,8 @@ describe('DesignPreferencesService', () => {
     });
   });
 
-  describe('parts of the document kept by other services', () => {
-    /** A part like the sections of the store: a value of its own under one key of the document. */
+  describe('partes del documento que guardan otros servicios', () => {
+    /** Una parte como las secciones de la tienda: un valor propio bajo una clave del documento. */
     const part = (key = 'storeDesign') => {
       const value = signal<unknown>({ sections: [] });
       const saved = signal<unknown>({ sections: [] });
@@ -353,7 +353,7 @@ describe('DesignPreferencesService', () => {
       };
     };
 
-    it('keeps the keys of the document it does not know when it saves', async () => {
+    it('conserva al guardar las claves del documento que no conoce', async () => {
       await start({
         version: 'v0',
         preferences: { radius: 'soft', storeDesign: { sections: ['a'] } },
@@ -363,14 +363,14 @@ describe('DesignPreferencesService', () => {
       expect(store.saves[0]).toMatchObject({ radius: 'sharp', storeDesign: { sections: ['a'] } });
     });
 
-    it('hands a part its key of the document when it registers, before or after the load', async () => {
+    it('entrega a una parte su clave del documento cuando se registra, antes o después de la carga', async () => {
       await start({ version: 'v0', preferences: { storeDesign: { sections: ['a'] } } });
       const late = part();
       service.register(late);
       expect(late.load).toHaveBeenCalledWith({ sections: ['a'] });
     });
 
-    it('counts the changes of a part, saves its value and marks it saved', async () => {
+    it('cuenta los cambios de una parte, guarda su valor y la marca como guardada', async () => {
       await start();
       const sections = part();
       service.register(sections);
@@ -383,7 +383,7 @@ describe('DesignPreferencesService', () => {
       expect(service.hasChanges()).toBe(false);
     });
 
-    it('resets a part only from its own scope, and the reset of another one saves nothing of it', async () => {
+    it('restablece una parte solo desde su propio alcance, y restablecer otro no guarda nada de ella', async () => {
       await start();
       const sections = { ...part(), scope: 'store-appearance' };
       service.register(sections);
@@ -399,7 +399,7 @@ describe('DesignPreferencesService', () => {
       expect(service.hasChanges()).toBe(false);
     });
 
-    it('resets every part with the rest of the preferences', async () => {
+    it('restablece todas las partes con el resto de las preferencias', async () => {
       await start();
       const sections = part();
       service.register(sections);
@@ -408,15 +408,15 @@ describe('DesignPreferencesService', () => {
     });
   });
 
-  describe('save and reset', () => {
-    it('lets the store decide who saves', async () => {
+  describe('guardar y restablecer', () => {
+    it('deja que el almacén decida quién guarda', async () => {
       await start();
       expect(service.canSave()).toBe(true);
       store.canSave.set(false);
       expect(service.canSave()).toBe(false);
     });
 
-    it('does not save when the store does not allow it', async () => {
+    it('no guarda cuando el almacén no lo permite', async () => {
       await start();
       store.canSave.set(false);
       service.set('radius', 'sharp');
@@ -425,7 +425,7 @@ describe('DesignPreferencesService', () => {
       expect(service.hasChanges()).toBe(true);
     });
 
-    it('keeps the changes and says why when the store fails to save', async () => {
+    it('conserva los cambios y dice por qué cuando el almacén no logra guardar', async () => {
       await start();
       store.save.mockRejectedValueOnce(new Error('403'));
       service.set('radius', 'sharp');
@@ -436,7 +436,7 @@ describe('DesignPreferencesService', () => {
       expect(service.saveFailed()).toBe(false);
     });
 
-    it('resets to the defaults, saves them when allowed and restores the theme', async () => {
+    it('restablece los valores por defecto, los guarda cuando se permite y recupera el tema', async () => {
       await start();
       service.set('radius', 'sharp');
       await service.save();
@@ -450,7 +450,7 @@ describe('DesignPreferencesService', () => {
       expect(document.documentElement.style.getPropertyValue('--sa-ui-radius-scale')).toBe('1');
     });
 
-    it('resets only what its scope covers, saves only that and leaves the rest of the changes on screen', async () => {
+    it('restablece solo lo que cubre su alcance, guarda solo eso y deja el resto de cambios en pantalla', async () => {
       await start();
       service.set('radius', 'sharp');
       service.set('animations', false);
@@ -476,7 +476,7 @@ describe('DesignPreferencesService', () => {
       expect(theme.applyColor).not.toHaveBeenCalled();
     });
 
-    it('waits for a save in flight, so a reset never brings back what it was saving', async () => {
+    it('espera a un guardado en curso, para que restablecer no recupere lo que se estaba guardando', async () => {
       await start();
       service.set('radius', 'sharp');
       const saving = service.save();
@@ -486,7 +486,7 @@ describe('DesignPreferencesService', () => {
       expect(service.hasChanges()).toBe(false);
     });
 
-    it('resets the theme only from its own scope, without touching nor saving the document', async () => {
+    it('restablece el tema solo desde su alcance, sin tocar ni guardar el documento', async () => {
       await start();
       service.set('radius', 'sharp');
       await service.reset('theme');
@@ -496,13 +496,13 @@ describe('DesignPreferencesService', () => {
       expect(store.save).not.toHaveBeenCalled();
     });
 
-    it('covers every preference with one scope and only one', () => {
+    it('cubre cada preferencia con un alcance y solo uno', () => {
       expect(Object.values(DESIGN_SCOPES).flat().sort()).toEqual(
         Object.keys(DEFAULT_DESIGN_PREFERENCES).sort(),
       );
     });
 
-    it('resets only what is on screen when the store does not allow saving', async () => {
+    it('restablece solo lo que hay en pantalla cuando el almacén no permite guardar', async () => {
       await start();
       store.canSave.set(false);
       service.set('radius', 'sharp');
@@ -512,13 +512,13 @@ describe('DesignPreferencesService', () => {
     });
   });
 
-  describe('a change made by someone else', () => {
-    it('connects the notifier once the document is loaded', async () => {
+  describe('un cambio hecho por otra persona', () => {
+    it('conecta el notificador cuando el documento ya cargó', async () => {
       await start();
       expect(notifier.connect).toHaveBeenCalledTimes(1);
     });
 
-    it('tells the user when the platform has another version of the design', async () => {
+    it('avisa al usuario cuando la plataforma tiene otra versión del diseño', async () => {
       await start({ version: 'v1', preferences: DEFAULT_DESIGN_PREFERENCES });
       notifier.emit('v1');
       expect(service.updateAvailable()).toBe(false);
@@ -527,7 +527,7 @@ describe('DesignPreferencesService', () => {
       expect(service.updateAvailable()).toBe(true);
     });
 
-    it('does not announce the own save to whoever made it', async () => {
+    it('no anuncia su propio guardado a quien lo hizo', async () => {
       await start();
       service.set('radius', 'sharp');
       await service.save();
@@ -536,7 +536,7 @@ describe('DesignPreferencesService', () => {
       expect(service.updateAvailable()).toBe(false);
     });
 
-    it('waits for a save that is still running before comparing versions', async () => {
+    it('espera a que termine un guardado en curso antes de comparar versiones', async () => {
       await start();
       store.holdSaves = true;
       service.set('radius', 'sharp');
@@ -548,7 +548,7 @@ describe('DesignPreferencesService', () => {
       expect(service.updateAvailable()).toBe(false);
     });
 
-    it('never applies the new design by itself', async () => {
+    it('nunca aplica solo el diseño nuevo', async () => {
       await start({ version: 'v1', preferences: DEFAULT_DESIGN_PREFERENCES });
       service.set('radius', 'sharp');
       notifier.emit('v2');
@@ -556,7 +556,7 @@ describe('DesignPreferencesService', () => {
       expect(service.preferences().radius).toBe('sharp');
     });
 
-    it('disconnects the notifier when the service is destroyed', async () => {
+    it('desconecta el notificador cuando se destruye el servicio', async () => {
       await start();
       TestBed.resetTestingModule();
       expect(notifier.disconnect).toHaveBeenCalled();

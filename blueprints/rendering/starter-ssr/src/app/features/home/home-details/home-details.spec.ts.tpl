@@ -8,15 +8,15 @@ describe('HomeDetails', () => {
     }).compileComponents();
   });
 
-  it('counts the clicks', async () => {
+  it('cuenta los clics', async () => {
     const fixture = TestBed.createComponent(HomeDetails);
     await fixture.whenStable();
     const element = fixture.nativeElement as HTMLElement;
     const button = element.querySelector('button') as HTMLButtonElement;
-    expect(button.textContent).toContain('Clicked 0 times');
+    expect(button.textContent).toContain('Pulsado 0 veces');
 
     button.click();
     await fixture.whenStable();
-    expect(button.textContent).toContain('Clicked 1 times');
+    expect(button.textContent).toContain('Pulsado 1 veces');
   });
 });

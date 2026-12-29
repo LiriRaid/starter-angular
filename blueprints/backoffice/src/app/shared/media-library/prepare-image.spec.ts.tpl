@@ -31,37 +31,37 @@ describe('prepareImage', () => {
     vi.restoreAllMocks();
   });
 
-  it('fits a photo in the limit without deforming it, and never enlarges one', () => {
+  it('ajusta una foto al límite sin deformarla, y nunca la agranda', () => {
     expect(fitWithin(4000, 3000, 1800)).toEqual({ width: 1800, height: 1350 });
     expect(fitWithin(600, 2400, 1800)).toEqual({ width: 450, height: 1800 });
     expect(fitWithin(800, 600, 1800)).toEqual({ width: 800, height: 600 });
   });
 
-  it('answers a WebP of the size that fits', async () => {
+  it('devuelve un WebP del tamaño que cabe', async () => {
     const canvas = fakeCanvas();
     expect((await prepareImage(photo('image/jpeg'))).type).toBe('image/webp');
     expect(canvas.drawn()).toEqual([MAX_IMAGE_SIDE, 1350]);
   });
 
-  it('where WebP is not written, keeps as PNG what can be transparent and turns a JPEG into JPEG', async () => {
+  it('donde no se escribe WebP, guarda como PNG lo que puede ser transparente y convierte un JPEG en JPEG', async () => {
     fakeCanvas({ writesWebp: false });
     expect((await prepareImage(photo('image/png'))).type).toBe('image/png');
     expect((await prepareImage(photo('image/webp'))).type).toBe('image/png');
     expect((await prepareImage(photo('image/jpeg'))).type).toBe('image/jpeg');
   });
 
-  it('turns a PNG that is too heavy into JPEG', async () => {
+  it('convierte en JPEG un PNG demasiado pesado', async () => {
     fakeCanvas({ writesWebp: false, pngSize: 5 * 1024 * 1024 + 1 });
     expect((await prepareImage(photo('image/avif'))).type).toBe('image/jpeg');
   });
 
-  it('never answers an empty image when the browser cannot draw', async () => {
+  it('nunca devuelve una imagen vacía cuando el navegador no puede dibujar', async () => {
     fakeCanvas();
     vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null);
     await expect(prepareImage(photo('image/jpeg'))).rejects.toThrow('No se pudo preparar');
   });
 
-  it('says why a file is not used', async () => {
+  it('dice por qué no se usa un archivo', async () => {
     await expect(prepareImage(photo('image/heic'))).rejects.toThrow('JPG, PNG, WebP o AVIF');
     vi.stubGlobal(
       'createImageBitmap',
@@ -70,7 +70,7 @@ describe('prepareImage', () => {
     await expect(prepareImage(photo('image/png'))).rejects.toThrow('No se pudo leer');
   });
 
-  it('refuses a photo that is still too heavy once reduced', async () => {
+  it('rechaza una foto que sigue siendo demasiado pesada después de reducirla', async () => {
     fakeCanvas({ size: 5 * 1024 * 1024 + 1 });
     await expect(prepareImage(photo('image/jpeg'))).rejects.toThrow('5 MB');
   });

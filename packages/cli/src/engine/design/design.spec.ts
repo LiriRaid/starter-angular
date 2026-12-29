@@ -41,7 +41,7 @@ beforeEach(async () => {
     'angular.json': ANGULAR_JSON,
     'src/styles.css': TAILWIND_STYLES,
   });
-  await screamingProfile.apply({ targetDir: project, name: 'demo', prefix: 'app' });
+  await screamingProfile.apply({ targetDir: project, name: 'demo', prefix: 'app', language: 'es' });
 });
 
 afterEach(async () => {
@@ -49,7 +49,8 @@ afterEach(async () => {
 });
 
 const read = (file: string): Promise<string> => readFile(join(project, file), 'utf8');
-const apply = (name = 'demo') => designProfile.apply({ targetDir: project, name, prefix: 'app' });
+const apply = (name = 'demo') =>
+  designProfile.apply({ targetDir: project, name, prefix: 'app', language: 'es' });
 
 describe('design base', () => {
   it('lays the stylesheets out like the reference application, every file named -styles.css', async () => {
@@ -73,7 +74,7 @@ describe('design base', () => {
     }
   });
 
-  it('explains each piece it brings in a README next to it, in English', async () => {
+  it('explains each piece it brings in a README next to it', async () => {
     await apply();
     const expected: Readonly<Record<string, readonly string[]>> = {
       'src/app/core/theme/README.md': ['ThemeService', 'theme-palettes', 'dark'],
@@ -86,7 +87,6 @@ describe('design base', () => {
       const text = await read(file);
       expect(text, file).toMatch(/^# /);
       for (const topic of topics) expect(text, `${file}: ${topic}`).toContain(topic);
-      expect(text, file).not.toMatch(/\b(ahora|estado|ausente)\b/i);
     }
   });
 
@@ -100,11 +100,13 @@ describe('design base', () => {
 
   it('mentions in the README of the components that none has been generated yet', async () => {
     await apply();
-    expect(await read('src/app/shared/components/README.md')).toMatch(/No components/);
+    expect(await read('src/app/shared/components/README.md')).toMatch(
+      /Todavía no se ha generado ningún componente/,
+    );
   });
 
   it('loads the Inter font of the reference application from index.html', async () => {
-    await designProfile.apply({ targetDir: project, name: 'demo', prefix: 'app' });
+    await designProfile.apply({ targetDir: project, name: 'demo', prefix: 'app', language: 'es' });
     const html = await readFile(join(project, 'src/index.html'), 'utf8');
     expect(html).toContain('family=Inter:wght@100..900');
     expect(html.match(/family=Inter/g)).toHaveLength(1);

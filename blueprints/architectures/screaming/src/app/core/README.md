@@ -1,8 +1,8 @@
 # core
 
-Application infrastructure used by the whole app: global providers and configuration,
-interceptors, route guards, session, theme.
+Infraestructura que usa toda la aplicación: proveedores y configuración globales,
+interceptores, guardas de rutas, sesión, tema.
 
-- Nothing here knows about one business feature. Product logic belongs in `features/`.
-- `core` imports nothing from `features/` or `shared/`.
-- Import it with the `@core/*` alias.
+- Aquí nada sabe de una funcionalidad del negocio. La lógica del producto va en `features/`.
+- `core` no importa nada de `features/` ni de `shared/`.
+- Impórtalo con el alias `@core/*`.

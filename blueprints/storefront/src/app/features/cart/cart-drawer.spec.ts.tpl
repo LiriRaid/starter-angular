@@ -49,7 +49,7 @@ describe('CartDrawer', () => {
     vi.clearAllMocks();
   });
 
-  it('shows the photo of the size that was chosen', async () => {
+  it('muestra la foto de la talla que se eligió', async () => {
     orders.products.mockResolvedValueOnce([{ id: 'p1', name: 'Blusa', price: 250, images: ['https://cdn.test/s.webp', 'https://cdn.test/m.webp'], sizes: [{ size: 'S', stock: 2 }, { size: 'M', stock: 2 }] }] as never);
     const { cart, show, element } = await create();
     cart.add('p1:M', 1);
@@ -57,7 +57,7 @@ describe('CartDrawer', () => {
     await vi.waitFor(() => expect(Array.from(element.querySelectorAll('img')).some((image) => image.getAttribute('src')?.includes('m.webp'))).toBe(true));
   });
 
-  it('lists what is in the cart with its price and the total', async () => {
+  it('lista lo que hay en el carrito con su precio y el total', async () => {
     const { cart, show, element } = await create();
     cart.add('p1:S', 2);
     await show();
@@ -66,7 +66,7 @@ describe('CartDrawer', () => {
     expect(element.textContent).toContain('500');
   });
 
-  it('does not let a line grow past the stock, and removes it at zero', async () => {
+  it('no deja que una línea pase de las existencias, y la quita al llegar a cero', async () => {
     const { cart, show, button, fixture } = await create();
     cart.add('p1:S', 2);
     await show();
@@ -80,7 +80,7 @@ describe('CartDrawer', () => {
 
   const soldOut = [{ id: 'p1', name: 'Blusa', price: 250, images: [], sizes: [{ size: 'S', stock: 0 }] }];
 
-  it('says a sold out garment is sold out, and does not go on until it is removed', async () => {
+  it('dice que una prenda agotada está agotada, y no sigue hasta que se quita', async () => {
     orders.products.mockResolvedValueOnce(soldOut);
     const { cart, show, element, button, fixture } = await create();
     cart.add('p1:S', 1);
@@ -93,7 +93,7 @@ describe('CartDrawer', () => {
     expect(element.textContent).not.toContain('Agotado');
   });
 
-  it('reads the stock again when the page comes back into view', async () => {
+  it('vuelve a leer las existencias cuando la página vuelve a verse', async () => {
     const { cart, show, element, fixture } = await create();
     cart.add('p1:S', 1);
     await show();
@@ -105,7 +105,7 @@ describe('CartDrawer', () => {
     expect(element.textContent).toContain('Agotado');
   });
 
-  it('keeps what it showed when reading again fails', async () => {
+  it('conserva lo que mostraba cuando falla volver a leer', async () => {
     const { cart, show, element, fixture } = await create();
     cart.add('p1:S', 1);
     await show();
@@ -117,7 +117,7 @@ describe('CartDrawer', () => {
     expect(element.textContent).not.toContain('No pudimos leer los productos');
   });
 
-  it('does not call sold out a size the garment no longer has', async () => {
+  it('no llama agotada a una talla que la prenda ya no tiene', async () => {
     const { cart, show, element } = await create();
     cart.add('p1:XL', 1);
     await show();
@@ -125,7 +125,7 @@ describe('CartDrawer', () => {
     expect(element.textContent).not.toContain('Agotado');
   });
 
-  it('reads the products once when it opens, not again on every change of quantity', async () => {
+  it('lee los productos una vez al abrirse, no en cada cambio de cantidad', async () => {
     const { cart, show, button, fixture } = await create();
     cart.add('p1:S', 1);
     await show();
@@ -136,7 +136,7 @@ describe('CartDrawer', () => {
     expect(orders.products).not.toHaveBeenCalled();
   });
 
-  it('reads a product added later instead of calling it unavailable meanwhile', async () => {
+  it('lee un producto añadido después en lugar de llamarlo no disponible mientras tanto', async () => {
     const { cart, show, element, fixture } = await create();
     cart.add('p1:S', 1);
     await show();
@@ -150,7 +150,7 @@ describe('CartDrawer', () => {
     orders.products.mockResolvedValue(products);
   });
 
-  it('opens in the drawer of the application from the right, with the colors of the store', async () => {
+  it('se abre en el panel de la aplicación desde la derecha, con los colores de la tienda', async () => {
     const { show, element } = await create();
     await show();
     const drawer = element.querySelector('dialog.sa-drawer')!;
@@ -158,7 +158,7 @@ describe('CartDrawer', () => {
     expect(drawer.querySelector<HTMLElement>('.store-cart-drawer-content')!.style.getPropertyValue('--store-bg')).not.toBe('');
   });
 
-  it('closes from its button and leaves once it has slid out', async () => {
+  it('se cierra desde su botón y se va cuando ha terminado de salir', async () => {
     const { cart, show, button, element, fixture } = await create();
     await show();
     button('Cerrar el carrito').click();
@@ -168,14 +168,14 @@ describe('CartDrawer', () => {
     expect(element.querySelector('dialog')).toBeNull();
   });
 
-  it('says it is empty and offers nothing to confirm', async () => {
+  it('dice que está vacío y no ofrece nada que confirmar', async () => {
     const { show, element } = await create();
     await show();
     expect(element.textContent).toContain('Tu carrito está vacío');
     expect(element.textContent).not.toContain('Continuar');
   });
 
-  it('goes to the order page and closes', async () => {
+  it('va a la página del pedido y se cierra', async () => {
     const { cart, show, button } = await create();
     cart.add('p1:S', 1);
     await show();

@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { SkeletonRowsService } from '@shared/services/skeleton-rows.service';
+import { isFiller } from '@shared/utils/skeleton-rows';
 import { SaKpiGrid, type SaKpi } from '@shared/components/sa-kpi-grid/sa-kpi-grid';
 import { SaPageHero } from '@shared/components/sa-page-hero/sa-page-hero';
 import { SessionService } from '@core/session/session.service';
@@ -57,7 +58,15 @@ export class Roles {
   /** Mientras carga por primera vez, las filas y las cifras que anunció el API. */
   private readonly waiting = computed(() => this.loading() && !this.rows().length);
   readonly pendingRoles = computed<BackofficeRole[]>(() =>
-    this.skeleton.pending('roles', 'rows', { name: 'Administrador', code: 'administrator', permissions: 6, isSystem: false }, 3).map((row) => ({ id: row.id, name: row.name, isSystem: row.isSystem, permissions: Array.from({ length: row.permissions }, () => ''), color: 'violet', icon: 'ShieldCheck' })),
+    this.skeleton.pending('roles', 'rows', { name: 'Administrador', code: 'administrator', permissions: 6, isSystem: false, color: 'violet', icon: 'ShieldCheck' }, 3).map((row, position) => ({
+      // La tabla muestra el código como identificador: el cargado o un relleno de su largo, distinto en cada fila.
+      id: row.code === 'administrator' ? row.id : isFiller(row.code) ? row.code + '\u2060'.repeat(position + 1) : row.code,
+      name: row.name,
+      isSystem: row.isSystem,
+      permissions: Array.from({ length: row.permissions }, () => ''),
+      color: (isFiller(row.color) || !row.color ? 'violet' : row.color) as BackofficeRole['color'],
+      icon: (isFiller(row.icon) || !row.icon ? 'ShieldCheck' : row.icon) as BackofficeRole['icon'],
+    })),
   );
   readonly kpis = computed<readonly SaKpi[]>(() => {
     const figures = this.waiting() ? this.skeleton.figures('roles', { total: 0, system: 0, custom: 0, permissions: 0, most: 0, mostName: 'Administrador' }) : this.figures();
@@ -85,7 +94,7 @@ export class Roles {
       const [roles, permissions] = await Promise.all([this.api.roles(), this.session.hasPermission('permissions.read') ? this.api.permissions() : Promise.resolve([])]);
       this.rows.set(roles);
       this.permissions.set(permissions);
-      this.skeleton.learn('roles', { rows: roles.map((role) => ({ name: role.name, code: role.id, permissions: role.permissions.length, isSystem: role.isSystem })), summary: [this.figures()] });
+      this.skeleton.learn('roles', { rows: roles.map((role) => ({ name: role.name, code: role.id, permissions: role.permissions.length, isSystem: role.isSystem, color: role.color, icon: role.icon })), summary: [this.figures()] });
     } catch (error) {
       this.error.set(error instanceof Error ? error.message : 'No se pudieron cargar los roles.');
     } finally { this.loading.set(false); }

@@ -1,7 +1,7 @@
 /**
- * Solid swatches used as accent colors: the background of avatars without a photo and any
- * "brand color" picker. They live in shared/ so every feature can use them without depending on
- * another feature.
+ * Muestras sólidas usadas como colores de acento: el fondo de los avatares sin foto y cualquier
+ * selector de "color de marca". Viven en shared/ para que todas las features puedan usarlas sin depender de
+ * otra feature.
  */
 export const PREVIEW_ACCENTS = [
   '#2563eb',

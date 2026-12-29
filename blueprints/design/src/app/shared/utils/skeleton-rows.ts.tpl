@@ -1,11 +1,11 @@
 /**
- * Las filas de una lista que carga, armadas con lo que el API dijo de ella: solo números, ni vistas ni datos. Cada texto es
- * un relleno invisible que mide lo mismo que el real, así la vista de siempre se acomoda sola (renglones, chips, columnas)
- * y las barras caen donde va a estar cada dato.
+ * Las filas de una lista que carga, sin vistas ni datos: cada texto es un relleno invisible que mide lo que mide el real,
+ * así la vista de siempre se acomoda sola (renglones, chips, columnas) y las barras caen donde va a estar cada dato. De un
+ * texto la pista dice el largo de cada palabra o, si solo se sabe eso, el total.
  */
 
-/** Lee un número de la pista por su clave (`lista`, `lista:fila:campo`); `null` si el API no lo dijo. */
-export type SkeletonHintReader = (key: string) => number | null;
+/** Lee la pista por su clave (`lista`, `lista:fila:campo`); `null` si no se sabe. Una cadena es una forma (`SKELETON_SHAPE`). */
+export type SkeletonHintReader = (key: string) => number | string | null;
 
 /** Las filas que detalla el API (`MAX_DETAILED_ROWS` de `skeleton-hints.mjs`): de las demás solo se sabe que están. */
 const DETAILED_ROWS = 30;
@@ -25,6 +25,14 @@ function fillerWord(em: number): string {
   return JOINER + [...spaces].join(JOINER) + JOINER;
 }
 
+/** La forma de un texto que manda una pista: el largo de cada palabra en centésimas de em, `"510 90 420"`. */
+export const SKELETON_SHAPE = /^\d+(?:[ .]\d+)*$/;
+
+/** El relleno de una forma: una palabra por cada largo, con sus puntos. */
+function fillerShape(shape: string): string {
+  return shape.split(' ').map((word) => word.split('.').map((piece) => fillerWord(Number(piece) / 100)).join('.')).join(' ');
+}
+
 /** Un texto que no se ve y mide `centiEm` centésimas de em. */
 export function fillerText(centiEm: number): string {
   const words: string[] = [];
@@ -41,14 +49,15 @@ export const isFiller = (text: string): boolean => text.trimStart().startsWith(J
  * fila; uno `''` o `null` en el ejemplo se deja como está.
  */
 export function pendingFrom<T extends object>(read: SkeletonHintReader, list: string, sample: T, fallback: number): (T & { readonly id: string })[] {
-  const count = read(list);
+  const known = read(list);
+  const count = typeof known === 'number' ? known : null;
   return Array.from({ length: count ?? fallback }, (_, position) => {
     const id = `pending-${list}-${position}`;
     if (count === null || position >= DETAILED_ROWS) return { ...sample, id };
     const fields = Object.entries(sample).map(([field, value]: [string, unknown]) => {
       const hint = read(`${list}:${position}:${field}`);
-      if (typeof value === 'string') return [field, value && (hint === null ? '' : fillerText(hint))];
-      if (typeof value === 'number') return [field, hint ?? 0];
+      if (typeof value === 'string') return [field, value && (hint === null ? '' : typeof hint === 'string' ? fillerShape(hint) : fillerText(hint))];
+      if (typeof value === 'number') return [field, typeof hint === 'number' ? hint : 0];
       if (typeof value === 'boolean') return [field, hint === 1];
       return [field, value];
     });
@@ -67,14 +76,25 @@ function textWidth(text: string): number {
   return Math.round(ruler ? ruler.measureText(text).width : text.length * 55);
 }
 
-/** Lo mismo que dice el API, medido de lo que la pantalla acaba de cargar: la próxima carga ya lo sabe. Vive en memoria. */
-export function hintsOf(list: string, rows: readonly object[]): Record<string, number> {
-  const hints: Record<string, number> = { [list]: rows.length };
+/**
+ * La forma de un texto sin el texto (`SKELETON_SHAPE`): con ella el relleno se parte en los mismos renglones que el real. Los
+ * puntos se quedan: hay pantallas que separan por ellos un código (`modulo.accion`).
+ */
+function shapeOf(text: string): string {
+  return text.split(/\s+/).filter(Boolean).map((word) => word.split('.').map((piece) => textWidth(piece)).join('.')).join(' ');
+}
+
+/**
+ * Las pistas de una lista a partir de sus filas, como las manda el API: cuántas son y, de las primeras, la forma de cada texto
+ * (nunca el texto), cada número y cada sí o no. Con lo que la pantalla acaba de cargar, la próxima carga mide lo mismo.
+ */
+export function hintsOf(list: string, rows: readonly object[]): Record<string, number | string> {
+  const hints: Record<string, number | string> = { [list]: rows.length };
   rows.slice(0, DETAILED_ROWS).forEach((row, position) => {
     for (const [field, value] of Object.entries(row) as [string, unknown][]) {
       const key = `${list}:${position}:${field}`;
       if (typeof value === 'string') {
-        if (value) hints[key] = textWidth(value);
+        if (value) hints[key] = shapeOf(value);
       } else if (typeof value === 'number') hints[key] = value;
       else if (typeof value === 'boolean') hints[key] = Number(value);
     }

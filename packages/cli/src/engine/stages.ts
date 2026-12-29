@@ -113,6 +113,7 @@ export const applyArchitecture: Stage = {
       targetDir,
       name,
       prefix: options.prefix,
+      language: options.language,
     });
   },
   async plan({ options }, files) {
@@ -133,6 +134,7 @@ export const applyArchitectureToProject: Stage = {
       targetDir,
       name,
       prefix: options.prefix,
+      language: options.language,
     });
     if (!report) return;
     if (report.adapted.length > 0) notes?.push(`Adapted: ${report.adapted.join(', ')}.`);
@@ -156,7 +158,12 @@ export const applyRouting: Stage = {
   title: 'Adding Starter Angular routing',
   enabled: ({ options }) => ROUTING_PROFILES[options.routing] !== undefined,
   async run({ name, options, targetDir }) {
-    await ROUTING_PROFILES[options.routing]?.apply({ targetDir, name, prefix: options.prefix });
+    await ROUTING_PROFILES[options.routing]?.apply({
+      targetDir,
+      name,
+      prefix: options.prefix,
+      language: options.language,
+    });
   },
   async plan({ options }, files) {
     await ROUTING_PROFILES[options.routing]?.plan(files);
@@ -195,6 +202,7 @@ export const applyRendering: Stage = {
       targetDir,
       name,
       prefix: options.prefix,
+      language: options.language,
       architecture: options.architecture,
       ssrPurpose: options.ssrPurpose,
     });
@@ -227,7 +235,12 @@ export const applyDesign: Stage = {
   title: 'Adding the design base',
   enabled: ({ options }) => options.components !== 'none' || options.appShell === 'starter',
   async run({ name, options, targetDir }) {
-    await designProfile.apply({ targetDir, name, prefix: options.prefix });
+    await designProfile.apply({
+      targetDir,
+      name,
+      prefix: options.prefix,
+      language: options.language,
+    });
   },
   async plan(_context, files) {
     await designProfile.plan(files);
@@ -243,6 +256,7 @@ export const applyComponents: Stage = {
       targetDir,
       name,
       prefix: options.prefix,
+      language: options.language,
       set: componentSetForProject(options, options.backofficeKind),
     });
   },
@@ -260,11 +274,12 @@ export const applyAppShell: Stage = {
       targetDir,
       name,
       prefix: options.prefix,
+      language: options.language,
       layout: options.layout === 'compact-joined' ? 'compact-joined' : 'floating-wide',
     });
   },
-  async plan(_context, files) {
-    await appShellProfile.plan(files);
+  async plan({ options }, files) {
+    await appShellProfile.plan(files, options.language);
   },
 };
 
@@ -273,7 +288,12 @@ export const applyUiSystem: Stage = {
   title: 'Adding the UI System',
   enabled: ({ options }) => options.uiSystem === 'starter',
   async run({ name, options, targetDir }) {
-    await uiSystemProfile.apply({ targetDir, name, prefix: options.prefix });
+    await uiSystemProfile.apply({
+      targetDir,
+      name,
+      prefix: options.prefix,
+      language: options.language,
+    });
   },
   async plan(_context, files) {
     await uiSystemProfile.plan(files);
@@ -286,7 +306,12 @@ export const applyStoreDesign: Stage = {
   title: 'Adding the design of the store',
   enabled: ({ options }) => options.backofficeKind === 'ecommerce',
   async run({ name, options, targetDir }) {
-    await storeDesignProfile.apply({ targetDir, name, prefix: options.prefix });
+    await storeDesignProfile.apply({
+      targetDir,
+      name,
+      prefix: options.prefix,
+      language: options.language,
+    });
   },
   async plan(_context, files) {
     await storeDesignProfile.plan(files);
@@ -299,7 +324,12 @@ export const applyStorefront: Stage = {
   title: 'Adding the storefront',
   enabled: ({ options }) => options.ssrPurpose === 'ecommerce',
   async run({ name, options, targetDir }) {
-    await storefrontProfile.apply({ targetDir, name, prefix: options.prefix });
+    await storefrontProfile.apply({
+      targetDir,
+      name,
+      prefix: options.prefix,
+      language: options.language,
+    });
   },
   async plan(_context, files) {
     await storefrontProfile.plan(files);
@@ -315,7 +345,12 @@ export const updateUiSystemCatalog: Stage = {
   id: 'update-ui-system-catalog',
   title: 'Completing the UI System catalog',
   async run({ name, options, targetDir, warnings, notes }) {
-    const report = await uiSystemProfile.update({ targetDir, name, prefix: options.prefix });
+    const report = await uiSystemProfile.update({
+      targetDir,
+      name,
+      prefix: options.prefix,
+      language: options.language,
+    });
     if (report.status === 'updated') {
       notes?.push(
         `The UI System catalog now shows ${report.added.map((id) => `sa-${id}`).join(', ')}.`,
@@ -357,6 +392,7 @@ export const applyTooling: Stage = {
     const report = await toolingProfile.apply({
       targetDir,
       prefix: options.prefix,
+      language: options.language,
       style: options.style,
     });
     if (report.eslint === 'kept') {

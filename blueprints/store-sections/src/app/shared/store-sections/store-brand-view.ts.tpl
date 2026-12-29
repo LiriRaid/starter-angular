@@ -5,7 +5,7 @@ import { SaSkeletonRegion } from '@shared/components/sa-skeleton-region/sa-skele
 import { sampleStoreProducts } from './section-content';
 import { StoreAnimate } from './store-animate';
 import { StoreProductCard } from './store-product-card';
-import { NO_FILTERS, STORE_PRODUCTS, STORE_PRODUCT_SEARCH, pendingProduct, searchProducts, type ProductPage, type ProductQuery } from './store-products';
+import { NO_FILTERS, STORE_PRODUCTS, STORE_PRODUCT_SEARCH, pendingProduct, searchProducts, type ProductPage, type ProductQuery, type StoreProduct } from './store-products';
 
 /** La dirección de la página de una marca. */
 export const brandPath = (brand: string): string => `/brand/${encodeURIComponent(brand).replace(/\(/g, '%28').replace(/\)/g, '%29')}`;
@@ -33,8 +33,10 @@ const PAGE_SIZE = 12;
         </div>
       } @else if (!found()) {
         <p class="sr-only" role="status">Cargando…</p>
+        <!-- La cuenta ocupa su renglón desde la carga: sin ella las prendas bajaban al llegar. -->
+        <p class="brand-count" data-sk-dynamic aria-hidden="true">{{ placeholders().length }} productos</p>
         <div class="brand-grid" inert aria-hidden="true">
-          @for (slot of placeholders; track slot.id) {
+          @for (slot of placeholders(); track slot.id) {
             <__PREFIX__-store-product-card data-sk-row [product]="slot" />
           }
         </div>
@@ -44,7 +46,7 @@ const PAGE_SIZE = 12;
           <a href="/store" (click)="navigate($event, '/store')">Ver la tienda</a>
         </div>
       } @else {
-        <p class="brand-count">{{ found()!.total }} {{ found()!.total === 1 ? 'producto' : 'productos' }}</p>
+        <p class="brand-count" data-sk-dynamic>{{ found()!.total }} {{ found()!.total === 1 ? 'producto' : 'productos' }}</p>
         <div class="brand-grid">
           @for (product of found()!.items; track product.id) {
             <__PREFIX__-store-product-card [class.store-enter]="rises()" [style.--enter-delay.ms]="($index % 4) * 70" [appStoreAnimate]="'up'" [product]="product" />
@@ -145,7 +147,12 @@ export class StoreBrandView {
   private readonly search = inject(STORE_PRODUCT_SEARCH);
 
   protected readonly pageSize = PAGE_SIZE;
-  protected readonly placeholders = Array.from({ length: PAGE_SIZE }, (_, index) => pendingProduct(index));
+  /** Lo que ya se conoce de la marca, para que cada tarjeta mida lo que va a medir; sin nada conocido, una fila de relleno. */
+  protected readonly placeholders = computed<readonly StoreProduct[]>(() => {
+    const known = searchProducts(this.products() ?? [], this.query()).items;
+    if (!known.length) return Array.from({ length: 4 }, (_, index) => pendingProduct(index));
+    return known.map(({ name, brand, price, sizes }, index) => ({ ...pendingProduct(index), name, brand, price, sizes }));
+  });
   /** La página que se ve, desde 0; vuelve a la primera al cambiar de marca. */
   protected readonly page = linkedSignal({ source: () => this.brand(), computation: () => 0 });
   private readonly query = computed<ProductQuery>(() => ({ ...NO_FILTERS, brand: this.brand(), page: this.page(), pageSize: PAGE_SIZE }), {

@@ -1,8 +1,8 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 
 /**
- * Rendered on the server and hydrated by the browser only when it scrolls into view, because the
- * home page declares it inside `@defer (hydrate on viewport)`.
+ * Se renderiza en el servidor y el navegador lo hidrata solo cuando entra en pantalla, porque la
+ * página de inicio lo declara dentro de `@defer (hydrate on viewport)`.
  */
 @Component({
   selector: '__PREFIX__-home-details',

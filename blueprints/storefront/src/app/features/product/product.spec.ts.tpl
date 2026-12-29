@@ -60,7 +60,7 @@ describe('Product', () => {
   };
   const button = (element: HTMLElement, text: string) => Array.from(element.querySelectorAll('button')).find((entry) => entry.textContent?.includes(text))!;
 
-  it('shows the garment with its price, the first size that has stock and others to take', async () => {
+  it('muestra la prenda con su precio, la primera talla con existencias y otras para llevar', async () => {
     const element = await render();
     expect(element.querySelector('h1')?.textContent).toContain('Blusa café a rayas');
     expect(element.textContent).toContain('$ 350.00');
@@ -70,13 +70,13 @@ describe('Product', () => {
     expect(element.querySelector('.product-related')?.textContent).not.toContain('Blusa café a rayas');
   });
 
-  it('hands Google the price and the stock of the garment', async () => {
+  it('da a Google el precio y las existencias de la prenda', async () => {
     await render();
     const data = JSON.parse(document.head.querySelector('script#store-product')!.textContent!);
     expect([data.name, data.offers.price, data.offers.availability]).toEqual(['Blusa café a rayas', 350, 'https://schema.org/InStock']);
   });
 
-  it('takes the data of the garment away on leaving its page', async () => {
+  it('quita los datos de la prenda al salir de su página', async () => {
     await render();
     expect(document.head.querySelector('script#store-product')).not.toBeNull();
     // Al salir se destruye la ficha, vaya a donde vaya después.
@@ -84,7 +84,7 @@ describe('Product', () => {
     expect(document.head.querySelector('script#store-product')).toBeNull();
   });
 
-  it('ties each photo to its size: choosing one shows its photo, and pressing a photo marks its size', async () => {
+  it('une cada foto a su talla: elegir una muestra su foto, y pulsar una foto marca su talla', async () => {
     found = item({ images: ['https://cdn.test/s.webp', 'https://cdn.test/m.webp'], sizes: [{ size: 'S', stock: 1 }, { size: 'M', stock: 1 }] });
     const element = await render();
     const shown = () => element.querySelector('.product-photo')!.getAttribute('src');
@@ -97,7 +97,7 @@ describe('Product', () => {
     expect(shown()).toContain('s.webp');
   });
 
-  it('adds the chosen size to the cart, and «Comprar ahora» also goes to the order', async () => {
+  it('añade al carrito la variante elegida, y «Comprar ahora» además va al pedido', async () => {
     const element = await render();
     const go = vi.spyOn(TestBed.inject(Router), 'navigateByUrl').mockResolvedValue(true);
     button(element, 'Agregar al carrito').click();
@@ -107,13 +107,13 @@ describe('Product', () => {
     expect(go).toHaveBeenCalledWith('/shopping-cart/checkout');
   });
 
-  it('opens by an old link with the id, and leaves the address made from the name', async () => {
+  it('abre con un enlace antiguo con el id, y deja la dirección formada con el nombre', async () => {
     const replace = vi.spyOn(TestBed.inject(Location), 'replaceState');
     await render();
     expect(replace).toHaveBeenCalledWith('/product/blusa-cafe-a-rayas');
   });
 
-  it('keeps the cart and the likes by the id when it is opened by its name', async () => {
+  it('conserva por el id el carrito y los me gusta cuando se abre por su nombre', async () => {
     const fixture = TestBed.createComponent(Product);
     fixture.componentRef.setInput('id', 'blusa-cafe-a-rayas');
     const element = fixture.nativeElement as HTMLElement;
@@ -128,7 +128,7 @@ describe('Product', () => {
   });
 
   // Al recargar, lo que mandó el servidor no se borra para volver a dibujarlo.
-  it('keeps the page the server sent while the browser reads it again', () => {
+  it('conserva la página que envió el servidor mientras el navegador la vuelve a leer', () => {
     sent = item();
     slow = true;
     const fixture = TestBed.createComponent(Product);
@@ -139,7 +139,7 @@ describe('Product', () => {
     expect(element.querySelector('.sa-skr-loading .product')).toBeNull();
   });
 
-  it('draws the shape of the page, with the skeleton, while there is nothing yet', () => {
+  it('dibuja la forma de la página, con el marcador de carga, mientras aún no hay nada', () => {
     slow = true;
     const fixture = TestBed.createComponent(Product);
     fixture.componentRef.setInput('id', 'a');
@@ -151,7 +151,7 @@ describe('Product', () => {
     expect(element.querySelector('.sa-skr-loading[inert]')).not.toBeNull();
   });
 
-  it('does not look for suggestions again when the same garment is read from the server', async () => {
+  it('no busca sugerencias otra vez cuando se vuelve a leer del servidor la misma prenda', async () => {
     sent = item();
     await render();
     await new Promise((resolve) => setTimeout(resolve));
@@ -159,7 +159,7 @@ describe('Product', () => {
     expect(search).toHaveBeenCalledTimes(2);
   });
 
-  it('says so when the garment is not in the store any more', async () => {
+  it('lo dice cuando la prenda ya no está en la tienda', async () => {
     found = null;
     const element = await render();
     expect(element.textContent).toContain('ya no está en la tienda');

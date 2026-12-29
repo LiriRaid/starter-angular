@@ -12,13 +12,13 @@ describe('CartService', () => {
 
   beforeEach(() => localStorage.clear());
 
-  it('starts empty, so the header shows no number', () => {
+  it('empieza vacío, así la cabecera no muestra número', () => {
     const cart = create();
     expect(cart.count()).toBe(0);
     expect(cart.lines()).toEqual([]);
   });
 
-  it('counts the units in the cart, not the distinct products', () => {
+  it('cuenta las unidades del carrito, no los productos distintos', () => {
     const cart = create();
     cart.add('camiseta', 2);
     cart.add('gorra');
@@ -26,14 +26,14 @@ describe('CartService', () => {
     expect(cart.lines()).toHaveLength(2);
   });
 
-  it('adds up what is added of the same product, to a limit of 99 units', () => {
+  it('suma lo que se añade del mismo producto, hasta un límite de 99 unidades', () => {
     const cart = create();
     cart.add('camiseta', 60);
     cart.add('camiseta', 60);
     expect(cart.lines()).toEqual([{ productId: 'camiseta', quantity: 99 }]);
   });
 
-  it('says what happened: added, taken out and the limit', () => {
+  it('dice qué pasó: añadido, quitado y el límite', () => {
     const cart = create();
     const alerts = TestBed.inject(AlertService);
     const good = vi.spyOn(alerts, 'showSuccess');
@@ -49,7 +49,7 @@ describe('CartService', () => {
     expect(good).not.toHaveBeenCalled();
   });
 
-  it('ignores an empty product, a zero amount and one that is not a whole number', () => {
+  it('ignora un producto vacío, una cantidad cero y una que no sea un número entero', () => {
     const cart = create();
     cart.add('', 1);
     cart.add('gorra', 0);
@@ -58,7 +58,7 @@ describe('CartService', () => {
     expect(cart.count()).toBe(0);
   });
 
-  it('sets the amount of a product, and a zero takes it out', () => {
+  it('pone la cantidad de un producto, y un cero lo quita', () => {
     const cart = create();
     cart.add('gorra', 3);
     cart.setQuantity('gorra', 5);
@@ -67,7 +67,7 @@ describe('CartService', () => {
     expect(cart.lines()).toEqual([]);
   });
 
-  it('takes a product out and empties the cart', () => {
+  it('quita un producto y vacía el carrito', () => {
     const cart = create();
     cart.add('gorra');
     cart.add('camiseta');
@@ -77,7 +77,7 @@ describe('CartService', () => {
     expect(cart.count()).toBe(0);
   });
 
-  it('keeps the cart in this browser', () => {
+  it('guarda el carrito en este navegador', () => {
     const cart = create();
     hydrate();
     cart.add('gorra', 2);
@@ -85,7 +85,7 @@ describe('CartService', () => {
     expect(stored()).toEqual([{ productId: 'gorra', quantity: 2 }]);
   });
 
-  it('brings back the cart of the last visit once the page is hydrated', () => {
+  it('recupera el carrito de la última visita cuando la página se hidrata', () => {
     localStorage.setItem(CART_STORAGE_KEY, JSON.stringify([{ productId: 'gorra', quantity: 4 }]));
     const cart = create();
     expect(cart.count()).toBe(0);
@@ -93,7 +93,7 @@ describe('CartService', () => {
     expect(cart.count()).toBe(4);
   });
 
-  it('keeps what was added before the page hydrated, joined to the cart of the last visit', () => {
+  it('conserva lo añadido antes de que la página se hidratara, unido al carrito de la última visita', () => {
     localStorage.setItem(CART_STORAGE_KEY, JSON.stringify([{ productId: 'gorra', quantity: 2 }]));
     const cart = create();
     cart.add('gorra');
@@ -105,7 +105,7 @@ describe('CartService', () => {
     ]);
   });
 
-  it('does not trust what is stored: it drops what is not a valid line and merges repeated ones', () => {
+  it('no se fía de lo guardado: descarta lo que no es una línea válida y junta las repetidas', () => {
     localStorage.setItem(
       CART_STORAGE_KEY,
       JSON.stringify([
@@ -128,7 +128,7 @@ describe('CartService', () => {
     ]);
   });
 
-  it('starts empty when what is stored is not a cart', () => {
+  it('empieza vacío cuando lo guardado no es un carrito', () => {
     for (const bad of ['no es json', '{"a":1}', '42', 'null']) {
       localStorage.setItem(CART_STORAGE_KEY, bad);
       TestBed.resetTestingModule();
@@ -138,7 +138,7 @@ describe('CartService', () => {
     }
   });
 
-  it('follows a change made in another tab', () => {
+  it('sigue un cambio hecho en otra pestaña', () => {
     const cart = create();
     hydrate();
     localStorage.setItem(CART_STORAGE_KEY, JSON.stringify([{ productId: 'gorra', quantity: 7 }]));
@@ -146,7 +146,7 @@ describe('CartService', () => {
     expect(cart.count()).toBe(7);
   });
 
-  it('keeps working in memory when the browser does not let it store', () => {
+  it('sigue funcionando en memoria cuando el navegador no deja guardar', () => {
     const cart = create();
     hydrate();
     const failing = vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
@@ -160,7 +160,7 @@ describe('CartService', () => {
     failing.mockRestore();
   });
 
-  it('does not touch the browser storage on the server', () => {
+  it('no toca el almacenamiento del navegador en el servidor', () => {
     localStorage.setItem(CART_STORAGE_KEY, JSON.stringify([{ productId: 'gorra', quantity: 4 }]));
     TestBed.configureTestingModule({ providers: [{ provide: PLATFORM_ID, useValue: 'server' }] });
     const cart = create();

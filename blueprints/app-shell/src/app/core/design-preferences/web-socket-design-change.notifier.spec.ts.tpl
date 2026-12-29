@@ -1,7 +1,7 @@
 import type { DesignChange } from './design-change-notifier';
 import { WebSocketDesignChangeNotifier } from './web-socket-design-change.notifier';
 
-/** The part of a socket the notifier uses, driven by the spec as the server would. */
+/** La parte de un socket que usa el notificador, manejada por la prueba como lo haría el servidor. */
 class FakeSocket {
   static instances: FakeSocket[] = [];
   readyState = 0;
@@ -51,14 +51,14 @@ describe('WebSocketDesignChangeNotifier', () => {
 
   afterEach(() => vi.useRealTimers());
 
-  it('opens the socket of the server when it connects', async () => {
+  it('abre el socket del servidor cuando se conecta', async () => {
     create().connect(listener);
     await vi.advanceTimersByTimeAsync(0);
     expect(FakeSocket.instances).toHaveLength(1);
     expect(last().url).toBe('wss://api.example.com/design');
   });
 
-  it('reports the version of a design-changed message', async () => {
+  it('informa la versión de un mensaje design-changed', async () => {
     create().connect(listener);
     await vi.advanceTimersByTimeAsync(0);
     last().open();
@@ -66,7 +66,7 @@ describe('WebSocketDesignChangeNotifier', () => {
     expect(changes).toEqual([{ version: 'v5' }]);
   });
 
-  it('ignores what is not a design-changed message', async () => {
+  it('ignora lo que no es un mensaje design-changed', async () => {
     create().connect(listener);
     await vi.advanceTimersByTimeAsync(0);
     last().open();
@@ -74,7 +74,7 @@ describe('WebSocketDesignChangeNotifier', () => {
     expect(changes).toEqual([]);
   });
 
-  it('asks for the url of every connection, so it can carry a fresh token', async () => {
+  it('pide la url en cada conexión, para que pueda llevar un token nuevo', async () => {
     let token = 0;
     create({ url: () => `wss://api.example.com/design?token=${++token}` }).connect(listener);
     await vi.advanceTimersByTimeAsync(0);
@@ -84,7 +84,7 @@ describe('WebSocketDesignChangeNotifier', () => {
     expect(last().url).toContain('token=2');
   });
 
-  it('reconnects with a growing delay and starts again from the minimum once it connects', async () => {
+  it('se reconecta con espera creciente y vuelve a empezar desde el mínimo al conectarse', async () => {
     create().connect(listener);
     await vi.advanceTimersByTimeAsync(0);
     last().drop();
@@ -103,7 +103,7 @@ describe('WebSocketDesignChangeNotifier', () => {
     expect(FakeSocket.instances).toHaveLength(4);
   });
 
-  it('checks the version after a reconnection, because a channel does not replay what was missed', async () => {
+  it('comprueba la versión tras reconectarse, porque un canal no repite lo perdido', async () => {
     create({ versionUrl: '/api/design-preferences/version' }).connect(listener);
     await vi.advanceTimersByTimeAsync(0);
     last().open();
@@ -116,7 +116,7 @@ describe('WebSocketDesignChangeNotifier', () => {
     expect(changes).toEqual([{ version: 'v9' }]);
   });
 
-  it('does not reconnect when it is told not to, nor after disconnecting', async () => {
+  it('no se reconecta cuando se le indica que no, ni después de desconectarse', async () => {
     create({ reconnect: false }).connect(listener);
     await vi.advanceTimersByTimeAsync(0);
     last().drop();

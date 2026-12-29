@@ -20,7 +20,7 @@ describe('InMemoryPendingSource', () => {
     source = TestBed.inject(InMemoryPendingSource);
   });
 
-  it('counts the orders in review, the unread mail and the unread chats', async () => {
+  it('cuenta los pedidos en revisión, el correo sin leer y los chats sin leer', async () => {
     const pending = await source.fetch();
     expect(pending.orders).toBeGreaterThan(0);
     expect(pending.messages).toBe(2);
@@ -28,7 +28,7 @@ describe('InMemoryPendingSource', () => {
     expect(pending.items.some((item) => item.kind === 'order' && item.status === 'review')).toBe(true);
   });
 
-  it('changes when a chat is read, and tells whoever listens', async () => {
+  it('cambia cuando se lee un chat, y avisa a quien escucha', async () => {
     const listener = vi.fn();
     source.watch(listener);
     await TestBed.inject(InMemoryChatsService).thread('c-1');
@@ -36,7 +36,7 @@ describe('InMemoryPendingSource', () => {
     expect((await source.fetch()).chats).toBe(1);
   });
 
-  it('leaves nothing unseen once the notices were looked at', async () => {
+  it('no deja nada sin ver una vez mirados los avisos', async () => {
     await source.markSeen();
     expect((await source.fetch()).unseen).toBe(0);
   });

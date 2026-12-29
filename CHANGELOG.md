@@ -4,9 +4,23 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project intends to adhere to [Semantic Versioning](https://semver.org/spec/v2.0.0.html) once released.
 
-## [0.2.4] - 2026-12-28
+## [0.2.5] - 2026-12-28
 
 The last published version.
+
+### Added
+
+- The language of the project, Spanish or English: the first question of `sa new`, `--language es|en` on `new` and `init`, `language` in `--config` and in `starter-angular.config.json`, and in `sa list` and `sa info`. `sa add` and `sa generate` write in the saved language; a project without one counts as Spanish ([ADR-0037](docs/adr/0037-project-language.md)).
+
+### Changed
+
+- A project comes whole in one language: screens, notices, errors, accessible names, SEO and `lang`, dates, sample data, code comments, test names, the guides in `docs/`, the READMEs and `/docs` with its bulletin. In Spanish, what was written in English is now in Spanish.
+- The skeletons of the backoffice and the storefront match what arrives: the session can send the shape of each screen (`skeletonHints`, see [the guide](docs/connect-a-backend.md#skeleton-hints)), what was already loaded is measured the same, and the sample data sends its own.
+- The sample backoffice grants `products.write` to create and edit products; the permissions `storefront.read` and `storefront.write`, about a store design it does not check, are gone. A backend that used them must send `products.write`.
+- On wide screens the index and the page title of `/docs` stay in place while the content scrolls.
+- The routes are in English in both languages: the bulletin is at `/docs/bulletin` and the page of a brand at `/brand/:brand`.
+
+## [0.2.4] - 2026-12-28
 
 ### Added
 

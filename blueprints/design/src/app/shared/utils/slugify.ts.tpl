@@ -1,5 +1,5 @@
 /**
- * Text as a URL-friendly slug: accents removed, lowercase, and every run of other characters
+ * Un texto como fragmento apto para direcciones: sin acentos, en minúsculas y cada tira de otros caracteres
  * replaced by one hyphen ("Café del Mar!" becomes "cafe-del-mar").
  */
 export function slugify(value: string): string {

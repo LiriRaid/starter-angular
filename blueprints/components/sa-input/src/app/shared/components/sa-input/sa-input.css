@@ -134,9 +134,9 @@ fieldset {
   z-index: 10;
 }
 
-/* Phone mode (phoneCountryPicker): the trigger is an sa-button `variant="text"`
-   `size="medium"` (no `severity`, no background or border of its own, 40px like the input) and
-   the "|" line is the visual separator between it and the number. The country panel
+/* Modo teléfono (phoneCountryPicker): el disparador es un sa-button `variant="text"`
+   `size="medium"` (sin `severity`, sin fondo ni borde propios, 40px como el input) y
+   la línea "|" es el separador visual entre él y el número. El panel de países
    reutiliza el mismo estilo de fila que sa-select-option (separador inferior +
    hover sólido), ver src/styles/components/select-styles.css. */
 .sa-phone-country-panel {

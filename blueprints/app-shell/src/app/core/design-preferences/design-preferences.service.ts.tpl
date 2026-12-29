@@ -32,7 +32,7 @@ export interface DesignPreferences {
   readonly fontSize: UiFontSize;
   readonly showBreadcrumb: boolean;
   readonly animations: boolean;
-  /** The default of each component, by input; empty means every component keeps its own. */
+  /** El valor por defecto de cada componente, por entrada; vacío significa que cada uno conserva el suyo. */
   readonly componentDefaults: ComponentDefaults;
 }
 
@@ -83,17 +83,17 @@ const BUTTON_SCALE: Record<UiButtonSize, number> = { small: 0.9, medium: 1, larg
 const DENSITY_SCALE: Record<UiDensity, number> = { compact: 0.875, normal: 1, wide: 1.125 };
 const FONT_SCALE: Record<UiFontSize, number> = { small: 0.875, normal: 1, large: 1.125 };
 
-/** How long the application waits for the store before it starts with the defaults. */
+/** Cuánto espera la aplicación al almacén antes de arrancar con los valores por defecto. */
 export const LOAD_TIMEOUT_MS = 5000;
 
-/** The value when it is one of the keys of `allowed` (its own, not the ones of Object.prototype), else the fallback. */
+/** El valor cuando es una de las claves de `allowed` (propia, no de Object.prototype); si no, el de reserva. */
 const oneOf = <T extends string>(value: unknown, allowed: Record<T, unknown>, fallback: T): T =>
   typeof value === 'string' && Object.hasOwn(allowed, value) ? (value as T) : fallback;
 
 const flag = (value: unknown, fallback: boolean): boolean =>
   typeof value === 'boolean' ? value : fallback;
 
-/** Keeps only valid values, so an old or edited document never breaks the page. */
+/** Conserva solo valores válidos, así un documento viejo o editado nunca rompe la página. */
 const sanitize = (document: unknown): DesignPreferences => {
   const stored = (typeof document === 'object' && document !== null ? document : {}) as Partial<
     Record<keyof DesignPreferences, unknown>
@@ -296,12 +296,12 @@ export class DesignPreferencesService {
     style.setProperty('--sa-ui-button-scale', String(BUTTON_SCALE[preferences.buttonSize]));
     style.setProperty('--sa-ui-density-scale', String(DENSITY_SCALE[preferences.density]));
     style.setProperty('--sa-ui-font-scale', String(FONT_SCALE[preferences.fontSize]));
-    // Attributes, not `dataset`: the DOM of the server renderer has no `dataset`.
+    // Atributos, no `dataset`: el DOM del renderizado en servidor no tiene `dataset`.
     root.setAttribute('data-animations', preferences.animations ? 'on' : 'off');
-    // The stylesheets of the shell read these: `html[data-layout-traits~='compact']`.
+    // Las hojas de estilo de la estructura leen esto: `html[data-layout-traits~='compact']`.
     const traits = layoutTraits(preferences.layout);
     root.setAttribute('data-layout', preferences.layout);
-    // The components read the defaults from this service (`SA_COMPONENT_DEFAULTS`), so they follow it at once.
+    // Los componentes leen sus valores de este servicio (`SA_COMPONENT_DEFAULTS`), así que lo siguen al instante.
     this.componentDefaults.set(preferences.componentDefaults);
     root.setAttribute(
       'data-layout-traits',

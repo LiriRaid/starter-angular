@@ -18,9 +18,14 @@ let project: string;
 beforeEach(async () => {
   project = await mkdtemp(join(tmpdir(), 'sa-shell-'));
   await writeGeneratedWorkspace(project);
-  await screamingProfile.apply({ targetDir: project, name: 'demo', prefix: 'app' });
-  await starterRoutingProfile.apply({ targetDir: project, name: 'demo', prefix: 'app' });
-  await designProfile.apply({ targetDir: project, name: 'demo', prefix: 'app' });
+  await screamingProfile.apply({ targetDir: project, name: 'demo', prefix: 'app', language: 'es' });
+  await starterRoutingProfile.apply({
+    targetDir: project,
+    name: 'demo',
+    prefix: 'app',
+    language: 'es',
+  });
+  await designProfile.apply({ targetDir: project, name: 'demo', prefix: 'app', language: 'es' });
 });
 
 afterEach(async () => {
@@ -29,7 +34,7 @@ afterEach(async () => {
 
 const read = (file: string): Promise<string> => readFile(join(project, file), 'utf8');
 const apply = (name = 'demo', prefix = 'app') =>
-  appShellProfile.apply({ targetDir: project, name, prefix });
+  appShellProfile.apply({ targetDir: project, name, prefix, language: 'es' });
 
 describe('App Shell profile', () => {
   it('sets compact joined as the generated default when chosen', async () => {
@@ -37,6 +42,7 @@ describe('App Shell profile', () => {
       targetDir: project,
       name: 'demo',
       prefix: 'app',
+      language: 'es',
       layout: 'compact-joined',
     });
     expect(await read('src/app/core/design-preferences/layout-modes.ts')).toContain(

@@ -917,7 +917,7 @@ const BASE_SECTION_TYPES: readonly SectionType[] = [
       heading: 'Del taller a tu casa',
       body: 'Cada pieza pasa por las mismas manos de principio a fin.',
       buttonLabel: 'Conócenos',
-      buttonHref: '/nosotros',
+      buttonHref: '/about',
     }),
     sizes: HEADING_TEXT_BUTTONS,
   },

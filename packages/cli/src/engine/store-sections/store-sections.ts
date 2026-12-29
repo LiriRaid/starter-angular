@@ -1,3 +1,4 @@
+import type { Language } from '../../config/schema.js';
 import { join } from 'node:path';
 import { BLUEPRINTS_ROOT, copyBlueprint } from '../blueprint.js';
 import type { FilePlan } from '../plan.js';
@@ -8,6 +9,7 @@ const SECTIONS = 'src/app/shared/store-sections';
 export interface StoreSectionsProject {
   targetDir: string;
   prefix: string;
+  language: Language;
 }
 
 /**
@@ -26,8 +28,13 @@ export const storeSectionsProfile = {
     `${SECTIONS}/section-content.ts`,
   ],
 
-  async apply({ targetDir, prefix }: StoreSectionsProject): Promise<void> {
-    await copyBlueprint({ source: BLUEPRINT, target: targetDir, variables: { PREFIX: prefix } });
+  async apply({ targetDir, prefix, language }: StoreSectionsProject): Promise<void> {
+    await copyBlueprint({
+      source: BLUEPRINT,
+      target: targetDir,
+      variables: { PREFIX: prefix },
+      language,
+    });
   },
 
   async plan(files: FilePlan): Promise<void> {

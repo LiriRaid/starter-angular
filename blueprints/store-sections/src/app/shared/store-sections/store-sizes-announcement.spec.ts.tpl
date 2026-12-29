@@ -4,10 +4,10 @@ import { createSection, sanitizeStoreDesign, sectionSizeVariables, type StoreSec
 import { StoreAnnouncementSection } from './store-announcement-section';
 import { StoreSections } from './store-sections';
 
-describe('sizes per device', () => {
+describe('tamaños por dispositivo', () => {
   const clean = (section: object): StoreSection => sanitizeStoreDesign({ sections: [section] }).sections[0]!;
 
-  it('keeps the chosen mobile sizes of the roles of the type, and drops the rest', () => {
+  it('conserva los tamaños de móvil elegidos de los roles del tipo, y descarta el resto', () => {
     const section = clean({ ...createSection('text', 't'), mobileSizes: { heading: 'subtitle-3', text: 'nope', logo: 'sm' } });
     expect(section.mobileSizes).toEqual({ heading: 'subtitle-3' });
     expect(sectionSizeVariables(section)['--store-heading-size-mobile']).toBe('var(--font-size-subtitle-3)');
@@ -15,7 +15,7 @@ describe('sizes per device', () => {
     expect(clean(createSection('text', 't')).mobileSizes).toBeUndefined();
   });
 
-  it('marks on the section which roles have their own mobile size', async () => {
+  it('marca en la sección qué roles tienen tamaño propio en móvil', async () => {
     const fixture = TestBed.createComponent(StoreSections);
     fixture.componentRef.setInput('sections', [{ ...createSection('text', 't'), mobileSizes: { heading: 'subtitle-3', buttons: 'small' } }, createSection('gallery', 'g')]);
     fixture.componentRef.setInput('preview', true);
@@ -29,7 +29,7 @@ describe('sizes per device', () => {
   });
 });
 
-describe('several announcements', () => {
+describe('varios anuncios', () => {
   let fixture: ComponentFixture<StoreAnnouncementSection>;
   const element = (): HTMLElement => fixture.nativeElement as HTMLElement;
   const items = (): HTMLElement[] => Array.from(element().querySelectorAll<HTMLElement>('.store-announcement-item'));
@@ -47,7 +47,7 @@ describe('several announcements', () => {
 
   afterEach(() => vi.useRealTimers());
 
-  it('stays on the announcement while its link has the focus, even if the pointer comes and goes', async () => {
+  it('se queda en el anuncio mientras su enlace tiene el foco, aunque el puntero entre y salga', async () => {
     vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] });
     await render('none');
     const bar = element().querySelector('.store-announcement')!;
@@ -59,18 +59,18 @@ describe('several announcements', () => {
     expect(items()[0]!.hidden).toBe(false);
   });
 
-  it('turns the single announcement saved before into a list of one', () => {
+  it('convierte el anuncio único guardado antes en una lista de uno', () => {
     const [section] = sanitizeStoreDesign({ sections: [{ id: 'a', type: 'announcement', settings: { message: 'Envíos', linkLabel: 'Ver', linkHref: '/store' } }] }).sections;
     expect(section!.settings['messages']).toEqual([{ message: 'Envíos', linkLabel: 'Ver', linkHref: '/store' }]);
   });
 
-  it('writes with the text colour chosen for the section, and with the one of the button without it', async () => {
+  it('escribe con el color de texto elegido para la sección, y con el del botón cuando no hay', async () => {
     await render('none');
     const styles = Array.from(document.querySelectorAll('style'), (style) => style.textContent).join('');
     expect(styles).toMatch(/\.store-announcement[^{]*\{[^}]*color: var\(--store-chosen-text, var\(--store-on-primary\)\)/);
   });
 
-  it('runs all of them in a row in the marquee, each read once', async () => {
+  it('pone todos en fila en la marquesina, cada uno leído una vez', async () => {
     await render('marquee');
     const read = items().filter((item) => !item.hasAttribute('aria-hidden'));
     expect(read.map((item) => item.querySelector('span')?.textContent)).toEqual(['Nueva colección', 'Black Friday']);
@@ -79,7 +79,7 @@ describe('several announcements', () => {
     expect(element().querySelectorAll('a:not([tabindex="-1"])')).toHaveLength(2);
   });
 
-  it('shows one at a time and changes every five seconds, holding still while pointed at', async () => {
+  it('muestra uno cada vez y cambia cada cinco segundos, quieto mientras se le apunta', async () => {
     vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] });
     await render('none');
     const shown = (): (string | undefined)[] => items().filter((item) => !item.hidden).map((item) => item.querySelector('span')?.textContent ?? undefined);

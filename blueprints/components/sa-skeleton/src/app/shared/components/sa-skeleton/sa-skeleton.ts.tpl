@@ -5,7 +5,7 @@ import { ChangeDetectionStrategy, Component, computed, input } from '@angular/co
  *  `loading` (default `true`): en `false` ignora `layout` y proyecta `<ng-content>` — así
  *  una sola etiqueta cubre shimmer y contenido real (`[loading]="isPageLoading()"` alrededor
  *  del markup real de siempre), sin duplicar el árbol. No mide ni recuerda nada entre
- *  cargas (ver [[feedback_skeleton_no_dynamic_size_learning]] en memoria de proyecto).
+ *  cargas.
  *
  *  CONVENCIÓN — botones/acciones estáticas NUNCA van adentro de un `sa-skeleton` ni
  *  detrás de un `@if (isLoading())`: "Editar", "Nuevo ticket", "Agregar", "Crear usuario", etc.

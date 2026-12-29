@@ -4,14 +4,14 @@ import { sampleReport } from './report.testing';
 
 const start = (blob: Blob) => blob.slice(0, 4).text();
 
-describe('report files', () => {
-  it('writes a real Excel file', async () => {
+describe('archivos del reporte', () => {
+  it('escribe un archivo de Excel real', async () => {
     const file = await excelFile(reportSheets(sampleReport()));
     expect(await start(file)).toMatch(/^PK/);
     expect(file.size).toBeGreaterThan(2000);
   });
 
-  it('writes a real PDF, also when a sheet has nothing to show', async () => {
+  it('escribe un PDF real, también cuando una hoja no tiene nada que mostrar', async () => {
     const report = { ...sampleReport(), products: [] };
     const file = await pdfFile(reportSheets(report), { from: '2026-03-01', to: '2026-03-31' });
     expect(await start(file)).toBe('%PDF');

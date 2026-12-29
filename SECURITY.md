@@ -2,7 +2,7 @@
 
 ## Supported versions
 
-0.2.4 is the last published version and the only one that would get a security fix.
+0.2.5 is the last published version and the only one that would get a security fix.
 
 ## Reporting a vulnerability
 

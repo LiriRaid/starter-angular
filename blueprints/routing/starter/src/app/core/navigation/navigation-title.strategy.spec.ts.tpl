@@ -37,18 +37,18 @@ describe('NavigationTitleStrategy', () => {
     };
   }
 
-  it('uses the title and the description of the navigation item first', async () => {
+  it('usa primero el título y la descripción del elemento de navegación', async () => {
     expect(await visit('/home')).toEqual({ title: 'Home | Demo', description: 'The start page' });
   });
 
-  it('falls back to the title of the route', async () => {
+  it('recurre al título de la ruta', async () => {
     expect(await visit('/other')).toEqual({
       title: 'Other page | Demo',
       description: 'Demo - Other page',
     });
   });
 
-  it('falls back to the app name', async () => {
+  it('recurre al nombre de la app', async () => {
     expect(await visit('/untitled')).toEqual({ title: 'Demo', description: 'Demo' });
   });
 });

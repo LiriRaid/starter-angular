@@ -62,6 +62,7 @@ function defaultsFor(given: Partial<StarterOptions>): StarterOptions {
     (backofficeKind === 'ecommerce' ||
       (backofficeKind !== 'none' && brought !== undefined && given.components === undefined));
   return {
+    language: pick(given.language, 'language', {}, 'es'),
     architecture,
     routing,
     style,

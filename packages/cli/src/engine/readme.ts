@@ -1,6 +1,9 @@
 import { readFile, readdir, writeFile } from 'node:fs/promises';
 import { join, relative, sep } from 'node:path';
+import type { Language } from '../config/schema.js';
+import { COMPONENT_DESCRIPTIONS_ES } from './components/descriptions.es.js';
 import { COMPONENT_DESCRIPTIONS } from './components/descriptions.js';
+import { localized } from './translate.js';
 import { replaceGeneratedBlock } from './edits/readme.js';
 import type { FilePlan } from './plan.js';
 
@@ -17,15 +20,22 @@ const directories = async (folder: string): Promise<string[]> =>
     .filter((entry) => entry.isDirectory())
     .map((entry) => entry.name);
 
-async function componentLines(targetDir: string): Promise<string[]> {
+async function componentLines(targetDir: string, language: Language): Promise<string[]> {
   const found = (await directories(join(targetDir, COMPONENTS_FOLDER)))
     .filter((name) => name.startsWith('sa-'))
     .sort();
   if (found.length === 0) {
-    return ['No components have been generated yet. Add them with `sa add components`.'];
+    return [
+      localized(
+        language,
+        'Todavía no se ha generado ningún componente. Agrégalos con `sa add components`.',
+        'No components have been generated yet. Add them with `sa add components`.',
+      ),
+    ];
   }
   return found.map((name) => {
-    const description = COMPONENT_DESCRIPTIONS[name.slice('sa-'.length)];
+    const descriptions = localized(language, COMPONENT_DESCRIPTIONS_ES, COMPONENT_DESCRIPTIONS);
+    const description = descriptions[name.slice('sa-'.length)];
     return `- \`${name}\`${description === undefined ? '' : `: ${description}`}`;
   });
 }
@@ -82,7 +92,10 @@ export async function planGeneratedReadmes(
   }
 }
 
-export async function refreshGeneratedReadmes(targetDir: string): Promise<void> {
-  await refresh(targetDir, COMPONENTS_README, await componentLines(targetDir));
+export async function refreshGeneratedReadmes(
+  targetDir: string,
+  language: Language,
+): Promise<void> {
+  await refresh(targetDir, COMPONENTS_README, await componentLines(targetDir, language));
   await refresh(targetDir, STYLES_README, await styleLines(targetDir));
 }

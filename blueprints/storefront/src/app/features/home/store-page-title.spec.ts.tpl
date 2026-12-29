@@ -13,25 +13,25 @@ describe('storePageTitle', () => {
     return TestBed.runInInjectionContext(() => storePageTitle(route, {} as RouterStateSnapshot));
   };
 
-  it('names the home page in Spanish, not by its route', () => {
+  it('nombra la página de inicio en español, no por su ruta', () => {
     expect(resolve('home')).toBe('Inicio');
   });
 
-  it('uses the name of each published page', () => {
+  it('usa el nombre de cada página publicada', () => {
     expect(resolve('store')).toBe('Tienda');
     expect(resolve('new-arrivals')).toBe('Novedades');
     expect(resolve('about')).toBe('Nosotros');
   });
 
-  it('follows the name the administrator gives a page', () => {
+  it('sigue el nombre que el administrador le da a una página', () => {
     expect(resolve('store', [{ id: 'store', name: 'Catálogo', slug: 'store' }])).toBe('Catálogo');
   });
 
-  it('treats a missing page parameter as the home page', () => {
+  it('trata un parámetro de página ausente como la página de inicio', () => {
     expect(resolve(null)).toBe('Inicio');
   });
 
-  it('says so when the page does not exist', () => {
+  it('lo dice cuando la página no existe', () => {
     expect(resolve('nope')).toBe('Página no encontrada');
   });
 });

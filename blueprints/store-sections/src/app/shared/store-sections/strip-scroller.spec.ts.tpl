@@ -13,7 +13,7 @@ import { StripScroller } from './strip-scroller';
 class Host {}
 
 describe('StripScroller', () => {
-  it('turns each arrow off at its end and moves the row almost a screen at a time', async () => {
+  it('apaga cada flecha en su extremo y mueve la fila casi una pantalla cada vez', async () => {
     await TestBed.configureTestingModule({ imports: [Host] }).compileComponents();
     const fixture = TestBed.createComponent(Host);
     const element = fixture.nativeElement as HTMLElement;

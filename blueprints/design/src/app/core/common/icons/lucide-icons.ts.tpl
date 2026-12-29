@@ -163,7 +163,7 @@ import {
   LucideMoveHorizontal,
   LucidePrinter,
   LucideZoomOut,
-  // Alignment, color, table and block icons.
+  // Iconos de alineación, color, tabla y bloque.
   LucideAlignCenter,
   LucideAlignJustify,
   LucideAlignLeft,

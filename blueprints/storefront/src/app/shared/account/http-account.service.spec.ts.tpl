@@ -15,7 +15,7 @@ describe('HttpAccountService', () => {
   });
   afterEach(() => vi.unstubAllGlobals());
 
-  it('reads the session from the API', async () => {
+  it('lee la sesión de la API', async () => {
     fetch.mockResolvedValueOnce(reply({ id: 'u1', email: 'ana@example.test', name: 'Ana' }));
     const account = TestBed.inject(AccountService);
     await account.start();
@@ -23,7 +23,7 @@ describe('HttpAccountService', () => {
     expect(account.customer()?.name).toBe('Ana');
   });
 
-  it('checks the code the customer types and takes the customer it answers', async () => {
+  it('comprueba el código que escribe el cliente y toma el cliente que responde', async () => {
     fetch.mockResolvedValueOnce(reply({ id: 'u1', email: 'ana@example.test' }));
     const account = TestBed.inject(AccountService);
     await account.verifyCode(' Ana@Example.test ', '12 34');
@@ -33,7 +33,7 @@ describe('HttpAccountService', () => {
     expect(account.customer()?.id).toBe('u1');
   });
 
-  it('explains in words the customer understands why it failed', async () => {
+  it('explica con palabras que entiende el cliente por qué falló', async () => {
     fetch.mockResolvedValueOnce(reply({ error: { code: 'CODE_INVALID' } }, 400));
     await expect(TestBed.inject(AccountService).verifyCode('ana@example.test', '1')).rejects.toThrow('El código no es correcto');
   });

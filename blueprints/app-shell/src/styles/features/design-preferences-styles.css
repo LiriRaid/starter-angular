@@ -1,8 +1,8 @@
-/* ── Design preferences ───────────────────────────────────────────
-   The tokens that features/preference-design changes in real time. `DesignPreferencesService` sets the
-   four --sa-ui-* scales on <html>; the variables of Tailwind CSS that the utilities read are derived
-   from them here, so every rounded-*, spacing utility and rem size follows without touching a
-   component. These rules are outside any @layer: they win over the theme layer of Tailwind CSS. */
+/* ── Preferencias de diseño ───────────────────────────────────────
+   Los valores que features/preference-design cambia en tiempo real. `DesignPreferencesService` pone las
+   cuatro escalas --sa-ui-* en <html>; las variables de Tailwind CSS que leen las utilidades se derivan
+   de ellas aquí, así cada rounded-*, utilidad de espaciado y tamaño en rem las sigue sin tocar ningún
+   componente. Estas reglas están fuera de cualquier @layer: ganan a la capa del tema de Tailwind CSS. */
 
 :root {
   --sa-ui-radius-scale: 1;
@@ -26,10 +26,10 @@ html {
   font-size: calc(100% * var(--sa-ui-font-scale));
 }
 
-/* These rules live in the layer of the component styles, one notch more specific, so that the
+/* Estas reglas viven en la capa de los estilos de componentes, un punto más específicas, para que la
    utility classes a consumer passes (rounded-full, h-8...) still win over them. */
 @layer legacy-overrides {
-  /* Radius of the components that draw it in their own stylesheet instead of with rounded-*. */
+  /* Radio de los componentes que lo dibujan en su propia hoja de estilo en lugar de con rounded-*. */
   :root .sa-btn:not(.sa-btn-r-lg):not(.sa-btn-r-full) {
     border-radius: calc(0.75rem * var(--sa-ui-radius-scale));
   }
@@ -46,7 +46,7 @@ html {
     border-radius: calc(0.9rem * var(--sa-ui-radius-scale));
   }
 
-  /* Button sizes: the fixed heights of sa-button, scaled. */
+  /* Tamaños de botón: las alturas fijas de sa-button, escaladas. */
   :root .sa-btn.sa-btn-xsmall {
     height: calc(1.75rem * var(--sa-ui-button-scale));
   }
@@ -84,7 +84,7 @@ html {
   }
 }
 
-/* "Animaciones y transiciones" off. */
+/* "Animaciones y transiciones" apagadas. */
 :root[data-animations='off'] *,
 :root[data-animations='off'] *::before,
 :root[data-animations='off'] *::after {

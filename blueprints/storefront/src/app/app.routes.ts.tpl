@@ -15,7 +15,7 @@ export const routes: Routes = [
   { path: 'shopping-cart', pathMatch: 'full', redirectTo: 'shopping-cart/checkout' },
   { path: 'shopping-cart/checkout', title: 'Confirmar pedido', loadComponent: () => import('@features/checkout/checkout').then((m) => m.Checkout) },
   { path: 'product/:id', loadComponent: () => import('@features/product/product').then((m) => m.Product) },
-  { path: 'brand/:marca', loadComponent: () => import('@features/brand/brand').then((m) => m.Brand) },
+  { path: 'brand/:brand', loadComponent: () => import('@features/brand/brand').then((m) => m.Brand) },
   { path: ':page', loadChildren: () => import('@features/home/home.routes').then((m) => m.HOME_ROUTES) },
   { path: '**', redirectTo: () => inject(Router).parseUrl('/home') },
 ];

@@ -1,3 +1,4 @@
+import type { Language } from '../../config/schema.js';
 import { rm } from 'node:fs/promises';
 import { join } from 'node:path';
 import { BLUEPRINTS_ROOT, copyBlueprint } from '../blueprint.js';
@@ -40,6 +41,7 @@ export interface StorefrontProject {
   targetDir: string;
   name: string;
   prefix: string;
+  language: Language;
 }
 
 /**
@@ -69,25 +71,26 @@ export const storefrontProfile = {
     `${HOME}/home.html`,
   ],
 
-  async apply({ targetDir, name, prefix }: StorefrontProject): Promise<void> {
+  async apply({ targetDir, name, prefix, language }: StorefrontProject): Promise<void> {
     const edits = [
       await planEdit(targetDir, APP_CONFIG, adaptStorefrontConfig),
-      await planEdit(targetDir, INDEX_HTML, (text) => addStorefrontHead(text, name)),
+      await planEdit(targetDir, INDEX_HTML, (text) => addStorefrontHead(text, name, language)),
       await planEdit(targetDir, 'angular.json', (text) =>
         setApplicationBudgets(withoutInlinedCss(toStaticOutput(text))),
       ),
       await planEdit(targetDir, 'package.json', withoutNodeServer),
     ];
-    await storeSectionsProfile.apply({ targetDir, prefix });
+    await storeSectionsProfile.apply({ targetDir, prefix, language });
     await copyBlueprint({
       source: BLUEPRINT,
       target: targetDir,
       variables: { PROJECT_NAME: name, PREFIX: prefix },
+      language,
       overwrite: REPLACED,
     });
     await writeEdits(edits);
     // Planned after the components: they add their own stylesheets to `styles.css`.
-    await writeEdits([await planEdit(targetDir, STYLES, addStoreStyles)]);
+    await writeEdits([await planEdit(targetDir, STYLES, (text) => addStoreStyles(text, language))]);
     await rm(join(targetDir, SERVER), { force: true });
     for (const path of OBSOLETE) await rm(join(targetDir, path), { recursive: true, force: true });
   },

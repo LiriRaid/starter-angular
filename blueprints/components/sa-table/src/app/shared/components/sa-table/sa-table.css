@@ -56,7 +56,7 @@ sa-table {
   }
 }
 
-/* ── Checkbox cells ────────────────────────────────────────────────────────── */
+/* ── Celdas de casilla ─────────────────────────────────────────────────────── */
 sa-table .sa-table-checkbox-th,
 sa-table .sa-table-checkbox-td {
   padding: 0.5rem;

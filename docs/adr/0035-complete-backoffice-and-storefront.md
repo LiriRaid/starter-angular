@@ -36,4 +36,4 @@ Release 0.2.4 generates both kinds of backoffice and the storefront as finished 
 
 - **Positive.** A generated backoffice is a finished product whose only missing part is the backend. The two backoffice kinds share everything except Appearance and the Image library.
 - **Negative.** The generated tree changes almost entirely and grows. `sa add` on a project made with an earlier 0.2.x does not copy again a component it already has, so new pieces may need the files the changelog names.
-- **Follow-up.** None planned: 0.2.4 is the last published version.
+- **Follow-up.** 0.2.5 adds the language of the project ([ADR-0037](0037-project-language.md)) and is the last published version.

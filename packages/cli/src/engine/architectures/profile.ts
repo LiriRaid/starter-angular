@@ -1,3 +1,4 @@
+import type { Language } from '../../config/schema.js';
 import type { FilePlan } from '../plan.js';
 
 export interface ArchitectureProject {
@@ -7,6 +8,7 @@ export interface ArchitectureProject {
   name: string;
   /** Selector prefix of the generated components. */
   prefix: string;
+  language: Language;
 }
 
 /** What adopting an architecture did to a project that already existed (ADR-0022). */

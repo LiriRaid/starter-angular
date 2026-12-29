@@ -57,7 +57,7 @@ class Host {
 }
 
 describe('SaSiteHeader', () => {
-  it('keeps the menu actions centred, with a single line above them', () => {
+  it('mantiene centradas las acciones del menú, con una sola línea sobre ellas', () => {
     TestBed.createComponent(SaSiteHeader).detectChanges();
     const css = Array.from(document.querySelectorAll('style')).map((style) => style.textContent ?? '').join('\n');
     const rules = (selector: RegExp): string => css.split('}').filter((rule: string) => selector.test(rule.split('{')[0] ?? '')).join('}');
@@ -97,7 +97,7 @@ describe('SaSiteHeader', () => {
     await fixture.whenStable();
   });
 
-  it('draws the brand, the links with the current page marked, and the actions with their names', () => {
+  it('dibuja la marca, los enlaces con la página actual marcada y las acciones con sus nombres', () => {
     expect(query('.sa-site-header-brand').textContent?.trim()).toBe('Tienda');
     const links = Array.from(
       element().querySelectorAll<HTMLAnchorElement>('.sa-site-header-nav a'),
@@ -131,7 +131,7 @@ describe('SaSiteHeader', () => {
     expect(cart.closest('.sa-site-header-action-wrap')?.contains(badge)).toBe(true);
   });
 
-  it('names every action in a tooltip on hover, the count included', () => {
+  it('nombra cada acción en un globo al pasar el puntero, incluido el número', () => {
     const tips = fixture.debugElement
       .queryAll(By.directive(SaTooltip))
       .filter((node) => (node.nativeElement as HTMLElement).closest('.sa-site-header-actions'))
@@ -142,21 +142,21 @@ describe('SaSiteHeader', () => {
   });
 
   // Con su forma declarada, el hueco está antes de que llegue; el tamaño que se ve lo sigue poniendo el CSS.
-  it('keeps room for the logo while it arrives', async () => {
+  it('reserva sitio para el logotipo mientras llega', async () => {
     fixture.componentInstance.logo.set('/logo.svg');
     await fixture.whenStable();
     const logo = query('.sa-site-header-logo');
     expect([logo.getAttribute('width'), logo.getAttribute('height')]).toEqual(['64', '64']);
   });
 
-  it('shows the name next to the logo, and a screen reader reads it once', async () => {
+  it('muestra el nombre junto al logotipo, y un lector de pantalla lo lee una sola vez', async () => {
     fixture.componentInstance.logo.set('/logo.svg');
     await fixture.whenStable();
     expect(query('.sa-site-header-logo').getAttribute('alt')).toBe('');
     expect(query('.sa-site-header-brand').textContent?.trim()).toBe('Tienda');
   });
 
-  it('shows only the logo without a name, and the link still has one', async () => {
+  it('muestra solo el logotipo sin nombre, y el enlace sigue teniendo uno', async () => {
     fixture.componentInstance.logo.set('/logo.svg');
     fixture.componentInstance.brand.set(' ');
     await fixture.whenStable();
@@ -168,7 +168,7 @@ describe('SaSiteHeader', () => {
     expect(query('.sa-site-header-brand').textContent?.trim()).toBe('Inicio');
   });
 
-  it('becomes a pill as its container scrolls, and goes back at the top', async () => {
+  it('se vuelve píldora al desplazar su contenedor, y vuelve arriba del todo', async () => {
     expect(bar().classList.contains('sa-site-header-pill')).toBe(true);
     expect(progress()).toBe(0);
     await scrollTo(PILL_SCROLL_DISTANCE);
@@ -179,20 +179,20 @@ describe('SaSiteHeader', () => {
     expect(bar().classList.contains('is-scrolled')).toBe(false);
   });
 
-  it('in `fixed` it keeps its shape and only its background changes', async () => {
+  it('en `fixed` conserva su forma y solo cambia el fondo', async () => {
     fixture.componentInstance.mode.set('fixed');
     await scrollTo(400);
     expect(bar().classList.contains('sa-site-header-pill')).toBe(false);
     expect(bar().classList.contains('is-scrolled')).toBe(true);
   });
 
-  it('eases the pill in and out and never leaves 0 to 1', () => {
+  it('suaviza la entrada y salida de la píldora y nunca se sale de 0 a 1', () => {
     expect(pillProgress(-50)).toBe(0);
     expect(pillProgress(PILL_SCROLL_DISTANCE / 2)).toBeCloseTo(0.5);
     expect(pillProgress(PILL_SCROLL_DISTANCE * 3)).toBe(1);
   });
 
-  it('opens the menu from its button and closes it with Escape, outside of it or with a link', async () => {
+  it('abre el menú desde su botón y lo cierra con Escape, con un clic fuera o con un enlace', async () => {
     const button = query<HTMLButtonElement>('.sa-site-header-menu-button');
     const isOpen = (): boolean =>
       button.getAttribute('aria-expanded') === 'true' &&
@@ -224,7 +224,7 @@ describe('SaSiteHeader', () => {
     expect(fixture.componentInstance.visited).toEqual(['/novedades']);
   });
 
-  it('keeps the cart in the bar and puts only the chosen actions in full menu rows', async () => {
+  it('deja el carrito en la barra y pone como filas del menú solo las acciones elegidas', async () => {
     fixture.componentInstance.mobileActions.set(true);
     fixture.componentInstance.menuActionIds.set(['account']);
     await fixture.whenStable();
@@ -243,7 +243,7 @@ describe('SaSiteHeader', () => {
     expect(styles).toContain('width: 100%');
   });
 
-  it('closes the menu after one of its actions is pressed', async () => {
+  it('cierra el menú tras pulsar una de sus acciones', async () => {
     fixture.componentInstance.mobileActions.set(true);
     fixture.componentInstance.menuActionIds.set(['account']);
     await fixture.whenStable();
@@ -256,12 +256,12 @@ describe('SaSiteHeader', () => {
     expect(fixture.componentInstance.clicked).toEqual(['account']);
   });
 
-  it('tells which action was pressed', () => {
+  it('dice qué acción se pulsó', () => {
     query<HTMLButtonElement>('button[aria-label="Buscar"]').click();
     expect(fixture.componentInstance.clicked).toEqual(['search']);
   });
 
-  it('has no navigation nor menu button without links', async () => {
+  it('no tiene navegación ni botón de menú sin enlaces', async () => {
     fixture.componentInstance.links.set([]);
     await fixture.whenStable();
     expect(element().querySelector('nav')).toBeNull();

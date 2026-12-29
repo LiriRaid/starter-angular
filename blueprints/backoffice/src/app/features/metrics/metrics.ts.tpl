@@ -3,6 +3,8 @@ import { FormsModule } from '@angular/forms';
 
 import { ReportsService, type SalesReport } from '@features/metrics/services/reports.service';
 import { SkeletonRowsService } from '@shared/services/skeleton-rows.service';
+import type { OrderStatus } from '@shared/orders/orders.service';
+import { isFiller } from '@shared/utils/skeleton-rows';
 import { SaKpiGrid, type SaKpi } from '@shared/components/sa-kpi-grid/sa-kpi-grid';
 import { SaPageHero } from '@shared/components/sa-page-hero/sa-page-hero';
 import { SaSkeletonRegion } from '@shared/components/sa-skeleton-region/sa-skeleton-region';
@@ -102,12 +104,13 @@ export class Metrics {
 
   private pendingReport(): SalesReport {
     const names = (list: 'brand' | 'category' | 'type') => this.skeleton.pending('metrics', list, { name: 'Nombre', units: 0, total: 0, stock: 0 }, 3);
+    const inventory = this.skeleton.pending('metrics', 'inventory', { name: 'Nombre del producto', size: 'M', stock: 10, price: 0, published: true }, 0);
     return {
       sales: this.skeleton.figures('metrics', { total: 0, orders: 0, units: 0, average: 0 }),
-      days: [],
-      products: [],
-      statuses: [],
-      inventory: [],
+      days: this.skeleton.pending('metrics', 'days', { date: businessToday(), total: 0, orders: 0 }, 0).map((day) => ({ ...day, date: isFiller(day.date) || !day.date ? businessToday() : day.date })),
+      products: this.skeleton.pending('metrics', 'products', { name: 'Nombre del producto', size: 'M', units: 0, total: 0 }, 0),
+      statuses: this.skeleton.pending('metrics', 'statuses', { status: 'approved', orders: 0, total: 0 }, 0).map((row) => ({ ...row, status: (isFiller(row.status) ? 'approved' : row.status) as OrderStatus })),
+      inventory,
       breakdown: { brand: names('brand'), category: names('category'), type: names('type') },
     };
   }
@@ -142,8 +145,8 @@ export class Metrics {
       if (request !== this.latest) return;
       this.answer.set({ report, range });
       if (this.preset() === 'today') {
-        const names = (rows: readonly { readonly name: string }[]) => rows.map(({ name }) => ({ name }));
-        this.skeleton.learn('metrics', { summary: [report.sales], brand: names(report.breakdown?.brand ?? []), category: names(report.breakdown?.category ?? []), type: names(report.breakdown?.type ?? []) });
+        const { breakdown, days, products, statuses, inventory } = report;
+        this.skeleton.learn('metrics', { summary: [report.sales], brand: breakdown?.brand ?? [], category: breakdown?.category ?? [], type: breakdown?.type ?? [], days, products, statuses, inventory: inventory ?? [] });
       }
     } catch (failure) {
       if (request !== this.latest) return;

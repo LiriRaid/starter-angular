@@ -3,15 +3,15 @@ import { DEFAULT_DESIGN_PREFERENCES } from './design-preferences.service';
 import { DESIGN_PREFERENCES_STORE, MemoryDesignPreferencesStore } from './design-preferences.store';
 
 describe('MemoryDesignPreferencesStore', () => {
-  it('is the store a project has until it connects its own', () => {
+  it('es el almacén que tiene un proyecto hasta que conecta el suyo', () => {
     expect(TestBed.inject(DESIGN_PREFERENCES_STORE)).toBeInstanceOf(MemoryDesignPreferencesStore);
   });
 
-  it('has nothing to load before something is saved', async () => {
+  it('no tiene nada que cargar antes de que se guarde algo', async () => {
     expect(await new MemoryDesignPreferencesStore().load()).toBeNull();
   });
 
-  it('keeps what is saved, with a new version each time, only in memory', async () => {
+  it('conserva lo guardado, con una versión nueva cada vez, solo en memoria', async () => {
     const store = new MemoryDesignPreferencesStore();
     const first = await store.save({ ...DEFAULT_DESIGN_PREFERENCES, radius: 'sharp' });
     const second = await store.save({ ...DEFAULT_DESIGN_PREFERENCES, radius: 'rounded' });
@@ -20,7 +20,7 @@ describe('MemoryDesignPreferencesStore', () => {
     expect((await store.load())?.preferences).toMatchObject({ radius: 'rounded' });
   });
 
-  it('keeps the defaults of the components in the same document, with the rest of the preferences', async () => {
+  it('guarda los valores de los componentes en el mismo documento, con el resto de las preferencias', async () => {
     const store = new MemoryDesignPreferencesStore();
     const componentDefaults = { button: { size: 'small' }, input: { variant: 'in' } };
     const saved = await store.save({ ...DEFAULT_DESIGN_PREFERENCES, componentDefaults });
@@ -31,11 +31,11 @@ describe('MemoryDesignPreferencesStore', () => {
     });
   });
 
-  it('lets everybody save', () => {
+  it('deja guardar a todos', () => {
     expect(new MemoryDesignPreferencesStore().canSave()).toBe(true);
   });
 
-  it('does not use the storage of the browser', async () => {
+  it('no usa el almacenamiento del navegador', async () => {
     const setItem = vi.spyOn(Storage.prototype, 'setItem');
     await new MemoryDesignPreferencesStore().save(DEFAULT_DESIGN_PREFERENCES);
     expect(setItem).not.toHaveBeenCalled();

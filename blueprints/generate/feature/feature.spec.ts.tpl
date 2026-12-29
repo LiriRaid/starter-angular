@@ -8,7 +8,7 @@ describe('__CLASS__', () => {
     }).compileComponents();
   });
 
-  it('should render its title', async () => {
+  it('debe mostrar su título', async () => {
     const fixture = TestBed.createComponent(__CLASS__);
     await fixture.whenStable();
     const compiled = fixture.nativeElement as HTMLElement;

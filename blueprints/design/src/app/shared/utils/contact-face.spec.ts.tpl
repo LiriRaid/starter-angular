@@ -1,7 +1,7 @@
 import { initials } from './contact-face';
 
 describe('initials', () => {
-  it('takes the first name and the first surname', () => {
+  it('toma el primer nombre y el primer apellido', () => {
     expect(initials('Gonzalo Luis Castro Fuentes')).toBe('GC');
     expect(initials('  Julia   Ramos ')).toBe('JR');
     expect(initials('Ana María López')).toBe('AL');

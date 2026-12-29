@@ -4,14 +4,14 @@ import { createSection, sanitizeStoreDesign, sectionType } from '@shared/store-d
 import { StoreFaqSection } from './store-faq-section';
 import { StoreMulticolumnSection } from './store-multicolumn-section';
 
-describe('the columns of the store', () => {
+describe('las columnas de la tienda', () => {
   const columns = (icons: readonly string[]) => {
     const section = createSection('multicolumn', 'c');
     const blocks = (section.settings['blocks'] as Record<string, string>[]).map((block, index) => ({ ...block, icon: icons[index] ?? '' }));
     return { ...section, settings: { ...section.settings, blocks } };
   };
 
-  it('draws the chosen icon in place of the image, and the image where there is none', async () => {
+  it('dibuja el icono elegido en lugar de la imagen, y la imagen donde no hay ninguno', async () => {
     const fixture = TestBed.createComponent(StoreMulticolumnSection);
     fixture.componentRef.setInput('section', columns(['Truck']));
     await fixture.whenStable();
@@ -22,7 +22,7 @@ describe('the columns of the store', () => {
     expect(drawn[1]!.querySelector('img')).not.toBeNull();
   });
 
-  it('keeps only icons from the list', () => {
+  it('conserva solo iconos de la lista', () => {
     const [clean] = sanitizeStoreDesign({ sections: [columns(['Truck', 'Nope'])] }).sections;
     expect((clean!.settings['blocks'] as Record<string, string>[]).map((block) => block['icon'])).toEqual(['Truck', '', '']);
     const field = sectionType('multicolumn')!.fields.find((entry) => entry.key === 'blocks');
@@ -30,13 +30,13 @@ describe('the columns of the store', () => {
   });
 });
 
-describe('the frequent questions of the store', () => {
+describe('las preguntas frecuentes de la tienda', () => {
   let fixture: ComponentFixture<StoreFaqSection>;
   const element = (): HTMLElement => fixture.nativeElement as HTMLElement;
   const buttons = (): HTMLButtonElement[] => Array.from(element().querySelectorAll<HTMLButtonElement>('.store-question button'));
   const panels = (): HTMLElement[] => Array.from(element().querySelectorAll<HTMLElement>('.store-question .sa-collapse-grid'));
 
-  it('opens and closes each answer with the accordion, one independent of the others', async () => {
+  it('abre y cierra cada respuesta con el acordeón, cada una independiente de las demás', async () => {
     fixture = TestBed.createComponent(StoreFaqSection);
     fixture.componentRef.setInput('section', createSection('faq', 'f'));
     await fixture.whenStable();

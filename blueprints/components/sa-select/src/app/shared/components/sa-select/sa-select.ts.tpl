@@ -341,7 +341,7 @@ export class SaSelect implements ControlValueAccessor {
 
   /** El panel es `fixed`: con el scroll de un contenedor acompaña al trigger en vez de quedar pegado a la ventana. */
   private followTrigger(): void {
-    // Browser only: there is no window while the server renders (showPanel only runs on a click).
+    // Solo en el navegador: no hay window mientras el servidor renderiza (showPanel solo corre con un clic).
     removeNativeOverlayRepositionListeners(this.reposition);
     addNativeOverlayRepositionListeners(this.reposition);
   }

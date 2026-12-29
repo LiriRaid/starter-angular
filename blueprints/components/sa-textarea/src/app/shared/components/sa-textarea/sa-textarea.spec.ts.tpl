@@ -4,7 +4,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { ComponentDefaultsService } from '@core/component-defaults/component-defaults';
 import { SaTextarea } from './sa-textarea';
 
-describe('SaTextarea · label en reposo', () => {
+describe('SaTextarea · etiqueta en reposo', () => {
   let fixture: ComponentFixture<SaTextarea>;
   const label = (): HTMLLabelElement => fixture.nativeElement.querySelector('label');
 
@@ -106,7 +106,7 @@ describe('SaTextarea · espacio del label y de los iconos', () => {
   });
 });
 
-describe('SaTextarea default of the application', () => {
+describe('valor por defecto de SaTextarea en la aplicación', () => {
   let fixture: ComponentFixture<SaTextarea>;
   let component: SaTextarea;
   let defaults: ComponentDefaultsService;
@@ -119,12 +119,12 @@ describe('SaTextarea default of the application', () => {
     fixture.componentRef.setInput('label', 'Mensaje');
   });
 
-  it('is `on`, as always, while no default is set', () => {
+  it('es `on`, como siempre, mientras no haya valor por defecto', () => {
     fixture.detectChanges();
     expect(component.resolvedVariant()).toBe('on');
   });
 
-  it('takes the variant of the default, and the one the textarea says wins', () => {
+  it('toma la variante por defecto, y gana la que dice el textarea', () => {
     defaults.set({ textarea: { variant: 'over' } });
     fixture.detectChanges();
     expect(component.resolvedVariant()).toBe('over');

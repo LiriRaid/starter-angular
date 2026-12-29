@@ -1,3 +1,4 @@
+import type { Language } from '../../config/schema.js';
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { COMPONENT_PACKAGES } from '../../compat.js';
@@ -25,6 +26,7 @@ export interface ComponentsProject {
   targetDir: string;
   name: string;
   prefix: string;
+  language: Language;
   /** A collection, or the ids of the components a feature of the starter needs. */
   set: ComponentSet | readonly string[];
 }
@@ -55,7 +57,7 @@ export const componentsProfile = {
   /** The main file of a component; the project has the component when it has this file. */
   componentFile,
 
-  async apply({ targetDir, name, prefix, set }: ComponentsProject): Promise<void> {
+  async apply({ targetDir, name, prefix, language, set }: ComponentsProject): Promise<void> {
     const definitions = definitionsOf(set);
 
     // Plan every edit first: a project without the barrel or the design base stops the stage
@@ -79,12 +81,13 @@ export const componentsProfile = {
         source: join(BLUEPRINTS_ROOT, 'components', `sa-${id}`),
         target: targetDir,
         variables: { PROJECT_NAME: name, PREFIX: prefix },
+        language,
         // The flags sprite is an asset the project may already serve: it is replaced, not a collision.
         overwrite: ['public/assets/flags-sprite.svg'],
       });
     }
     await writeEdits(planned);
-    await refreshGeneratedReadmes(targetDir);
+    await refreshGeneratedReadmes(targetDir, language);
   },
 
   /** The files `apply` would create and change, recorded in `files` without writing anything. */

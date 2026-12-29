@@ -26,7 +26,7 @@ const SAMPLE_SECTIONS: readonly SectionTypeId[] = ['header', 'carousel', 'text',
 const SAMPLE_STORE_DOCUMENT = { storeDesign: { theme: { visitorSwitch: true }, sections: SAMPLE_SECTIONS.map((type) => createSection(type, type)) } };
 
 describe('Home', () => {
-  it('uses the store accent for the document scrollbar and restores it on teardown', async () => {
+  it('usa el acento de la tienda en la barra de desplazamiento del documento y la restaura al destruirse', async () => {
     await render({ storeDesign: { sections: [createSection('header', 'header')] } });
     expect(document.documentElement.style.getPropertyValue('--store-scrollbar-thumb')).not.toBe('');
     expect(document.documentElement.classList.contains('store-scrollbar-root')).toBe(true);
@@ -35,7 +35,7 @@ describe('Home', () => {
     expect(document.documentElement.classList.contains('store-scrollbar-root')).toBe(false);
   });
 
-  it('shows a designed preparation state without inserting demo sections', async () => {
+  it('muestra un estado de preparación diseñado sin insertar secciones de demostración', async () => {
     const element = await render({ storeDesign: { sections: [] } });
     expect(drawn(element)).toEqual([]);
     expect(element.textContent).toContain('Algo bueno está por llegar');
@@ -45,7 +45,7 @@ describe('Home', () => {
     expect(element.textContent).not.toContain('Todos los derechos reservados');
   });
 
-  it('distinguishes connection errors and offers a retry', async () => {
+  it('distingue los errores de conexión y ofrece reintentar', async () => {
     TestBed.configureTestingModule({
       imports: [Home],
       providers: [
@@ -66,7 +66,7 @@ describe('Home', () => {
   });
   afterEach(() => document.documentElement.classList.remove('dark'));
 
-  it('draws the sections of the published design in order, without the hidden ones and the types it does not know', async () => {
+  it('dibuja las secciones del diseño publicado en orden, sin las ocultas ni los tipos que no conoce', async () => {
     const hidden = { ...createSection('footer', 'n'), visible: false };
     const element = await render({
       storeDesign: {
@@ -77,7 +77,7 @@ describe('Home', () => {
     expect(element.querySelector('[data-store-section="h"] sa-site-header')).not.toBeNull();
   });
 
-  it('keeps the Header name configurable while the surrounding store branding stays uppercase', async () => {
+  it('mantiene configurable el nombre de la cabecera mientras la marca de alrededor sigue en mayúsculas', async () => {
     const header = createSection('header', 'header-brand');
     const element = await render({
       storeDesign: {
@@ -90,7 +90,7 @@ describe('Home', () => {
     expect(document.title).toBe(SITE_NAME);
   });
 
-  it('takes the rights line from the footer section, on every page of the store', async () => {
+  it('toma la línea de derechos de la sección del pie, en cada página de la tienda', async () => {
     const footer = createSection('footer', 'f');
     TestBed.configureTestingModule({
       imports: [Home],
@@ -106,12 +106,12 @@ describe('Home', () => {
     expect(element.querySelector('.store-footer-legal')?.textContent).toContain('MI TIENDA');
   });
 
-  it('draws a home with a section of each kind', async () => {
+  it('dibuja un inicio con una sección de cada clase', async () => {
     const element = await render(SAMPLE_STORE_DOCUMENT);
     expect(drawn(element)).toEqual(SAMPLE_SECTIONS);
   });
 
-  it('paints the page in the mode of the store', async () => {
+  it('pinta la página en el modo de la tienda', async () => {
     const element = await render({
       storeDesign: { theme: { defaultMode: 'dark' }, sections: [createSection('text', 't')] },
     });
@@ -120,7 +120,7 @@ describe('Home', () => {
   });
 });
 
-describe('Home heading', () => {
+describe('encabezado del inicio', () => {
   const heading = async (page: string): Promise<string | undefined> => {
     TestBed.configureTestingModule({
       imports: [Home],
@@ -139,15 +139,15 @@ describe('Home heading', () => {
   it.each([
     ['home', `Tienda en línea ${SITE_NAME}`],
     ['store', 'Todos los productos'],
-  ])('names what %s sells for Google and screen readers, without changing the design', async (page, title) => {
+  ])('nombra lo que vende %s para Google y los lectores de pantalla, sin cambiar el diseño', async (page, title) => {
     expect(await heading(page)).toBe(title);
   });
 });
 
-describe('Home colours', () => {
+describe('colores del inicio', () => {
   afterEach(() => document.documentElement.classList.remove('dark'));
 
-  it('carry both modes too, so its own background never shows the other one', async () => {
+  it('llevan también ambos modos, así su propio fondo nunca muestra el otro', async () => {
     const element = await render(SAMPLE_STORE_DOCUMENT);
     const main = element.querySelector<HTMLElement>('main.home')!;
     expect(main.style.getPropertyValue('--store-bg')).toBe('');

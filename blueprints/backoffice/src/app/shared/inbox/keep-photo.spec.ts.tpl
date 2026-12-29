@@ -1,7 +1,7 @@
 import { keepPhoto } from './keep-photo';
 
 describe('keepPhoto', () => {
-  it('keeps the first link of a photo while it lasts, and takes another one later', () => {
+  it('conserva el primer enlace de una foto mientras dura, y toma otro después', () => {
     vi.useFakeTimers();
     expect(keepPhoto({ photo: 'https://files.test/a/avatar?token=1' }).photo).toContain('token=1');
     expect(keepPhoto({ photo: 'https://files.test/a/avatar?token=2' }).photo).toContain('token=1');

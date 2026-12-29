@@ -63,14 +63,14 @@ describe('MediaGrid', () => {
     answer = async () => ({ assets: [asset(1), asset(2)], next: null });
   });
 
-  it('shows the first page of the site images, newest first, with a name for each', async () => {
+  it('muestra la primera página de las imágenes del sitio, las más nuevas primero, con un nombre en cada una', async () => {
     await render();
     expect(asked).toEqual([{ bucket: 'site-images', folder: undefined, text: '', cursor: null, limit: 24 }]);
     expect(tiles().map((tile) => tile.textContent)).toEqual([expect.stringContaining('foto-1'), expect.stringContaining('foto-2')]);
     expect(element().querySelector('img')?.getAttribute('src')).toBe('https://cdn.test/home/1.webp');
   });
 
-  it('shows each image large when its preview is asked for, without picking it', async () => {
+  it('muestra cada imagen en grande cuando se pide su vista previa, sin elegirla', async () => {
     await render({ mode: 'pick' });
     let picked = 0;
     fixture.componentInstance.picked.subscribe(() => picked++);
@@ -81,7 +81,7 @@ describe('MediaGrid', () => {
     expect(picked).toBe(0);
   });
 
-  it('asks for the folder of the filter, also in the product library, with its own folder chips', async () => {
+  it('pide la carpeta del filtro, también en la biblioteca de productos, con sus propias etiquetas de carpeta', async () => {
     await render({ folder: 'store' });
     expect(asked[0].folder).toBe('store');
     asked = [];
@@ -92,7 +92,7 @@ describe('MediaGrid', () => {
     expect(element().querySelector('[data-media-folders]')?.textContent).toContain('Sin categoría');
   });
 
-  it('says there is nothing yet when the library is empty, and says it differently when a search finds nothing', async () => {
+  it('dice que aún no hay nada cuando la biblioteca está vacía, y lo dice distinto cuando una búsqueda no encuentra nada', async () => {
     answer = async () => ({ assets: [], next: null });
     await render();
     expect(element().querySelector('[data-media-empty]')?.textContent).toContain('Todavía no hay imágenes');
@@ -100,7 +100,7 @@ describe('MediaGrid', () => {
     expect(element().querySelector('[data-media-empty]')?.textContent).toContain('Ninguna imagen coincide');
   });
 
-  it('loads the next page with the cursor of the last one and hides the button at the end', async () => {
+  it('carga la página siguiente con el cursor de la anterior y oculta el botón al final', async () => {
     answer = async (query) =>
       query.cursor ? { assets: [asset(3)], next: null } : { assets: [asset(1), asset(2)], next: '2026-12-22T00:00:00Z' };
     await render();
@@ -112,13 +112,13 @@ describe('MediaGrid', () => {
     expect(button('Cargar más')).toBeUndefined();
   });
 
-  it('searches by name from the start of the list once the person stops typing', async () => {
+  it('busca por nombre desde el principio de la lista cuando la persona deja de escribir', async () => {
     await render();
     await search('  logo ');
     expect(asked.at(-1)).toEqual({ bucket: 'site-images', folder: undefined, text: 'logo', cursor: null, limit: 24 });
   });
 
-  it('filters by folder with a chip and clears the filter with «Todas»', async () => {
+  it('filtra por carpeta con un chip y quita el filtro con «Todas»', async () => {
     await render();
     const chip = (label: string): HTMLButtonElement | undefined =>
       Array.from(element().querySelectorAll<HTMLButtonElement>('[data-media-folders] button')).find((candidate) => candidate.textContent?.trim() === label);
@@ -132,7 +132,7 @@ describe('MediaGrid', () => {
     expect(asked.at(-1)!.folder).toBeUndefined();
   });
 
-  it('offers the fixed folders first and then the pages as the design has them, in its order and with its names', async () => {
+  it('ofrece primero las carpetas fijas y luego las páginas como las tiene el diseño, en su orden y con sus nombres', async () => {
     pages.set([
       { name: 'Inicio', slug: 'home' },
       { name: 'Novedades', slug: 'new-arrivals' },
@@ -142,7 +142,7 @@ describe('MediaGrid', () => {
     expect(chipLabels()).toEqual(['Todas', 'Logo', 'Marcas', 'Colecciones', 'Inicio', 'Novedades', 'Tienda']);
   });
 
-  it('follows a page that is renamed, moved or deleted without asking the library again', async () => {
+  it('sigue a una página que se renombra, se mueve o se elimina sin volver a preguntar a la biblioteca', async () => {
     await render();
     expect(chipLabels()).toContain('Nosotros');
     pages.set([
@@ -154,7 +154,7 @@ describe('MediaGrid', () => {
     expect(asked).toHaveLength(1);
   });
 
-  it('names each image by the page of its folder', async () => {
+  it('nombra cada imagen por la página de su carpeta', async () => {
     answer = async () => ({ assets: [asset(1, 'store'), asset(2, 'logo'), asset(3, 'promos')], next: null });
     await render();
     const captions = tiles().map((tile) => tile.textContent);
@@ -163,7 +163,7 @@ describe('MediaGrid', () => {
     expect(captions[2]).toContain('promos ·');
   });
 
-  it('marks the images that something uses, and only those', async () => {
+  it('marca las imágenes que algo usa, y solo esas', async () => {
     answer = async () => ({ assets: [{ ...asset(1), inUse: true }, { ...asset(2), inUse: false }, asset(3)], next: null });
     await render();
     expect(tiles().map((tile) => !!tile.querySelector('[data-media-in-use]'))).toEqual([true, false, false]);
@@ -175,7 +175,7 @@ describe('MediaGrid', () => {
     expect(tiles()[0]?.querySelector('[data-media-in-use]')?.parentElement?.querySelector('img')).not.toBeNull();
   });
 
-  it('tells which image was chosen when picking, and which one to delete when managing', async () => {
+  it('dice qué imagen se eligió al escoger, y cuál eliminar al administrar', async () => {
     await render();
     const picked: string[] = [];
     fixture.componentInstance.picked.subscribe((chosen) => picked.push(chosen.id));
@@ -194,7 +194,7 @@ describe('MediaGrid', () => {
     expect(element().querySelector('[data-media-pick]')).toBeNull();
   });
 
-  it('says the library could not be loaded and tries again', async () => {
+  it('dice que la biblioteca no se pudo cargar y lo intenta de nuevo', async () => {
     answer = async () => {
       throw new Error('boom');
     };
@@ -207,7 +207,7 @@ describe('MediaGrid', () => {
     expect(element().querySelector('[role="alert"]')).toBeNull();
   });
 
-  it('ignores a slow answer for a search that is no longer the current one', async () => {
+  it('ignora una respuesta lenta de una búsqueda que ya no es la actual', async () => {
     let release!: () => void;
     answer = (query) =>
       query.text === 'viejo'
@@ -221,7 +221,7 @@ describe('MediaGrid', () => {
     expect(tiles().map((tile) => tile.textContent)).toEqual([expect.stringContaining('foto-1')]);
   });
 
-  it('removes an image from the list without asking again', async () => {
+  it('quita una imagen de la lista sin volver a pedirla', async () => {
     await render();
     fixture.componentInstance.drop('id-1');
     await fixture.whenStable();
@@ -229,7 +229,7 @@ describe('MediaGrid', () => {
     expect(asked).toHaveLength(1);
   });
 
-  it('keeps the images already loaded when the next page fails, and tries that page again', async () => {
+  it('conserva las imágenes ya cargadas cuando falla la página siguiente, y vuelve a intentarla', async () => {
     let failNext = true;
     answer = async (query) => {
       if (!query.cursor) return { assets: [asset(1), asset(2)], next: '2026-12-22T00:00:00Z' };
@@ -249,7 +249,7 @@ describe('MediaGrid', () => {
     expect(element().querySelector('[role="alert"]')).toBeNull();
   });
 
-  it('does not offer more pages while a new search is waiting to run, so the old cursor is never mixed with the new text', async () => {
+  it('no ofrece más páginas mientras una búsqueda nueva espera a ejecutarse, así nunca se mezcla el cursor viejo con el texto nuevo', async () => {
     answer = async () => ({ assets: [asset(1)], next: '2026-12-22T00:00:00Z' });
     await render();
     expect(button('Cargar más')).toBeDefined();
@@ -260,13 +260,13 @@ describe('MediaGrid', () => {
     expect(button('Cargar más')).toBeUndefined();
   });
 
-  it('offers a chip for the folder of every image loaded, even one the page does not know', async () => {
+  it('ofrece una etiqueta para la carpeta de cada imagen cargada, incluso una que la página no conoce', async () => {
     answer = async () => ({ assets: [asset(1, 'promos')], next: null });
     await render();
     expect(chipLabels()).toEqual(['Todas', 'Logo', 'Marcas', 'Colecciones', 'Inicio', 'Novedades', 'Tienda', 'Nosotros', 'promos']);
   });
 
-  it('asks again from the start when the last image on the list is deleted and there are more', async () => {
+  it('vuelve a pedir desde el principio cuando se elimina la última imagen de la lista y hay más', async () => {
     answer = async () => ({ assets: [asset(1)], next: '2026-12-22T00:00:00Z' });
     await render();
     fixture.componentInstance.drop('id-1');
@@ -275,7 +275,7 @@ describe('MediaGrid', () => {
     expect(asked[1].cursor).toBeNull();
   });
 
-  it('asks for what the last row lacks, so it is not left half empty while there is more', async () => {
+  it('pide lo que le falta a la última fila, para que no quede medio vacía mientras haya más', async () => {
     answer = async (query) =>
       query.cursor ? { assets: [asset(4), asset(5)], next: '2026-12-21T00:00:00Z' } : { assets: [asset(1), asset(2), asset(3)], next: '2026-12-23T00:00:00Z' };
     await render();
@@ -290,7 +290,7 @@ describe('MediaGrid', () => {
     expect(asked[2].limit).toBe(25);
   });
 
-  it('offers the types of garment as folders, in alphabetical order, never the categories', async () => {
+  it('ofrece los tipos de prenda como carpetas, en orden alfabético, nunca las categorías', async () => {
     const options = signal([
       { id: 'c', kind: 'category', name: 'Mujer' }, { id: 't1', kind: 'type', name: 'Vestidos' }, { id: 't2', kind: 'type', name: 'Blusas' }, { id: 't3', kind: 'type', name: 'Tops' },
     ]);
@@ -300,21 +300,21 @@ describe('MediaGrid', () => {
     expect(chipLabels()).toEqual(['Todas', 'Blusas', 'Tops', 'Vestidos', 'Sin categoría']);
   });
 
-  it('shows the eye of an image when the pointer is over the image, and always on a touch screen', async () => {
+  it('muestra el ojo de una imagen cuando el puntero está encima, y siempre en una pantalla táctil', async () => {
     await render({ mode: 'manage' });
     const eye = element().querySelector('button[aria-label="Ver foto-1"]')!.closest('span.absolute')!;
     expect(tiles()[0]!.classList).toContain('group');
     for (const name of ['opacity-0', 'group-hover:opacity-100', 'focus-within:opacity-100', '[@media(hover:none)]:opacity-100']) expect(eye.classList, name).toContain(name);
   });
 
-  it('shows the images in the region that drew their skeleton, so a slow photo keeps its bar', async () => {
+  it('muestra las imágenes en la región que dibujó su hueco, así una foto lenta conserva su barra', async () => {
     await render();
     const thumb = tiles()[0]!.querySelector('img')!.parentElement!;
     expect(thumb.matches('.sa-skr [data-sk-dynamic][data-sk-box]')).toBe(true);
     expect(element().querySelector('.sa-skr .sa-skr')).toBeNull();
   });
 
-  it('draws as many tiles as the chosen folder really has, and none for an empty one', async () => {
+  it('dibuja tantas fichas como tiene de verdad la carpeta elegida, y ninguna si está vacía', async () => {
     answer = () => new Promise(() => undefined);
     totals = { site: 5, products: 0, bytes: 0, folders: 1, perFolder: { 'site-images/home': 3 } };
     await render({ folder: 'home' });
@@ -324,7 +324,7 @@ describe('MediaGrid', () => {
     expect(element().querySelectorAll('[data-sk-row]')).toHaveLength(0);
   });
 
-  it('draws as many tiles as the library says it has while the first page loads', async () => {
+  it('dibuja tantas fichas como dice la biblioteca que tiene mientras carga la primera página', async () => {
     answer = () => new Promise(() => undefined);
     await render();
     TestBed.inject(SkeletonHintsStore).set({ images: { summary: 1, 'summary:0:site': 3, 'summary:0:products': 90 } });

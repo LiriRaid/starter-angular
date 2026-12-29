@@ -17,7 +17,7 @@ const writeStorage = (key: string, value: string): void => {
   try {
     globalThis.localStorage?.setItem(key, value);
   } catch {
-    // Preference persistence is best-effort.
+    // Guardar la preferencia es en la medida de lo posible.
   }
 };
 

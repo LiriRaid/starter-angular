@@ -25,7 +25,8 @@
   top: 50%;
   left: 0;
   z-index: 1;
-  width: min(100%, var(--sk-bar, min(calc(var(--sk-w, 1000) * 1em), 30em)));
+  /* Lo medido manda: en un texto en línea partido en dos, un tope de 100 % dejaba la barra en unos pocos píxeles. */
+  width: var(--sk-bar, min(100%, calc(var(--sk-w, 1000) * 1em), 30em));
   height: 1em;
   margin-top: -0.5em;
   visibility: visible;

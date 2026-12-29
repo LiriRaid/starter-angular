@@ -28,11 +28,11 @@ describe('MediaDecisionDialog', () => {
   });
   afterEach(() => fixture.destroy());
 
-  it('shows nothing while there is nothing to decide', () => {
+  it('no muestra nada mientras no haya nada que decidir', () => {
     expect(document.querySelector('[role="dialog"]')).toBeNull();
   });
 
-  it('tells that the image is already in the library and offers to use it or cancel', async () => {
+  it('dice que la imagen ya está en la biblioteca y ofrece usarla o cancelar', async () => {
     const { answer } = await ask('exists');
     expect(dialog()).toContain('Esta imagen ya está en la biblioteca');
     expect(button('Reemplazar')).toBeUndefined();
@@ -43,7 +43,7 @@ describe('MediaDecisionDialog', () => {
     await vi.waitFor(() => expect(document.querySelector('[role="dialog"]')).toBeNull(), { timeout: 3000 });
   });
 
-  it('tells that the name is taken and offers to replace it or cancel', async () => {
+  it('dice que el nombre está ocupado y ofrece reemplazarla o cancelar', async () => {
     const { answer } = await ask('name_conflict');
     expect(dialog()).toContain('Ya existe una imagen llamada');
     expect(dialog()).toContain('logo');
@@ -52,7 +52,7 @@ describe('MediaDecisionDialog', () => {
     await expect(answer).resolves.toBe(true);
   });
 
-  it('answers no when the person cancels', async () => {
+  it('responde que no cuando la persona cancela', async () => {
     const { answer } = await ask('name_conflict');
     button('Cancelar')?.click();
     await expect(answer).resolves.toBe(false);

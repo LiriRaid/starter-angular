@@ -14,14 +14,14 @@ describe('InMemoryOrdersService', () => {
     orders = TestBed.inject(InMemoryOrdersService);
   });
 
-  it('lists the orders of a state, a page at a time, with the counts of every state', async () => {
+  it('lista los pedidos de un estado, una página cada vez, con los totales de cada estado', async () => {
     const page = await orders.list('review', 0);
     expect(page.items.every((order) => order.status === 'review')).toBe(true);
     expect(page.summary?.review).toBe(page.inReview);
     expect((await orders.list('', 0)).items).toHaveLength(20);
   });
 
-  it('approves an order in review, and tells whoever listens', async () => {
+  it('aprueba un pedido en revisión, y avisa a quien escucha', async () => {
     const listener = vi.fn();
     orders.watchReceipts(listener);
     const [first] = (await orders.list('review', 0)).items;
@@ -30,12 +30,12 @@ describe('InMemoryOrdersService', () => {
     expect(listener).toHaveBeenCalled();
   });
 
-  it('refuses to change an order that already changed', async () => {
+  it('rechaza cambiar un pedido que ya cambió', async () => {
     const [approved] = (await orders.list('approved', 0)).items;
     await expect(orders.cancel(approved!.id)).rejects.toThrow('Ese pedido ya cambió');
   });
 
-  it('records a sale in the shop and takes the units from the catalogue', async () => {
+  it('registra una venta en la tienda y descuenta las unidades del catálogo', async () => {
     const products = TestBed.inject(InMemoryProductsService);
     await products.load();
     const order = await orders.sell('p-1', 'Única', 2, 10);

@@ -20,7 +20,7 @@ import type {
   SaParsedDateTime,
 } from './sa-datepicker.entity';
 
-/** dd/mm/yyyy, with an optional time "hh:mm[:ss] AM/PM": the format accepted when typing a date. */
+/** dd/mm/aaaa, con una hora opcional "hh:mm[:ss] AM/PM": el formato que se acepta al escribir una fecha. */
 const DATE_TIME_REGEX =
   /^(\d{1,2})\/(\d{1,2})\/(\d{4})(?:\s+(\d{1,2}):(\d{1,2})(?::(\d{1,2}))?\s*(AM|PM)?)?$/i;
 

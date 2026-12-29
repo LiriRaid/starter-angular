@@ -43,7 +43,7 @@ export class Notifications {
   protected readonly loadingWaiting = computed(() => this.waiting() === null && !this.error());
   protected readonly loadingPopular = computed(() => this.popular() === null && !this.error());
   protected readonly rows = computed<readonly AdminOrder[]>(
-    () => this.waiting() ?? (this.error() ? [] : this.skeleton.pending('notifications', 'waiting', { number: '1001', name: 'Nombre y apellido' }, 0).map((row) => ({ id: row.id, number: row.number, name: row.name, total: 0, receiptUploadedAt: null }) as unknown as AdminOrder)),
+    () => this.waiting() ?? (this.error() ? [] : this.skeleton.pending('notifications', 'waiting', { number: '1001', name: 'Nombre y apellido', total: 0, uploadedAt: 0 }, 0).map((row) => ({ id: row.id, number: row.number, name: row.name, total: row.total, receiptUploadedAt: row.uploadedAt ? new Date(row.uploadedAt).toISOString() : null }) as unknown as AdminOrder)),
   );
   protected readonly liked = computed<Popularity>(() => {
     // Sin que el API las anuncie no se dibuja ninguna fila: puede que no haya me gusta.
@@ -98,6 +98,8 @@ export class Notifications {
       this.popular.set(popularity);
       const seen = (list: Popularity['today']) => list.map(({ name, likes }) => ({ name, likes }));
       this.skeleton.learn('notifications', { today: seen(popularity.today), week: seen(popularity.week) });
+      const figures = this.figures();
+      if (figures) this.skeleton.learn('notifications', { summary: [figures] });
     })]));
   }
 
@@ -105,7 +107,7 @@ export class Notifications {
     const page = await this.orders.list('review', 0);
     this.waiting.set(page.items);
     this.totals.set({ waiting: page.total, amount: page.summary?.reviewAmount ?? page.items.reduce((sum, order) => sum + order.total, 0) });
-    this.skeleton.learn('notifications', { waiting: page.items.map((order) => ({ number: String(order.number), name: order.name })) });
+    this.skeleton.learn('notifications', { waiting: page.items.map((order) => ({ number: String(order.number), name: order.name, total: order.total, uploadedAt: Date.parse(order.receiptUploadedAt ?? '') || 0 })) });
   }
 
   private async read(load: () => Promise<unknown>): Promise<void> {

@@ -5,8 +5,8 @@ import {
   layoutTraits,
 } from './layout-modes';
 
-describe('layout modes', () => {
-  it('lists the six modes of the design page', () => {
+describe('modos de disposición', () => {
+  it('lista los seis modos de la página de diseño', () => {
     expect(LAYOUT_MODES.map((mode) => mode.id)).toEqual([
       'wide-joined',
       'compact-joined',
@@ -17,7 +17,7 @@ describe('layout modes', () => {
     ]);
   });
 
-  it('describes every mode with the three traits of the demo', () => {
+  it('describe cada modo con los tres rasgos de la demostración', () => {
     const traitsOf = (id: string) => LAYOUT_MODES.find((mode) => mode.id === id);
     expect(traitsOf('wide-joined')).toMatchObject({
       compact: false,
@@ -51,7 +51,7 @@ describe('layout modes', () => {
     });
   });
 
-  it('gives the traits of a mode as the names the stylesheets read', () => {
+  it('entrega los rasgos de un modo con los nombres que leen las hojas de estilo', () => {
     expect(layoutTraits('floating-wide')).toEqual({
       compact: false,
       floating: true,
@@ -64,13 +64,13 @@ describe('layout modes', () => {
     });
   });
 
-  it('has a default mode that is built and enabled', () => {
+  it('tiene un modo por defecto construido y habilitado', () => {
     expect(DEFAULT_LAYOUT_MODE).toBe('floating-wide');
     expect(ENABLED_LAYOUT_MODES).toContain(DEFAULT_LAYOUT_MODE);
     expect(LAYOUT_MODES.find((mode) => mode.id === DEFAULT_LAYOUT_MODE)?.built).toBe(true);
   });
 
-  it('enables only built modes of the catalog, without repeating any', () => {
+  it('habilita solo modos construidos del catálogo, sin repetir ninguno', () => {
     for (const id of ENABLED_LAYOUT_MODES) {
       expect(LAYOUT_MODES.find((mode) => mode.id === id)?.built, id).toBe(true);
     }

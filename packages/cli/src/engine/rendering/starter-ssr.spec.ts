@@ -34,7 +34,13 @@ afterEach(async () => {
 
 const read = (file: string): Promise<string> => readFile(join(project, file), 'utf8');
 const apply = (architecture: string) =>
-  starterSsrProfile.apply({ targetDir: project, name: 'demo', prefix: 'acme', architecture });
+  starterSsrProfile.apply({
+    targetDir: project,
+    name: 'demo',
+    prefix: 'acme',
+    language: 'es',
+    architecture,
+  });
 
 describe('Starter Angular SSR profile', () => {
   it('is registered for the starter-ssr rendering strategy', () => {
@@ -62,7 +68,12 @@ describe('Starter Angular SSR profile', () => {
 
   describe('on the Screaming architecture', () => {
     beforeEach(async () => {
-      await screamingProfile.apply({ targetDir: project, name: 'demo', prefix: 'acme' });
+      await screamingProfile.apply({
+        targetDir: project,
+        name: 'demo',
+        prefix: 'acme',
+        language: 'es',
+      });
     });
 
     it('shows a section that hydrates when it scrolls into view', async () => {
@@ -90,6 +101,7 @@ describe('Starter Angular SSR profile', () => {
         targetDir: project,
         name: 'demo',
         prefix: 'acme',
+        language: 'es',
         architecture: 'screaming',
         ssrPurpose: 'ecommerce',
       });

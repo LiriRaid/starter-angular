@@ -1,7 +1,7 @@
 import { Routes } from '@angular/router';
 import { DOC_PAGES } from './docs.data';
 
-/** One route per page of the documentation; `/docs` opens the first one. */
+/** Una ruta por página de la documentación; `/docs` abre la primera. */
 export const DOCS_ROUTES: Routes = [
   { path: '', redirectTo: DOC_PAGES[0].id, pathMatch: 'full' },
   ...DOC_PAGES.map((page) => ({

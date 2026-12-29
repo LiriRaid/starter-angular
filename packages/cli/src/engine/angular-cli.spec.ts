@@ -64,6 +64,7 @@ describe('buildNgCommand', () => {
       ...DEFAULT_OPTIONS,
       packageManager: 'pnpm',
       prefix: 'acme',
+      language: 'es',
     }).args;
     expect(args).toContain('--package-manager=pnpm');
     expect(args).toContain('--prefix=acme');

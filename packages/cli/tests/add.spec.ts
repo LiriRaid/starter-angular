@@ -919,16 +919,16 @@ describe('sa add: the README of the project', () => {
       '--app-shell',
       'none',
     ]);
-    expect(await README(project)).not.toContain('sa- components');
+    expect(await README(project)).not.toContain('componentes `sa-`');
     const written = `${await README(project)}\n## Deploy\n\nWe deploy on Fridays.\n`;
     await writeFile(join(project, 'README.md'), written);
 
     const result = await add(project, ['components', 'icon,button']);
     expect(result.code, result.err).toBe(0);
     const after = await README(project);
-    expect(after).toContain('`sa-` components');
+    expect(after).toContain('componentes `sa-`');
     expect(after).toContain('We deploy on Fridays.');
-    expect(after).toContain('**Icons**: Lucide Icons');
+    expect(after).toContain('**Iconos**: Lucide Icons');
   });
 
   it('turns the README that ng new writes into a Starter Angular one the first time something is added', async () => {

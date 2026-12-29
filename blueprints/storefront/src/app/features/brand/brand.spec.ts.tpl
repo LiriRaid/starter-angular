@@ -32,13 +32,13 @@ describe('Brand', () => {
     TestBed.overrideComponent(Brand, { remove: { imports: [StoreShell] }, add: { imports: [Shell] } });
   });
 
-  it('has its own address in the store', () => {
-    expect(routes.some((route) => route.path === 'brand/:marca')).toBe(true);
+  it('tiene su propia dirección en la tienda', () => {
+    expect(routes.some((route) => route.path === 'brand/:brand')).toBe(true);
   });
 
-  it('asks for the garments of the brand of the address, names the page after it and leads to the store', async () => {
+  it('pide las prendas de la marca de la dirección, nombra la página por ella y lleva a la tienda', async () => {
     const fixture = TestBed.createComponent(Brand);
-    fixture.componentRef.setInput('marca', 'Panda');
+    fixture.componentRef.setInput('brand', 'Panda');
     await fixture.whenStable();
     const element: HTMLElement = fixture.nativeElement;
     await vi.waitFor(async () => {
@@ -54,10 +54,10 @@ describe('Brand', () => {
     expect(go).toHaveBeenCalledWith('/store');
   });
 
-  it('is indexed with its own address when the brand has something to sell', async () => {
+  it('se indexa con su propia dirección cuando la marca tiene algo que vender', async () => {
     fetch.mockResolvedValueOnce({ ...empty, total: 1 });
     const fixture = TestBed.createComponent(Brand);
-    fixture.componentRef.setInput('marca', 'Panda');
+    fixture.componentRef.setInput('brand', 'Panda');
     await vi.waitFor(async () => {
       await fixture.whenStable();
       expect(apply).toHaveBeenCalledWith(expect.objectContaining({ name: 'Panda', slug: 'brand/Panda' }));

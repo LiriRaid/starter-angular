@@ -44,7 +44,7 @@ describe('StoreAnimate', () => {
     return fixture.nativeElement.querySelector('section') as HTMLElement;
   };
 
-  it('hides a section out of view until the visitor reaches it, keeping its own style', async () => {
+  it('oculta una sección fuera de la vista hasta que el visitante llega, conservando su estilo', async () => {
     const section = await render();
     await vi.waitFor(() => expect(section.style.visibility).toBe('hidden'));
     reveal!();
@@ -58,13 +58,13 @@ describe('StoreAnimate', () => {
     expect(section.style.getPropertyValue('--store-bg')).toBe('red');
   });
 
-  it('shows a section as soon as its first part enters, however tall it is', async () => {
+  it('muestra una sección en cuanto entra su primera parte, sea cual sea su altura', async () => {
     const section = await render();
     await vi.waitFor(() => expect(section.style.visibility).toBe('hidden'));
     expect(observed?.threshold ?? 0).toBe(0);
   });
 
-  it('leaves alone what is already in view', async () => {
+  it('deja en paz lo que ya está a la vista', async () => {
     below = 10;
     const section = await render();
     await new Promise((resolve) => setTimeout(resolve, 50));
@@ -72,7 +72,7 @@ describe('StoreAnimate', () => {
     expect(reveal).toBeUndefined();
   });
 
-  it('does nothing when the visitor asks for less motion', async () => {
+  it('no hace nada cuando el visitante pide menos movimiento', async () => {
     vi.stubGlobal('matchMedia', () => ({ matches: true }));
     const section = await render();
     await new Promise((resolve) => setTimeout(resolve, 50));

@@ -14,7 +14,7 @@ describe('HttpSessionSource', () => {
 
   afterEach(() => vi.unstubAllGlobals());
 
-  it('takes a 401 as nobody signed in, without announcing a lost session', async () => {
+  it('toma un 401 como que nadie ha entrado, sin anunciar una sesión perdida', async () => {
     answer(401);
     const lost = vi.fn();
     window.addEventListener(SESSION_LOST, lost);
@@ -23,7 +23,7 @@ describe('HttpSessionSource', () => {
     expect(lost).not.toHaveBeenCalled();
   });
 
-  it('asks the server once when a session is lost, not again for each 401', async () => {
+  it('pregunta al servidor una sola vez cuando se pierde la sesión, no otra por cada 401', async () => {
     const request = answer(401);
     TestBed.configureTestingModule({ providers: [{ provide: SessionSource, useClass: HttpSessionSource }] });
     TestBed.inject(SessionService);
@@ -32,7 +32,7 @@ describe('HttpSessionSource', () => {
     expect(request).toHaveBeenCalledTimes(1);
   });
 
-  it('stops listening when the application ends', async () => {
+  it('deja de escuchar cuando termina la aplicación', async () => {
     const request = answer(401);
     TestBed.configureTestingModule({ providers: [{ provide: SessionSource, useClass: HttpSessionSource }] });
     TestBed.inject(SessionService);
@@ -41,7 +41,7 @@ describe('HttpSessionSource', () => {
     expect(request).not.toHaveBeenCalled();
   });
 
-  it('says why there is no session when the server tells, and keeps the access on a server failure', async () => {
+  it('dice por qué no hay sesión cuando el servidor lo cuenta, y conserva el acceso ante un fallo del servidor', async () => {
     answer(409, { error: { code: 'SESSION_REPLACED' } });
     await expect(new HttpSessionSource().current(false)).resolves.toEqual({ state: null, problem: 'replaced' });
     answer(503);

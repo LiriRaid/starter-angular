@@ -18,8 +18,8 @@ import {
 import { DEFAULT_PAGES } from './store-pages';
 import { DEFAULT_STORE_THEME } from './store-theme';
 
-describe('store design contract', () => {
-  it('keeps separate framing identities when identical gallery images are reordered', () => {
+describe('contrato del diseño de la tienda', () => {
+  it('conserva identidades de encuadre distintas cuando se reordenan imágenes iguales de la galería', () => {
     const section = createSection('gallery', 'gallery');
     const initial = sanitizeStoreDesign({
       sections: [
@@ -53,7 +53,7 @@ describe('store design contract', () => {
     );
     expect(saved.framing?.[key]?.desktop).toEqual({ x: 25, y: 70 });
   });
-  it('does not save framing for a temporary gallery image', () => {
+  it('no guarda encuadre de una imagen temporal de la galería', () => {
     const section = createSection('gallery', 'gallery');
     const source = (section.settings['images'] as readonly Record<string, string>[])[0]!;
     const key = `item:images:${source['__frameId']}:imageUrl`;
@@ -70,7 +70,7 @@ describe('store design contract', () => {
     const saved = withoutTemporaryImages(design, new Map([[imageUrl, '/previous.jpg']]));
     expect(saved.sections[0]?.framing?.[key]).toBeUndefined();
   });
-  it('has a closed registry of section types, each with a label, an icon and its fields', () => {
+  it('tiene un registro cerrado de tipos de sección, cada uno con etiqueta, icono y campos', () => {
     expect(SECTION_TYPES.map((type) => type.id)).toEqual([
       'header',
       'announcement',
@@ -104,7 +104,7 @@ describe('store design contract', () => {
     }
   });
 
-  it('puts every type in one group of the catalog, in the order of the groups, with three kinds of text', () => {
+  it('pone cada tipo en un grupo del catálogo, en el orden de los grupos, con tres clases de texto', () => {
     expect(SECTION_GROUPS.map((group) => group.id)).toEqual([
       'navigation',
       'text',
@@ -130,7 +130,7 @@ describe('store design contract', () => {
     expect(order).toEqual([...order].sort((a, b) => a - b));
   });
 
-  it('gives every type defaults that already pass the contract, so a new section is saved as it is shown', () => {
+  it('da a cada tipo valores por defecto que ya cumplen el contrato, así una sección nueva se guarda como se muestra', () => {
     for (const type of SECTION_TYPES) {
       const section = createSection(type.id, 'a');
       // Con un header o un footer entra además la del chat.
@@ -140,7 +140,7 @@ describe('store design contract', () => {
     }
   });
 
-  it('clamps the darkness of a banner and keeps the position of its text among its options', () => {
+  it('limita la oscuridad de un banner y mantiene la posición de su texto entre sus opciones', () => {
     const design = sanitizeStoreDesign({
       sections: [
         {
@@ -156,7 +156,7 @@ describe('store design contract', () => {
     expect(settings['contentPosition']).toBe('top-right');
   });
 
-  it('offers the nine positions for image-banner content without changing horizontal-only controls', () => {
+  it('ofrece las nueve posiciones para el contenido del banner sin cambiar los controles solo horizontales', () => {
     const positions = sectionType('image-banner')?.fields.find(
       (field) => field.key === 'contentPosition',
     );
@@ -180,7 +180,7 @@ describe('store design contract', () => {
     ).toEqual(['left', 'center', 'right', 'column']);
   });
 
-  it('labels button and text sizes in Spanish with their actual measurements', () => {
+  it('etiqueta los tamaños de botón y texto en español con sus medidas reales', () => {
     expect(SIZE_ROLES.buttons.options.map(({ label }) => label)).toEqual([
       'Extrapequeño · 28 px de alto',
       'Pequeño · 38 px de alto',
@@ -197,7 +197,7 @@ describe('store design contract', () => {
     ]);
   });
 
-  it('offers a configurable search width in rem with the existing default', () => {
+  it('ofrece un ancho de buscador configurable en rem con el valor por defecto actual', () => {
     const header = sectionType('header');
     expect(header?.fields.find((field) => field.key === 'searchWidth')).toMatchObject({
       kind: 'number',
@@ -213,7 +213,7 @@ describe('store design contract', () => {
     }
   });
 
-  it('includes a home link in new headers while keeping saved links', () => {
+  it('incluye un enlace al inicio en las cabeceras nuevas, conservando los enlaces guardados', () => {
     const header = sectionType('header');
     expect(header?.defaults()['links']).toContainEqual({ label: 'Inicio', href: '/home' });
     const saved = sanitizeStoreDesign({
@@ -230,7 +230,7 @@ describe('store design contract', () => {
     ]);
   });
 
-  it('keeps the product of a featured product only when it is a valid id, or empty', () => {
+  it('conserva el producto de un producto destacado solo cuando es un id válido, o vacío', () => {
     const stored = (productId: unknown) =>
       sanitizeStoreDesign({
         sections: [{ id: 'a', type: 'featured-product', visible: true, settings: { productId } }],
@@ -241,7 +241,7 @@ describe('store design contract', () => {
     expect(stored('x'.repeat(65))).toBe('');
   });
 
-  it('keeps a safe sample image for the featured product', () => {
+  it('conserva una imagen de ejemplo segura para el producto destacado', () => {
     const stored = (imageUrl: string) =>
       sanitizeStoreDesign({
         sections: [{ id: 'a', type: 'featured-product', settings: { imageUrl } }],
@@ -250,7 +250,7 @@ describe('store design contract', () => {
     expect(stored('javascript:alert(1)')).toBe('');
   });
 
-  it('sanitizes editable catalog names and non-negative prices within the section limit', () => {
+  it('depura los nombres editables del catálogo y los precios no negativos dentro del límite de la sección', () => {
     const products = Array.from({ length: 26 }, (_, index) => ({
       name: `Producto ${index}`,
       price: index === 0 ? '-1' : index === 1 ? '1.999' : `${index}.50`,
@@ -266,13 +266,13 @@ describe('store design contract', () => {
     ]);
   });
 
-  it('creates a section with the defaults of its type, visible and with the id it is given', () => {
+  it('crea una sección con los valores de su tipo, visible y con el id que se le da', () => {
     const section = createSection('text', 'a1');
     expect(section).toMatchObject({ id: 'a1', type: 'text', visible: true });
     expect(section.settings['heading']).toBe(sectionType('text')?.defaults()['heading']);
   });
 
-  it('keeps bounded image framing separately for desktop and mobile', () => {
+  it('guarda un encuadre de imagen acotado aparte para escritorio y móvil', () => {
     const imageUrl = 'https://example.com/a.webp';
     const section = createSection('image-banner', 'hero');
     const design = sanitizeStoreDesign({
@@ -289,7 +289,7 @@ describe('store design contract', () => {
     });
   });
 
-  it('does not save framing indexed by a temporary blob URL', () => {
+  it('no guarda encuadres indexados por una URL temporal de blob', () => {
     const imageUrl = 'blob:http://localhost/temp';
     const section = createSection('image-banner', 'hero');
     const design = sanitizeStoreDesign({
@@ -310,7 +310,7 @@ describe('store design contract', () => {
     expect(saved.sections[0]?.framing?.[imageUrl]).toBeUndefined();
   });
 
-  it('keeps a valid document as it is', () => {
+  it('deja como está un documento válido', () => {
     const sections = [
       createSection('text', 'a'),
       createSection('carousel', 'b'),
@@ -320,7 +320,7 @@ describe('store design contract', () => {
     expect(design).toEqual({ version: STORE_DESIGN_VERSION, pages: DEFAULT_PAGES, theme: DEFAULT_STORE_THEME, sections });
   });
 
-  it('starts empty from nothing, or from what is not a document', () => {
+  it('empieza vacío a partir de nada, o de lo que no es un documento', () => {
     for (const stored of [undefined, null, 'x', 3, { sections: 'no' }]) {
       expect(sanitizeStoreDesign(stored)).toEqual({
         version: STORE_DESIGN_VERSION,
@@ -331,7 +331,7 @@ describe('store design contract', () => {
     }
   });
 
-  it('skips the sections of a type it does not know, so the store and the backoffice can be updated apart', () => {
+  it('omite las secciones de un tipo que no conoce, para que la tienda y el backoffice se puedan actualizar por separado', () => {
     const design = sanitizeStoreDesign({
       sections: [
         { id: 'x', type: 'video-wall', visible: true, settings: {} },
@@ -341,7 +341,7 @@ describe('store design contract', () => {
     expect(design.sections.map((section) => section.id)).toEqual(['a']);
   });
 
-  it('drops the keys a type does not have and fills the missing ones with its defaults', () => {
+  it('descarta las claves que un tipo no tiene y rellena las que faltan con sus valores por defecto', () => {
     const design = sanitizeStoreDesign({
       sections: [
         { id: 'a', type: 'text', visible: true, settings: { heading: 'Hola', script: '<b>x</b>' } },
@@ -353,7 +353,7 @@ describe('store design contract', () => {
     expect(settings['body']).toBe(sectionType('text')?.defaults()['body']);
   });
 
-  it('cuts texts, clamps numbers and keeps only the options of a select', () => {
+  it('recorta textos, limita números y conserva solo las opciones de una lista', () => {
     const design = sanitizeStoreDesign({
       sections: [
         {
@@ -370,7 +370,7 @@ describe('store design contract', () => {
     expect(settings['source']).toBe(sectionType('catalog')?.defaults()['source']);
   });
 
-  it('aligns a text to the left, the centre or the right', () => {
+  it('alinea un texto a la izquierda, al centro o a la derecha', () => {
     const alignment = (value: string): unknown =>
       sanitizeStoreDesign({ sections: [{ id: 'a', type: 'text', settings: { alignment: value } }] })
         .sections[0]?.settings['alignment'];
@@ -378,7 +378,7 @@ describe('store design contract', () => {
     expect(alignment('justify')).toBe('center');
   });
 
-  it('keeps the name of the store empty when it is left empty, and gives the usual one only when it is missing', () => {
+  it('deja vacío el nombre de la tienda cuando se deja vacío, y pone el habitual solo cuando falta', () => {
     const brand = (settings: Record<string, unknown>): unknown =>
       sanitizeStoreDesign({ sections: [{ id: 'h', type: 'header', settings }] }).sections[0]
         ?.settings['brand'];
@@ -386,7 +386,7 @@ describe('store design contract', () => {
     expect(brand({})).toBe('Tu tienda');
   });
 
-  it('accepts only safe addresses for images and links', () => {
+  it('acepta solo direcciones seguras para imágenes y enlaces', () => {
     const design = sanitizeStoreDesign({
       sections: [
         {
@@ -413,7 +413,7 @@ describe('store design contract', () => {
     });
   });
 
-  it('keeps the number of items of a list between its limits', () => {
+  it('mantiene el número de elementos de una lista entre sus límites', () => {
     const many = Array.from({ length: 20 }, () => ({ imageUrl: '/a.webp', heading: '', body: '' }));
     const design = sanitizeStoreDesign({
       sections: [{ id: 'a', type: 'carousel', visible: true, settings: { slides: many } }],
@@ -425,7 +425,7 @@ describe('store design contract', () => {
     expect((none.sections[0]?.settings['slides'] as unknown[]).length).toBe(1);
   });
 
-  it('drops sections with an id that is not valid or repeated, and keeps at most the limit', () => {
+  it('descarta secciones con un id inválido o repetido, y conserva como mucho el límite', () => {
     const repeated = sanitizeStoreDesign({
       sections: [
         createSection('text', 'a'),
@@ -440,7 +440,7 @@ describe('store design contract', () => {
     expect(sanitizeStoreDesign({ sections }).sections).toHaveLength(MAX_SECTIONS);
   });
 
-  it('keeps a single header, always first, wherever the document has it', () => {
+  it('conserva una sola cabecera, siempre primera, esté donde esté en el documento', () => {
     const design = sanitizeStoreDesign({
       sections: [
         createSection('text', 'a'),
@@ -460,7 +460,7 @@ describe('store design contract', () => {
     expect(crowded[0]?.id).toBe('h');
   });
 
-  it('keeps a single footer, always last and on every page', () => {
+  it('conserva un solo pie, siempre último y en todas las páginas', () => {
     const design = sanitizeStoreDesign({
       sections: [
         createSection('footer', 'f1'),
@@ -477,7 +477,7 @@ describe('store design contract', () => {
     expect(crowded.at(-1)?.id).toBe('f');
   });
 
-  it('gives the footer its newsletter, its social links, its three columns and the rights line, with no width to choose', () => {
+  it('da al pie su boletín, sus redes, sus tres columnas y la línea de derechos, sin ancho que elegir', () => {
     const footer = createSection('footer', 'f');
     expect(sectionType('footer')?.fields.map((field) => field.key)).not.toContain('width');
     expect(footer.settings).toMatchObject({
@@ -492,7 +492,7 @@ describe('store design contract', () => {
     expect(footer.settings).toMatchObject({ showSocial: false, socialLinks: [] });
   });
 
-  it('lists the social networks to follow, only the ones the store knows', () => {
+  it('lista las redes sociales a seguir, solo las que la tienda conoce', () => {
     const footer = (settings: Record<string, unknown>) => sanitizeStoreDesign({ sections: [{ id: 'f', type: 'footer', settings }] }).sections.find((section) => section.type === 'footer')!.settings;
     expect(footer({ showSocial: true, socialLinks: [{ network: 'youtube', href: 'https://youtube.com/@mitienda' }, { network: 'myspace', href: 'javascript:alert(1)' }] })).toMatchObject({
       showSocial: true,
@@ -506,7 +506,7 @@ describe('store design contract', () => {
     expect(footer({ instagram: '', facebook: '' })).toMatchObject({ showSocial: false, socialLinks: [] });
   });
 
-  it('reads an old newsletter as the footer, keeping its texts and taking the brand of the header', () => {
+  it('lee un boletín antiguo como el pie, conservando sus textos y tomando la marca de la cabecera', () => {
     const design = sanitizeStoreDesign({
       sections: [
         { id: 'n', type: 'newsletter', pageId: 'news', settings: { heading: 'Suscríbete', width: 'full' } },
@@ -523,7 +523,7 @@ describe('store design contract', () => {
     expect(both.sections.map((section) => section.id)).toEqual(['f', 'chat']);
   });
 
-  it('gives a converted newsletter links to where the pages are today', () => {
+  it('da a un boletín convertido enlaces a donde están hoy las páginas', () => {
     const design = sanitizeStoreDesign({
       pages: [{ id: 'news', name: 'Ofertas', slug: 'sale' }],
       sections: [{ id: 'n', type: 'newsletter', settings: {} }],
@@ -531,13 +531,13 @@ describe('store design contract', () => {
     expect(design.sections[0]?.settings['infoLinks']).toContainEqual({ label: 'Novedades', href: '/sale' });
   });
 
-  it('gives an old newsletter the texts of the footer, unless they were written by hand', () => {
+  it('da a un boletín antiguo los textos del pie, salvo que se hubieran escrito a mano', () => {
     const read = (settings: Record<string, string>) => sanitizeStoreDesign({ sections: [{ id: 'n', type: 'newsletter', settings }] }).sections[0]?.settings;
     expect(read({ heading: 'Únete a la lista', body: 'Novedades y descuentos, una vez al mes.' })).toMatchObject({ heading: 'Boletín', body: 'Suscríbete a nuestro boletín' });
     expect(read({ heading: 'Ofertas', body: 'Solo para ti.' })).toMatchObject({ heading: 'Ofertas', body: 'Solo para ti.' });
   });
 
-  it('lets a full width section choose the space above and below it', () => {
+  it('deja que una sección de ancho completo elija el espacio de arriba y de abajo', () => {
     const fields = sectionType('image-banner')!.fields.slice(0, 3);
     expect(fields.map((field) => field.key)).toEqual(['width', 'spaceTop', 'spaceBottom']);
     for (const field of fields.slice(1)) expect(field).toMatchObject({ kind: 'toggle', showWhen: { key: 'width', equals: 'full' } });
@@ -545,16 +545,16 @@ describe('store design contract', () => {
     for (const type of ['carousel', 'announcement'] as const) expect(createSection(type, type).settings).toMatchObject({ spaceTop: false, spaceBottom: true });
   });
 
-  it('lets the footer choose how big its brand, logo, text and button are', () => {
+  it('deja que el pie elija el tamaño de su marca, logotipo, texto y botón', () => {
     expect(sectionType('footer')?.sizes).toEqual({ brand: 'subtitle-3', logo: 'xl', text: 'caption-1', buttons: 'medium' });
   });
 
-  it('starts the footer with the two policies Google asks for, without the shipping and returns ones', () => {
+  it('empieza el pie con las dos políticas que pide Google, sin las de envíos y devoluciones', () => {
     const footer = createSection('footer', 'f');
     expect((footer.settings['policyLinks'] as { label: string }[]).map((link) => link.label)).toEqual(['Privacidad', 'Términos y condiciones']);
   });
 
-  it('lets every block choose how it appears, and the announcement run as a marquee', () => {
+  it('deja que cada bloque elija cómo aparece, y el anuncio corra como marquesina', () => {
     const options = (type: string) => {
       const field = sectionType(type)!.fields.find((entry) => entry.key === 'animation');
       return field?.kind === 'select' ? field.options.map((option) => option.value) : [];
@@ -565,7 +565,7 @@ describe('store design contract', () => {
     expect(options('footer')).toEqual([]);
   });
 
-  it('keeps a long answer in a list of questions', () => {
+  it('admite una respuesta larga en una lista de preguntas', () => {
     const answer = 'a'.repeat(600);
     const [faq] = sanitizeStoreDesign({
       sections: [{ id: 'q', type: 'faq', settings: { questions: [{ question: '¿Hacen envíos?', answer }] } }],
@@ -573,7 +573,7 @@ describe('store design contract', () => {
     expect((faq?.settings['questions'] as { answer: string }[])[0]?.answer).toBe(answer);
   });
 
-  it('gives every type sizes from the typography tokens, the sizes of sa-button and the logo heights, each default among its options', () => {
+  it('da a cada tipo tamaños de los valores tipográficos, los de sa-button y las alturas del logotipo, cada valor por defecto entre sus opciones', () => {
     const tokens = /^(tittle-[1-4]|subtitle-[1-3]|body-[12]|caption-[12])$/;
     for (const type of SECTION_TYPES) {
       for (const [role, size] of Object.entries(type.sizes) as [SizeRole, string][]) {
@@ -595,7 +595,7 @@ describe('store design contract', () => {
     expect(Object.keys(sectionType('header')?.sizes ?? {})).toEqual(['brand', 'logo', 'links', 'buttons']);
   });
 
-  it('keeps only the sizes of its type that are among their options', () => {
+  it('conserva solo los tamaños de su tipo que estén entre sus opciones', () => {
     const design = sanitizeStoreDesign({
       sections: [
         {
@@ -609,7 +609,7 @@ describe('store design contract', () => {
     expect(design.sections[1]?.sizes).toBeUndefined();
   });
 
-  it('turns the sizes of a section into variables, with the default of its type for what was not chosen', () => {
+  it('convierte los tamaños de una sección en variables, con el valor de su tipo para lo que no se eligió', () => {
     const section = { type: 'text' as const, sizes: { heading: 'tittle-2', buttons: 'small' } };
     expect(sectionSize(section, 'text')).toBe('caption-1');
     expect(sectionSizeVariables(section)).toEqual({
@@ -622,7 +622,7 @@ describe('store design contract', () => {
     });
   });
 
-  it('gives the header logo a size role: large by default, and the chosen one when it is valid', () => {
+  it('da al logotipo de la cabecera un rol de tamaño: grande por defecto, y el elegido cuando es válido', () => {
     expect(sectionSize({ type: 'header' }, 'logo')).toBe('lg');
     expect(sectionSizeVariables({ type: 'header' })['--store-logo-height']).toBe('2.75rem');
     expect(
@@ -632,7 +632,7 @@ describe('store design contract', () => {
     expect(sectionSizeVariables({ type: 'text' })['--store-logo-height']).toBeUndefined();
   });
 
-  it('summarises a section by its heading, or by its type when it has none', () => {
+  it('resume una sección por su encabezado, o por su tipo cuando no tiene', () => {
     expect(sectionSummary(createSection('text', 'a'))).toBe(
       String(sectionType('text')?.defaults()['heading']),
     );
@@ -644,7 +644,7 @@ describe('store design contract', () => {
   });
 });
 
-describe('the routes of the links of a section', () => {
+describe('las rutas de los enlaces de una sección', () => {
   const ROUTES = ['/home', '/new-arrivals', '/store', '/about'];
   const links = (value: unknown): string[] =>
     JSON.stringify(value)
@@ -652,13 +652,13 @@ describe('the routes of the links of a section', () => {
       ?.map((match) => match.slice(1, -1))
       .filter((route) => !route.startsWith('/assets')) ?? [];
 
-  it('go by default to a page of the store, by its route in English, never to a Spanish one', () => {
+  it('van por defecto a una página de la tienda, por su ruta en inglés, nunca a una en español', () => {
     for (const type of SECTION_TYPES) {
       for (const route of links(createSection(type.id, 'x').settings)) expect(ROUTES, type.id + ' → ' + route).toContain(route);
     }
   });
 
-  it('are corrected when a design saved with the old Spanish routes is read', () => {
+  it('se corrigen al leer un diseño guardado con las rutas antiguas en español', () => {
     const banner = createSection('image-banner', 'banner');
     const design = sanitizeStoreDesign({
       sections: [{ ...banner, settings: { ...banner.settings, buttonHref: '/tienda' } }],

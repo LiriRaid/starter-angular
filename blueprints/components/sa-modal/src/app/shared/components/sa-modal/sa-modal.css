@@ -37,9 +37,9 @@ sa-modal {
   position: fixed;
   inset: 0;
   z-index: 1050;
-  /* cubic-bezier(0.19, 1, 0.22, 1) ("easeOutExpo") jumps almost at once to full speed and only
-   * then brakes: it feels like an abrupt start instead of a smooth entrance. This curve (a softened
-   * "easeOutQuint") keeps a visible acceleration ramp at the start. */
+  /* cubic-bezier(0.19, 1, 0.22, 1) ("easeOutExpo") salta casi de golpe a toda velocidad y solo
+   * después frena: se siente como un arranque brusco en lugar de una entrada suave. Esta curva (un
+   * "easeOutQuint" suavizado) conserva una rampa de aceleración visible al principio. */
   transition:
     opacity 0.3s cubic-bezier(0.16, 1, 0.3, 1),
     transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);

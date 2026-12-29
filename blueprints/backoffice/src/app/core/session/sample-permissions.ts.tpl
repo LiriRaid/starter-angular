@@ -6,8 +6,7 @@
 export const SAMPLE_PERMISSIONS: readonly { readonly code: string; readonly name: string }[] = [
   { code: 'backoffice.access', name: 'Entrar al backoffice' },
   { code: 'design.write', name: 'Guardar las preferencias de diseño' },
-  { code: 'storefront.read', name: 'Ver el diseño de la tienda' },
-  { code: 'storefront.write', name: 'Publicar el diseño de la tienda y editar productos' },
+  { code: 'products.write', name: 'Crear y editar productos' },
   { code: 'users.read', name: 'Ver usuarios administrativos' },
   { code: 'users.manage', name: 'Asignar roles y activar accesos administrativos' },
   { code: 'roles.read', name: 'Ver roles' },

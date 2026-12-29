@@ -4,11 +4,11 @@ import { RouterTestingHarness } from '@angular/router/testing';
 import { DOC_PAGES, DOC_SECTIONS } from './docs.data';
 import { DOCS_ROUTES } from './docs.routes';
 
-/** Rendering these pages is slow on a loaded machine: the default of 5 s is not enough there. */
+/** Dibujar estas páginas es lento en un equipo cargado: los 5 s por defecto no bastan. */
 const SLOW_RENDER_MS = 20_000;
 
 describe('Docs', () => {
-  /** A router with the documentation, and a way to open one of its pages and get what is drawn. */
+  /** Un router con la documentación, y una forma de abrir una de sus páginas y obtener lo dibujado. */
   const setup = async () => {
     TestBed.configureTestingModule({ providers: [provideRouter([{ path: 'docs', children: DOCS_ROUTES }])] });
     const harness = await RouterTestingHarness.create();
@@ -20,16 +20,16 @@ describe('Docs', () => {
     return { open };
   };
 
-  it('opens the first page at /docs', async () => {
+  it('abre la primera página en /docs', async () => {
     const { open } = await setup();
     const page = await open('/docs');
-    expect(TestBed.inject(Router).url).toBe('/docs/boletin');
+    expect(TestBed.inject(Router).url).toBe('/docs/bulletin');
     expect(page.querySelector('.docs')?.classList.contains('py-6')).toBe(false);
     expect(page.querySelector('h1')?.textContent).toContain('Boletín del proyecto');
     for (const heading of ['Arquitectura', 'Tecnologías', 'Convenciones']) expect(page.textContent).toContain(heading);
   }, SLOW_RENDER_MS);
 
-  it('draws the page that the route names, for every page', async () => {
+  it('dibuja la página que nombra la ruta, en todas las páginas', async () => {
     const { open } = await setup();
     for (const doc of DOC_PAGES) {
       const page = await open(`/docs/${doc.id}`);
@@ -38,7 +38,7 @@ describe('Docs', () => {
     }
   }, SLOW_RENDER_MS);
 
-  it('lists every page in the side menu and marks the one that is open', async () => {
+  it('lista todas las páginas en el menú lateral y marca la que está abierta', async () => {
     const { open } = await setup();
     const page = await open('/docs/components');
     const links = Array.from(page.querySelectorAll('nav [data-link]'));
@@ -47,7 +47,14 @@ describe('Docs', () => {
     expect(Array.from(page.querySelectorAll('nav h2')).map((heading) => heading.textContent?.trim())).toEqual(DOC_SECTIONS.map((section) => section.label));
   });
 
-  it('shows the tutorials as numbered steps with their code', async () => {
+  it('deja fijos el índice y el título para que solo baje el contenido', async () => {
+    const { open } = await setup();
+    const page = await open('/docs/bulletin');
+    expect(page.querySelector('nav')?.classList).toContain('docs-nav');
+    expect(page.querySelector('header')?.classList).toContain('docs-title');
+  });
+
+  it('muestra los tutoriales como pasos numerados con su código', async () => {
     const { open } = await setup();
     const page = await open('/docs/tutorials');
     const steps = page.querySelectorAll('ol > li');
@@ -57,17 +64,17 @@ describe('Docs', () => {
     expect(page.querySelectorAll('pre code').length).toBeGreaterThan(0);
   });
 
-  it('goes to the previous and the next page from the foot of the page', async () => {
+  it('va a la página anterior y a la siguiente desde el pie de la página', async () => {
     const { open } = await setup();
     const middle = await open('/docs/design-base');
-    expect(middle.querySelector('.docs-prev')?.textContent).toContain('Getting started');
-    expect(middle.querySelector('.docs-next')?.textContent).toContain('Native components');
+    expect(middle.querySelector('.docs-prev')?.textContent).toContain('Primeros pasos');
+    expect(middle.querySelector('.docs-next')?.textContent).toContain('Componentes nativos');
 
-    const first = await open('/docs/boletin');
+    const first = await open('/docs/bulletin');
     expect(first.querySelector('.docs-prev')).toBeNull();
   });
 
-  it('talks about Starter Angular and this project, not about Angular links', async () => {
+  it('habla de Starter Angular y de este proyecto, no de enlaces de Angular', async () => {
     const { open } = await setup();
     const page = await open('/docs/getting-started');
     expect(page.textContent).toContain('Starter Angular');

@@ -1,7 +1,9 @@
+import type { Language } from '../../config/schema.js';
 import { readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { BACKOFFICE_COMPONENT_IDS } from '../../config/components.js';
 import { BLUEPRINTS_ROOT, copyBlueprint, renderTemplate } from '../blueprint.js';
+import { catalogFor, localized, translate } from '../translate.js';
 import { componentsProfile } from '../components/components.js';
 import { addBuildOptions, setApplicationBudgets, type AssetEntry } from '../edits/angular-json.js';
 import {
@@ -143,45 +145,87 @@ const HOME_ROUTE: RouteSpec = {
   path: 'home',
   lazy: { file: '@features/home/home.routes', exportName: 'HOME_ROUTES' },
 };
-const HOME_GROUP: NavigationGroupSpec = {
+const homeGroup = (language: Language): NavigationGroupSpec => ({
   label: 'General',
-  items: [{ id: 'home', title: 'Inicio', icon: 'Home', link: '/home' }],
-};
+  items: [
+    { id: 'home', title: localized(language, 'Inicio', 'Home'), icon: 'Home', link: '/home' },
+  ],
+});
 
 /** The menu of the modules, for a project whose navigation is its own (`sa add app-shell`). */
-const MODULE_GROUPS: readonly NavigationGroupSpec[] = [
+const moduleGroups = (language: Language): readonly NavigationGroupSpec[] => [
   {
-    label: 'Administración',
+    label: localized(language, 'Administración', 'Administration'),
     items: [
-      { id: 'metrics', title: 'Métricas', icon: 'LayoutGrid', link: '/metrics' },
-      { id: 'notifications', title: 'Notificaciones', icon: 'Bell', link: '/notifications' },
-      { id: 'users', title: 'Usuarios', icon: 'Users', link: '/users' },
+      {
+        id: 'metrics',
+        title: localized(language, 'Métricas', 'Metrics'),
+        icon: 'LayoutGrid',
+        link: '/metrics',
+      },
+      {
+        id: 'notifications',
+        title: localized(language, 'Notificaciones', 'Notifications'),
+        icon: 'Bell',
+        link: '/notifications',
+      },
+      {
+        id: 'users',
+        title: localized(language, 'Usuarios', 'Users'),
+        icon: 'Users',
+        link: '/users',
+      },
       { id: 'roles', title: 'Roles', icon: 'ShieldCheck', link: '/roles' },
-      { id: 'permissions', title: 'Permisos', icon: 'Lock', link: '/permissions' },
-      { id: 'orders', title: 'Órdenes', icon: 'Receipt', link: '/orders' },
-      { id: 'customers', title: 'Clientes', icon: 'BookUser', link: '/customers' },
+      {
+        id: 'permissions',
+        title: localized(language, 'Permisos', 'Permissions'),
+        icon: 'Lock',
+        link: '/permissions',
+      },
+      {
+        id: 'orders',
+        title: localized(language, 'Órdenes', 'Orders'),
+        icon: 'Receipt',
+        link: '/orders',
+      },
+      {
+        id: 'customers',
+        title: localized(language, 'Clientes', 'Customers'),
+        icon: 'BookUser',
+        link: '/customers',
+      },
     ],
   },
   {
-    label: 'Mensajería',
+    label: localized(language, 'Mensajería', 'Messaging'),
     items: [
       {
         id: 'conversations',
-        title: 'Conversaciones',
+        title: localized(language, 'Conversaciones', 'Conversations'),
         icon: 'MessagesSquare',
         link: '/conversations',
       },
-      { id: 'mail', title: 'Buzón', icon: 'Mail', link: '/mail' },
+      { id: 'mail', title: localized(language, 'Buzón', 'Inbox'), icon: 'Mail', link: '/mail' },
     ],
   },
   {
-    label: 'Sistema',
+    label: localized(language, 'Sistema', 'System'),
     items: [
-      { id: 'products', title: 'Productos', icon: 'Tag', link: '/products' },
-      { id: 'docs', title: 'Boletín del proyecto', icon: 'FileText', link: '/docs' },
+      {
+        id: 'products',
+        title: localized(language, 'Productos', 'Products'),
+        icon: 'Tag',
+        link: '/products',
+      },
+      {
+        id: 'docs',
+        title: localized(language, 'Boletín del proyecto', 'Project bulletin'),
+        icon: 'FileText',
+        link: '/docs',
+      },
       {
         id: PREFERENCE_DESIGN_FEATURE,
-        title: 'Preferencias de Diseño',
+        title: localized(language, 'Preferencias de Diseño', 'Design preferences'),
         icon: 'SlidersHorizontal',
         link: `/${PREFERENCE_DESIGN_FEATURE}`,
         hidden: true,
@@ -196,6 +240,7 @@ export interface AppShellProject {
   name: string;
   /** Selector prefix of the application components. */
   prefix: string;
+  language: Language;
   /** Initial layout for a newly generated application. */
   layout?: 'compact-joined' | 'floating-wide';
 }
@@ -232,11 +277,12 @@ export const appShellProfile = {
     targetDir,
     name,
     prefix,
+    language,
     layout = 'floating-wide',
   }: AppShellProject): Promise<void> {
-    const start = await startOf(targetDir);
+    const start = await startOf(targetDir, language);
     // Plan every edit first: a file that does not have the expected shape stops the stage before anything is written.
-    await planEdits(targetDir, start);
+    await planEdits(targetDir, start, language);
 
     // The blueprints go first: they refuse to overwrite (a feature of the same name, for example) before anything else
     // has been written.
@@ -244,6 +290,7 @@ export const appShellProfile = {
       source: join(BLUEPRINTS_ROOT, 'app-shell'),
       target: targetDir,
       variables: { PROJECT_NAME: name, PREFIX: prefix },
+      language,
       transform: (text, file) =>
         file === 'src/app/core/design-preferences/layout-modes.ts'
           ? text.replace(
@@ -256,6 +303,7 @@ export const appShellProfile = {
       source: join(BLUEPRINTS_ROOT, 'backoffice'),
       target: targetDir,
       variables: { PROJECT_NAME: name, PREFIX: prefix },
+      language,
       ...(start.fresh
         ? { overwrite: [APP_ROUTES, TREE, ...HOME_FILES] }
         : { exclude: keptFiles(start) }),
@@ -263,21 +311,22 @@ export const appShellProfile = {
     // The home of a project that only has the structure (`sa add architecture`) lacks the routes the architecture writes.
     if (start.home === 'none') {
       const routes = await readFile(join(ARCHITECTURE, `${HOME_ROUTES_FILE}.tpl`), 'utf8');
-      await writeFile(join(targetDir, HOME_ROUTES_FILE), routes);
+      const catalog = await catalogFor(BLUEPRINTS_ROOT, ARCHITECTURE, language);
+      await writeFile(join(targetDir, HOME_ROUTES_FILE), translate(routes, catalog));
     }
-    await componentsProfile.apply({ targetDir, name, prefix, set: SHELL_COMPONENTS });
+    await componentsProfile.apply({ targetDir, name, prefix, language, set: SHELL_COMPONENTS });
     // Planned again: the components have added their own stylesheets to `styles.css` meanwhile.
-    await writeEdits(await planEdits(targetDir, start));
-    await refreshGeneratedReadmes(targetDir);
+    await writeEdits(await planEdits(targetDir, start, language));
+    await refreshGeneratedReadmes(targetDir, language);
   },
 
   /** The files `apply` would create and change, recorded in `files` without writing anything. */
-  async plan(files: FilePlan): Promise<void> {
+  async plan(files: FilePlan, language: Language = 'es'): Promise<void> {
     for (const file of [STYLES, APP, APP_CONFIG, INDEX_HTML, PACKAGE_JSON, ANGULAR_JSON])
       await files.edit(file);
     if (await files.exists(PNPM_WORKSPACE)) await files.edit(PNPM_WORKSPACE);
     await files.blueprint(join(BLUEPRINTS_ROOT, 'app-shell'));
-    const start = await startOf(files.targetDir);
+    const start = await startOf(files.targetDir, language);
     await files.blueprint(join(BLUEPRINTS_ROOT, 'backoffice'), start.fresh ? [] : keptFiles(start));
     if (!start.fresh) for (const file of [APP_ROUTES, TREE]) await files.edit(file);
     if (!(await files.exists(HOME_ROUTES_FILE)) && start.home === 'none') {
@@ -288,7 +337,11 @@ export const appShellProfile = {
   },
 };
 
-async function planEdits(targetDir: string, { fresh, home }: ProjectStart): Promise<PlannedEdit[]> {
+async function planEdits(
+  targetDir: string,
+  { fresh, home }: ProjectStart,
+  language: Language,
+): Promise<PlannedEdit[]> {
   return [
     await planEdit(targetDir, STYLES, (text) =>
       addComponentStyles(addFeatureStyles(text, SHELL_STYLES), MODULE_STYLES),
@@ -321,8 +374,12 @@ async function planEdits(targetDir: string, { fresh, home }: ProjectStart): Prom
         ]
       : []),
     await planEdit(targetDir, INDEX_HTML, (text) =>
-      addToHead(setDocumentLanguage(text, 'es'), THEME_INIT, [
-        '<!-- Corre antes del primer pintado: así al recargar en oscuro no destella en claro. -->',
+      addToHead(setDocumentLanguage(text, language), THEME_INIT, [
+        localized(
+          language,
+          '<!-- Corre antes del primer pintado: así al recargar en oscuro no destella en claro. -->',
+          '<!-- Runs before the first paint, so reloading in dark mode does not flash light. -->',
+        ),
         `<script src="${THEME_INIT}"></script>`,
       ]),
     ),
@@ -369,12 +426,15 @@ async function planEdits(targetDir: string, { fresh, home }: ProjectStart): Prom
                 wrapRoutesInLayout(text, LAYOUT),
                 home === 'unrouted' ? MODULE_ROUTES : [HOME_ROUTE, ...MODULE_ROUTES],
               ),
+              localized(language, 'Iniciar sesión', 'Sign in'),
             ),
           ),
           await planEdit(targetDir, TREE, (text) =>
             addNavigationGroups(
               text,
-              home === 'none' ? [HOME_GROUP, ...MODULE_GROUPS] : MODULE_GROUPS,
+              home === 'none'
+                ? [homeGroup(language), ...moduleGroups(language)]
+                : moduleGroups(language),
             ),
           ),
         ]),
@@ -401,7 +461,7 @@ interface ProjectStart {
  * the architecture unchanged. Anything the developer wrote makes it a project of its own, which keeps its routes,
  * navigation and home: the modules are added to them.
  */
-async function startOf(targetDir: string): Promise<ProjectStart> {
+async function startOf(targetDir: string, language: Language): Promise<ProjectStart> {
   const read = (file: string) => readFile(join(targetDir, file), 'utf8').catch(() => '');
   const items = (await read(TREE))
     .split('\n')
@@ -413,7 +473,7 @@ async function startOf(targetDir: string): Promise<ProjectStart> {
   // A project that is only being planned (`sa new --dry-run`) has no routes on disk yet.
   const routes = await read(APP_ROUTES);
   const ownRoutes = routes !== '' && hasOwnRoutes(routes);
-  const pristine = await Promise.all(present.map((file) => isPristine(targetDir, file)));
+  const pristine = await Promise.all(present.map((file) => isPristine(targetDir, file, language)));
   return {
     fresh: items.length <= 1 && pristine.every(Boolean) && !ownRoutes,
     home:
@@ -429,14 +489,16 @@ const unformatted = (text: string): string => text.replace(/\s+/g, '').replace(/
  * and the prefix were when it was generated
  * (`sa add app-shell` knows the package name, `sa new` the name typed).
  */
-async function isPristine(targetDir: string, file: string): Promise<boolean> {
+async function isPristine(targetDir: string, file: string, language: Language): Promise<boolean> {
   const source = join(ARCHITECTURE, file);
   const template = await readFile(file.endsWith('.ts') ? `${source}.tpl` : source, 'utf8').catch(
     () => undefined,
   );
   if (template === undefined) return false;
   const anyName = '\u0000';
-  const pattern = unformatted(renderTemplate(template, { PROJECT_NAME: anyName, PREFIX: anyName }))
+  const catalog = await catalogFor(BLUEPRINTS_ROOT, source, language);
+  const variables = { PROJECT_NAME: anyName, PREFIX: anyName };
+  const pattern = unformatted(renderTemplate(translate(template, catalog), variables))
     .replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
     .replaceAll(anyName, '.*?');
   const current = await readFile(join(targetDir, file), 'utf8');

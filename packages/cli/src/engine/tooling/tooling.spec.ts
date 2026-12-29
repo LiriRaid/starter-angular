@@ -35,7 +35,13 @@ afterEach(async () => {
 
 const manifest = async () => JSON.parse(await readFile(join(dir, 'package.json'), 'utf8'));
 const apply = (overrides: Partial<Parameters<typeof toolingProfile.apply>[0]> = {}) =>
-  toolingProfile.apply({ targetDir: dir, prefix: 'app', style: 'css', ...overrides });
+  toolingProfile.apply({
+    targetDir: dir,
+    prefix: 'app',
+    style: 'css',
+    language: 'es',
+    ...overrides,
+  });
 
 describe('tooling profile', () => {
   it('writes the ESLint configuration with the selector prefix of the project', async () => {
@@ -192,7 +198,12 @@ describe('tooling profile', () => {
 });
 
 describe('tooling profile: what a project lacks', () => {
-  const project = () => ({ targetDir: dir, prefix: 'app', style: 'css' as const });
+  const project = () => ({
+    targetDir: dir,
+    prefix: 'app',
+    style: 'css' as const,
+    language: 'es' as const,
+  });
 
   it('says a project lacks it before the tooling is applied, and writes nothing to find out', async () => {
     const before = await readFile(join(dir, 'package.json'), 'utf8');

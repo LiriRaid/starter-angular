@@ -108,7 +108,7 @@ export class Sidebar {
   }
 
   // =========================
-  // UI helpers
+  // Ayudas de interfaz
   // =========================
   isSidebarVisible(): boolean {
     if (this.layoutService.isMobile()) return this.layoutService.isOpen();

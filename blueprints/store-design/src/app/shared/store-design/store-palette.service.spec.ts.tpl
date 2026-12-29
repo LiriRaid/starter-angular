@@ -6,7 +6,7 @@ import { StorePaletteService } from './store-palette.service';
 import { STORE_INITIAL_PALETTE } from './store-palette.initial';
 
 describe('StorePaletteService', () => {
-  it('belongs to the ecommerce appearance reset scope', () => {
+  it('pertenece al alcance de restablecer de la apariencia de ecommerce', () => {
     TestBed.configureTestingModule({
       providers: [
         { provide: ThemePaletteService, useValue: { value: () => sanitizePalette(undefined) } },
@@ -31,7 +31,7 @@ describe('StorePaletteService', () => {
     return TestBed.inject(StorePaletteService);
   };
 
-  it('starts with the colors of the brand in both groups and every color of the application turned off', () => {
+  it('empieza con los colores de la marca en ambos grupos y todos los de la aplicación apagados', () => {
     const store = start();
     for (const group of ['primary', 'surface'] as const) {
       expect(store.offeredColors()[group].map((color) => [color.label, color.swatch])).toEqual([
@@ -46,21 +46,21 @@ describe('StorePaletteService', () => {
     expect(store.isEnabled('surface', 'slate')).toBe(false);
   });
 
-  it('does not take the palette of the backoffice, which keeps its own colors', () => {
+  it('no toma la paleta del backoffice, que conserva sus propios colores', () => {
     const backoffice = { value: vi.fn(() => sanitizePalette({ primary: { custom: [{ key: 'bo-naranja', label: 'Naranja', hex: '#f97316' }] } })) };
     const store = start(backoffice);
     expect(backoffice.value).not.toHaveBeenCalled();
     expect(store.colors().primary.some((color) => color.key === 'bo-naranja')).toBe(false);
   });
 
-  it('keeps the colors of the application available to turn on again, and the new ones as the base of the palette', () => {
+  it('deja los colores de la aplicación disponibles para volver a activarlos, y los nuevos como base de la paleta', () => {
     const store = start();
     store.toggle('primary', 'black');
     expect(store.isEnabled('primary', 'black')).toBe(true);
     expect(store.hasChanges()).toBe(true);
   });
 
-  it('loads the independently saved ecommerce palette and resets to the one of the brand', () => {
+  it('carga la paleta de ecommerce guardada aparte y restablece a la de la marca', () => {
     const store = start();
     const saved = sanitizePalette({
       primary: { custom: [{ key: 'ecom-pink', label: 'Rosa tienda', hex: '#ec4899' }] },

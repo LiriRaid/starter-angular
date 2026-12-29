@@ -29,14 +29,14 @@ describe('ReportPreview', () => {
   });
   beforeEach(() => vi.clearAllMocks());
 
-  it('draws the PDF that would be downloaded', async () => {
+  it('dibuja el PDF que se descargaría', async () => {
     await open();
     await vi.waitFor(() => expect(render).toHaveBeenCalled());
     const [file] = render.mock.calls[0] as unknown as [Blob];
     expect(await file.slice(0, 4).text()).toBe('%PDF');
   });
 
-  it('says so when a file cannot be downloaded', async () => {
+  it('lo dice cuando no se puede descargar un archivo', async () => {
     const fixture = await open();
     vi.spyOn(URL, 'createObjectURL').mockImplementation(() => {
       throw new Error('no');
@@ -48,7 +48,7 @@ describe('ReportPreview', () => {
     });
   });
 
-  it('shows the Excel sheet by sheet', async () => {
+  it('muestra el Excel hoja por hoja', async () => {
     const fixture = await open();
     button('Excel').click();
     await fixture.whenStable();
@@ -65,7 +65,7 @@ describe('ReportPreview', () => {
     await fixture.whenStable();
   };
 
-  it('zooms in and out, and fits the page to the width', async () => {
+  it('acerca y aleja, y ajusta la página al ancho', async () => {
     const fixture = await open();
     await settled(fixture);
     expect(area().style.getPropertyValue('--page-width')).toBe('calc(min(100%, 816px) * 1)');
@@ -83,7 +83,7 @@ describe('ReportPreview', () => {
     expect(tool('Ajustar al ancho')!.getAttribute('aria-pressed')).toBe('true');
   });
 
-  it('moves between the pages', async () => {
+  it('pasa de una página a otra', async () => {
     const scroll = vi.spyOn(Element.prototype, 'scrollIntoView');
     const fixture = await open();
     await settled(fixture);
@@ -95,7 +95,7 @@ describe('ReportPreview', () => {
     expect(scroll).toHaveBeenCalled();
   });
 
-  it('prints the PDF, and says so when it cannot', async () => {
+  it('imprime el PDF, y lo dice cuando no puede', async () => {
     const fixture = await open();
     tool('Imprimir')!.click();
     await vi.waitFor(() => expect(print).toHaveBeenCalled());
@@ -108,7 +108,7 @@ describe('ReportPreview', () => {
     });
   });
 
-  it('can use the whole screen', async () => {
+  it('puede usar toda la pantalla', async () => {
     const fixture = await open();
     const panel = () => document.querySelector<HTMLElement>('[role="dialog"]')!;
     expect(panel().style.width).toBe('min(96vw, 80rem)');
@@ -120,7 +120,7 @@ describe('ReportPreview', () => {
     expect(panel().style.width).toBe('min(96vw, 80rem)');
   });
 
-  it('offers zoom for the Excel sheets, which have no pages to turn or print', async () => {
+  it('ofrece zoom en las hojas de Excel, que no tienen páginas que pasar ni imprimir', async () => {
     const fixture = await open();
     button('Excel').click();
     await fixture.whenStable();
@@ -132,7 +132,7 @@ describe('ReportPreview', () => {
   });
 
 
-  it('names every tool when the pointer is over it', async () => {
+  it('nombra cada herramienta cuando el puntero está encima', async () => {
     const fixture = await open();
     await settled(fixture);
     for (const label of ['Página anterior', 'Página siguiente', 'Alejar', 'Acercar', 'Ajustar al ancho', 'Imprimir', 'Pantalla completa']) {

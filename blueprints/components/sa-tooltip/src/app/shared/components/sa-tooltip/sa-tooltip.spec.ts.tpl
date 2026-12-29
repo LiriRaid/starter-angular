@@ -122,8 +122,8 @@ describe('anchorRectOf', () => {
   });
 });
 
-describe('SaTooltip default of the application', () => {
-  it('shows below by default, and takes the position of the default, which the tooltip can override', async () => {
+describe('valor por defecto de SaTooltip en la aplicación', () => {
+  it('se muestra abajo por defecto, y toma la posición por defecto, que el globo puede anular', async () => {
     @Component({
       template:
         '<button saTooltip="Uno">Uno</button><button saTooltip="Dos" tooltipPosition="left">Dos</button>',

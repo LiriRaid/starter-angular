@@ -1,5 +1,5 @@
 <div class="docs mx-auto flex w-full max-w-6xl flex-col gap-8 lg:flex-row">
-  <nav class="flex shrink-0 flex-col gap-5 lg:w-60" aria-label="Documentation">
+  <nav class="docs-nav flex shrink-0 flex-col gap-5 lg:w-60" aria-label="Documentation">
     @for (section of sections; track section.label) {
       <div class="flex flex-col gap-1">
         <h2 class="px-3 text-caption-2-semibold tracking-wide text-(--app-text-subtle) uppercase">{{ section.label }}</h2>
@@ -14,7 +14,7 @@
   </nav>
 
   <article class="flex min-w-0 flex-1 flex-col gap-5" [attr.data-page]="page().id">
-    <header class="flex flex-col gap-1">
+    <header class="docs-title flex flex-col gap-1">
       <h1 class="text-tittle-4-bold text-(--app-text-color)">{{ page().title }}</h1>
       <p class="text-body-2-regular text-(--app-text-subtle)">{{ page().summary }}</p>
     </header>

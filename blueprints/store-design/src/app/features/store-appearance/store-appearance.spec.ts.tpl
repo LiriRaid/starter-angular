@@ -32,7 +32,7 @@ describe('StoreAppearance · Restablecer', () => {
     canUndo.set(true);
   });
 
-  it('undoes the last action and says which one, with a button to take it back', () => {
+  it('deshace la última acción y dice cuál, con un botón para recuperarla', () => {
     design.undo.mockReturnValue('Agregar sección');
     create().restore();
 
@@ -46,7 +46,7 @@ describe('StoreAppearance · Restablecer', () => {
     expect(design.redo).toHaveBeenCalledOnce();
   });
 
-  it('keeps a single "Deshacer" on screen, the one of the last restore', () => {
+  it('deja en pantalla un solo "Deshacer", el del último restablecimiento', () => {
     design.undo.mockReturnValueOnce('Agregar sección').mockReturnValueOnce('Eliminar sección');
     const page = create();
     page.restore();
@@ -55,14 +55,14 @@ describe('StoreAppearance · Restablecer', () => {
     expect(alerts.clear.mock.invocationCallOrder[1]).toBeLessThan(alerts.showInfo.mock.invocationCallOrder[1]!);
   });
 
-  it('never empties the store or publishes anything', () => {
+  it('nunca vacía la tienda ni publica nada', () => {
     design.undo.mockReturnValue('Eliminar sección');
     create().restore();
     expect(preferences.reset).not.toHaveBeenCalled();
     expect(preferences.save).not.toHaveBeenCalled();
   });
 
-  it('says nothing when there is nothing to undo', () => {
+  it('no dice nada cuando no hay nada que deshacer', () => {
     design.undo.mockReturnValue(null);
     create().restore();
     expect(alerts.showInfo).not.toHaveBeenCalled();

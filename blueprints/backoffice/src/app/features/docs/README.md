@@ -1,15 +1,15 @@
 # docs
 
-The documentation of Starter Angular inside the application, in the style of the Angular guides: a side menu
-and one page per topic. The first is the project bulletin in Spanish (`/docs/boletin`: architecture,
-technologies and conventions); then `/docs/getting-started`, `/docs/design-base`, `/docs/components`,
-`/docs/app-shell` and `/docs/tutorials`). The welcome page links to it.
+La documentación de Starter Angular dentro de la aplicación, al estilo de las guías de Angular: un menú lateral
+y una página por tema. La primera es el boletín del proyecto (`/docs/bulletin`: arquitectura,
+tecnologías y convenciones); después `/docs/getting-started`, `/docs/design-base`, `/docs/components`,
+`/docs/app-shell` y `/docs/tutorials`). La página de bienvenida enlaza con ella.
 
-- `docs.data.ts` holds the pages as data: a title, a summary and blocks (text, heading, list, code,
-  note, steps). Add or edit a page there; the routes and the side menu read the list.
-- `docs.routes.ts` declares one route per page, loaded lazily from `app.routes.ts` under `docs`.
-- `docs.ts` / `docs.html` draw the side menu and the page the route names.
+- `docs.data.ts` guarda las páginas como datos: un título, un resumen y bloques (texto, encabezado, lista, código,
+  nota, pasos). Añade o edita una página ahí; las rutas y el menú lateral leen la lista.
+- `docs.routes.ts` declara una ruta por página, cargada de forma diferida desde `app.routes.ts` bajo `docs`.
+- `docs.ts` / `docs.html` dibujan el menú lateral y la página que nombra la ruta.
 
-It is the documentation of the starter, not of your product: edit it, replace it with your own, or
-delete the `docs` folder, its route in `app.routes.ts`, its item in the navigation tree and the two
-cards of `features/home/home.data.ts` that link to it.
+Es la documentación del starter, no de tu producto: edítala, cámbiala por la tuya o
+borra la carpeta `docs`, su ruta en `app.routes.ts`, su elemento en el árbol de navegación y las dos
+tarjetas de `features/home/home.data.ts` que enlazan con ella.

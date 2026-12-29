@@ -92,19 +92,19 @@ describe('ImageLibrary', () => {
   };
   const summary = (): string => element().querySelector('[data-upload-summary]')?.textContent ?? '';
 
-  it('lists the site images, each with its own button to delete it', async () => {
+  it('lista las imágenes del sitio, cada una con su botón para eliminarla', async () => {
     expect(asked[0]).toMatchObject({ bucket: 'site-images' });
     expect(tiles()).toBe(2);
     expect(element().querySelector('[aria-label="Borrar foto-1"]')).not.toBeNull();
   });
 
-  it('shows the product library in its own tab', async () => {
+  it('muestra la biblioteca de productos en su propia pestaña', async () => {
     Array.from(element().querySelectorAll<HTMLElement>('[role="tab"]')).find((tab) => tab.textContent?.includes('Productos'))!.click();
     await fixture.whenStable();
     expect(asked.at(-1)).toMatchObject({ bucket: 'product-images' });
   });
 
-  it('does not carry the folder of the site images over to the product library', async () => {
+  it('no arrastra la carpeta de las imágenes del sitio a la biblioteca de productos', async () => {
     button('Colecciones', element())!.click();
     await fixture.whenStable();
     Array.from(element().querySelectorAll<HTMLElement>('[role="tab"]')).find((tab) => tab.textContent?.includes('Productos'))!.click();
@@ -112,7 +112,7 @@ describe('ImageLibrary', () => {
     expect(asked.at(-1)).toMatchObject({ bucket: 'product-images', folder: undefined });
   });
 
-  it('asks before deleting and deletes nothing when cancelled', async () => {
+  it('pregunta antes de eliminar y no elimina nada si se cancela', async () => {
     await askToRemove('foto-1');
     expect(dialog()?.textContent).toContain('foto-1');
     expect(dialog()?.querySelector('img')?.getAttribute('src')).toBe('https://cdn.test/home/1.webp');
@@ -122,7 +122,7 @@ describe('ImageLibrary', () => {
     expect(tiles()).toBe(2);
   });
 
-  it('deletes the image once confirmed and takes it off the list', async () => {
+  it('elimina la imagen una vez confirmado y la quita de la lista', async () => {
     await askToRemove('foto-1');
     button('Borrar', dialog()!)!.click();
     await vi.waitFor(() => expect(tiles()).toBe(1));
@@ -131,7 +131,7 @@ describe('ImageLibrary', () => {
     await vi.waitFor(() => expect(dialog()).toBeNull(), { timeout: 3000 });
   });
 
-  it('warns up front that an image in use cannot be deleted, and does not offer to delete it', async () => {
+  it('avisa de entrada que una imagen en uso no se puede eliminar, y no ofrece eliminarla', async () => {
     listed = [{ ...asset(1), inUse: true }, asset(2)];
     await fixture.componentInstance['grid']().reload();
     fixture.detectChanges();
@@ -142,7 +142,7 @@ describe('ImageLibrary', () => {
     expect(removed).toEqual([]);
   });
 
-  it('says an image in use cannot be deleted and keeps it on the list', async () => {
+  it('dice que una imagen en uso no se puede eliminar y la deja en la lista', async () => {
     removeOutcome = async () => {
       throw new MediaInUseError();
     };
@@ -152,7 +152,7 @@ describe('ImageLibrary', () => {
     expect(tiles()).toBe(2);
   });
 
-  it('says when the delete failed for another reason and lets the person try again', async () => {
+  it('dice cuando la eliminación falló por otro motivo y deja intentarlo otra vez', async () => {
     removeOutcome = async () => {
       throw new Error('boom');
     };
@@ -166,7 +166,7 @@ describe('ImageLibrary', () => {
   });
 
   describe('uploading', () => {
-    it('opens a modal for the site images, and sends nothing until it is confirmed', async () => {
+    it('abre un modal para las imágenes del sitio, y no envía nada hasta confirmarlo', async () => {
       await openUpload();
       expect(dialog()?.textContent).toContain('Carpeta donde se guardan');
       await pickFiles('a1.png', 'b2.png');
@@ -177,7 +177,7 @@ describe('ImageLibrary', () => {
       expect(uploads).toHaveLength(0);
     });
 
-    it('adds the images chosen afterwards and lets one be taken out', async () => {
+    it('añade las imágenes elegidas después y deja quitar una', async () => {
       await openUpload();
       await pickFiles('a1.png');
       await pickFiles('b2.png');
@@ -187,14 +187,14 @@ describe('ImageLibrary', () => {
       expect(dialog()?.textContent).toContain('1 foto elegida');
     });
 
-    it('uploads the chosen images to Inicio by default, reloads the list and says how many were saved', async () => {
+    it('sube por defecto a Inicio las imágenes elegidas, recarga la lista y dice cuántas se guardaron', async () => {
       await chooseFiles('a1.png', 'b2.png');
       await vi.waitFor(() => expect(summary()).toContain('2 imágenes subidas'));
       expect(uploads.map((upload) => [upload.name, upload.target])).toEqual([['a1.png', { folder: 'home' }], ['b2.png', { folder: 'home' }]]);
       expect(asked).toHaveLength(2);
     });
 
-    it('uploads to the folder that was chosen', async () => {
+    it('sube a la carpeta que se eligió', async () => {
       await openUpload();
       const select = fixture.debugElement.query(By.directive(SaSelect)).componentInstance as SaSelect;
       select.onChange('store');
@@ -205,7 +205,7 @@ describe('ImageLibrary', () => {
       expect(uploads[0]?.target).toEqual({ folder: 'store' });
     });
 
-    it('opens the product upload, with its data, instead of the file explorer on the products tab', async () => {
+    it('abre la subida de productos, con sus datos, en lugar del explorador de archivos en la pestaña de productos', async () => {
       Array.from(element().querySelectorAll<HTMLElement>('[role="tab"]')).find((tab) => tab.textContent?.includes('Productos'))!.click();
       await fixture.whenStable();
       expect(element().querySelector('sa-select')).toBeNull();
@@ -216,7 +216,7 @@ describe('ImageLibrary', () => {
       expect(uploads).toHaveLength(0);
     });
 
-    it('says which images were already there, which names are taken and which could not be uploaded', async () => {
+    it('dice qué imágenes ya estaban, qué nombres están ocupados y cuáles no se pudieron subir', async () => {
       uploadAnswer = async (name) => {
         if (name === 'a1.png') return { status: 'exists', asset: asset(1) };
         if (name === 'b2.png') return { status: 'name_conflict', asset: asset(2) };
@@ -230,7 +230,7 @@ describe('ImageLibrary', () => {
       expect(asked).toHaveLength(1);
     });
 
-    it('does not reload the list of another tab when the upload ends there, but still says what was saved', async () => {
+    it('no recarga la lista de otra pestaña cuando la subida termina allí, pero sigue diciendo lo guardado', async () => {
       let release!: () => void;
       uploadAnswer = () => new Promise((resolve) => (release = () => resolve({ status: 'created', asset: asset(1) })));
       await chooseFiles('a1.png');
@@ -243,7 +243,7 @@ describe('ImageLibrary', () => {
       expect(asked).toHaveLength(before);
     });
 
-    it('shows the progress and does not let a second upload start meanwhile', async () => {
+    it('muestra el avance y no deja empezar mientras tanto una segunda subida', async () => {
       let release!: () => void;
       uploadAnswer = () => new Promise((resolve) => (release = () => resolve({ status: 'created', asset: asset(1) })));
       await chooseFiles('a1.png');
@@ -256,7 +256,7 @@ describe('ImageLibrary', () => {
     });
   });
 
-  it('says how many images there are and how much they weigh', async () => {
+  it('dice cuántas imágenes hay y cuánto pesan', async () => {
     expect(Array.from(element().querySelectorAll('.admin-kpi-card')).map((card) => Array.from(card.querySelectorAll('span.truncate')).map((part) => part.textContent!.trim()).join(' | '))).toEqual(['Imágenes del sitio | 30 | En 4 carpetas', 'De productos | 5 | Una por foto', 'Espacio usado | 3.0 MB | 35 archivos', 'Carpetas | 4 | Del sitio']);
   });
 });

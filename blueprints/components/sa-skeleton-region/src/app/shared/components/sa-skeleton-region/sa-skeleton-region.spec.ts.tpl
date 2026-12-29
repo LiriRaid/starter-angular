@@ -21,7 +21,7 @@ class Host {
 describe('SaSkeletonRegion', () => {
   afterEach(() => vi.useRealTimers());
 
-  it('marks the region as busy while it loads and reveals the rows one after another', async () => {
+  it('marca la región como ocupada mientras carga y revela las filas una tras otra', async () => {
     const fixture = TestBed.createComponent(Host);
     await fixture.whenStable();
     const region = fixture.nativeElement.querySelector('section') as HTMLElement;
@@ -41,7 +41,7 @@ describe('SaSkeletonRegion', () => {
   });
 
   // Lo que manda el servidor ya sale dibujado: con la marca, el navegador volvería a animarlo al abrir.
-  it('never reveals on the server', () => {
+  it('nunca revela en el servidor', () => {
     TestBed.configureTestingModule({ providers: [{ provide: PLATFORM_ID, useValue: 'server' }] });
     const fixture = TestBed.createComponent(Host);
     fixture.detectChanges();
@@ -51,9 +51,9 @@ describe('SaSkeletonRegion', () => {
   });
 });
 
-describe('a photo under the skeleton', () => {
+describe('una foto bajo el marcador de carga', () => {
   // Si la foto tarda más que los datos, sigue la misma barra: su propio hueco no se suma encima ni detrás.
-  it('keeps the bar of the region until it arrives, instead of starting a second one', async () => {
+  it('conserva la barra de la región hasta que llega, en lugar de empezar una segunda', async () => {
     const fixture = TestBed.createComponent(Host);
     await fixture.whenStable();
     const styles = Array.from(document.querySelectorAll('style')).map((style) => style.textContent ?? '').join('\n');

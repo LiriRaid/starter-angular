@@ -40,11 +40,11 @@ describe('SaPopover', () => {
     fixture.detectChanges();
   });
 
-  it('creates the component', () => {
+  it('crea el componente', () => {
     expect(component).toBeTruthy();
   });
 
-  it('builds trigger classes with the active state', () => {
+  it('arma las clases del disparador con el estado activo', () => {
     fixture.componentRef.setInput('triggerStyleClass', 'base-trigger');
     fixture.componentRef.setInput('triggerActiveClass', 'active-trigger');
     component.isOpen.set(true);
@@ -52,7 +52,7 @@ describe('SaPopover', () => {
     expect(internals.triggerClass()).toBe('base-trigger active-trigger');
   });
 
-  it('builds panel classes for actions mode', () => {
+  it('arma las clases del panel en modo de acciones', () => {
     fixture.componentRef.setInput('actions', true);
     fixture.componentRef.setInput('popoverStyleClass', 'custom-panel');
 
@@ -61,7 +61,7 @@ describe('SaPopover', () => {
     expect(internals.panelClass()).toContain('custom-panel');
   });
 
-  it('emits the selected action id', () => {
+  it('emite el id de la acción elegida', () => {
     const emitSpy = vi.spyOn(component.actionSelected, 'emit');
 
     internals.onActionClick(SAMPLE_ITEMS[0]);
@@ -69,7 +69,7 @@ describe('SaPopover', () => {
     expect(emitSpy).toHaveBeenCalledWith('edit');
   });
 
-  it('ignores disabled actions', () => {
+  it('ignora las acciones deshabilitadas', () => {
     const emitSpy = vi.spyOn(component.actionSelected, 'emit');
 
     internals.onActionClick(SAMPLE_ITEMS[1]);
@@ -77,7 +77,7 @@ describe('SaPopover', () => {
     expect(emitSpy).not.toHaveBeenCalled();
   });
 
-  it('resolves the trigger button from a wrapper element', () => {
+  it('encuentra el botón disparador a partir de un elemento envolvente', () => {
     const wrapper = document.createElement('div');
     const button = document.createElement('button');
     button.classList.add('sa-btn');
@@ -205,13 +205,13 @@ describe('SaPopover', () => {
     });
   });
 
-  it('returns the opposite side for a position', () => {
+  it('devuelve el lado opuesto de una posición', () => {
     expect(getOppositePopoverPosition('top')).toBe('bottom');
     expect(getOppositePopoverPosition('left')).toBe('right');
   });
 });
 
-describe('SaPopover default of the application', () => {
+describe('valor por defecto de SaPopover en la aplicación', () => {
   let fixture: ComponentFixture<SaPopover>;
   let component: SaPopover;
   let defaults: ComponentDefaultsService;
@@ -226,20 +226,20 @@ describe('SaPopover default of the application', () => {
     fixture.detectChanges();
   });
 
-  it('keeps what it always had while no default is set', () => {
+  it('conserva lo de siempre mientras no haya valor por defecto', () => {
     expect(component.resolvedPosition()).toBe('top');
     expect(component.resolvedTriggerSize()).toBe('high');
     expect(component.resolvedTriggerVariant()).toBe('outlined');
   });
 
-  it('takes the position, the size and the variant of its trigger from the default', () => {
+  it('toma del valor por defecto la posición, el tamaño y la variante de su disparador', () => {
     defaults.set({ popover: { position: 'bottom', triggerSize: 'small', triggerVariant: 'text' } });
     expect(component.resolvedPosition()).toBe('bottom');
     expect(component.resolvedTriggerSize()).toBe('small');
     expect(component.resolvedTriggerVariant()).toBe('text');
   });
 
-  it('keeps what the popover says over the default', () => {
+  it('conserva lo que dice el popover sobre el valor por defecto', () => {
     defaults.set({ popover: { position: 'bottom', triggerSize: 'small', triggerVariant: 'text' } });
     fixture.componentRef.setInput('position', 'left');
     fixture.componentRef.setInput('triggerSize', 'medium');

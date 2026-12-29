@@ -5,11 +5,11 @@ import { MediaDecisionService } from './media-decision.service';
 describe('MediaDecisionService', () => {
   const ask = (service: MediaDecisionService, kind: 'exists' | 'name_conflict' = 'exists') => service.ask({ kind, asset: uploaded('https://cdn.test/a.webp').asset });
 
-  it('has nothing pending until someone asks', () => {
+  it('no tiene nada pendiente hasta que alguien pregunta', () => {
     expect(TestBed.inject(MediaDecisionService).pending()).toBeNull();
   });
 
-  it('keeps the question open until it is answered, and resolves with the answer', async () => {
+  it('mantiene la pregunta abierta hasta que se responde, y resuelve con la respuesta', async () => {
     const service = TestBed.inject(MediaDecisionService);
     const answer = ask(service, 'name_conflict');
     expect(service.pending()?.request.kind).toBe('name_conflict');
@@ -18,7 +18,7 @@ describe('MediaDecisionService', () => {
     expect(service.pending()).toBeNull();
   });
 
-  it('cancels the question that was open when a new one arrives', async () => {
+  it('cancela la pregunta que estaba abierta cuando llega otra', async () => {
     const service = TestBed.inject(MediaDecisionService);
     const first = ask(service);
     const second = ask(service, 'name_conflict');
@@ -27,7 +27,7 @@ describe('MediaDecisionService', () => {
     await expect(second).resolves.toBe(true);
   });
 
-  it('ignores an answer when nothing is pending', () => {
+  it('ignora una respuesta cuando no hay nada pendiente', () => {
     expect(() => TestBed.inject(MediaDecisionService).answer(true)).not.toThrow();
   });
 });

@@ -30,7 +30,7 @@ describe('PollingDesignChangeNotifier', () => {
     vi.useRealTimers();
   });
 
-  it('asks for the version of the design every minute and reports it', async () => {
+  it('pide la versión del diseño cada minuto y la informa', async () => {
     notifier.connect(listener);
     expect(fetchSpy).not.toHaveBeenCalled();
     await vi.advanceTimersByTimeAsync(60_000);
@@ -41,14 +41,14 @@ describe('PollingDesignChangeNotifier', () => {
     expect(fetchSpy).toHaveBeenCalledTimes(2);
   });
 
-  it('sends the headers of the project', async () => {
+  it('envía las cabeceras del proyecto', async () => {
     notifier = new PollingDesignChangeNotifier({ url, fetch: fetchSpy, headers: () => ({ authorization: 'Bearer token' }) });
     notifier.connect(listener);
     await vi.advanceTimersByTimeAsync(60_000);
     expect(new Headers(fetchSpy.mock.calls[0][1]?.headers).get('authorization')).toBe('Bearer token');
   });
 
-  it('checks again when the tab comes back after a while, but not right after a check', async () => {
+  it('vuelve a comprobar cuando la pestaña regresa pasado un rato, no justo después de una comprobación', async () => {
     notifier.connect(listener);
     hide(true);
     await vi.advanceTimersByTimeAsync(30_000);
@@ -62,14 +62,14 @@ describe('PollingDesignChangeNotifier', () => {
     expect(fetchSpy).toHaveBeenCalledTimes(1);
   });
 
-  it('does not ask while the tab is hidden', async () => {
+  it('no pregunta mientras la pestaña está oculta', async () => {
     notifier.connect(listener);
     hide(true);
     await vi.advanceTimersByTimeAsync(120_000);
     expect(fetchSpy).not.toHaveBeenCalled();
   });
 
-  it('ignores a failure and an answer without a version, and goes on', async () => {
+  it('ignora un fallo y una respuesta sin versión, y continúa', async () => {
     fetchSpy.mockRejectedValueOnce(new Error('offline')).mockResolvedValueOnce(new Response('{}', { status: 200 })).mockResolvedValueOnce(new Response(null, { status: 500 }));
     notifier.connect(listener);
     await vi.advanceTimersByTimeAsync(180_000);
@@ -78,7 +78,7 @@ describe('PollingDesignChangeNotifier', () => {
     expect(changes).toEqual([{ version: 'v2' }]);
   });
 
-  it('stops asking when it is disconnected', async () => {
+  it('deja de preguntar cuando se desconecta', async () => {
     notifier.connect(listener);
     notifier.disconnect();
     await vi.advanceTimersByTimeAsync(120_000);
