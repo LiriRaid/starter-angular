@@ -5,7 +5,6 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { gsap } from 'gsap';
 
 import { BUSINESS } from '@core/common/business';
-import { clearSiteData } from '@core/session/clear-site-data';
 import { InMemorySessionSource } from '@core/session/in-memory-session.source';
 import { SessionService } from '@core/session/session.service';
 import { SessionSource } from '@core/session/session.source';
@@ -78,8 +77,6 @@ export class Login implements AfterViewInit {
   protected readonly showPassword = signal(false);
   protected readonly submitting = signal(false);
   protected readonly entering = signal(false);
-  protected readonly clearing = signal(false);
-  protected readonly cleared = signal('');
   private static readonly replacedMessage = 'Tu sesión se cerró desde otro dispositivo.';
   protected readonly error = signal(
     this.reason === 'forbidden' ? 'Esta cuenta no tiene permiso para entrar al panel.' : this.reason === 'replaced' ? Login.replacedMessage : this.reason ? 'No se pudo iniciar sesión. Inténtalo nuevamente.' : '',
@@ -158,22 +155,6 @@ export class Login implements AfterViewInit {
 
   protected forgotPassword(): void {
     this.alerts.showInfo('Recuperar la contraseña', 'Conecta la recuperación con tu sistema de acceso (core/session).');
-  }
-
-  protected async clearData(): Promise<void> {
-    this.clearing.set(true);
-    this.cleared.set('');
-    try {
-      await clearSiteData();
-      this.error.set('');
-      this.cleared.set(`Listo: se borraron los datos de ${this.business.name} en este navegador.`);
-      this.alerts.showSuccess('Datos borrados', `Se borró lo que ${this.business.name} guardaba en este navegador.`);
-    } catch (error) {
-      this.cleared.set((error as Error).message);
-      this.alerts.showError('No se borraron los datos', (error as Error).message);
-    } finally {
-      this.clearing.set(false);
-    }
   }
 
   protected onVisibility(): void {

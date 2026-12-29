@@ -1,17 +1,3 @@
-.account-clear {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 0.25rem;
-  margin-top: 1.5rem;
-  text-align: center;
-}
-
-/* El botón de limpiar ocupa todo el ancho, como en el panel. */
-.account-clear sa-button {
-  align-self: stretch;
-}
-
 .account-sample {
   padding: 0.75rem 1rem;
   border: 1px dashed var(--store-border);
