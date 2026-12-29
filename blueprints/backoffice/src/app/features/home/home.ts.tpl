@@ -11,6 +11,19 @@ import { BUILD_STEPS, STARTER_ANGULAR_URL, STARTER_LINKS } from './home.data';
 interface ModuleCard {
   readonly group: string;
   readonly item: NavigationItem;
+  /** Cuántas tarjetas lleva su fila en cada ancho (`--row-<ancho>`): lo lee `home.css`. */
+  readonly rows: Readonly<Record<string, number>>;
+}
+
+/** Cuántas tarjetas caben por fila en cada ancho; dónde empieza cada uno está en los `@container` de `home.css`. */
+const PER_ROW = { '--row-sm': 2, '--row-md': 3, '--row-lg': 4, '--row-xl': 5, '--row-2xl': 7 } as const;
+
+/** Las tarjetas de la fila de `index` si caben `max`: las filas quedan parejas y las de más van abajo (13 en dos filas, 6 y 7). */
+export function cardsInRow(index: number, total: number, max: number): number {
+  const rows = Math.ceil(total / max);
+  const short = Math.floor(total / rows);
+  const shortRows = rows - (total % rows);
+  return index < short * shortRows ? short : short + 1;
 }
 
 /**
@@ -35,12 +48,16 @@ export class Home {
   protected readonly firstName = computed(() => this.session.user()?.name.split(' ')[0] ?? '');
 
   /** Los módulos visibles del menú, también los de una carpeta, menos el Inicio mismo. */
-  protected readonly modules = computed<readonly ModuleCard[]>(() =>
-    this.tree.flatMap((group) =>
+  protected readonly modules = computed<readonly ModuleCard[]>(() => {
+    const modules = this.tree.flatMap((group) =>
       group.items
         .flatMap((item) => (item.children?.length ? item.children.map((child) => ({ ...child, icon: child.icon ?? item.icon })) : [item]))
         .filter((item) => item.link && item.id !== 'home' && !item.hidden?.(item))
         .map((item) => ({ group: group.label ?? '', item })),
-    ),
-  );
+    );
+    return modules.map((module, index) => ({
+      ...module,
+      rows: Object.fromEntries(Object.entries(PER_ROW).map(([width, max]) => [width, cardsInRow(index, modules.length, max)])),
+    }));
+  });
 }

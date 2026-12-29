@@ -77,13 +77,19 @@
   }
 }
 
+/* Cada fila llena el ancho: una tarjeta mide lo que le toca entre las de su fila (`--row-*`, de `home.ts`). */
 .home-modules {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
+  display: flex;
+  flex-wrap: wrap;
   gap: 0.75rem;
+  container-type: inline-size;
 }
 .home-module {
+  --row: 1;
   display: flex;
+  /* El medio píxel evita que un redondeo mande la última tarjeta a otra fila. */
+  flex: 1 1 calc((100% - (var(--row) - 1) * 0.75rem) / var(--row) - 0.5px);
+  min-width: 0;
   align-items: flex-start;
   gap: 0.85rem;
   padding: 1rem;
@@ -94,6 +100,31 @@
     transform 0.25s ease,
     border-color 0.25s ease,
     box-shadow 0.25s ease;
+}
+@container (width >= 28rem) {
+  .home-module {
+    --row: var(--row-sm);
+  }
+}
+@container (width >= 44rem) {
+  .home-module {
+    --row: var(--row-md);
+  }
+}
+@container (width >= 62rem) {
+  .home-module {
+    --row: var(--row-lg);
+  }
+}
+@container (width >= 84rem) {
+  .home-module {
+    --row: var(--row-xl);
+  }
+}
+@container (width >= 110rem) {
+  .home-module {
+    --row: var(--row-2xl);
+  }
 }
 .home-module:hover,
 .home-module:focus-visible {
