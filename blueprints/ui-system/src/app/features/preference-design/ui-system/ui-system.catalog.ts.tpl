@@ -1,3 +1,4 @@
+import { pendingFrom } from '@shared/utils/skeleton-rows'; // uis(table)
 import { asRef, inputsOf, snippet, type UiProps } from './ui-system.code';
 
 /** Qué token de la pestaña UI cambia a un componente (ver `core/design-preferences/README.md`). */
@@ -124,6 +125,22 @@ const TABLE_COLUMNS = [
   { field: 'role', header: 'Rol' },
 ];
 
+/** Lo que tu API anuncia de cada fila antes de mandarla: el largo de cada palabra, nunca el texto. */
+const TABLE_HINTS: Readonly<Record<string, number | string>> = {
+  rows: 3,
+  'rows:0:name': '190 270',
+  'rows:0:email': '690 210',
+  'rows:0:role': '760',
+  'rows:1:name': '200 330',
+  'rows:1:email': '710 210',
+  'rows:1:role': '340',
+  'rows:2:name': '290 220',
+  'rows:2:email': '800 210',
+  'rows:2:role': '410',
+};
+/** Las filas de la tabla mientras carga, con lo que mide cada dato: lo que hace `SkeletonRowsService.pending` con las pistas de tu API. */
+const TABLE_PENDING = pendingFrom((key) => TABLE_HINTS[key] ?? null, 'rows', { name: 'Nombre', email: 'correo', role: 'Rol' }, 3);
+
 /** Lo que llevan todas las tablas de ejemplo: los datos, las columnas y un ancho que entra en la tarjeta. */
 const TABLE_BASE = { value: asRef('users', TABLE_USERS), columns: asRef('columns', TABLE_COLUMNS), dataKey: 'id', rows: 10, tableMinWidth: '0' } as const;
 // uis:end
@@ -137,11 +154,23 @@ const NAV_SECTIONS = [
 // uis:end
 
 /** Una imagen de muestra en línea, con su degradado y su texto. */
-const sampleImage = (hue: number, text: string): string =>
-  `data:image/svg+xml;utf8,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450"><rect width="800" height="450" fill="hsl(${hue} 65% 52%)"/><text x="400" y="240" font-family="sans-serif" font-size="48" fill="#fff" text-anchor="middle">${text}</text></svg>`)}`;
+const sampleImage = (hue: number, text: string, width = 800, height = 450): string =>
+  `data:image/svg+xml;utf8,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}"><rect width="${width}" height="${height}" fill="hsl(${hue} 65% 52%)"/><text x="${width / 2}" y="${height / 2 + 15}" font-family="sans-serif" font-size="48" fill="#fff" text-anchor="middle">${text}</text></svg>`)}`;
 
 const SAMPLE_PHOTO = sampleImage(220, 'Portada'); // uis(media-preview)
 const CAROUSEL_IMAGES = [sampleImage(210, 'Imagen 1'), sampleImage(330, 'Imagen 2'), sampleImage(140, 'Imagen 3')]; // uis(carousel)
+const CAROUSEL_SHAPES = [sampleImage(210, 'Horizontal', 1600, 700), sampleImage(330, 'Vertical', 700, 1000), sampleImage(140, 'Cuadrada', 900, 900)]; // uis(carousel)
+const CAROUSEL_NARROW = [sampleImage(210, 'Teléfono 1', 600, 750), sampleImage(330, 'Teléfono 2', 600, 750), sampleImage(140, 'Teléfono 3', 600, 750)]; // uis(carousel)
+
+// uis:begin(search)
+const SEARCH_RESULTS = [
+  { id: 'mug', title: 'Taza de cerámica', subtitle: 'Hogar', icon: 'Tag' },
+  { id: 'lamp', title: 'Lámpara de escritorio', subtitle: 'Hogar', icon: 'Tag' },
+  { id: 'backpack', title: 'Mochila urbana', subtitle: 'Accesorios', icon: 'Tag' },
+];
+/** Lo que contesta el buscador de ejemplo: tu función puede devolver una lista, una promesa o un observable. */
+const searchProducts = (term: string) => SEARCH_RESULTS.filter((result) => `${result.title} ${result.subtitle}`.toLowerCase().includes(term.trim().toLowerCase()));
+// uis:end
 
 // uis:begin(timeline)
 const TIMELINE_ITEMS = [
@@ -484,42 +513,6 @@ export const UI_COMPONENTS: readonly UiComponentEntry[] = [
     ],
   },
   // uis:end
-  // uis:begin(skeleton)
-  {
-    id: 'skeleton',
-    label: 'Esqueleto',
-    selector: 'sa-skeleton',
-    description: 'El marcador de un contenido que todavía se está cargando.',
-    affects: [],
-    bySection: true,
-    boxMinHeight: 'min-h-64',
-    // Las clases de texto de cada zona y el interruptor `loading` (con él apagado se ve el contenido) no tienen vista propia.
-    notShown: ['valueClass', 'metaClass', 'titleClass', 'subtitleClass', 'loading'],
-    code: `<sa-skeleton layout="line" [lines]="2" />`,
-    variants: [
-      named('layout-line', 'layout="line"', 'Estructuras', { layout: 'line', lines: 3 }, { boxClass: 'w-56' }),
-      named('layout-stat', 'layout="stat"', 'Estructuras', { layout: 'stat' }, { boxClass: 'w-40' }),
-      named('layout-row', 'layout="row"', 'Estructuras', { layout: 'row' }, { boxClass: 'w-80' }),
-      named('layout-circles', 'layout="circles"', 'Estructuras', { layout: 'circles' }, { boxClass: 'w-40' }),
-      named('line-single', 'una línea', 'Líneas', { layout: 'line', lines: 1, width: '80%' }, { boxClass: 'w-56' }),
-      named('line-gap', 'lineGap y lastLineWidth', 'Líneas', { layout: 'line', lines: 4, lineGap: '0.5rem', lastLineWidth: '30%' }, { boxClass: 'w-56' }),
-      named('line-center', 'align="center"', 'Líneas', { layout: 'line', width: '50%', align: 'center' }, { boxClass: 'w-56' }),
-      named('line-right', 'align="right"', 'Líneas', { layout: 'line', width: '50%', align: 'right' }, { boxClass: 'w-56' }),
-      named('line-fill', 'fill, height y radius', 'Líneas', { layout: 'line', fill: true, height: '2rem', radius: '1rem' }, { boxClass: 'w-56 h-12' }),
-      named('line-text', 'textClass', 'Líneas', { layout: 'line', textClass: 'text-body-1-bold', width: '70%' }, { boxClass: 'w-56' }),
-      named('shape-circle', 'shape="circle"', 'Formas', { shape: 'circle', size: '3rem' }, { boxClass: 'w-16' }),
-      named('shape-rectangle', 'shape="rectangle"', 'Formas', { shape: 'rectangle', height: '2rem', width: '10rem' }, { boxClass: 'w-44' }),
-      named('row-circle', 'avatarShape="circle"', 'Fila', { layout: 'row', avatarShape: 'circle' }, { boxClass: 'w-80' }),
-      named('row-none', 'avatarShape="none"', 'Fila', { layout: 'row', avatarShape: 'none' }, { boxClass: 'w-80' }),
-      named('row-sizes', 'avatarSize y avatarRadius', 'Fila', { layout: 'row', avatarSize: '4rem', avatarRadius: '1.5rem' }, { boxClass: 'w-96' }),
-      named('row-widths', 'titleWidth y subtitleWidth', 'Fila', { layout: 'row', titleWidth: '6rem', subtitleWidth: '9rem', rowGap: '1.5rem', textGap: '0.75rem' }, { boxClass: 'w-80' }),
-      named('stat-widths', 'valueWidth y metaWidth', 'Fila', { layout: 'stat', valueWidth: '5rem', metaWidth: '10rem' }, { boxClass: 'w-48' }),
-      named('circles-count', 'count e itemGap', 'Círculos', { layout: 'circles', count: 5, itemGap: '0.75rem' }, { boxClass: 'w-56' }),
-      named('circles-size', 'itemSize e itemRadius', 'Círculos', { layout: 'circles', itemSize: '2.5rem', itemRadius: '0.5rem' }, { boxClass: 'w-56' }),
-      ...(['input', 'select', 'button', 'button-sm', 'chip'] as const).map((kind) => named(`variant-${kind}`, `variant="${kind}"`, 'Como otro componente', { variant: kind }, { boxClass: 'w-56' })),
-    ],
-  },
-  // uis:end
   // uis:begin(tooltip)
   {
     id: 'tooltip',
@@ -695,11 +688,12 @@ this.alerts.showSuccess('Guardado', 'Los cambios se guardaron.');`,
     affects: ['Tamaño de botones', 'Densidad', 'Tamaño de fuente'],
     bySection: true,
     // Las clases del campo interno.
-    notShown: ['inputClass'],
+    notShown: ['inputClass', 'widthRem', 'maxResults', 'debounceMs'],
     code: `<sa-search [control]="query" placeholder="Buscar..." (searchEnter)="search($event)" />`,
     variants: [
       ...(['input', 'chat', 'collapsed'] as const).map((mode) => named(`mode-${mode}`, `mode="${mode}"`, 'Modos', { mode, control: asRef('query', null) })),
       named('placeholder', 'placeholder', 'Texto', { placeholder: 'Buscar contactos…', control: asRef('query', null) }),
+      named('results', 'source', 'Resultados', { source: asRef('searchProducts', searchProducts), resultsLabel: 'Productos', placeholder: 'Escribe «taza»…', control: asRef('query', null) }, { boxClass: 'w-80 max-w-full' }),
     ],
   },
   // uis:end
@@ -737,7 +731,8 @@ this.alerts.showSuccess('Guardado', 'Los cambios se guardaron.');`,
     variants: [
       named('basic', 'datos', 'Datos', { ...TABLE_BASE }),
       named('empty', 'sin datos', 'Datos', { ...TABLE_BASE, value: asRef('[]', []), emptyMessage: 'Aún no hay usuarios.' }),
-      named('loading', 'loading', 'Carga', { ...TABLE_BASE, loading: true, skeletonRows: 3 }),
+      named('loading', 'skeletonPendingRows', 'Carga', { ...TABLE_BASE, loading: true, skeletonPendingRows: asRef('pending', TABLE_PENDING) }),
+      named('skeleton-rows', 'skeletonRows, sin pistas', 'Carga', { ...TABLE_BASE, loading: true, skeletonRows: 3 }),
       named('no-paginator', 'sin paginador', 'Paginación', { ...TABLE_BASE, paginator: false }),
       named('rows', 'rows 2', 'Paginación', { ...TABLE_BASE, rows: 2, rowsPerPageOptions: asRef('[2, 5]', [2, 5]) }),
       named('selectable', 'selectable', 'Selección', { ...TABLE_BASE, selectable: true }),
@@ -896,7 +891,7 @@ this.alerts.showSuccess('Guardado', 'Los cambios se guardaron.');`,
     id: 'carousel',
     label: 'Carrusel',
     selector: 'sa-carousel',
-    description: 'Imágenes o tarjetas que pasan solas con su barra de progreso, se arrastran y se abren en pantalla completa.',
+    description: 'Imágenes o tarjetas que pasan solas con su barra de progreso, se arrastran y se abren en pantalla completa; con fullscreenCover, el visor toma la forma de cada foto.',
     affects: [],
     bySection: true,
     boxMinHeight: 'min-h-80',
@@ -908,6 +903,9 @@ this.alerts.showSuccess('Guardado', 'Los cambios se guardaron.');`,
       named('duration', 'autoPlayDuration', 'Imágenes', { images: asRef('images', CAROUSEL_IMAGES), autoPlayDuration: 2000 }),
       named('manual', 'sin autoPlay', 'Imágenes', { images: asRef('images', CAROUSEL_IMAGES), autoPlay: false }),
       named('single', 'una imagen', 'Imágenes', { images: asRef('images', CAROUSEL_IMAGES.slice(0, 1)) }),
+      named('viewer', 'fullscreenCover', 'Visor', { images: asRef('images', CAROUSEL_SHAPES), autoPlay: false, fullscreenCover: true }),
+      named('narrow', 'narrowImages', 'En el teléfono', { images: asRef('images', CAROUSEL_IMAGES), narrowImages: asRef('narrowImages', CAROUSEL_NARROW), autoPlay: false }),
+      named('framing', 'framingEnabled', 'Encuadre', { images: asRef('images', CAROUSEL_SHAPES), autoPlay: false, framingEnabled: true, imageFocusX: asRef('focusX', [50, 50, 50]), imageFocusY: asRef('focusY', [50, 20, 80]) }),
       named('cards', 'mode="card"', 'Tarjetas', { mode: 'card', autoPlay: false }, {
         code: `<sa-carousel mode="card" [autoPlay]="false">
   @for (product of products; track product.id) {
@@ -955,6 +953,8 @@ this.alerts.showSuccess('Guardado', 'Los cambios se guardaron.');`,
       named('pill', 'pill', 'Pastilla', { brand: 'Tu tienda', links: asRef('links', SITE_LINKS), actions: asRef('actions', SITE_ACTIONS), mode: 'pill' }),
       named('fixed', 'fixed', 'Fijo', { brand: 'Tu tienda', links: asRef('links', SITE_LINKS), actions: asRef('actions', SITE_ACTIONS), mode: 'fixed' }),
       named('narrow', 'en móvil', 'Móvil', { brand: 'Tu tienda', links: asRef('links', SITE_LINKS), actions: asRef('actions', SITE_ACTIONS), mode: 'pill' }, { boxClass: 'w-[22rem] max-w-full' }),
+      named('mobile-menu', 'mobileMenuActionIds', 'Móvil', { brand: 'Tu tienda', links: asRef('links', SITE_LINKS), actions: asRef('actions', SITE_ACTIONS), mode: 'pill', mobileMenuActionIds: asRef("['account']", ['account']) }, { boxClass: 'w-[22rem] max-w-full' }),
+      named('actions-menu', 'actionsInMenu', 'Móvil', { brand: 'Tu tienda', links: asRef('links', SITE_LINKS), actions: asRef('actions', SITE_ACTIONS), mode: 'pill', actionsInMenu: true }, { boxClass: 'w-[22rem] max-w-full' }),
     ],
   },
   // uis:end
@@ -1043,14 +1043,41 @@ this.alerts.showSuccess('Guardado', 'Los cambios se guardaron.');`,
   // uis:begin(skeleton-region)
   {
     id: 'skeleton-region',
-    label: 'Región de carga',
+    label: 'Esqueleto',
     selector: '[saSkeletonRegion]',
     tag: 'div',
-    description: 'Dibuja el skeleton de una región desde su propio marcado: cada texto marcado con data-sk-dynamic se vuelve una barra mientras carga.',
+    description: 'La vista real hace de esqueleto mientras carga: cada dato marcado con data-sk-dynamic es una barra del largo de su texto y, al llegar, las barras se retiran de arriba hacia abajo.',
     affects: [],
     bySection: true,
-    code: `<div [saSkeletonRegion]="loading()">\n  <p data-sk-dynamic>Ana López</p>\n  <p data-sk-dynamic>ana@ejemplo.com</p>\n</div>`,
-    variants: [named('loading', 'cargando', 'Estado', { saSkeletonRegion: true }), named('ready', 'listo', 'Estado', { saSkeletonRegion: false })],
+    boxMinHeight: 'min-h-64',
+    code: `<div [saSkeletonRegion]="loading()">\n  <p data-sk-dynamic>{{ customer.name }}</p>\n  <p data-sk-dynamic>{{ customer.email }}</p>\n</div>`,
+    variants: [
+      named('reveal', 'de cargando a listo', 'Al llegar los datos', { saSkeletonRegion: true }, {
+        boxClass: 'w-80 max-w-full',
+        code: `<div [saSkeletonRegion]="loading()">
+  <span data-sk-dynamic data-sk-box><sa-avatar [label]="initials" /></span>
+  <p data-sk-dynamic>{{ customer.name }}</p>
+  <p data-sk-dynamic>{{ customer.email }}</p>
+</div>`,
+      }),
+      named('text', 'un dato', 'Textos', { saSkeletonRegion: true }, { boxClass: 'w-56', code: `<p data-sk-dynamic>{{ customer.name }}</p>` }),
+      named('lines', 'data-sk-lines', 'Textos', { saSkeletonRegion: true }, { boxClass: 'w-72 max-w-full', code: `<p data-sk-dynamic data-sk-lines>{{ message.body }}</p>` }),
+      named('box', 'data-sk-box', 'Formas', { saSkeletonRegion: true }, { boxClass: 'w-32', code: `<span data-sk-dynamic data-sk-box><img [src]="photo" alt="" /></span>` }),
+      named('round', 'data-sk-round', 'Formas', { saSkeletonRegion: true }, { boxClass: 'w-16', code: `<span data-sk-dynamic data-sk-round><sa-avatar [label]="initials" /></span>` }),
+      named('pill', 'data-sk-box="pill"', 'Formas', { saSkeletonRegion: true }, { boxClass: 'w-32', code: `<span data-sk-dynamic data-sk-box="pill">{{ status }}</span>` }),
+      named('rows', 'filas con las pistas del API', 'Filas', { saSkeletonRegion: true }, {
+        boxClass: 'w-96 max-w-full',
+        code: `<ul [saSkeletonRegion]="loading()">
+  <!-- skeleton.pending('customers', 'rows', { name: 'Nombre', email: 'correo' }, 3) -->
+  @for (row of rows(); track row.id) {
+    <li data-sk-row>
+      <strong data-sk-dynamic>{{ row.name }}</strong>
+      <span data-sk-dynamic>{{ row.email }}</span>
+    </li>
+  }
+</ul>`,
+      }),
+    ],
   },
   // uis:end
   // uis:begin(thread-find)
@@ -1065,8 +1092,9 @@ this.alerts.showSuccess('Guardado', 'Los cambios se guardaron.');`,
     notShown: ['within'],
     code: `<sa-thread-find [messages]="messages" [within]="thread" (found)="go($event)" (closed)="finding.set(false)" />`,
     variants: [
-      named('basic', 'buscador', 'Buscar', { messages: asRef('messages', THREAD) }),
-      named('short', 'un mensaje', 'Buscar', { messages: asRef('message', THREAD.slice(0, 1)) }),
+      // Aquí solo se muestran: si pidieran el foco, la página bajaría hasta ellos.
+      named('basic', 'buscador', 'Buscar', { messages: asRef('messages', THREAD), focusOnOpen: false }),
+      named('short', 'un mensaje', 'Buscar', { messages: asRef('message', THREAD.slice(0, 1)), focusOnOpen: false }),
     ],
   },
   // uis:end

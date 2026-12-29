@@ -12,7 +12,6 @@ import {
   SaModal, // uis(modal)
   SaPopover, // uis(popover)
   SaSelect, // uis(select)
-  SaSkeleton, // uis(skeleton)
   SaTabs, // uis(tabs)
   SaTextarea, // uis(textarea)
   SaToggle,
@@ -33,7 +32,7 @@ const idsOf = (id: string): string[] => entryOf(id).variants.map((variant) => va
 /** Dibujar estas páginas es lento en un equipo cargado: los 5 s por defecto no bastan. */
 const SLOW_RENDER_MS = 20_000;
 
-describe('UiSystem', () => {
+describe('UiSystem', { timeout: SLOW_RENDER_MS }, () => {
   beforeEach(() => {
     // jsdom no implementa `<dialog>.show()` ni `.close()`: el panel los llama al abrirse y al cerrarse.
     HTMLDialogElement.prototype.show ??= function (this: HTMLDialogElement) {
@@ -182,7 +181,7 @@ describe('UiSystem', () => {
       expect(idsOf('avatar')).toEqual(expect.arrayContaining(['shape-circle', 'shape-rounded', 'size-24', 'size-40', 'size-80'])); // uis(avatar)
       expect(idsOf('icon')).toEqual(expect.arrayContaining(['filled', 'fill-color'])); // uis(icon)
       expect(idsOf('divider')).toEqual(expect.arrayContaining(['horizontal-solid', 'horizontal-dashed', 'horizontal-dotted', 'vertical-solid'])); // uis(divider)
-      expect(idsOf('skeleton')).toEqual(expect.arrayContaining(['layout-line', 'layout-stat', 'layout-row', 'layout-circles'])); // uis(skeleton)
+      expect(idsOf('skeleton-region')).toEqual(['reveal', 'text', 'lines', 'box', 'round', 'pill', 'rows']); // uis(skeleton-region)
       expect(idsOf('tooltip')).toEqual(['host-top', 'host-bottom', 'host-left', 'host-right', 'text-top', 'text-bottom', 'text-left', 'text-right', 'host-delay']); // uis(tooltip)
       expect(idsOf('popover')).toEqual(expect.arrayContaining(['top', 'bottom', 'left', 'right', 'actions'])); // uis(popover)
       expect(idsOf('theme-color-picker')).toEqual(expect.arrayContaining(['size-small', 'tooltip-top', 'panel-top', 'panel-bottom', 'panel-left', 'panel-right'])); // uis(theme-color-picker)
@@ -198,7 +197,7 @@ describe('UiSystem', () => {
       expect(idsOf('preview')).toEqual(expect.arrayContaining(['empty', 'image', 'disabled', 'hint'])); // uis(preview)
       expect(idsOf('media-preview')).toEqual(expect.arrayContaining(['image', 'file-name'])); // uis(media-preview)
       expect(idsOf('weekly-schedule')).toEqual(expect.arrayContaining(['empty', 'workweek', 'all-day'])); // uis(weekly-schedule)
-      expect(idsOf('carousel')).toEqual(expect.arrayContaining(['autoplay', 'manual', 'single', 'cards'])); // uis(carousel)
+      expect(idsOf('carousel')).toEqual(expect.arrayContaining(['autoplay', 'manual', 'single', 'viewer', 'narrow', 'framing', 'cards'])); // uis(carousel)
       expect(idsOf('timeline')).toEqual(expect.arrayContaining(['stacked', 'stacked-image', 'alternating'])); // uis(timeline)
       expect(idsOf('site-header')).toEqual(expect.arrayContaining(['pill', 'fixed', 'narrow'])); // uis(site-header)
     });
@@ -244,7 +243,6 @@ describe('UiSystem', () => {
       select: SaSelect, // uis(select)
       avatar: SaAvatar, // uis(avatar)
       divider: SaDivider, // uis(divider)
-      skeleton: SaSkeleton, // uis(skeleton)
       modal: SaModal, // uis(modal)
       drawer: SaDrawer, // uis(drawer)
       tabs: SaTabs, // uis(tabs)
@@ -408,12 +406,24 @@ describe('UiSystem', () => {
   });
   // uis:end
 
-  // uis:begin(skeleton)
-  describe('el marcador de carga', () => {
-    it('da a cada variante su propia caja, así una no pisa a la siguiente', () => {
-      for (const variant of entryOf('skeleton').variants) {
-        expect(variant.boxClass, variant.id).toBeTruthy();
-      }
+  // uis:begin(skeleton-region)
+  describe('el esqueleto', () => {
+    it('pasa de cargando a listo sobre la misma vista', async () => {
+      const { fixture, card } = await render();
+      const region = () => card('skeleton-region').querySelector('[data-variant="reveal"] .sa-skr') as HTMLElement;
+      expect(region().classList).toContain('sa-skr-loading');
+      expect(region().textContent).toContain('Ana López');
+      (Array.from(card('skeleton-region').querySelectorAll('button')).find((button) => button.textContent?.includes('Mostrar los datos')) as HTMLButtonElement).click();
+      await fixture.whenStable();
+      expect(region().classList).not.toContain('sa-skr-loading');
+    });
+
+    it('dibuja las filas con las pistas, sin datos inventados', async () => {
+      const { card, reveal } = await render();
+      await reveal('skeleton-region', 'rows');
+      const rows = card('skeleton-region').querySelectorAll('[data-variant="rows"] [data-sk-row]');
+      expect(rows).toHaveLength(3);
+      expect(rows[0]!.textContent).not.toMatch(/[a-z]/i);
     });
   });
   // uis:end

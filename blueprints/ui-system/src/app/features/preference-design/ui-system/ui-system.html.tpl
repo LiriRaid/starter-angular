@@ -62,10 +62,53 @@
                             <!-- uis:end -->
                             <!-- uis:begin(skeleton-region) -->
                             @case ('skeleton-region') {
-                              <div class="flex w-56 flex-col gap-1.5 text-caption-1-regular" [saSkeletonRegion]="item.inputs['saSkeletonRegion'] === true">
-                                <p class="text-body-2-bold" data-sk-dynamic>Ana López</p>
-                                <p data-sk-dynamic>ana.lopez@ejemplo.com</p>
-                                <p data-sk-dynamic>Cliente desde marzo</p>
+                              @switch (item.id) {
+                                @case ('reveal') {
+                                  <div class="flex flex-col gap-4">
+                                    <div class="flex items-center gap-3 text-caption-1-regular" [saSkeletonRegion]="skeletonLoading()">
+                                      <span class="flex size-12 shrink-0 items-center justify-center rounded-xl bg-(--sa-primary-color) text-body-2-bold text-(--sa-primary-contrast-color)" data-sk-dynamic data-sk-box>{{ 'AL' }}</span>
+                                      <div class="flex min-w-0 flex-1 flex-col gap-1">
+                                        <p class="text-body-2-bold"><span data-sk-dynamic>Ana López</span></p>
+                                        <p><span data-sk-dynamic>ana.lopez@ejemplo.com</span></p>
+                                      </div>
+                                      <span class="rounded-full bg-(--app-badge-soft-bg) px-2.5 py-1 text-caption-2-semibold text-(--app-badge-soft-text)" data-sk-dynamic data-sk-box="pill">Activa</span>
+                                    </div>
+                                    <sa-button class="self-start" variant="outlined" size="small" [label]="skeletonLoading() ? 'Mostrar los datos' : 'Volver a cargar'" (onClick)="skeletonLoading.set(!skeletonLoading())" />
+                                  </div>
+                                }
+                                @case ('lines') {
+                                  <p class="text-caption-1-regular" [saSkeletonRegion]="true"><span class="block" data-sk-dynamic data-sk-lines>Hola, ¿tienen envío a domicilio? Es para la lámpara de escritorio, y me gustaría recibirla esta semana.</span></p>
+                                }
+                                @case ('box') {
+                                  <div [saSkeletonRegion]="true"><span class="block h-20 w-32 rounded-xl" data-sk-dynamic data-sk-box></span></div>
+                                }
+                                @case ('round') {
+                                  <div [saSkeletonRegion]="true"><span class="block size-14" data-sk-dynamic data-sk-round></span></div>
+                                }
+                                @case ('pill') {
+                                  <div class="text-caption-2-semibold" [saSkeletonRegion]="true"><span class="inline-block px-3 py-1" data-sk-dynamic data-sk-box="pill">Por revisar</span></div>
+                                }
+                                @case ('rows') {
+                                  <ul class="flex flex-col" [saSkeletonRegion]="true">
+                                    @for (row of skeletonRows; track row.id) {
+                                      <li class="flex items-center justify-between gap-4 border-b border-(--app-border-color) py-2.5 text-caption-1-regular last:border-b-0" data-sk-row>
+                                        <strong class="text-caption-1-bold" data-sk-dynamic>{{ row.name }}</strong>
+                                        <span data-sk-dynamic>{{ row.email }}</span>
+                                      </li>
+                                    }
+                                  </ul>
+                                }
+                                @default {
+                                  <p class="text-caption-1-regular" [saSkeletonRegion]="true"><span data-sk-dynamic>ana.lopez@ejemplo.com</span></p>
+                                }
+                              }
+                            }
+                            <!-- uis:end -->
+                            <!-- uis:begin(conversation-card,skeleton-region) -->
+                            @case ('conversation-card') {
+                              <!-- La fila que carga es un esqueleto dentro de la región que la envuelve. -->
+                              <div [saSkeletonRegion]="item.inputs['loading'] === true">
+                                <ng-container *ngComponentOutlet="outlets[entry.id]; inputs: item.inputs" />
                               </div>
                             }
                             <!-- uis:end -->
@@ -114,7 +157,7 @@
                             <!-- uis:end -->
                             <!-- uis:begin(search) -->
                             @case ('search') {
-                              <sa-search [control]="searchControlOf(item)" [mode]="$any(searchModeOf(item))" [placeholder]="$any(item.inputs['placeholder'] ?? 'Buscar...')" (collapsedSearchClick)="expandSearch(item)" (keydown.escape)="collapseSearch(item, true)" (focusout)="onSearchFocusOut(item, $event)" />
+                              <sa-search [control]="searchControlOf(item)" [mode]="$any(searchModeOf(item))" [placeholder]="$any(item.inputs['placeholder'] ?? 'Buscar...')" [source]="$any(item.inputs['source'] ?? null)" [resultsLabel]="$any(item.inputs['resultsLabel'] ?? 'Resultados de la búsqueda')" (collapsedSearchClick)="expandSearch(item)" (keydown.escape)="collapseSearch(item, true)" (focusout)="onSearchFocusOut(item, $event)" />
                             }
                             <!-- uis:end -->
                             <!-- uis:begin(reorder-list) -->
@@ -131,7 +174,7 @@
                             <!-- uis:begin(site-header) -->
                             @case ('site-header') {
                               <div class="sa-scroll-inset h-72 overflow-y-auto rounded-xl border border-(--app-border-color) bg-(--app-panel-bg)" tabindex="0" role="group" [attr.aria-label]="'Página de ejemplo, ' + item.label">
-                                <sa-site-header [brand]="$any(item.inputs['brand'])" [links]="$any(item.inputs['links'])" [actions]="$any(item.inputs['actions'])" [mode]="$any(item.inputs['mode'] ?? 'pill')" [ariaLabel]="'Navegación de ejemplo, ' + item.label" (navigate)="$event.event.preventDefault()" />
+                                <sa-site-header [brand]="$any(item.inputs['brand'])" [links]="$any(item.inputs['links'])" [actions]="$any(item.inputs['actions'])" [mode]="$any(item.inputs['mode'] ?? 'pill')" [actionsInMenu]="item.inputs['actionsInMenu'] === true" [mobileMenuActionIds]="$any(item.inputs['mobileMenuActionIds'] ?? [])" [ariaLabel]="'Navegación de ejemplo, ' + item.label" (navigate)="$event.event.preventDefault()" />
                                 <div class="flex flex-col gap-4 p-6">
                                   <p class="text-caption-1-regular text-(--app-text-subtle)">Baja dentro de este recuadro para ver cómo cambia el header.</p>
                                   @for (block of siteHeaderBlocks; track block) {

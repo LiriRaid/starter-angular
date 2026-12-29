@@ -55,6 +55,15 @@ describe('PreferenceDesign', () => {
     expect(failure).toHaveBeenCalledWith('No se guardaron los cambios', 'No se pudo guardar el diseño. Inténtalo de nuevo.');
   });
 
+  it('abre cada pestaña desde arriba, aunque la anterior estuviera desplazada', async () => {
+    const fixture = await render();
+    const content = (fixture.nativeElement as HTMLElement).querySelector<HTMLElement>('[data-tab-content]')!;
+    content.scrollTop = 400;
+    fixture.componentInstance.openTab('theme', content);
+    expect(content.scrollTop).toBe(0);
+    expect(fixture.componentInstance.activeTab()).toBe('theme');
+  });
+
   it('muestra el título y las cuatro pestañas de las preferencias de diseño', async () => {
     const fixture = await render();
     const compiled = fixture.nativeElement as HTMLElement;

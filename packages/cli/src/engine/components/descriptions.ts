@@ -9,7 +9,8 @@ export const COMPONENT_DESCRIPTIONS: Readonly<Record<string, string>> = {
   select: 'Dropdown with search, multiple selection, avatars and presence in its options.',
   avatar: 'Image or initials, with the presence dot (online, away, busy, invisible) when asked.',
   divider: 'Horizontal or vertical separator, with optional content.',
-  skeleton: 'Loading placeholders for text, avatars and lists.',
+  skeleton:
+    'Loose loading placeholders; the table uses them when nobody announces its rows. In a screen, use `saSkeletonRegion`.',
   tooltip: 'Tooltip directive for any element.',
   modal: 'Modal dialog with a header, footer and variants.',
   drawer: 'Panel that slides in from an edge of the screen.',
