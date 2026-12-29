@@ -53,7 +53,7 @@
           }
           @case ('orders') {
             <h3 class="contact-title text-caption-2-bold">Pedidos</h3>
-            <span class="contact-count text-caption-2-regular" data-sk-dynamic data-sk-box="pill">{{ loading() ? '' : orders().length }}</span>
+            <span class="contact-count text-caption-2-regular" data-sk-dynamic data-sk-box="pill">{{ loading() ? pendingOrders() : orders().length }}</span>
           }
         }
       </header>
@@ -108,11 +108,20 @@
         }
         @case ('orders') {
           @if (loading()) {
-            <div class="contact-order" data-sk-row>
-              <span class="contact-order-icon" data-sk-dynamic data-sk-round><sa-icon name="Receipt" size="14" /></span>
-              <span class="contact-order-text"><span data-sk-dynamic>Pedido #0000</span><span class="contact-note" data-sk-dynamic>000.00 · hace un momento</span></span>
-              <span class="contact-order-chip text-caption-2-bold" data-sk-dynamic data-sk-box="pill">Actual</span>
-            </div>
+            @for (row of pendingRows(); track row; let first = $first) {
+              <div class="contact-order" data-sk-row>
+                <span class="contact-order-icon"><sa-icon name="Receipt" size="14" /></span>
+                <span class="contact-order-text"><span class="contact-order-number" data-sk-dynamic>Pedido #0000</span><span class="contact-note" data-sk-dynamic>000.00 · Hace 1 h</span></span>
+                <span class="contact-order-chips">
+                  @if (first) {
+                    <span class="contact-order-chip is-current text-caption-2-bold" data-sk-dynamic data-sk-box="pill">Actual</span>
+                  }
+                  <span class="contact-order-chip text-caption-2-bold" data-sk-dynamic data-sk-box="pill">Por revisar</span>
+                </span>
+              </div>
+            } @empty {
+              <p class="contact-missing"><span data-sk-dynamic>Todavía no ha pedido.</span></p>
+            }
           } @else {
             @for (order of orders(); track order.id; let first = $first) {
               <a class="contact-order" routerLink="/orders" [queryParams]="{ status: order.status, order: order.id }" [attr.aria-label]="'Abrir el pedido #' + order.number">
@@ -129,7 +138,7 @@
                 </span>
               </a>
             } @empty {
-              <p class="contact-missing">Todavía no ha pedido.</p>
+              <p class="contact-missing"><span data-sk-dynamic>Todavía no ha pedido.</span></p>
             }
             @if (spent()) {
               <p class="contact-note">Comprado y aprobado: {{ price(spent()) }}</p>

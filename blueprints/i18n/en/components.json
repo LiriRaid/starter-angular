@@ -546,6 +546,7 @@
   "/** Fondo propio del campo cuando hay `accentColor` y el campo está habilitado; `null` deja el de las clases. */": "/** Own background of the field when there is `accentColor` and the field is enabled; `null` leaves that of the classes. */",
   "/** Grid de 6 semanas (42 celdas) empezando en el domingo anterior (o igual) al día 1 del mes. */": "/** Grid of 6 weeks (42 cells) starting on the Sunday before (or equal to) day 1 of the month. */",
   "/** Habilita hora manual (input HH:MM + AM/PM) — sin consumidor todavía, se deja construido": "/** Enables manual time (HH:MM input + AM/PM) — no consumer yet, it is left built",
+  "/** Hasta dónde puede llegar la barra de un texto sin salirse de la caja que lo contiene, en px. */": "/** How far the bar of a text can go without leaving the box that holds it, in px. */",
   "/** Hay algo que mostrar en el slot del ícono: el ícono real o el spinner de carga. */": "/** There is something to show in the icon slot: the real icon or the loading spinner. */",
   "/** Icono dibujado en el punto de presencia de cada estado; `online` no tiene. */": "/** Icon drawn in the presence dot for each status; `online` has none. */",
   "/** Igual que antes con el `<dialog>` nativo: el panel solo existe en el DOM mientras": "/** As before with the native `<dialog>`: the panel only exists in the DOM while",

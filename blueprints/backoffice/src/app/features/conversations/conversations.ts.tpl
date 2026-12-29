@@ -4,7 +4,9 @@ import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { debounceTime, map } from 'rxjs';
 
-import { ChatsService, type ChatFile, type ChatMessage, type ChatStatus, type ChatSummary, type ChatThread } from '@shared/inbox/chats.service';
+import { chatShapes, paragraphFillers } from '@shared/inbox/thread-shape';
+import { fillerShape, shapeOf } from '@shared/utils/skeleton-rows';
+import { ChatsService, type ChatFile, type ChatMessage, type ChatStatus, type ChatSummary, type ChatThread, type MessageShape } from '@shared/inbox/chats.service';
 import { InboxScreen } from '@shared/inbox/inbox-screen';
 import { PendingService } from '@shared/inbox/pending.service';
 import { SkeletonRowsService } from '@shared/services/skeleton-rows.service';
@@ -19,7 +21,7 @@ import { SaContactPanel, type ContactWaiting } from '@shared/inbox/sa-contact-pa
 import { SaConversationCard } from '@shared/components/sa-conversation-card/sa-conversation-card';
 import { SaSkeletonRegion } from '@shared/components/sa-skeleton-region/sa-skeleton-region';
 import { SaThreadFind, shownText } from '@shared/components/sa-thread-find/sa-thread-find';
-import { avatarColor, initials } from '@shared/utils/contact-face';
+import { avatarColor, brandInitials, initials } from '@shared/utils/contact-face';
 import { dayLabel, fullTimestamp, slugsByKey, timeAgo } from '@shared/utils/conversation-time';
 import { SwipeReply } from './swipe-reply';
 import { SaNativeButton } from '@shared/components/sa-button/sa-native-button';
@@ -47,6 +49,9 @@ const EVENTS: Readonly<Record<string, string>> = {
 };
 /** Un enlace a un adjunto dura cinco minutos: a los cuatro se pide otro. */
 const LINK_MS = 4 * 60 * 1000;
+
+/** Quién firma una nota interna; las antiguas no lo guardaban. */
+const noteAuthor = (author?: string): string => (author ? `${author} · Nota interna, solo la ve el equipo` : 'Nota interna · solo la ve el equipo');
 
 /** Lo que se pinta en el hilo: el rótulo de un día, un suceso o un mensaje. */
 type Entry =
@@ -84,8 +89,10 @@ export class Conversations extends InboxScreen {
   protected readonly statusLabels = STATUS_LABELS;
   protected readonly channelCode = CHANNEL_CODE;
   protected readonly initials = initials;
+  protected readonly businessInitials = brandInitials(BUSINESS.name);
   protected readonly color = avatarColor;
   protected readonly ago = timeAgo;
+  protected readonly noteAuthor = noteAuthor;
   protected readonly full = fullTimestamp;
   protected readonly filter = signal<Filter>('all');
   protected readonly status = signal<StatusFilter>('all');
@@ -126,16 +133,30 @@ export class Conversations extends InboxScreen {
   private readonly summary = computed(() => this.all()?.find((item) => item.id === this.selected()) ?? null);
   /** Quién es, aun antes de que llegue el hilo. */
   protected readonly contact = computed(() => this.current() ?? this.summary());
-  /** Mientras llega el hilo, su forma: la que anunció la lista (de qué lado, con foto o archivo y cuántas líneas). */
+  /** Lo que se sabe de quien escribe por su fila de la lista, mientras llega el hilo. */
+  protected readonly nameFiller = computed(() => fillerShape(shapeOf(this.summary()?.name || 'Nombre y apellido')));
+  protected readonly pendingCount = computed(() => this.summary()?.count ?? this.shapes().length);
+  protected readonly pendingOrders = computed(() => this.summary()?.orders ?? 1);
+  protected readonly pendingSince = computed(() => this.shape()[0]?.at ?? null);
+  protected readonly pendingReply = computed(() => this.shape().find((item) => item.from === 'support')?.at ?? null);
+  /** La forma de los hilos ya abiertos, por si la lista no la manda. */
+  private readonly seenShapes = signal<Readonly<Record<string, readonly MessageShape[]>>>({});
+  /** La forma del hilo elegido: la que anunció la lista, la de la última vez que se abrió o, al menos, su último mensaje. */
+  private readonly shape = computed<readonly MessageShape[]>(() => {
+    const row = this.summary();
+    if (!row) return [];
+    return row.shape ?? this.seenShapes()[row.id] ?? [{ from: row.from, kind: 'text', lines: 1, text: [shapeOf(row.preview)], quote: false, at: row.lastAt }];
+  });
+  /** Mientras llega el hilo, sus mismas burbujas con relleno en lugar de cada texto. */
   protected readonly shapes = computed(() => {
     let day = '';
-    return (this.summary()?.shape ?? []).map((item, index) => {
+    const visitor = this.nameFiller();
+    return this.shape().map((item, index) => {
       const label = dayLabel(item.at);
       const first = label !== day;
       day = label;
-      // La última línea, más corta, como en un párrafo.
-      const widths = Array.from({ length: item.lines }, (_, line) => (line === item.lines - 1 ? 8 + (index % 3) * 3 : 22));
-      return { ...item, id: index, day: first ? label : '', widths };
+      const author = item.from === 'visitor' ? visitor : item.from === 'note' ? noteAuthor(item.author && fillerShape(item.author)) : `Soporte ${BUSINESS.name}`;
+      return { ...item, id: index, day: first ? label : '', author, paragraphs: item.text || item.kind === 'text' ? paragraphFillers(item) : [] };
     });
   });
   protected readonly firstReply = computed(() => this.current()?.messages.find((message) => message.from === 'support')?.at ?? null);
@@ -295,6 +316,7 @@ export class Conversations extends InboxScreen {
 
   private show(thread: ChatThread): void {
     this.thread.set(thread);
+    this.seenShapes.update((seen) => ({ ...seen, [thread.id]: chatShapes(thread.messages) }));
     for (const file of thread.messages.flatMap((message) => message.files ?? [])) void this.link(file.path);
   }
 

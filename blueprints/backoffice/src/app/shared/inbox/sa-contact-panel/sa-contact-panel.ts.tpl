@@ -78,7 +78,10 @@ export class SaContactPanel {
   readonly details = input<ContactDetails | null>(null);
   readonly customerSince = input<string | null>(null);
   readonly orders = input<readonly ContactOrder[]>([]);
+  /** Cuántos pedidos se dibujan mientras llegan; con 0, que todavía no ha pedido. */
+  readonly pendingOrders = input(1);
 
+  protected readonly pendingRows = computed(() => Array.from({ length: this.pendingOrders() }, (_, index) => index));
   protected readonly drag = new CardDragReorder(CARDS);
   protected readonly initials = initials;
   protected readonly color = avatarColor;
