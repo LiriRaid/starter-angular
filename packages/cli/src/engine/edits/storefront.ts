@@ -171,6 +171,7 @@ export function addStorefrontHead(html: string, name: string, language: Language
 }
 
 const STORE_MODES_IMPORT = "@import './app/shared/store-sections/store-modes.css';";
+const STORE_SCROLLBAR_IMPORT = "@import './styles/store-scrollbar-styles.css';";
 
 const INTER_FACES = [
   [
@@ -212,6 +213,7 @@ export function addStoreStyles(css: string, language: Language): string {
   );
   const added = `/* ${modes} */
 ${STORE_MODES_IMPORT}
+${STORE_SCROLLBAR_IMPORT}
 
 /* ${fonts} */${faces}`;
   return `${css.trimEnd()}${eol}${added.replaceAll('\n', eol)}`;

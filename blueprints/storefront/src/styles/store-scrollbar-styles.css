@@ -1,0 +1,12 @@
+/* La barra de desplazamiento de la tienda, con el color que le da su paleta (`--store-scrollbar-thumb`, de `store-scrollbar.ts`).
+   Se desplaza la página misma, así el teclado y la impresión funcionan como en cualquier sitio. */
+html.store-scrollbar-root {
+  --app-scrollbar-thumb: var(--store-scrollbar-thumb, var(--sa-primary-color));
+}
+
+/* En una pantalla táctil la barra es la del navegador: solo se le da el color de la tienda. */
+@media (hover: none), (pointer: coarse) {
+  html.store-scrollbar-root {
+    scrollbar-color: var(--store-scrollbar-thumb, var(--sa-primary-color)) transparent;
+  }
+}

@@ -121,6 +121,7 @@ describe('storefront edits', () => {
   it('brings the colours of the two modes and serves Inter from the store, once', () => {
     const once = addStoreStyles("@import 'tailwindcss';\n", 'es');
     expect(once).toContain("@import './app/shared/store-sections/store-modes.css';");
+    expect(once).toContain("@import './styles/store-scrollbar-styles.css';");
     expect(once.match(/@font-face/g)).toHaveLength(2);
     expect(once).toContain("url('/assets/fonts/inter-latin-ext-v21.woff2')");
     expect(addStoreStyles(once, 'es')).toBe(once);
