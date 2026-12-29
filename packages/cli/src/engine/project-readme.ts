@@ -3,6 +3,7 @@ import { join } from 'node:path';
 import { CAPABILITIES, type CapabilityCategory } from '../config/capabilities.js';
 import type { Language, StarterOptions } from '../config/schema.js';
 import { installedComponentIds } from './components/installed.js';
+import { servePortOf } from './edits/angular-json.js';
 import { localized } from './translate.js';
 
 const README = 'README.md';
@@ -85,14 +86,15 @@ function commandsOf(
   packageManager: string,
   scripts: ReadonlySet<string>,
   language: Language,
+  port: number,
 ): string[] {
   const run = (script: string): string =>
     packageManager === 'npm' ? `npm run ${script}` : `${packageManager} ${script}`;
   return [
     localized(
       language,
-      `- \`${packageManager} start\`: inicia el servidor de desarrollo (http://localhost:4200).`,
-      `- \`${packageManager} start\`: starts the development server (http://localhost:4200).`,
+      `- \`${packageManager} start\`: inicia el servidor de desarrollo (http://localhost:${port}).`,
+      `- \`${packageManager} start\`: starts the development server (http://localhost:${port}).`,
     ),
     localized(
       language,
@@ -179,7 +181,12 @@ async function projectBlock(
       : [`- **${t('Iconos', 'Icons')}**: ${label('icons', options.icons)}.`]),
   ];
   const commands = [
-    ...commandsOf(options.packageManager, await scriptsOf(targetDir), language),
+    ...commandsOf(
+      options.packageManager,
+      await scriptsOf(targetDir),
+      language,
+      servePortOf(await readFile(join(targetDir, 'angular.json'), 'utf8').catch(() => '')),
+    ),
     ...(structured
       ? [
           t(

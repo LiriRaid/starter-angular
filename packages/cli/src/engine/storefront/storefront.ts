@@ -2,7 +2,8 @@ import type { Language } from '../../config/schema.js';
 import { rm } from 'node:fs/promises';
 import { join } from 'node:path';
 import { BLUEPRINTS_ROOT, copyBlueprint } from '../blueprint.js';
-import { setApplicationBudgets } from '../edits/angular-json.js';
+import { SERVE_PORTS, setApplicationBudgets, setServePort } from '../edits/angular-json.js';
+import { pathExists } from '../fs.js';
 import { planEdit, writeEdits } from '../edits/planned.js';
 import {
   adaptStorefrontConfig,
@@ -21,6 +22,7 @@ const APP_CONFIG = 'src/app/app.config.ts';
 const INDEX_HTML = 'src/index.html';
 const STYLES = 'src/styles.css';
 const SERVER = 'src/server.ts';
+const VSCODE_LAUNCH = '.vscode/launch.json';
 
 /** The files of the architecture, the routing and the SSR starter the storefront replaces with its own. */
 const REPLACED = [
@@ -55,6 +57,7 @@ export interface StorefrontProject {
 export const storefrontProfile = {
   requiredFiles: [
     ...storeSectionsProfile.requiredFiles,
+    'src/styles/store-scrollbar-styles.css',
     'src/app/data.providers.ts',
     'src/app/core/http/api-request.ts',
     'src/app/shared/storefront/store-document.ts',
@@ -76,9 +79,20 @@ export const storefrontProfile = {
       await planEdit(targetDir, APP_CONFIG, adaptStorefrontConfig),
       await planEdit(targetDir, INDEX_HTML, (text) => addStorefrontHead(text, name, language)),
       await planEdit(targetDir, 'angular.json', (text) =>
-        setApplicationBudgets(withoutInlinedCss(toStaticOutput(text))),
+        setServePort(
+          setApplicationBudgets(withoutInlinedCss(toStaticOutput(text))),
+          SERVE_PORTS.storefront,
+        ),
       ),
       await planEdit(targetDir, 'package.json', withoutNodeServer),
+      // The debugger of the editor opens the port `ng serve` uses.
+      ...((await pathExists(join(targetDir, VSCODE_LAUNCH)))
+        ? [
+            await planEdit(targetDir, VSCODE_LAUNCH, (text) =>
+              text.replace('http://localhost:4200', `http://localhost:${SERVE_PORTS.storefront}`),
+            ),
+          ]
+        : []),
     ];
     await storeSectionsProfile.apply({ targetDir, prefix, language });
     await copyBlueprint({
@@ -99,6 +113,7 @@ export const storefrontProfile = {
     for (const file of [APP_CONFIG, INDEX_HTML, STYLES, 'angular.json', 'package.json']) {
       await files.edit(file);
     }
+    if (await files.exists(VSCODE_LAUNCH)) await files.edit(VSCODE_LAUNCH);
     await storeSectionsProfile.plan(files);
     await files.blueprint(BLUEPRINT);
     await files.remove(SERVER);

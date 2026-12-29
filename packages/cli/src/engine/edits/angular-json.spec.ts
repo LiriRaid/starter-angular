@@ -4,6 +4,7 @@ import {
   addTestSetupFile,
   raiseInitialBudget,
   setApplicationBudgets,
+  setServePort,
 } from './angular-json.js';
 
 /** The part of angular.json that `ng new` (Angular CLI 22.3) writes and the edit reads. */
@@ -180,6 +181,23 @@ describe('addBuildOptions', () => {
     expect(options.assets).toEqual([{ glob: '**/*', input: 'public' }, worker]);
     expect(options.allowedCommonJsDependencies).toEqual(['canvg', 'raf']);
     expect(options.styles).toEqual(['src/styles.css']);
+  });
+});
+
+describe('setServePort', () => {
+  const withServe = (options?: object) =>
+    JSON.stringify({
+      projects: { shop: { architect: { serve: { builder: 'x', ...(options && { options }) } } } },
+    });
+  const portOf = (text: string) => JSON.parse(text).projects.shop.architect.serve.options?.port;
+
+  it('sets the port of ng serve', () => {
+    expect(portOf(setServePort(withServe(), 4201))).toBe(4201);
+  });
+
+  it('keeps the port the developer chose, and a workspace without a serve target', () => {
+    expect(portOf(setServePort(withServe({ port: 5000 }), 4201))).toBe(5000);
+    expect(setServePort(ANGULAR_JSON, 4201)).toBe(ANGULAR_JSON);
   });
 });
 
