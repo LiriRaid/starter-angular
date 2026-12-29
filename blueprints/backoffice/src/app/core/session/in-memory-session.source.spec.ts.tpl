@@ -11,6 +11,14 @@ describe('InMemorySessionSource', () => {
     expect((await new InMemorySessionSource().current()).state?.permissions).toContain('users.manage');
   });
 
+  it('da el permiso de productos, y ninguno de un diseño de tienda que este panel no tiene', async () => {
+    const source = new InMemorySessionSource();
+    await source.signInWithGoogle();
+    const permissions = (await source.current()).state!.permissions;
+    expect(permissions).toContain('products.write');
+    expect(permissions.filter((code) => code.startsWith('storefront.'))).toEqual([]);
+  });
+
   it('pide el correo y la contraseña', async () => {
     await expect(new InMemorySessionSource().signIn({ email: '', password: '', remember: false })).rejects.toThrow('Escribe tu correo y tu contraseña.');
   });

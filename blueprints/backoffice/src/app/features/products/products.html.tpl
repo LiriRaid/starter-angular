@@ -1,6 +1,6 @@
 <section class="flex min-w-0 flex-col gap-5">
   <sa-page-hero eyebrow="Sistema" heading="Productos" description="Sube tus productos con fotos, precio, variantes y unidades. Lo visible sale en la tienda.">
-    @if (session.hasPermission('storefront.write')) {
+    @if (session.hasPermission('products.write')) {
       <sa-button hero-actions size="small" label="Nuevo producto" icon="Plus" (onClick)="open()" />
     }
     <sa-kpi-grid [items]="kpis()" [loading]="loading()" />
@@ -74,7 +74,7 @@
       @if (session.hasPermission('orders.manage')) {
         <sa-button data-sk-dynamic data-sk-round size="small" variant="outlined" rounded="full" icon="ShoppingBag" [ariaLabel]="'Vender en tienda: ' + row.name" saTooltip="Vender" [disabled]="!stock(row)" (onClick)="selling.set(row)" />
       }
-      @if (session.hasPermission('storefront.write')) {
+      @if (session.hasPermission('products.write')) {
         <sa-button data-sk-dynamic data-sk-round size="small" variant="outlined" rounded="full" icon="Edit" [ariaLabel]="'Editar ' + row.name" saTooltip="Editar" (onClick)="open(row)" />
         <sa-button data-sk-dynamic data-sk-round size="small" variant="text" severity="danger" rounded="full" icon="Trash2" [ariaLabel]="'Eliminar ' + row.name" saTooltip="Eliminar" (onClick)="pendingDelete.set(row)" />
       }

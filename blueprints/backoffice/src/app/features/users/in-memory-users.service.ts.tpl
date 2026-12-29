@@ -8,7 +8,7 @@ const ROLES: BackofficeRole[] = [
   { id: 'r-admin', name: 'Administrador', isSystem: true, permissions: [...SAMPLE_PERMISSION_CODES], color: 'violet', icon: 'Crown' },
   { id: 'r-sales', name: 'Ventas', isSystem: false, permissions: ['backoffice.access', 'orders.read', 'orders.manage', 'messages.read', 'messages.manage'], color: 'green', icon: 'Users' },
   { id: 'r-support', name: 'Soporte', isSystem: false, permissions: ['backoffice.access', 'messages.read', 'messages.manage', 'orders.read'], color: 'cyan', icon: 'User' },
-  { id: 'r-design', name: 'Diseño', isSystem: false, permissions: ['backoffice.access', 'design.write', 'storefront.read', 'storefront.write'], color: 'pink', icon: 'Palette' },
+  { id: 'r-design', name: 'Diseño', isSystem: false, permissions: ['backoffice.access', 'design.write', 'products.write'], color: 'pink', icon: 'Palette' },
 ];
 
 const USERS: BackofficeUser[] = [

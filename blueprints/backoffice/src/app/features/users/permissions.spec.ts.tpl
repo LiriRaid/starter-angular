@@ -5,7 +5,7 @@ import { UsersService } from './users.service';
 import { Permissions } from './permissions';
 
 describe('pantalla de permisos', () => {
-  const api = { permissions: vi.fn().mockResolvedValue([{ code: 'storefront.write', name: 'Publicar la tienda' }]) };
+  const api = { permissions: vi.fn().mockResolvedValue([{ code: 'products.write', name: 'Editar productos' }]) };
   beforeEach(() => TestBed.configureTestingModule({ imports: [Permissions], providers: [
     { provide: UsersService, useValue: api },
   ] }));
@@ -15,11 +15,11 @@ describe('pantalla de permisos', () => {
     await fixture.whenStable();
     const element = fixture.nativeElement as HTMLElement;
     expect(api.permissions).toHaveBeenCalled();
-    expect(element.textContent).toContain('Publicar la tienda');
+    expect(element.textContent).toContain('Editar productos');
     expect(element.querySelector('sa-tabs')).toBeNull();
     expect(fixture.debugElement.query(By.directive(SaTable))).not.toBeNull();
     expect(element.querySelector('.permission-icon-box')?.getAttribute('style')).toContain('--permission-color: var(--color-blue-500)');
-    expect(element.querySelector('.permission-code-chip')?.textContent?.trim()).toBe('Tienda');
+    expect(element.querySelector('.permission-code-chip')?.textContent?.trim()).toBe('Productos');
     expect(element.querySelector('.permission-code-chip')?.getAttribute('style')).toContain('--permission-color: var(--color-blue-500)');
   });
 

@@ -16,6 +16,7 @@ The last published version.
 
 - A project comes whole in one language: screens, notices, errors, accessible names, SEO and `lang`, dates, sample data, code comments, test names, the guides in `docs/`, the READMEs and `/docs` with its bulletin. In Spanish, what was written in English is now in Spanish.
 - The skeletons of the backoffice and the storefront match what arrives: the session can send the shape of each screen (`skeletonHints`, see [the guide](docs/connect-a-backend.md#skeleton-hints)), what was already loaded is measured the same, and the sample data sends its own.
+- The sample backoffice grants `products.write` to create and edit products; the permissions `storefront.read` and `storefront.write`, about a store design it does not check, are gone. A backend that used them must send `products.write`.
 - On wide screens the index and the page title of `/docs` stay in place while the content scrolls.
 - The routes are in English in both languages: the bulletin is at `/docs/bulletin` and the page of a brand at `/brand/:brand`.
 
