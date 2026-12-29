@@ -1,5 +1,6 @@
 import { TestBed, type ComponentFixture } from '@angular/core/testing';
 import { BUSINESS } from '@core/common/business';
+import { brandInitials } from '@shared/utils/contact-face';
 import { signal } from '@angular/core';
 import { By } from '@angular/platform-browser';
 import { ActivatedRoute, Router, convertToParamMap, provideRouter } from '@angular/router';
@@ -167,7 +168,7 @@ describe('Mail', () => {
     await openFirst();
     expect(element.querySelector('.mail-head sa-avatar')!.textContent!.trim()).toBe('AL');
     const [ours, theirs] = Array.from(element.querySelectorAll<HTMLElement>('.mail-row-message'));
-    expect(ours.querySelector('.brand-face img')!.getAttribute('src')).toBe(BUSINESS.logo);
+    expect(ours.querySelector('.brand-face')!.textContent!.trim()).toBe(brandInitials(BUSINESS.name));
     expect(theirs.querySelector('sa-avatar')!.textContent!.trim()).toBe('AL');
   });
 
@@ -304,13 +305,21 @@ describe('Mail', () => {
     expect(element.querySelector('.mail-empty')!.textContent).toContain('Todavía no hay correos');
   });
 
-  it('dibuja cada línea de un correo que se abre tan larga como la real, también las vacías', async () => {
+  it('dibuja cada párrafo de un correo que se abre tan largo como el real, también los renglones en blanco', async () => {
     api.thread.mockImplementationOnce(() => new Promise(() => undefined));
-    api.list.mockResolvedValueOnce({ ...inbox, items: [{ ...inbox.items[0]!, shape: [{ from: 'in', kind: 'text', lines: 3, widths: [20, 0, 70], files: 0, at: '2026-12-23T16:00:00Z' }] }] });
+    api.list.mockResolvedValueOnce({ ...inbox, items: [{ ...inbox.items[0]!, shape: [{ from: 'in', kind: 'text', lines: 3, subject: '400 300', text: ['310 420', '', '900'], files: 0, at: '2026-12-23T16:00:00Z' }] }] });
     await create();
     await openFirst();
     const lines = Array.from(element.querySelectorAll<HTMLElement>('.mail-loading .mail-line'));
-    expect(lines.map((line) => [line.style.width, line.classList.contains('mail-line--blank')])).toEqual([['9rem', false], ['0rem', true], ['31.5rem', false]]);
+    expect(lines.map((line) => [line.textContent!.split(' ').length, line.hasAttribute('data-sk-dynamic')])).toEqual([[2, true], [1, false], [1, true]]);
+    expect(element.querySelector('.mail-loading .mail-subject')!.textContent!.split(' ')).toHaveLength(2);
+  });
+
+  it('dibuja al menos el último correo si la lista no manda la forma', async () => {
+    api.thread.mockImplementationOnce(() => new Promise(() => undefined));
+    await create();
+    await openFirst();
+    expect(element.querySelectorAll('.mail-loading [data-sk-row]')).toHaveLength(1);
   });
 
   it('olvida la conversación abierta al salir', async () => {

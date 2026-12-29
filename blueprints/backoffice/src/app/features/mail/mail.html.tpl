@@ -97,6 +97,11 @@
                 <sa-icon name="Receipt" size="13" />Pedido #{{ order.number }} · {{ statusNames[order.status] }}
               </a>
             }
+            @if (!thread() && !problem()) {
+              @for (row of pendingOrders(); track row) {
+                <span class="mail-order text-caption-3-semibold" [saSkeletonRegion]="true" aria-hidden="true"><span data-sk-dynamic data-sk-box="pill"><sa-icon name="Receipt" size="13" />Pedido #0000 · Por revisar</span></span>
+              }
+            }
           </div>
         </header>
 
@@ -108,18 +113,18 @@
                 <li class="mail-day"><span>{{ entry.day }}</span></li>
               }
               <li class="mail-row-message" [attr.data-message]="message.id" [class.is-found]="found() === message.id" [class.is-ours]="message.direction !== 'in'" [class.has-design]="message.direction !== 'note' && message.html">
-                <!-- Ellos, su foto o sus iniciales; una nota, quien del equipo la escribió; los correos nuestros, el logo de la marca. -->
+                <!-- Ellos, su foto o sus iniciales; una nota, quien del equipo la escribió; los correos nuestros, las iniciales de la marca (o su foto). -->
                 @if (message.direction === 'in') {
                   <sa-avatar shape="rounded" [size]="30" [imageUrl]="photo()" [alt]="name()" [label]="face()" [background]="tint()" />
                 } @else if (message.direction === 'note' && message.author) {
                   <sa-avatar shape="rounded" [size]="30" [imageUrl]="message.authorPhoto ?? null" [alt]="message.author" [label]="initials(message.author)" [background]="color(message.author)" />
                 } @else {
-                  <span class="brand-face"><img [src]="business.logo" [alt]="business.name" /></span>
+                  <sa-avatar class="brand-face" shape="rounded" [size]="30" [imageUrl]="business.photo || null" [alt]="business.name" [label]="businessInitials" [background]="color(business.name)" />
                 }
                 <div class="mail-message text-caption-1-regular" [class.mail-message--out]="message.direction === 'out'" [class.mail-message--note]="message.direction === 'note'">
                   <span class="mail-author text-caption-2-semibold">
                     @if (message.direction === 'note') {
-                      <sa-icon name="FileText" size="12" />{{ message.author ? message.author + ' · Nota interna, solo la ve el equipo' : 'Nota interna · solo la ve el equipo' }}
+                      <sa-icon name="FileText" size="12" />{{ noteAuthor(message.author) }}
                     } @else {
                       {{ message.direction === 'out' ? business.name : name() }}
                     }
@@ -165,21 +170,35 @@
                 <div class="mail-row-message" [class.is-ours]="item.from !== 'in'" [class.has-design]="item.kind === 'design'" data-sk-row>
                   <span class="block size-7.5 shrink-0 rounded-lg" data-sk-dynamic data-sk-box></span>
                   <div class="mail-message text-caption-1-regular">
-                    <span class="mail-author text-caption-2-semibold" data-sk-dynamic>{{ item.from === 'in' ? 'Nombre y apellido' : business.name }}</span>
+                    <span class="mail-author text-caption-2-semibold" data-sk-dynamic>
+                      @if (item.from === 'note') {
+                        <sa-icon name="FileText" size="12" />
+                      }
+                      {{ item.author }}
+                    </span>
                     @if (item.from !== 'note') {
-                      <p class="mail-subject" data-sk-dynamic>Asunto del correo</p>
+                      <p class="mail-subject" data-sk-dynamic data-sk-lines>{{ item.subject }}</p>
                     }
                     @if (item.kind === 'design') {
                       <span class="mail-design-loading" data-sk-dynamic data-sk-box></span>
                     } @else {
-                      @for (width of item.widths; track $index) {
-                        <span class="mail-line" data-sk-dynamic [class.mail-line--blank]="width === 0" [style.width.rem]="width">Texto de una línea de un correo de esta conversación</span>
-                      }
+                      <div [class.mail-rich]="item.from === 'note'">
+                        @for (paragraph of item.paragraphs; track $index) {
+                          @if (paragraph) {
+                            <p class="mail-line" data-sk-dynamic data-sk-lines>{{ paragraph }}</p>
+                          } @else {
+                            <p class="mail-line">&nbsp;</p>
+                          }
+                        }
+                      </div>
                     }
                     @for (file of item.attached; track file) {
                       <span class="mail-file text-caption-2-regular" data-sk-dynamic data-sk-box>adjunto.pdf</span>
                     }
-                    <span class="mail-time text-caption-2-regular" data-sk-dynamic>Hace 1 h</span>
+                    @if (item.state) {
+                      <p class="mail-note text-caption-2-regular"><span data-sk-dynamic>{{ item.state }}</span></p>
+                    }
+                    <span class="mail-time text-caption-2-regular" data-sk-dynamic>{{ ago(item.at) }}</span>
                   </div>
                 </div>
               }
@@ -208,10 +227,11 @@
           [photo]="photo()"
           [loading]="!thread()"
           [waiting]="waiting()"
-          [since]="since()"
-          [firstReply]="firstReply()"
+          [since]="thread() ? since() : pendingSince()"
+          [firstReply]="thread() ? firstReply() : pendingReply()"
           [answerable]="!isNoReply(selected()!)"
-          [messages]="thread() ? count() : null"
+          [messages]="thread() ? count() : pendingCount()"
+          [pendingOrders]="pendingOrders().length"
           [details]="thread()?.contact ?? null"
           [customerSince]="thread()?.contact?.since ?? null"
           [orders]="thread()?.orders ?? []"

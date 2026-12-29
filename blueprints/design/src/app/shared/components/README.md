@@ -50,7 +50,7 @@ fuera de ella.
 - `sa-select`: Lista desplegable con búsqueda, selección múltiple, avatares y presencia en sus opciones.
 - `sa-selectable-item`: Fila seleccionable de una lista con título, subtítulo y color de acento.
 - `sa-site-header`: Cabecera de un sitio público: marca, enlaces y acciones, fija o que se vuelve píldora al desplazar.
-- `sa-skeleton`: Marcadores de carga para textos, avatares y listas.
+- `sa-skeleton`: Marcadores de carga sueltos; la tabla los usa cuando nadie anuncia sus filas. En una pantalla, usa `saSkeletonRegion`.
 - `sa-table`: Tabla de datos con paginación, carga perezosa, marcadores de carga, filas expandibles y plantillas.
 - `sa-tabs`: Barra de pestañas con variantes, tamaños, avatares y globos de ayuda.
 - `sa-textarea`: Campo de varias líneas con la etiqueta, el icono y la validación del input y alto automático.
@@ -70,4 +70,4 @@ fuera de ella.
 - `palette-editor`: los colores de una paleta, cada uno activo o no, y el formulario para añadir otro.
 - `sa-page-hero` y `sa-kpi-grid`: la cabecera y las cifras de una pantalla de administración.
 - `sa-donut`: gráfica de anillo.
-- `sa-skeleton-region`: estado de carga dibujado sobre la disposición real.
+- `sa-skeleton-region`: el skeleton de las pantallas: la vista real, con una barra del largo de cada dato mientras carga.

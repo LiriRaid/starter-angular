@@ -25,14 +25,20 @@ export interface ChatSummary {
   readonly unread: number;
   /** Cuántos mensajes tiene. */
   readonly count?: number;
-  /** La forma de los últimos, sin su texto: con eso se dibuja el skeleton del hilo. */
+  /** Cuántos pedidos tiene, para dibujar su tarjeta mientras llega el hilo. */
+  readonly orders?: number;
+  /** La forma de los últimos, sin su texto: con eso se dibuja el skeleton del hilo (`chatShapes` la calcula). */
   readonly shape?: readonly MessageShape[];
 }
 
-interface MessageShape {
+export interface MessageShape {
   readonly from: ChatSender;
   readonly kind: 'text' | 'image' | 'file' | 'event';
   readonly lines: number;
+  /** La forma de cada párrafo: el largo de sus palabras en centésimas de em (`"310 420"`). Sin ella se dibujan `lines` renglones parejos. */
+  readonly text?: readonly string[];
+  /** En una nota, la forma del nombre de quien la escribió. */
+  readonly author?: string;
   readonly quote: boolean;
   readonly at: string;
 }

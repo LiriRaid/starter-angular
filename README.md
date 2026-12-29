@@ -1,6 +1,6 @@
 # Starter Angular
 
-> **Version 0.2.5 is the last published version.** The CLI is finished: it stays on npm and here, under the MIT license, for the community to use and fork. No later releases are planned.
+> **Version 0.2.6 is the last published version.** The CLI is finished: it stays on npm and here, under the MIT license, for the community to use and fork. No later releases are planned.
 
 Starter Angular creates Angular applications that are already built: a Screaming Architecture, a navigation tree, a design base with native `sa-` components, and a complete backoffice or storefront without any business in them. It builds a project at once with `sa new` or piece by piece with `sa add`, and adopts an Angular project it did not make with `sa init`.
 
@@ -12,7 +12,7 @@ The generated code belongs entirely to the developer. Starter Angular is not a r
 
 **Starter Angular and Starter for Angular.** The project, the CLI, the package and the repository are called **Starter Angular** (`sa`). The website uses **Starter for Angular** because that is what it is: a starter for Angular applications that is already built, with its architecture, structure, conventions, styles and native components, so a team only writes its business. The developer can change the styles, the colors and the properties of any component, but never has to build a button from scratch. It follows the conventions of Angular and the ones the community uses, and it never presents itself as Angular or as an official tool.
 
-## What 0.2.5 generates, and what it does not
+## What 0.2.6 generates, and what it does not
 
 Each command creates an independent Angular application that opens with sample data, so every screen can be tried before there is a backend:
 
@@ -23,6 +23,8 @@ Each command creates an independent Angular application that opens with sample d
 | Storefront               | `sa new my-shop --defaults --rendering starter-ssr --ssr-purpose ecommerce` | Home and pages drawn from the design, product, brand, cart, checkout, account, orders, chat, newsletter and SEO, prerendered with incremental hydration                                                                                 |
 
 Each application comes whole in one language, **Spanish** or **English**: the first question of `sa new`, or `--language es|en`. It covers the screens, notices and errors, accessible names, SEO and the `lang` of the document, date formats, sample data, the comments and tests of the code, the guides in `docs/`, the READMEs and `/docs` with its project bulletin. Routes and storage keys are in English in both ([ADR-0037](docs/adr/0037-project-language.md)).
+
+A backoffice is served on `http://localhost:4200` and a storefront on `http://localhost:4201`, so both run at the same time. The port is `serve.options.port` in the `angular.json` of each project.
 
 **What it does not bring:** a backend, a database, real authentication, payments, delivery, file storage or deployment. The login enters with a sample session, and what you change lives in memory until you reload. Each domain (orders, products, users, chat, mail...) is a port with two versions: the in-memory sample and an HTTP adapter whose comments name the endpoints it expects. Connect them one by one in `src/app/app.config.ts`; the [guide](docs/connect-a-backend.md) shows how, with your own API or with any provider. The applications are separate projects and do not share data until you connect both to your API; permissions must always be checked on your server.
 

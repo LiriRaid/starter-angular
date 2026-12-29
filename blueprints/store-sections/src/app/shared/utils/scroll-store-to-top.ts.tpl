@@ -1,6 +1,6 @@
 /**
- * Lleva la tienda al inicio. Donde hay puntero la página scrollea dentro de `__PREFIX__-root` (ver `scrollbar-styles.css`); en las
- * pantallas táctiles, la ventana. Sin ventana, como en el servidor, no hace nada.
+ * Lleva la tienda al inicio: la ventana o, si tu aplicación se desplaza dentro de `__PREFIX__-root`, esa caja. Sin ventana, como en el
+ * servidor, no hace nada.
  */
 export function scrollStoreToTop(doc: Document, behavior: ScrollBehavior = 'auto'): void {
   const view = doc.defaultView;

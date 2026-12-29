@@ -200,24 +200,6 @@
   align-self: flex-end;
 }
 
-.brand-face {
-  display: flex;
-  width: 30px;
-  height: 30px;
-  flex-shrink: 0;
-  align-items: center;
-  justify-content: center;
-  overflow: hidden;
-  border-radius: 0.6rem;
-  background: #f7e7dc;
-}
-
-.brand-face img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
 /* Lo que llegó, en gris; lo que salió de tu equipo, del color primario. */
 .bubble,
 .mail-message {
@@ -251,6 +233,7 @@
 
 .bubble-body,
 .bubble-rich,
+.bubble-line,
 .mail-rich {
   line-height: 1.45;
   overflow-wrap: anywhere;
@@ -267,14 +250,6 @@
 .mail-rich ::ng-deep ol {
   list-style: decimal;
   padding-left: 1.25rem;
-}
-
-.bubble-line,
-.mail-line {
-  display: block;
-  overflow: hidden;
-  max-width: 100%;
-  white-space: nowrap;
 }
 
 .bubble-time,

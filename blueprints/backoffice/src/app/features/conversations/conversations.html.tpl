@@ -95,17 +95,23 @@
           @if (canReply()) {
             <sa-select class="thread-status" inputId="chat-status" [options]="statusOptions" optionLabel="label" optionValue="value" optionIcon="icon" optionColor="color" [searchable]="false" [showErrorMessage]="false" [interactionDisabled]="busy()" [hideOptionLabel]="phone()" #picker [ngModel]="shown.status" (valueChange)="changeStatus($event, picker)" />
           }
-          <sa-popover class="thread-menu" position="bottom" [actions]="true" [items]="menu()" triggerIcon="Ellipsis" triggerIconSize="18" triggerSize="small" triggerVariant="text" triggerAriaLabel="Más opciones" triggerTooltip="Más opciones" optionVariant="text" (actionSelected)="menuAction($event)" />
           }
         } @else if (!error()) {
           <!-- Hasta que llega todo el hilo, su forma. -->
           <div class="thread-head-loading" [saSkeletonRegion]="true" data-sk-row>
             <span class="block size-9.5 shrink-0 rounded-lg" data-sk-dynamic data-sk-box></span>
             <div class="flex min-w-0 flex-col">
-              <h2 data-sk-dynamic>Nombre y apellido</h2>
+              <h2><span data-sk-dynamic>{{ nameFiller() }}</span></h2>
               <span class="thread-channel text-caption-2-regular"><sa-icon name="MessagesSquare" size="12" />Chat web • {{ channelCode }}</span>
             </div>
+            @if (canReply()) {
+              <span class="thread-status thread-status--loading" data-sk-dynamic data-sk-box></span>
+            }
           </div>
+        }
+        <!-- El menú no depende de lo que llega: está desde que se abre. -->
+        @if (current() ? !finding() : !error()) {
+          <sa-popover class="thread-menu" position="bottom" [actions]="true" [items]="menu()" triggerIcon="Ellipsis" triggerIconSize="18" triggerSize="small" triggerVariant="text" triggerAriaLabel="Más opciones" triggerTooltip="Más opciones" optionVariant="text" (actionSelected)="menuAction($event)" />
         }
       </header>
 
@@ -121,7 +127,7 @@
                 } @else if (entry.message.from === 'note' && entry.message.author) {
                   <sa-avatar shape="rounded" [size]="30" [imageUrl]="entry.message.authorPhoto ?? null" [alt]="entry.message.author" [label]="initials(entry.message.author)" [background]="color(entry.message.author)" />
                 } @else {
-                  <span class="brand-face"><img [src]="business.logo" [alt]="business.name" /></span>
+                  <sa-avatar class="brand-face" shape="rounded" [size]="30" [imageUrl]="business.photo || null" [alt]="business.name" [label]="businessInitials" [background]="color(business.name)" />
                 }
                 <div class="bubble text-caption-1-regular" [class.is-note]="entry.message.from === 'note'">
                   <div class="bubble-head">
@@ -129,7 +135,7 @@
                       @if (entry.message.from === 'note') {
                         <sa-icon name="FileText" size="12" />
                       }
-                      {{ entry.message.from !== 'note' ? author(entry.message.from) : entry.message.author ? entry.message.author + ' · Nota interna, solo la ve el equipo' : 'Nota interna · solo la ve el equipo' }}
+                      {{ entry.message.from !== 'note' ? author(entry.message.from) : noteAuthor(entry.message.author) }}
                     </span>
                     @if (canReply()) {
                       <button sa-button type="button" class="bubble-reply" aria-label="Responder a este mensaje" saTooltip="Responder" (click)="reply(entry.message)">
@@ -183,7 +189,17 @@
                 <div class="bubble-row" [class.is-ours]="item.from !== 'visitor'" data-sk-row>
                   <span class="block size-7.5 shrink-0 rounded-lg" data-sk-dynamic data-sk-box></span>
                   <div class="bubble text-caption-1-regular">
-                    <span class="bubble-author text-caption-2-semibold" data-sk-dynamic>{{ item.from === 'visitor' ? 'Nombre y apellido' : 'Soporte ' + business.name }}</span>
+                    <div class="bubble-head">
+                      <span class="bubble-author text-caption-2-semibold" data-sk-dynamic>
+                        @if (item.from === 'note') {
+                          <sa-icon name="FileText" size="12" />
+                        }
+                        {{ item.author }}
+                      </span>
+                      @if (canReply()) {
+                        <span class="bubble-reply" aria-hidden="true"></span>
+                      }
+                    </div>
                     @if (item.quote) {
                       <span class="bubble-quote text-caption-2-regular" data-sk-dynamic data-sk-box><strong>Nombre</strong><span>Mensaje citado</span></span>
                     }
@@ -191,12 +207,24 @@
                       <span class="bubble-image bubble-image--loading" data-sk-dynamic data-sk-box></span>
                     } @else if (item.kind === 'file') {
                       <span class="bubble-file text-caption-2-regular" data-sk-dynamic data-sk-box><sa-icon name="FileText" size="16" /><span>archivo.pdf</span></span>
-                    } @else {
-                      @for (width of item.widths; track $index) {
-                        <span class="bubble-line" data-sk-dynamic [style.width.rem]="width">Texto de una línea del mensaje de la conversación</span>
-                      }
                     }
-                    <span class="bubble-time text-caption-2-regular" data-sk-dynamic>Hace 1 h</span>
+                    @if (item.paragraphs.length) {
+                      <div class="bubble-text">
+                        @for (paragraph of item.paragraphs; track $index) {
+                          @if (paragraph) {
+                            <p class="bubble-line" data-sk-dynamic data-sk-lines>{{ paragraph }}</p>
+                          } @else {
+                            <p class="bubble-line">&nbsp;</p>
+                          }
+                        }
+                      </div>
+                    }
+                    <span class="bubble-time text-caption-2-regular" data-sk-dynamic>
+                      {{ ago(item.at) }}
+                      @if (item.from === 'support') {
+                        <sa-icon name="CheckCheck" size="14" />
+                      }
+                    </span>
                   </div>
                 </div>
               }
@@ -233,9 +261,10 @@
         [waiting]="waiting()"
         [status]="current()?.status ?? 'open'"
         [code]="channelCode"
-        [since]="current()?.createdAt ?? null"
-        [firstReply]="firstReply()"
-        [messages]="current()?.messages?.length ?? null"
+        [since]="current()?.createdAt ?? pendingSince()"
+        [firstReply]="current() ? firstReply() : pendingReply()"
+        [messages]="current()?.messages?.length ?? pendingCount()"
+        [pendingOrders]="pendingOrders()"
         [details]="current()?.profile ?? null"
         [customerSince]="current()?.customerSince ?? null"
         [orders]="current()?.orders ?? []"

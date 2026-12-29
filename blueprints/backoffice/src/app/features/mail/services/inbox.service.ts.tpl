@@ -9,8 +9,25 @@ export interface MailThreadSummary {
   readonly at: string;
   readonly unread: number;
   readonly photo?: string | null;
-  /** La forma de los últimos correos, para el skeleton del hilo. */
-  readonly shape?: readonly { readonly from: 'in' | 'out' | 'note'; readonly kind: 'text' | 'design'; readonly lines: number; readonly widths?: readonly number[]; readonly files: number; readonly at: string }[];
+  /** Cuántos pedidos tiene, para dibujarlos mientras llega el hilo. */
+  readonly orders?: number;
+  /** La forma de los últimos correos, sin su texto: con eso se dibuja el skeleton del hilo (`mailShapes` la calcula). */
+  readonly shape?: readonly MailShape[];
+}
+
+export interface MailShape {
+  readonly from: 'in' | 'out' | 'note';
+  readonly kind: 'text' | 'design';
+  readonly lines: number;
+  /** La forma de cada párrafo: el largo de sus palabras en centésimas de em (`"310 420"`); `''` es un renglón en blanco. Sin ella se dibujan `lines` renglones parejos. */
+  readonly text?: readonly string[];
+  readonly subject?: string;
+  /** La forma del nombre de quien respondió o escribió la nota. */
+  readonly author?: string;
+  /** Un correo de pedido, que sale solo. */
+  readonly automatic?: boolean;
+  readonly files: number;
+  readonly at: string;
 }
 
 export interface MailInbox {

@@ -5,7 +5,7 @@ navigation tree, an app shell, design preferences and native `sa-` components) a
 a project that already exists. It runs the official `ng new` and never replaces the Angular CLI. The code it generates
 is yours: Starter Angular is not a runtime dependency of the applications it creates.
 
-> **Version 0.2.5 is the last published version.** The CLI is finished: it stays on npm and here, under the MIT license, for the community to use and fork. No later releases are planned.
+> **Version 0.2.6 is the last published version.** The CLI is finished: it stays on npm and here, under the MIT license, for the community to use and fork. No later releases are planned.
 
 ## Install
 
@@ -54,7 +54,8 @@ Each command creates an independent Angular application that opens with sample d
 | Backoffice for ecommerce | `sa new my-app --defaults --backoffice-kind ecommerce`                      | The same, plus the appearance editor of the store (sections, palette, live preview) and the image library                                                                                                                               |
 | Storefront               | `sa new my-shop --defaults --rendering starter-ssr --ssr-purpose ecommerce` | Home and pages drawn from the design, product, brand, cart, checkout, account, orders, chat, newsletter and SEO, prerendered with incremental hydration                                                                                 |
 
-The texts of the generated applications are in Spanish.
+Each application comes whole in one language, Spanish or English: the first question of `sa new`, or `--language es|en`. A
+backoffice is served on `http://localhost:4200` and a storefront on `http://localhost:4201`, so both run at the same time.
 
 **What it does not bring:** a backend, a database, real authentication, payments, delivery, file storage or deployment. The login enters with a sample session, and what you change lives in memory until you reload. Each domain (orders, products, users, chat, mail...) is a port with two versions: the in-memory sample and an HTTP adapter whose comments name the endpoints it expects. Connect them one by one in `src/app/app.config.ts`; the [guide](https://github.com/LiriRaid/starter-angular/blob/main/docs/connect-a-backend.md) shows how, with your own API or with any provider. The applications are separate projects and do not share data until you connect both to your API; permissions must always be checked on your server.
 

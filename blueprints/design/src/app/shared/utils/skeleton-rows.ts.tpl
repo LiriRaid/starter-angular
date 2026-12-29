@@ -28,9 +28,15 @@ function fillerWord(em: number): string {
 /** La forma de un texto que manda una pista: el largo de cada palabra en centésimas de em, `"510 90 420"`. */
 export const SKELETON_SHAPE = /^\d+(?:[ .]\d+)*$/;
 
-/** El relleno de una forma: una palabra por cada largo, con sus puntos. */
-function fillerShape(shape: string): string {
-  return shape.split(' ').map((word) => word.split('.').map((piece) => fillerWord(Number(piece) / 100)).join('.')).join(' ');
+/** El relleno de una forma: una palabra por cada largo, con sus puntos. Lo que una palabra redondea lo compensa la siguiente. */
+export function fillerShape(shape: string): string {
+  let owed = 0;
+  const filler = (piece: string): string => {
+    const em = Number(piece) / 100 + owed;
+    owed = em - Math.max(1, Math.round(em * 4)) / 4;
+    return fillerWord(em);
+  };
+  return shape.split(' ').map((word) => word.split('.').map(filler).join('.')).join(' ');
 }
 
 /** Un texto que no se ve y mide `centiEm` centésimas de em. */
@@ -66,13 +72,19 @@ export function pendingFrom<T extends object>(read: SkeletonHintReader, list: st
 }
 
 let ruler: CanvasRenderingContext2D | null | undefined;
+let family = '';
+
+/** El grosor de casi todos los datos de una pantalla, y el de un texto corrido (el cuerpo de un mensaje). */
+const DATA_WEIGHT = 500;
+export const PROSE_WEIGHT = 400;
 
 /** Cuánto mide un texto en centésimas de em, con la letra de la app. */
-function textWidth(text: string): number {
+function textWidth(text: string, weight: number): number {
   if (ruler === undefined) {
     ruler = typeof CanvasRenderingContext2D === 'undefined' ? null : (document.createElement('canvas').getContext?.('2d') ?? null);
-    if (ruler) ruler.font = `500 100px ${getComputedStyle(document.body).fontFamily}`;
+    family = ruler ? getComputedStyle(document.body).fontFamily : '';
   }
+  if (ruler) ruler.font = `${weight} 100px ${family}`;
   return Math.round(ruler ? ruler.measureText(text).width : text.length * 55);
 }
 
@@ -80,8 +92,8 @@ function textWidth(text: string): number {
  * La forma de un texto sin el texto (`SKELETON_SHAPE`): con ella el relleno se parte en los mismos renglones que el real. Los
  * puntos se quedan: hay pantallas que separan por ellos un código (`modulo.accion`).
  */
-function shapeOf(text: string): string {
-  return text.split(/\s+/).filter(Boolean).map((word) => word.split('.').map((piece) => textWidth(piece)).join('.')).join(' ');
+export function shapeOf(text: string, weight = DATA_WEIGHT): string {
+  return text.split(/\s+/).filter(Boolean).map((word) => word.split('.').map((piece) => textWidth(piece, weight)).join('.')).join(' ');
 }
 
 /**

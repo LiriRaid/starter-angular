@@ -36,6 +36,12 @@ export class PreferenceDesign {
   readonly activeTab = signal('appearance');
   readonly activeLabel = computed(() => this.tabs.find((tab) => tab.id === this.activeTab())?.label ?? '');
 
+  /** Cada pestaña se abre desde arriba, aunque la anterior estuviera desplazada. */
+  openTab(id: string, content: HTMLElement): void {
+    this.activeTab.set(id);
+    content.scrollTop = 0;
+  }
+
   async save(): Promise<void> {
     const saved = await this.designPreferences.save();
     if (saved) this.alerts.showSuccess('Cambios guardados', 'El diseño de la plataforma se actualizó.');

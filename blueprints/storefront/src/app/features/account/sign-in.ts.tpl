@@ -3,9 +3,6 @@ import { Router } from '@angular/router';
 
 import { AccountService, RETURN_KEY } from '@shared/account/account.service';
 import { InMemoryAccountService } from '@shared/account/in-memory-account.service';
-import { SITE_NAME } from '@shared/storefront/store-site';
-import { clearSiteData } from '@shared/account/clear-site-data';
-import { SaButton } from '@shared/components';
 import { AlertService } from '@shared/services/alert.service';
 import { StoreSignIn } from '@shared/store-sections/store-sign-in';
 import { StoreShell } from '@shared/store-shell/store-shell';
@@ -17,7 +14,7 @@ const RETURNS = ['/shopping-cart/checkout', '/orders'];
 /** Entrar con Google o con un código al correo. Ya dentro, se pasa al perfil (o a donde se iba). */
 @Component({
   selector: '__PREFIX__-sign-in',
-  imports: [StoreShell, SaButton, StoreSignIn],
+  imports: [StoreShell, StoreSignIn],
   template: `
     <__PREFIX__-store-shell [fit]="true" [centered]="true">
       <div class="account-page is-entry">
@@ -27,13 +24,6 @@ const RETURNS = ['/shopping-cart/checkout', '/orders'];
             <p class="account-sample text-caption-1-regular" role="note">Modo de ejemplo: cualquier correo recibe un código y cualquier código entra. Conecta tu autenticación en <code>shared/account</code>.</p>
           }
           <__PREFIX__-store-sign-in [askName]="askName()" (named)="saveName($event)" [busy]="busy()" [sentTo]="sentTo()" (google)="google()" (requestCode)="requestCode($event)" (verifyCode)="verifyCode($event)" (otherEmail)="otherEmail()" />
-          <div class="account-clear text-caption-1-regular">
-            <sa-button [label]="'Borrar datos de ' + brand" variant="text" size="small" styleClass="account-clear__button w-full justify-center" [disabled]="busy()" (onClick)="clearData()" />
-            <p class="account-muted">Si algo se ve raro, limpia lo que la tienda guarda en tu navegador. No cierra Google y tu carrito se queda.</p>
-            @if (cleared()) {
-              <p role="status" data-cleared>Listo: se borraron los datos de la tienda en este navegador.</p>
-            }
-          </div>
         } @else {
           <p role="status" class="account-muted">Entrando…</p>
         }
@@ -46,7 +36,6 @@ const RETURNS = ['/shopping-cart/checkout', '/orders'];
 })
 export class SignIn {
   protected readonly account = inject(AccountService);
-  protected readonly brand = SITE_NAME;
   /** La cuenta de ejemplo: la página lo dice, para que nadie crea que entró de verdad. */
   protected readonly sample = this.account instanceof InMemoryAccountService;
   private readonly alerts = inject(AlertService);
@@ -55,7 +44,6 @@ export class SignIn {
   protected readonly sentTo = signal('');
   protected readonly busy = signal(false);
   protected readonly error = signal('');
-  protected readonly cleared = signal(false);
   /** Dentro, pero sin nombre: falta solo eso. */
   protected readonly askName = computed(() => this.account.customer()?.name === '');
 
@@ -121,15 +109,6 @@ export class SignIn {
   protected otherEmail(): void {
     this.sentTo.set('');
     this.error.set('');
-  }
-
-  protected async clearData(): Promise<void> {
-    this.cleared.set(false);
-    await this.run(async () => {
-      await clearSiteData();
-      this.cleared.set(true);
-      this.alerts.showSuccess('Datos borrados', 'Tu carrito se quedó.');
-    });
   }
 
   private async run(action: () => Promise<void>): Promise<void> {

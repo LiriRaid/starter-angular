@@ -24,7 +24,6 @@ import {
   SaSelect, // uis(select)
   SaSelectableItem, // uis(selectable-item)
   SaSiteHeader, // uis(site-header)
-  SaSkeleton, // uis(skeleton)
   SaTable, // uis(table)
   SaTabs, // uis(tabs)
   SaTextarea, // uis(textarea)
@@ -48,6 +47,7 @@ import { SA_COMPONENT_DEFAULTS, type ComponentDefaults } from '@core/component-d
 import type { ToastPosition } from '@shared/components/sa-toast/sa-toast.types'; // uis(toast)
 import { ACTIONS, UI_COMPONENTS, codeOfVariant, groupsOf, type UiComponentEntry, type UiOption, type UiVariant } from './ui-system.catalog';
 import { inputsOf, type UiProps } from './ui-system.code';
+import { pendingFrom } from '@shared/utils/skeleton-rows'; // uis(skeleton-region)
 import { SaNativeButton } from '@shared/components/sa-button/sa-native-button';
 
 // uis:begin(modal)
@@ -79,6 +79,19 @@ interface DrawerInputs {
   readonly closeIcon?: string;
   readonly closeLabel?: string;
 }
+// uis:end
+
+// uis:begin(skeleton-region)
+/** Las pistas de una lista como las manda el API (ver `skeleton-rows.ts`). */
+const SKELETON_HINTS: Readonly<Record<string, number | string>> = {
+  rows: 3,
+  'rows:0:name': '190 270',
+  'rows:0:email': '1050',
+  'rows:1:name': '320 380',
+  'rows:1:email': '1210',
+  'rows:2:name': '270 340',
+  'rows:2:email': '1120',
+};
 // uis:end
 
 const REORDER_ITEMS: string[] = ['Recibido', 'En preparación', 'Enviado', 'Entregado']; // uis(reorder-list)
@@ -134,7 +147,6 @@ export class UiSystem {
     select: SaSelect, // uis(select)
     toggle: SaToggle,
     avatar: SaAvatar, // uis(avatar)
-    skeleton: SaSkeleton, // uis(skeleton)
     divider: SaDivider, // uis(divider)
     popover: SaPopover, // uis(popover)
     'theme-color-picker': SaThemeColorPicker, // uis(theme-color-picker)
@@ -242,6 +254,12 @@ export class UiSystem {
   // uis:end
   // uis:begin(carousel)
   readonly carouselCards = ['Bolso de cuero', 'Cinturón trenzado', 'Cartera mini', 'Libreta A5'];
+  // uis:end
+  // uis:begin(skeleton-region)
+  /** Si la tarjeta de «de cargando a listo» está cargando. */
+  readonly skeletonLoading = signal(true);
+  /** Tres filas de relleno con lo que anunciaría tu API: el largo de cada palabra, nunca el texto. */
+  readonly skeletonRows = pendingFrom((key) => SKELETON_HINTS[key] ?? null, 'rows', { name: 'Nombre', email: 'correo' }, 3);
   // uis:end
   // uis:begin(site-header)
   /** Los bloques de la página de ejemplo, para que haya por dónde bajar. */

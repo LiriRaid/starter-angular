@@ -29,6 +29,13 @@ function textLines(el: HTMLElement, box: DOMRect): Line[] {
   return lines.filter((line) => line.top < box.bottom - 1).map(({ top, left, right, height }) => ({ top: top - box.top, left: left - box.left, width: Math.min(right, box.right) - left, height }));
 }
 
+/** Hasta dónde puede llegar la barra de un texto sin salirse de la caja que lo contiene, en px. */
+function roomFor(el: HTMLElement, box: DOMRect): number {
+  const parent = el.parentElement;
+  if (!parent) return Infinity;
+  return parent.getBoundingClientRect().right - (parseFloat(getComputedStyle(parent).paddingRight) || 0) - box.left;
+}
+
 /** Una máscara con un recuadro redondeado por renglón: la barra de un texto largo se ve como sus renglones. */
 function linesMask(lines: readonly Line[], box: DOMRect, em: number): string {
   const bars = lines.map(({ top, left, width, height }) => `<rect x='${left.toFixed(1)}' y='${(top + (height - em) / 2).toFixed(1)}' width='${width.toFixed(1)}' height='${em}' rx='6'/>`).join('');
@@ -138,7 +145,7 @@ export class SaSkeletonRegion {
       const width = Math.max(...lines.map((line) => line.left + line.width)) - Math.max(0, left);
       // El relleno mide igual en cualquier grosor, y un texto en negrita ocupa un poco más.
       const bold = isFiller(el.textContent ?? '') && Number(getComputedStyle(el).fontWeight) >= BOLD_WEIGHT;
-      return { name: '--sk-bar', value: `${bold ? width * BOLD_WIDER : width}px` };
+      return { name: '--sk-bar', value: `${bold ? Math.max(width, Math.min(width * BOLD_WIDER, roomFor(el, box))) : width}px` };
     });
     pieces.forEach((el, index) => {
       const size = sizes[index];

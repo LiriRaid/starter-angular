@@ -4,9 +4,37 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project intends to adhere to [Semantic Versioning](https://semver.org/spec/v2.0.0.html) once released.
 
-## [0.2.5] - 2026-12-28
+## [0.2.6] - 2026-12-28
 
 The last published version.
+
+### Added
+
+- Conversations and Mail load with the shape of the thread that is opened: the same bubbles, on their side and with their height. The list may send it in `shape` (see [the guide](docs/connect-a-backend.md#the-thread-of-a-conversation-or-an-email)), the sample data does, and a thread already opened is remembered ([ADR-0038](docs/adr/0038-inbox-shapes-one-skeleton-and-fixed-ports.md)).
+- The UI System shows the newer options of the components: the viewer, the phone images and the framing of the carousel, the results of the search, the mobile menu of the site header and the table loading with the rows the API announces.
+- `BUSINESS.photo`, the photo the business writes with in the chat and the mail.
+- `focusOnOpen` in `sa-thread-find`.
+
+### Changed
+
+- A backoffice is served on port 4200 and a storefront on 4201, so both run at the same time.
+- The home of the backoffice fills its width: the cards of the modules go in even rows (13 are 6 and 7) and the page no longer adds a second padding.
+- The business signs with its initials in the chat and the mail, in place of the logo of Angular.
+- The skeleton card of the UI System shows the engine the screens use. `sa-skeleton` is still installed, without a card.
+- The sample slides of the store have different shapes, so the viewer shows how it adapts to each photo.
+
+### Removed
+
+- The "Delete data" button of both sign-ins, with `clearSiteData`.
+
+### Fixed
+
+- The UI tab of the design preferences opens at the top: a sample search box took the focus and scrolled the page to the end. Every tab starts from the top.
+- The scrollbar of the store takes the color of its palette.
+- The icon of "Your business" in the home, which showed its name as text.
+- The loading bar of a bold text no longer goes past its box.
+
+## [0.2.5] - 2026-12-28
 
 ### Added
 

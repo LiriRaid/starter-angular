@@ -27,6 +27,21 @@ describe('SaThreadFind', () => {
     expect((fixture.nativeElement as HTMLElement).querySelector('sa-search')!.classList).toContain('w-full');
   });
 
+  it('pide el foco al abrirse, salvo donde solo se muestra', async () => {
+    const focused = async (focusOnOpen: boolean) => {
+      const fixture = TestBed.createComponent(SaThreadFind);
+      fixture.componentRef.setInput('messages', []);
+      fixture.componentRef.setInput('focusOnOpen', focusOnOpen);
+      document.body.append(fixture.nativeElement);
+      await fixture.whenStable();
+      const inside = (fixture.nativeElement as HTMLElement).contains(document.activeElement);
+      fixture.destroy();
+      return inside;
+    };
+    expect(await focused(true)).toBe(true);
+    expect(await focused(false)).toBe(false);
+  });
+
   it('busca sin acentos ni etiquetas, empieza por la última y recorre las coincidencias', async () => {
     const fixture = TestBed.createComponent(SaThreadFind);
     fixture.componentRef.setInput('messages', [

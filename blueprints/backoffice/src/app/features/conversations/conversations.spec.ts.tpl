@@ -3,6 +3,8 @@ import { By } from '@angular/platform-browser';
 import { ActivatedRoute, Router, convertToParamMap, provideRouter } from '@angular/router';
 import { of } from 'rxjs';
 
+import { BUSINESS } from '@core/common/business';
+import { brandInitials } from '@shared/utils/contact-face';
 import { ChatsService, type ChatSummary, type ChatThread } from '@shared/inbox/chats.service';
 import { PendingService } from '@shared/inbox/pending.service';
 import { SkeletonHintsStore } from '@core/skeleton/skeleton-hints.store';
@@ -287,6 +289,41 @@ describe('Conversations', () => {
     // Ni el encabezado ni el panel muestran datos sueltos antes de que llegue el hilo.
     expect(element.querySelector('.thread-head')!.textContent).not.toContain('Ana López');
     expect(element.querySelector('.thread-head-loading')).not.toBeNull();
+  });
+
+  it('dibuja cada burbuja con los párrafos y el largo que anunció la lista', async () => {
+    chats.list.mockResolvedValueOnce([{ ...summary, orders: 0, shape: [{ from: 'support', kind: 'text', lines: 2, text: ['310 420', '900'], quote: false, at: '2026-12-24T10:01:00Z' }] }]);
+    chats.thread.mockImplementationOnce(() => new Promise(() => undefined));
+    await create();
+    await click(cards()[0]!);
+    const lines = Array.from(element.querySelectorAll('.thread-loading .bubble-line'));
+    expect(lines.map((line) => line.textContent!.split(' ').length)).toEqual([2, 1]);
+    expect(lines.every((line) => line.hasAttribute('data-sk-lines'))).toBe(true);
+    expect(element.querySelector('sa-contact-panel')!.textContent).toContain('Todavía no ha pedido.');
+    // El menú no depende de lo que llega.
+    expect(element.querySelector('.thread-head .thread-menu')).not.toBeNull();
+  });
+
+  it('dibuja al menos el último mensaje si la lista no manda la forma, y la recuerda después de abrirlo', async () => {
+    await create();
+    chats.thread.mockImplementationOnce(() => new Promise(() => undefined));
+    await click(cards()[0]!);
+    expect(element.querySelectorAll('.thread-loading [data-sk-row]')).toHaveLength(1);
+    await click(cards()[1]!);
+    await click(cards()[0]!);
+    const messages = element.querySelectorAll('.bubble-row').length;
+    await click(cards()[1]!);
+    chats.thread.mockImplementationOnce(() => new Promise(() => undefined));
+    await click(cards()[0]!);
+    expect(element.querySelectorAll('.thread-loading [data-sk-row]')).toHaveLength(messages);
+  });
+
+  it('firma lo nuestro con las iniciales del negocio, no con el logotipo del proyecto', async () => {
+    chats.thread.mockResolvedValueOnce({ ...chat, messages: [{ id: 1, from: 'support', body: '<p>¡Hola!</p>', at: chat.createdAt }] });
+    await create({ chat: 'c1' });
+    const face = element.querySelector('.bubble-row.is-ours .brand-face')!;
+    expect(face.querySelector('img')).toBeNull();
+    expect(face.textContent!.trim()).toBe(brandInitials(BUSINESS.name));
   });
 
   it('conserva lo escrito mientras el mensaje anterior sigue en camino', async () => {

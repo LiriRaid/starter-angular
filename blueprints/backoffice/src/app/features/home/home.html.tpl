@@ -1,4 +1,4 @@
-<div class="home flex min-w-0 flex-col gap-6 p-4 md:p-6">
+<div class="home flex min-w-0 flex-col gap-6">
   <section class="home-hero" aria-labelledby="home-title">
     <div class="home-hero-copy">
       <span class="home-eyebrow text-caption-2-bold"><span class="home-dot"></span> INICIO</span>
@@ -26,7 +26,7 @@
     </div>
     <div class="home-modules">
       @for (module of modules(); track module.item.id) {
-        <a class="home-module" [routerLink]="module.item.link">
+        <a class="home-module" [style]="module.rows" [routerLink]="module.item.link">
           <span class="home-module-icon"><sa-icon [name]="module.item.icon ?? 'LayoutGrid'" size="20" /></span>
           <span class="flex min-w-0 flex-col gap-0.5">
             <span class="text-caption-2-bold uppercase tracking-wider text-(--app-text-subtle)">{{ module.group }}</span>

@@ -9,7 +9,7 @@ sa new my-backoffice --defaults --backoffice-kind ecommerce --package-manager np
 sa new my-storefront --defaults --rendering starter-ssr --ssr-purpose ecommerce --package-manager npm
 ```
 
-Add `--dry-run` to inspect the plan without creating files. Run each application from its own directory using the generated README. For concurrent development, use different ports, for example `npm start -- --port 4310` and `npm start -- --port 4410`.
+Add `--dry-run` to inspect the plan without creating files. Run each application from its own directory using the generated README. They run at the same time without any option: the backoffice on `http://localhost:4200` and the storefront on `http://localhost:4201` (`serve.options.port` in each `angular.json`).
 
 ## Integration boundary
 
